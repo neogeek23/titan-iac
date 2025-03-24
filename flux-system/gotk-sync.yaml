@@ -11,7 +11,7 @@ spec:
     branch: main
   secretRef:
     name: flux-system
-  url: ssh://git@github.com/neogeek23/flux_bootstrap
+  url: ssh://git@scm.bstein.dev:2242/cronus/titan-iac.git
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
