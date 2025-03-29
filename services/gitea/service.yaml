@@ -2,6 +2,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: gitea
+  namespace: gitea
   labels:
     app: gitea
 spec:
@@ -27,4 +28,4 @@ spec:
     - name: ssh
       port: 2242
       targetPort: 2242
-      nodePort: 32242 
+      nodePort: 32242
