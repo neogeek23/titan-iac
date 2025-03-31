@@ -12,8 +12,6 @@ spec:
   secretRef:
     name: flux-system-gitea
   url: ssh://git@scm.bstein.dev:2242/cronus/titan-iac.git
-  knownHostsSecretRef:
-    name: flux-system-gitea
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
