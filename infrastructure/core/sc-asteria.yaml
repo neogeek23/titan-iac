@@ -1,0 +1,19 @@
+allowVolumeExpansion: true
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"allowVolumeExpansion":true,"apiVersion":"storage.k8s.io/v1","kind":"StorageClass","metadata":{"annotations":{},"name":"asteria"},"parameters":{"diskSelector":"asteria","fromBackup":"","numberOfReplicas":"2","staleReplicaTimeout":"30"},"provisioner":"driver.longhorn.io"}
+  creationTimestamp: "2025-02-13T01:01:58Z"
+  name: asteria
+  resourceVersion: "928570"
+  uid: 12ec73a8-b209-473b-893e-150325fe89a0
+parameters:
+  diskSelector: asteria
+  fromBackup: ""
+  numberOfReplicas: "2"
+  staleReplicaTimeout: "30"
+provisioner: driver.longhorn.io
+reclaimPolicy: Retain
+volumeBindingMode: Immediate

@@ -1,0 +1,20 @@
+allowVolumeExpansion: true
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"allowVolumeExpansion":true,"apiVersion":"storage.k8s.io/v1","kind":"StorageClass","metadata":{"annotations":{},"name":"astreae"},"parameters":{"diskSelector":"astreae","fromBackup":"","numberOfReplicas":"3","staleReplicaTimeout":"30"},"provisioner":"driver.longhorn.io"}
+    storageclass.kubernetes.io/is-default-class: "true"
+  creationTimestamp: "2025-02-13T01:01:58Z"
+  name: astreae
+  resourceVersion: "932154"
+  uid: 79980351-4365-453b-9891-fa6895b41856
+parameters:
+  diskSelector: astreae
+  fromBackup: ""
+  numberOfReplicas: "3"
+  staleReplicaTimeout: "30"
+provisioner: driver.longhorn.io
+reclaimPolicy: Retain
+volumeBindingMode: Immediate
