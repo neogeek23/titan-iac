@@ -3,5 +3,5 @@ kind: Kustomization
 resources:
   - pvc.yaml
   - cm-release-keys.yaml
-  - deploy.yaml
-  - svc.yaml
+  - deployment.yaml
+  - service.yaml
