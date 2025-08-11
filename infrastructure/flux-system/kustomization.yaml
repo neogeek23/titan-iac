@@ -5,3 +5,5 @@ resources:
 - gotk-sync.yaml
 - kustomization-gitea.yaml
 - kustomization-harbor.yaml
+- kustomization-monero.yaml
+- kustomization-monerod.yaml

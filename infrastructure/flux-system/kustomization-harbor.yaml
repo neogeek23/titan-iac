@@ -7,7 +7,6 @@ spec:
   interval: 10m
   path: ./services/harbor
   targetNamespace: harbor
-  createNamespace: true
   prune: true
   sourceRef:
     kind: GitRepository

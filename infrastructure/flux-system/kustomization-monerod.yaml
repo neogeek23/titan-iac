@@ -7,10 +7,12 @@ spec:
   interval: 10m
   path: ./services/monero/monerod
   targetNamespace: monero
-  createNamespace: true
   prune: true
   sourceRef:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
+  dependsOn:
+    - name: monero
   wait: true
+  timeout: 5m
