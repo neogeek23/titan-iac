@@ -53,6 +53,7 @@ spec:
               --non-interactive \
               --prune-blockchain \
               --rpc-bind-ip=0.0.0.0 --rpc-bind-port=18081 \
+              --confirm-external-bind \
               --p2p-bind-ip=0.0.0.0 --p2p-bind-port=18080
         ports:
         - { containerPort: 18081, name: rpc }

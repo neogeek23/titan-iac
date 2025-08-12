@@ -5,14 +5,14 @@ metadata:
   namespace: flux-system
 spec:
   interval: 10m
-  path: ./services/monero/monerod
-  targetNamespace: monero
+  path: ./services/crypto/monerod
+  targetNamespace: crypto
   prune: true
   sourceRef:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
   dependsOn:
-    - name: monero
+    - name: crypto
   wait: true
   timeout: 5m
