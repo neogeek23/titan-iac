@@ -1,4 +1,4 @@
-# services/crypto/monerod/deployment.yaml
+# services/crypto/monerod
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -49,16 +49,17 @@ spec:
         image: debian:bookworm-slim
         command: ["/data/monerod"]
         args:
-          - exec /data/monerod \
-              --data-dir=/data \
-              --non-interactive \
-              --prune-blockchain \
-              --rpc-bind-ip=0.0.0.0 --rpc-bind-port=18081 \
-              --confirm-external-bind \
-              --p2p-bind-ip=0.0.0.0 --p2p-bind-port=18080
+          - --data-dir=/data
+          - --non-interactive
+          - --prune-blockchain
+          - --rpc-bind-ip=0.0.0.0
+          - --rpc-bind-port=18081
+          - --confirm-external-bind
+          - --p2p-bind-ip=0.0.0.0
+          - --p2p-bind-port=18080
         ports:
-          - { name: rpc, port: 18081, targetPort: 18081 }
-          - { name: p2p, port: 18080, targetPort: 18080 }
+          - { name: rpc,  containerPort: 18081 }
+          - { name: p2p,  containerPort: 18080 }
         # securityContext:
         #   allowPrivilegeEscalation: false
         #   readOnlyRootFilesystem: true
