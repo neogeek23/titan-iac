@@ -1,3 +1,4 @@
+# infrastructure/kustomization.yaml
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
@@ -5,5 +6,5 @@ resources:
 - gotk-sync.yaml
 - kustomization-gitea.yaml
 - kustomization-harbor.yaml
-- kustomization-monero.yaml
+- kustomization-crypto.yaml
 - kustomization-monerod.yaml
