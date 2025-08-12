@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: monerod
-  namespace: monero
+  namespace: crypto
   labels: { app: monerod }
 spec:
   replicas: 1
