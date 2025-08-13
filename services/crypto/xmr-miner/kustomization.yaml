@@ -7,4 +7,3 @@ resources:
   - deployment.yaml
   - service.yaml
   - xmrig-daemonset.yaml
-  - priority-class.yaml
