@@ -8,25 +8,23 @@ data:
   config.json: |
     {
       "storage": { "rootDirectory": "/var/lib/registry" },
+      "log": { "level": "info" },
       "http": {
         "address": "0.0.0.0",
         "port": "5000",
         "auth": {
           "htpasswd": {
-            "path": "/etc/zot/htpasswd",
-            "realm": "zot"
+            "path": "/etc/zot/htpasswd"
           }
         },
         "accessControl": {
-          "repositories": [
-            {
-              "pattern": "**",
-              "policies": [
-                { "users": ["*"], "actions": ["read"] }
-              ]
+          "repositories": {
+            "**": {
+              "anonymousPolicy": ["read"],
+              "defaultPolicy": ["read"],
+              "policies": []
             }
-          ]
+          }
         }
-      },
-      "log": { "level": "info" }
+      }
     }

@@ -14,7 +14,7 @@ spec:
       labels: { app: zot }
     spec:
       nodeSelector:
-        kubernetes.io/arch: arm64
+        node-role.kubernetes.io/worker: true
       containers:
         - name: zot
           image: ghcr.io/project-zot/zot-linux-arm64:latest

@@ -14,7 +14,7 @@ spec:
     spec:
       priorityClassName: scavenger
       nodeSelector:
-        kubernetes.io/arch: arm64
+        node-role.kubernetes.io/worker: true
       volumes:
         - name: payout
           secret:

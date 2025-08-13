@@ -16,6 +16,8 @@ spec:
       securityContext:
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
+      nodeSelector:
+        node-role.kubernetes.io/worker: true
       initContainers:
       - name: fetch-monero-cli
         image: debian:bookworm-slim
@@ -43,7 +45,6 @@ spec:
         volumeMounts:
         - name: data
           mountPath: /data
-
       containers:
       - name: monerod
         image: debian:bookworm-slim
