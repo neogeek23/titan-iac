@@ -67,7 +67,7 @@ spec:
         ports:
           - { name: rpc,  containerPort: 18081 }
           - { name: p2p,  containerPort: 18080 }
-          - { name: p2pool,  containerPort: 18083 }
+          - { name: zmq,  containerPort: 18083 }
         # securityContext:
         #   allowPrivilegeEscalation: false
         #   readOnlyRootFilesystem: true
