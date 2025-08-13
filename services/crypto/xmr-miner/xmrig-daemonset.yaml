@@ -21,7 +21,7 @@ spec:
             secretName: xmr-payout
       containers:
         - name: xmrig
-          image: xmrig/xmrig:latest
+          image: ghcr.io/tari-project/xmrig:latest
           imagePullPolicy: IfNotPresent
           env:
             - name: XMRIG_THREADS
