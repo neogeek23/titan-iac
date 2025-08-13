@@ -11,4 +11,4 @@ spec:
   ports:
   - { name: rpc, port: 18081, targetPort: 18081 }
   - { name: p2p, port: 18080, targetPort: 18080 }
-  - { name: zmq, port: 18080, targetPort: 18080 }
+  - { name: zmq, port: 18083, targetPort: 18083 }
