@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
 - gotk-components.yaml
 - gotk-sync.yaml
+- kustomization-zot.yaml
 - kustomization-core.yaml
 - kustomization-gitea.yaml
 - kustomization-crypto.yaml
