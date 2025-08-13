@@ -5,6 +5,6 @@ resources:
 - gotk-components.yaml
 - gotk-sync.yaml
 - kustomization-gitea.yaml
-- kustomization-harbor.yaml
 - kustomization-crypto.yaml
 - kustomization-monerod.yaml
+- kustomization-xmr-miner.yaml
