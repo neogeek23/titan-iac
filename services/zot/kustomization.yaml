@@ -5,13 +5,7 @@ resources:
   - namespace.yaml
   - pvc.yaml
   - deployment.yaml
+  - configmap.yaml
   - service.yaml
   - ingress.yaml
-
-configMapGenerator:
-  - name: zot-config
-    files:
-      - config.json=config.json
-
-generatorOptions:
-  disableNameSuffixHash: true
+  
