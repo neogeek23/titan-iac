@@ -1,0 +1,23 @@
+# services/crypto/xmr-miner/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: p2pool
+  namespace: crypto
+  labels: { app: p2pool }
+spec:
+  type: ClusterIP
+  selector: { app: p2pool }
+  ports:
+    - name: stratum
+      port: 3333
+      targetPort: 3333
+    - name: rpc
+      port: 18081
+      targetPort: 18081
+    - name: p2p
+      port: 18080
+      targetPort: 18080
+    - name: zmq
+      port: 18083
+      targetPort: 18083

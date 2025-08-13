@@ -57,9 +57,17 @@ spec:
           - --confirm-external-bind
           - --p2p-bind-ip=0.0.0.0
           - --p2p-bind-port=18080
+          - --zmq-pub=tcp://0.0.0.0:18083
+          - --out-peers=32
+          - --in-peers=64
+          - --add-priority-node=p2pmd.xmrvsbeast.com:18080
+          - --add-priority-node=nodes.hashvault.pro:18080
+          - --disable-dns-checkpoints
+          - --enable-dns-blocklist
         ports:
           - { name: rpc,  containerPort: 18081 }
           - { name: p2p,  containerPort: 18080 }
+          - { name: p2pool,  containerPort: 18083 }
         # securityContext:
         #   allowPrivilegeEscalation: false
         #   readOnlyRootFilesystem: true
