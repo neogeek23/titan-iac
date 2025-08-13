@@ -13,7 +13,7 @@ spec:
       labels: { app: p2pool }
     spec:
       nodeSelector:
-        node-role.kubernetes.io/worker: true
+        node-role.kubernetes.io/worker: "true"
       containers:
         - name: p2pool
           image: ghcr.io/sethforprivacy/p2pool:latest
