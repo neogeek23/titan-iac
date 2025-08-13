@@ -3,36 +3,40 @@ kind: Deployment
 metadata:
   name: p2pool
   namespace: crypto
+  labels: { app: p2pool }
 spec:
   replicas: 1
-  selector: { matchLabels: { app: p2pool } }
+  selector:
+    matchLabels: { app: p2pool }
   template:
     metadata:
       labels: { app: p2pool }
     spec:
-      priorityClassName: scavenger
       nodeSelector:
         kubernetes.io/arch: arm64
-      volumes:
-        - name: payout
-          secret:
-            secretName: xmr-payout
+      priorityClassName: scavenger
       containers:
         - name: p2pool
-          image: ghcr.io/schernykh/p2pool:latest
-          imagePullPolicy: IfNotPresent
-          command: ["/bin/sh","-c"]
+          image: ghcr.io/sethforprivacy/p2pool:latest
+          command: ["p2pool"]
           args:
-            - |
-              set -eu
-              ADDR="$(cat /run/xmr/address)"
-              exec nice -n 19 ionice -c3 p2pool \
-                --wallet "$ADDR" \
-                --host monerod.crypto.svc.cluster.local \
-                --rpc-port 18081 \
-                --zmq-port 18083 \
-                --stratum 0.0.0.0:3333
+            - "--wallet=$(XMR_ADDR)"
+            - "--host=monerod.crypto.svc.cluster.local"
+            - "--rpc-port=18081"
+            - "--zmq-port=18083"
+            - "--stratum=0.0.0.0:3333"
+            # - "--light-mode"
+            # - "--no-randomx"
+            # - "--no-cache"
+          env:
+            - name: XMR_ADDR
+              valueFrom:
+                secretKeyRef:
+                  name: xmr-payout
+                  key: address
           ports:
-            - { containerPort: 3333, name: stratum, protocol: TCP }
-          volumeMounts:
-            - { name: payout, mountPath: /run/xmr, readOnly: true }
+            - { name: stratum, containerPort: 3333, protocol: TCP }
+          readinessProbe:
+            tcpSocket: { port: 3333 }
+            initialDelaySeconds: 10
+            periodSeconds: 10
