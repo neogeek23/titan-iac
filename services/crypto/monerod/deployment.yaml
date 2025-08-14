@@ -18,37 +18,10 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       nodeSelector:
         node-role.kubernetes.io/worker: "true"
-      initContainers:
-      - name: fetch-monero-cli
-        image: debian:bookworm-slim
-        command: ["/bin/sh","-c"]
-        args:
-          - |
-            set -eux
-            apt-get update
-            apt-get install -y --no-install-recommends ca-certificates curl bzip2
-            update-ca-certificates
-            ARCH="$(uname -m)"
-            case "$ARCH" in
-              x86_64)           F="monero-linux-x64" ;;
-              aarch64|arm64)    F="monero-linux-armv8" ;;
-              armv7l)           F="monero-linux-armv7" ;;
-              *) echo "Unsupported arch: $ARCH" >&2; exit 1 ;;
-            esac
-            VER="v0.18.4.1"
-            URL="https://downloads.getmonero.org/cli/${F}-${VER}.tar.bz2"
-            echo "Downloading $URL"
-            cd /data
-            curl -fL "$URL" -o monero.tar.bz2
-            tar -xjf monero.tar.bz2 --strip-components=1
-            rm -f monero.tar.bz2
-        volumeMounts:
-        - name: data
-          mountPath: /data
       containers:
       - name: monerod
-        image: debian:bookworm-slim
-        command: ["/data/monerod"]
+        image: registry.bstein.dev/infra/monerod:0.18.4.1
+        command: ["/opt/monero/monerod"]
         args:
           - --data-dir=/data
           - --non-interactive
@@ -87,6 +60,11 @@ spec:
           periodSeconds: 20
           timeoutSeconds: 3
           failureThreshold: 6
+        terminationGracePeriodSeconds: 120
+        lifecycle:
+          preStop:
+            exec:
+              command: ["sh","-lc","kill -TERM 1; for i in $(seq 1 110); do kill -0 1 2>/dev/null || exit 0; sleep 1; done; exit 0"]
         volumeMounts:
         - { name: data, mountPath: /data }
         - { name: tmp,  mountPath: /tmp }
