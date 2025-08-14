@@ -353,6 +353,10 @@ function walletsvc_bootstrap --description "Interactive setup of monero-wallet-r
     set daemon_addr monerod.crypto.svc.cluster.local:18081
   end
   echo "Daemon address (for the Deployment): $daemon_addr"
+  read -P "Override daemon address for this deployment? (host:port, blank to keep): " daemon_override
+  if test -n "$daemon_override"
+    set daemon_addr $daemon_override
+  end
 
   if test -z "$WALLETSVC_SKIP_DAEMON_CHECK"
     _banner "Probing daemon via temporary port-forward"
@@ -367,9 +371,9 @@ function walletsvc_bootstrap --description "Interactive setup of monero-wallet-r
     echo "Skipping daemon probe due to WALLETSVC_SKIP_DAEMON_CHECK=1"
   end
 
-  # Public image that includes monero-wallet-rpc
-  read -P "Container image for wallet RPC [docker.io/sethsimmons/simple-monero-wallet-rpc:latest]: " image
-  if test -z "$image"; set image docker.io/sethsimmons/simple-monero-wallet-rpc:latest; end
+  # Use your private image by default (in Zot)
+  read -P "Container image for wallet RPC [registry.bstein.dev/infra/monero-wallet-rpc:0.18.4.1]: " image
+  if test -z "$image"; set image registry.bstein.dev/infra/monero-wallet-rpc:0.18.4.1; end
   _require "Container image" $image; or return 1
 
   # --- Secrets (defaults: RPC user=wallet name, passwords auto if missing)

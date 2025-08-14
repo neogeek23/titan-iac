@@ -1,16 +1,16 @@
 apiVersion: apps/v1
 kind: DaemonSet
 metadata:
-  name: xmr-xmrig
+  name: monero-xmrig
   namespace: crypto
-  labels: { app: xmr-xmrig }
+  labels: { app: monero-xmrig }
 spec:
   selector:
-    matchLabels: { app: xmr-xmrig }
+    matchLabels: { app: monero-xmrig }
   updateStrategy: { type: RollingUpdate }
   template:
     metadata:
-      labels: { app: xmr-xmrig }
+      labels: { app: monero-xmrig }
     spec:
       priorityClassName: scavenger
       nodeSelector:
@@ -18,7 +18,7 @@ spec:
       volumes:
         - name: payout
           secret:
-            secretName: xmr-payout
+            secretName: monero-payout
       containers:
         - name: xmrig
           image: ghcr.io/tari-project/xmrig:latest

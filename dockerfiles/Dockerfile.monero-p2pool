@@ -1,28 +1,59 @@
 # syntax=docker/dockerfile:1.6
-FROM debian:bookworm-slim
 
-ARG P2POOL_VERSION=v4.9
+ARG DEBIAN_IMAGE=debian:bookworm-slim
+ARG P2POOL_VERSION=4.9
+
+################################################################################
+# Stage: fetch — download & extract the right release asset, normalize to /opt/bin/p2pool
+################################################################################
+FROM ${DEBIAN_IMAGE} AS fetch
 ARG TARGETARCH
-ARG P2POOL_SHA256=""
+ARG P2POOL_VERSION
 
 RUN set -eux; \
     apt-get update; \
-    apt-get install -y --no-install-recommends ca-certificates curl xz-utils tar; \
+    apt-get install -y --no-install-recommends ca-certificates curl jq xz-utils tar unzip; \
     update-ca-certificates; \
+    rm -rf /var/lib/apt/lists/*
+
+RUN set -eux; \
     case "${TARGETARCH:-arm64}" in \
-      amd64)  ASUF="linux-x86_64" ;; \
-      arm64)  ASUF="linux-arm64" ;; \
-      arm)    ASUF="linux-arm" ;; \
-      *) echo "Unsupported TARGETARCH=${TARGETARCH}"; exit 1 ;; \
+      amd64)  ARCH_RE='(x86_64|amd64)';; \
+      arm64)  ARCH_RE='(arm64|aarch64|armv8)';; \
+      arm)    ARCH_RE='(arm|armv7|armhf)';; \
+      *) echo "Unsupported TARGETARCH=${TARGETARCH}"; exit 1;; \
     esac; \
-    URL="https://github.com/SChernykh/p2pool/releases/download/${P2POOL_VERSION}/p2pool-${ASUF}.tar.gz"; \
-    echo "Downloading $URL"; \
-    curl -fL "$URL" -o /tmp/p2pool.tgz; \
-    if [ -n "$P2POOL_SHA256" ]; then echo "${P2POOL_SHA256}  /tmp/p2pool.tgz" | sha256sum -c -; fi; \
-    tar -xzf /tmp/p2pool.tgz -C /usr/local/bin --wildcards 'p2pool*'; \
-    chmod 0755 /usr/local/bin/p2pool*; \
-    ln -sf /usr/local/bin/p2pool /usr/local/bin/p2pool; \
-    rm -f /tmp/p2pool.tgz
+    API_URL="https://api.github.com/repos/SChernykh/p2pool/releases/tags/v${P2POOL_VERSION}"; \
+    ASSET_URL="$(curl -fsSL -H 'Accept: application/vnd.github+json' "$API_URL" \
+      | jq -r --arg re "$ARCH_RE" \
+        '.assets[] | select((.name|test("linux")) and (.name|test($re))) | .browser_download_url' \
+      | head -n1)"; \
+    test -n "$ASSET_URL"; \
+    echo "Fetching $ASSET_URL"; \
+    curl -fL "$ASSET_URL" -o /tmp/p2pool.pkg; \
+    mkdir -p /tmp/ex && cd /tmp/ex; \
+    case "$ASSET_URL" in \
+      *.tar.xz) tar -xJf /tmp/p2pool.pkg ;; \
+      *.tar.gz) tar -xzf /tmp/p2pool.pkg ;; \
+      *.zip)    unzip -q /tmp/p2pool.pkg ;; \
+      *) echo "Unknown archive format: $ASSET_URL"; exit 1 ;; \
+    esac; \
+    BIN="$(find . -maxdepth 2 -type f -name 'p2pool*' -executable | sort | head -n1)"; \
+    test -n "$BIN"; \
+    install -Dm0755 "$BIN" /opt/bin/p2pool; \
+    /opt/bin/p2pool --help >/dev/null 2>&1 || true
+
+################################################################################
+# Stage: runtime
+################################################################################
+FROM ${DEBIAN_IMAGE}
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends ca-certificates; \
+    update-ca-certificates; \
+    rm -rf /var/lib/apt/lists/*
+
+COPY --from=fetch /opt/bin/p2pool /usr/local/bin/p2pool
 
 EXPOSE 3333
-CMD ["p2pool","--version"]
+ENTRYPOINT ["p2pool"]
