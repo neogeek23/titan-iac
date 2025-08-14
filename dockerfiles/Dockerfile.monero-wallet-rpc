@@ -1,30 +1,36 @@
 # syntax=docker/dockerfile:1.6
-FROM debian:bookworm-slim
-
+ARG DEBIAN_IMAGE=debian:bookworm-slim
 ARG MONERO_VERSION=v0.18.4.1
+
+FROM ${DEBIAN_IMAGE}
 ARG TARGETARCH
-ARG MONERO_SHA256=""
+ARG MONERO_VERSION
 
 RUN set -eux; \
     apt-get update; \
     apt-get install -y --no-install-recommends ca-certificates curl bzip2; \
     update-ca-certificates; \
+    rm -rf /var/lib/apt/lists/*
+
+RUN set -eux; \
     case "${TARGETARCH:-arm64}" in \
-      amd64)  F="monero-linux-x64" ;; \
+      amd64)  F="monero-linux-x64"   ;; \
       arm64)  F="monero-linux-armv8" ;; \
       arm)    F="monero-linux-armv7" ;; \
       *) echo "Unsupported TARGETARCH=${TARGETARCH}"; exit 1 ;; \
     esac; \
     URL="https://downloads.getmonero.org/cli/${F}-${MONERO_VERSION}.tar.bz2"; \
     echo "Downloading $URL"; \
-    curl -fL "$URL" -o /tmp/monero.tar.bz2; \
-    if [ -n "$MONERO_SHA256" ]; then echo "${MONERO_SHA256}  /tmp/monero.tar.bz2" | sha256sum -c -; fi; \
     mkdir -p /opt/monero; \
-    tar -xjf /tmp/monero.tar.bz2 -C /opt/monero --strip-components=1; \
-    rm -f /tmp/monero.tar.bz2; \
-    mkdir -p /data
+    curl -fsSL "$URL" -o /opt/monero/monero.tar.bz2; \
+    tar -xjf /opt/monero/monero.tar.bz2 -C /opt/monero --strip-components=1; \
+    rm -f /opt/monero/monero.tar.bz2; \
+    install -m 0755 /opt/monero/monero-* /usr/local/bin/ || true; \
+    install -m 0755 /opt/monero/monerod /usr/local/bin/ || true; \
+    install -m 0755 /opt/monero/monero-wallet-rpc /usr/local/bin/
 
-ENV LD_LIBRARY_PATH=/opt/monero:/opt/monero/lib \
-    PATH="/opt/monero:${PATH}"
+RUN /usr/local/bin/monero-wallet-rpc --version || true
 
-CMD ["monero-wallet-rpc","--version"]
+EXPOSE 18083
+ENTRYPOINT ["monero-wallet-rpc"]
+

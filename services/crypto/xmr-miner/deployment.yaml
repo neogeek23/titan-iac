@@ -18,6 +18,7 @@ spec:
       containers:
         - name: monero-p2pool
           image: registry.bstein.dev/infra/monero-p2pool:4.9
+          imagePullPolicy: Always
           command: ["p2pool"]
           args:
             - "--host"

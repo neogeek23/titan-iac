@@ -512,7 +512,7 @@ function walletsvc_bootstrap --description "Interactive setup of monero-wallet-r
     echo "      containers:"
     echo "      - name: wallet-rpc"
     echo "        image: $image"
-    echo "        imagePullPolicy: IfNotPresent"
+    echo "        imagePullPolicy: Always"
     echo "        command: [\"/bin/sh\",\"-lc\"]"
     echo "        args:"
     echo "          - |"
