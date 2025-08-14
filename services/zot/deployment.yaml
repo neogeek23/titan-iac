@@ -14,11 +14,10 @@ spec:
       labels: { app: zot }
     spec:
       nodeSelector:
-        node-role.kubernetes.io/worker: "true"
+        kubernetes.io/arch: arm64
       containers:
         - name: zot
           image: ghcr.io/project-zot/zot-linux-arm64:latest
-          imagePullPolicy: IfNotPresent
           args: ["serve", "/etc/zot/config.json"]
           ports:
             - { name: http, containerPort: 5000 }
@@ -34,33 +33,22 @@ spec:
             - name: zot-data
               mountPath: /var/lib/registry
           readinessProbe:
-            httpGet:
-              path: /v2/
-              port: http
+            httpGet: { path: /v2/, port: http }
             initialDelaySeconds: 5
             periodSeconds: 10
           livenessProbe:
-            httpGet:
-              path: /v2/
-              port: http
+            httpGet: { path: /v2/, port: http }
             initialDelaySeconds: 15
             periodSeconds: 20
           resources:
-            requests:
-              cpu: 50m
-              memory: 64Mi
+            requests: { cpu: "50m", memory: "64Mi" }
       volumes:
         - name: cfg
           configMap:
             name: zot-config
-            items:
-              - key: config.json
-                path: config.json
         - name: htpasswd
           secret:
             secretName: zot-htpasswd
         - name: zot-data
           persistentVolumeClaim:
             claimName: zot-data
-
-
