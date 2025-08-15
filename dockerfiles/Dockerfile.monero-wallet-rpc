@@ -20,17 +20,14 @@ RUN set -eux; \
       *) echo "Unsupported TARGETARCH=${TARGETARCH}"; exit 1 ;; \
     esac; \
     URL="https://downloads.getmonero.org/cli/${F}-${MONERO_VERSION}.tar.bz2"; \
-    echo "Downloading $URL"; \
+    echo "Fetching $URL"; \
     mkdir -p /opt/monero; \
     curl -fsSL "$URL" -o /opt/monero/monero.tar.bz2; \
     tar -xjf /opt/monero/monero.tar.bz2 -C /opt/monero --strip-components=1; \
-    rm -f /opt/monero/monero.tar.bz2; \
-    install -m 0755 /opt/monero/monero-* /usr/local/bin/ || true; \
-    install -m 0755 /opt/monero/monerod /usr/local/bin/ || true; \
-    install -m 0755 /opt/monero/monero-wallet-rpc /usr/local/bin/
+    install -m 0755 /opt/monero/monero-wallet-rpc /usr/local/bin/monero-wallet-rpc; \
+    rm -f /opt/monero/monero.tar.bz2
 
+ENV PATH="/usr/local/bin:/usr/bin:/bin"
 RUN /usr/local/bin/monero-wallet-rpc --version || true
 
 EXPOSE 18083
-ENTRYPOINT ["monero-wallet-rpc"]
-

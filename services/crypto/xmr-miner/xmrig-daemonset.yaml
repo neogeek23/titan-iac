@@ -39,7 +39,7 @@ spec:
                 -o p2pool.crypto.svc.cluster.local:3333 \
                 -u x \
                 -k \
-                --donate-level 0 \
+                --donate-level N \
                 --cpu-priority 1 \
                 --threads "${THR}" ${EXTRA}
           volumeMounts:

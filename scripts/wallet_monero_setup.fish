@@ -518,7 +518,7 @@ function walletsvc_bootstrap --description "Interactive setup of monero-wallet-r
     echo "          - |"
     echo "            RPCU=\$(cat /run/monero-secrets/rpc-user);"
     echo "            RPCP=\$(cat /run/monero-secrets/rpc-pass);"
-    echo "            exec monero-wallet-rpc \\"
+    echo "            exec /usr/local/bin/monero-wallet-rpc \\"
     echo "              --wallet-dir /data \\"
     echo "              --daemon-address $daemon_addr \\"
     echo "              --rpc-bind-ip 0.0.0.0 --rpc-bind-port 18083 \\"
