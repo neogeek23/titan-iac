@@ -212,12 +212,12 @@ function _probe_monerod -a ADDR
   end
 
   echo (set_color red)"Could not speak Monero /get_info to $ADDR. Not a monerod (or blocked)."(set_color normal) >&2
-  echo "Tip: run your own monerod or set WALLETSVC_SKIP_DAEMON_CHECK=1 to bypass." >&2
+  echo "Tip: run your own monerod or set xmrwallet_SKIP_DAEMON_CHECK=1 to bypass." >&2
   return 1
 end
 
 # Wait for wallet RPC to accept connections (digest auth get_version)
-function walletsvc_wait_ready -a NS SVC SECS
+function xmrwallet_wait_ready -a NS SVC SECS
   if test -z "$NS";  set NS crypto; end
   if test -z "$SVC"; set SVC wallet-rpc; end
   if test -z "$SECS"; set SECS 60; end
@@ -249,7 +249,7 @@ end
 
 ### ------- main workflow ---------------------------------------------------
 
-function walletsvc_bootstrap --description "Interactive setup of monero-wallet-rpc with PVC+secrets; creates default wallet and prints recovery info"
+function xmrwallet_bootstrap --description "Interactive setup of monero-wallet-rpc with PVC+secrets; creates default wallet and prints recovery info"
   _need kubectl jq curl awk; or return 1
 
   _banner "Monero wallet RPC bootstrap"
@@ -358,7 +358,7 @@ function walletsvc_bootstrap --description "Interactive setup of monero-wallet-r
     set daemon_addr $daemon_override
   end
 
-  if test -z "$WALLETSVC_SKIP_DAEMON_CHECK"
+  if test -z "$xmrwallet_SKIP_DAEMON_CHECK"
     _banner "Probing daemon via temporary port-forward"
     set PF_LOCAL 28081
     _pf_start crypto monerod $PF_LOCAL 18081
@@ -368,7 +368,7 @@ function walletsvc_bootstrap --description "Interactive setup of monero-wallet-r
     end
     _pf_stop
   else
-    echo "Skipping daemon probe due to WALLETSVC_SKIP_DAEMON_CHECK=1"
+    echo "Skipping daemon probe due to xmrwallet_SKIP_DAEMON_CHECK=1"
   end
 
   # Use your private image by default (in Zot)
@@ -445,8 +445,8 @@ function walletsvc_bootstrap --description "Interactive setup of monero-wallet-r
     --dry-run=client -o yaml | kubectl -n $ns apply -f -; or return 1
 
   set ts (date -Is)
-  kubectl -n $ns annotate secret $rpc_secret_name   walletsvc.titan/update-ts="$ts" --overwrite >/dev/null 2>&1
-  kubectl -n $ns annotate secret $wpass_secret_name walletsvc.titan/update-ts="$ts" --overwrite >/dev/null 2>&1
+  kubectl -n $ns annotate secret $rpc_secret_name   xmrwallet.titan/update-ts="$ts" --overwrite >/dev/null 2>&1
+  kubectl -n $ns annotate secret $wpass_secret_name xmrwallet.titan/update-ts="$ts" --overwrite >/dev/null 2>&1
 
   echo "RPC creds: user='$rpc_user'  pass='$rpc_pass'"
   echo "Wallet pass: $wallet_pass"
@@ -609,27 +609,27 @@ function walletsvc_bootstrap --description "Interactive setup of monero-wallet-r
   end
 
   _banner "Waiting for wallet RPC readiness"
-  walletsvc_wait_ready $ns $svc_name 60; or return 1
+  xmrwallet_wait_ready $ns $svc_name 60; or return 1
 
   _banner "Creating/opening wallet via JSON-RPC"
-  if not walletsvc_check_write $ns $app_name >/dev/null
+  if not xmrwallet_check_write $ns $app_name >/dev/null
     echo (set_color red)"PVC is not writable; aborting."(set_color normal)
     return 1
   end
 
   # Always attempt create; if it exists, open it.
-  if not walletsvc_create_wallet $ns $svc_name $wallet_file $wallet_pass
+  if not xmrwallet_create_wallet $ns $svc_name $wallet_file $wallet_pass
     echo (set_color yellow)"create_wallet returned non-zero; attempting open anyway…"(set_color normal)
   end
-  if not walletsvc_open $ns $svc_name $wallet_file $wallet_pass
-    echo (set_color red)"Failed to open wallet $wallet_file. If this wallet already exists, the on-disk password may differ from the Secret. Use walletsvc_open with the correct password or walletsvc_change_wallet_password."(set_color normal)
+  if not xmrwallet_open $ns $svc_name $wallet_file $wallet_pass
+    echo (set_color red)"Failed to open wallet $wallet_file. If this wallet already exists, the on-disk password may differ from the Secret. Use xmrwallet_open with the correct password or xmrwallet_change_wallet_password."(set_color normal)
     return 1
   end
 
   # --- Gather summary data (address, seed if enabled)
-  set PRIMARY (walletsvc_primary_address $ns $svc_name 2>/dev/null)
-  set NEWADDR (walletsvc_new_address $ns $svc_name "bootstrap-deposit" 0 2>/dev/null | awk '/New address:/{print $3}' )
-  set SEEDRAW (walletsvc_show_seed $ns $svc_name 2>&1)
+  set PRIMARY (xmrwallet_primary_address $ns $svc_name 2>/dev/null)
+  set NEWADDR (xmrwallet_new_address $ns $svc_name "bootstrap-deposit" 0 2>/dev/null | awk '/New address:/{print $3}' )
+  set SEEDRAW (xmrwallet_show_seed $ns $svc_name 2>&1)
   set SEED (echo $SEEDRAW | awk '/Mnemonic seed:/,0{if($0!~/Mnemonic seed:/)print}' )
 
   _banner "Done"
@@ -652,31 +652,31 @@ function walletsvc_bootstrap --description "Interactive setup of monero-wallet-r
     echo $SEED
   else
     echo "Mnemonic seed not retrievable via RPC (image may disable it)."
-    echo "If needed and supported by your image: walletsvc_show_seed $ns $svc_name"
+    echo "If needed and supported by your image: xmrwallet_show_seed $ns $svc_name"
   end
   echo
-  echo "Access locally: walletsvc_portforward $ns $svc_name   # then http://127.0.0.1:18083/json_rpc"
-  echo "Quick overview: walletsvc_overview   $ns $svc_name"
+  echo "Access locally: xmrwallet_portforward $ns $svc_name   # then http://127.0.0.1:18083/json_rpc"
+  echo "Quick overview: xmrwallet_overview   $ns $svc_name"
 end
 
 
 
 ### ------- utilities -------------------------------------------------------
 
-function walletsvc_portforward --description "port-forward RPC to localhost:18083" -a NS SVC
+function xmrwallet_portforward --description "port-forward RPC to localhost:18083" -a NS SVC
   if test -z "$NS"; set NS crypto; end
   if test -z "$SVC"; set SVC wallet-rpc; end
   echo "Forwarding $NS/$SVC → http://127.0.0.1:18083 (Ctrl+C to stop)…"
   kubectl -n $NS port-forward svc/$SVC 18083:18083
 end
 
-function walletsvc_status --description "show pod/service status" -a NS APP
+function xmrwallet_status --description "show pod/service status" -a NS APP
   if test -z "$NS"; set NS crypto; end
   if test -z "$APP"; set APP wallet-rpc; end
   kubectl -n $NS get deploy,po,svc,netpol -l app=$APP -o wide
 end
 
-function walletsvc_stop --description "stop the RPC but keep PVC + secrets" -a NS APP SVC
+function xmrwallet_stop --description "stop the RPC but keep PVC + secrets" -a NS APP SVC
   if test -z "$NS"; set NS crypto; end
   if test -z "$APP"; set APP wallet-rpc; end
   if test -z "$SVC"; set SVC $APP; end
@@ -685,7 +685,7 @@ function walletsvc_stop --description "stop the RPC but keep PVC + secrets" -a N
   echo "Stopped $NS/$APP. PVC and secrets retained."
 end
 
-function walletsvc_purge --description "IRREVERSIBLY delete PVC + secrets (keys on disk!)" -a NS APP PVC SVC
+function xmrwallet_purge --description "IRREVERSIBLY delete PVC + secrets (keys on disk!)" -a NS APP PVC SVC
   if test -z "$NS"; set NS crypto; end
   if test -z "$APP"; set APP wallet-rpc; end
   if test -z "$PVC"; set PVC wallet-data; end
@@ -704,7 +704,7 @@ function walletsvc_purge --description "IRREVERSIBLY delete PVC + secrets (keys 
   echo "Purged. Ensure you have the mnemonic backed up if you ever need to restore."
 end
 
-function walletsvc_show_seed --description "Try to fetch mnemonic via RPC query_key (wallet must be open)" -a NS SVC RPCUSER RPCPASS
+function xmrwallet_show_seed --description "Try to fetch mnemonic via RPC query_key (wallet must be open)" -a NS SVC RPCUSER RPCPASS
   _need jq curl; or return 1
   if test -z "$NS"; set NS crypto; end
   if test -z "$SVC"; set SVC wallet-rpc; end
@@ -728,11 +728,11 @@ function walletsvc_show_seed --description "Try to fetch mnemonic via RPC query_
 end
 
 # ---------- core JSON-RPC wrapper (raw JSON to stdout) ----------
-function walletsvc_rpc_call --description "RPC call with secrets (auto port-forward)" -a NS SVC METHOD PARAMS_JSON
+function xmrwallet_rpc_call --description "RPC call with secrets (auto port-forward)" -a NS SVC METHOD PARAMS_JSON
   if test -z "$NS"; set NS crypto; end
   if test -z "$SVC"; set SVC wallet-rpc; end
   if test -z "$METHOD"
-    echo "Usage: walletsvc_rpc_call [ns] [svc] <method> [params_json]" >&2
+    echo "Usage: xmrwallet_rpc_call [ns] [svc] <method> [params_json]" >&2
     return 1
   end
 
@@ -772,12 +772,12 @@ function walletsvc_rpc_call --description "RPC call with secrets (auto port-forw
   return 0
 end
 
-function walletsvc_rpc_test --description "get_version using secrets" -a NS SVC
-  walletsvc_rpc_call $NS $SVC get_version | jq .
+function xmrwallet_rpc_test --description "get_version using secrets" -a NS SVC
+  xmrwallet_rpc_call $NS $SVC get_version | jq .
 end
 
 # Rotate RPC username/password (updates Secret & restarts Deploy)
-function walletsvc_set_rpc_credentials --description "rotate RPC Basic creds" -a NS APP
+function xmrwallet_set_rpc_credentials --description "rotate RPC Basic creds" -a NS APP
   _need kubectl; or return 1
   if test -z "$NS"; set NS crypto; end
   if test -z "$APP"; set APP wallet-rpc; end
@@ -796,7 +796,7 @@ function walletsvc_set_rpc_credentials --description "rotate RPC Basic creds" -a
     --from-literal=username="$NEWUSER" \
     --from-literal=password="$NEWPASS" \
     --dry-run=client -o yaml | kubectl -n $NS apply -f -; or return 1
-  kubectl -n $NS annotate secret $SNAME walletsvc.titan/update-ts=(date -Is) --overwrite >/dev/null 2>&1
+  kubectl -n $NS annotate secret $SNAME xmrwallet.titan/update-ts=(date -Is) --overwrite >/dev/null 2>&1
   kubectl -n $NS rollout restart deploy/$APP
   kubectl -n $NS rollout status deploy/$APP --timeout=180s; or return 1
 
@@ -806,7 +806,7 @@ function walletsvc_set_rpc_credentials --description "rotate RPC Basic creds" -a
 end
 
 # Change wallet file password via RPC
-function walletsvc_change_wallet_password --description "change password of a wallet file via RPC" -a NS SVC
+function xmrwallet_change_wallet_password --description "change password of a wallet file via RPC" -a NS SVC
   if test -z "$NS"; set NS crypto; end
   if test -z "$SVC"; set SVC wallet-rpc; end
 
@@ -821,13 +821,13 @@ function walletsvc_change_wallet_password --description "change password of a wa
   echo
   if test -z "$NEW"; set NEW (_rand_alnum32); end
 
-  set res (walletsvc_rpc_call $NS $SVC open_wallet (printf '{"filename":"%s","password":"%s"}' $WFILE $OLD))
-  walletsvc_rpc_call $NS $SVC change_wallet_password (printf '{"old_password":"%s","new_password":"%s"}' $OLD $NEW)
+  set res (xmrwallet_rpc_call $NS $SVC open_wallet (printf '{"filename":"%s","password":"%s"}' $WFILE $OLD))
+  xmrwallet_rpc_call $NS $SVC change_wallet_password (printf '{"old_password":"%s","new_password":"%s"}' $OLD $NEW)
   echo "New wallet password: $NEW"
 end
 
 # --- logs from the deployment (quick tail) ---
-function walletsvc_logs -a NS APP LINES
+function xmrwallet_logs -a NS APP LINES
   if test -z "$NS"; set NS crypto; end
   if test -z "$APP"; set APP wallet-rpc; end
   if test -z "$LINES"; set LINES 200; end
@@ -835,7 +835,7 @@ function walletsvc_logs -a NS APP LINES
 end
 
 # --- list files in /data inside the pod ---
-function walletsvc_wallet_ls -a NS APP
+function xmrwallet_wallet_ls -a NS APP
   if test -z "$NS"; set NS crypto; end
   if test -z "$APP"; set APP wallet-rpc; end
   echo "Listing /data in $NS/$APP…" >&2
@@ -843,11 +843,11 @@ function walletsvc_wallet_ls -a NS APP
 end
 
 # --- create a wallet (uses Secret password if PASS omitted) ---
-function walletsvc_create_wallet -a NS SVC FILE PASS LANG
+function xmrwallet_create_wallet -a NS SVC FILE PASS LANG
   if test -z "$NS"; set NS crypto; end
   if test -z "$SVC"; set SVC wallet-rpc; end
   if test -z "$FILE"
-    echo "Usage: walletsvc_create_wallet [ns] [svc] <filename> [pass] [language]" >&2
+    echo "Usage: xmrwallet_create_wallet [ns] [svc] <filename> [pass] [language]" >&2
     return 1
   end
   if test -z "$PASS"
@@ -856,7 +856,7 @@ function walletsvc_create_wallet -a NS SVC FILE PASS LANG
   if test -z "$LANG"; set LANG English; end
 
   set payload (printf '{"filename":"%s","password":"%s","language":"%s"}' $FILE $PASS $LANG)
-  set res (walletsvc_rpc_call $NS $SVC create_wallet $payload)
+  set res (xmrwallet_rpc_call $NS $SVC create_wallet $payload)
   set rc $status
   if test $rc -ne 0
     echo (set_color red)"create_wallet RPC transport failed (rc=$rc)."(set_color normal) >&2
@@ -877,11 +877,11 @@ function walletsvc_create_wallet -a NS SVC FILE PASS LANG
 end
 
 # --- improved opener: closes first, checks files, hints if password mismatch ---
-function walletsvc_open -a NS SVC FILE PASS
+function xmrwallet_open -a NS SVC FILE PASS
   if test -z "$NS"; set NS crypto; end
   if test -z "$SVC"; set SVC wallet-rpc; end
   if test -z "$FILE"
-    echo "Usage: walletsvc_open [ns] [svc] <filename> [password]" >&2
+    echo "Usage: xmrwallet_open [ns] [svc] <filename> [password]" >&2
     return 1
   end
   if test -z "$PASS"
@@ -891,9 +891,9 @@ function walletsvc_open -a NS SVC FILE PASS
     read -s -P "Wallet password for $FILE: " PASS; echo
   end
 
-  walletsvc_rpc_call $NS $SVC close_wallet >/dev/null 2>&1; or true
+  xmrwallet_rpc_call $NS $SVC close_wallet >/dev/null 2>&1; or true
 
-  set res (walletsvc_rpc_call $NS $SVC open_wallet (printf '{"filename":"%s","password":"%s"}' $FILE $PASS))
+  set res (xmrwallet_rpc_call $NS $SVC open_wallet (printf '{"filename":"%s","password":"%s"}' $FILE $PASS))
   set rc $status
   if test $rc -ne 0
     echo (set_color red)"open_wallet RPC transport failed (rc=$rc)."(set_color normal) >&2
@@ -903,12 +903,12 @@ function walletsvc_open -a NS SVC FILE PASS
   set exists (kubectl -n $NS exec deploy/$SVC -- sh -lc (printf 'test -e /data/%s -o -e /data/%s.keys && echo yes || echo no' $FILE $FILE) 2>/dev/null)
   if test "$exists" = "no"
     echo "No wallet files at /data/$FILE{,.keys}. If this should be a new wallet, run:" >&2
-    echo "  walletsvc_create_wallet $NS $SVC $FILE" >&2
+    echo "  xmrwallet_create_wallet $NS $SVC $FILE" >&2
     return 1
   end
 
   set tmp (mktemp)
-  walletsvc_rpc_call $NS $SVC open_wallet (printf '{"filename":"%s","password":"%s"}' $FILE $PASS) > $tmp
+  xmrwallet_rpc_call $NS $SVC open_wallet (printf '{"filename":"%s","password":"%s"}' $FILE $PASS) > $tmp
   set rc $status
   set res (cat $tmp); rm -f $tmp
 
@@ -930,14 +930,14 @@ function walletsvc_open -a NS SVC FILE PASS
   echo $res | jq .
 end
 
-function walletsvc_check_write -a NS APP
+function xmrwallet_check_write -a NS APP
   if test -z "$NS"; set NS crypto; end
   if test -z "$APP"; set APP wallet-rpc; end
   kubectl -n $NS exec deploy/$APP -- sh -lc 'echo test-$(date +%s) > /data/.write-test && ls -l /data/.write-test && rm -f /data/.write-test'
 end
 
 # --- ensure wallet is open (create if missing) ---
-function walletsvc_ensure_open -a NS SVC FILE
+function xmrwallet_ensure_open -a NS SVC FILE
   if test -z "$NS"; set NS crypto; end
   if test -z "$SVC"; set SVC wallet-rpc; end
   if test -z "$FILE"; set FILE main; end
@@ -945,14 +945,14 @@ function walletsvc_ensure_open -a NS SVC FILE
   set exists (kubectl -n $NS exec deploy/$SVC -- sh -lc (printf 'if [ -e "/data/%s" ] || [ -e "/data/%s.keys" ]; then echo yes; else echo no; fi' $FILE $FILE) 2>/dev/null)
   if test "$exists" = "no"
     echo "No /data/$FILE found. Creating…" >&2
-    walletsvc_create_wallet $NS $SVC $FILE; or return 1
+    xmrwallet_create_wallet $NS $SVC $FILE; or return 1
   end
 
-  walletsvc_open $NS $SVC $FILE; or return 1
+  xmrwallet_open $NS $SVC $FILE; or return 1
 end
 
 # --- quick primary address print (account 0)
-function walletsvc_primary_address -a NS SVC
+function xmrwallet_primary_address -a NS SVC
   if test -z "$NS"; set NS crypto; end
   if test -z "$SVC"; set SVC wallet-rpc; end
   _pf_start $NS $SVC 18083 18083
@@ -966,11 +966,11 @@ function walletsvc_primary_address -a NS SVC
 end
 
 # --- show unlocked balance quickly
-function walletsvc_unlocked -a NS SVC
+function xmrwallet_unlocked -a NS SVC
   _need python3; or return 1
   if test -z "$NS"; set NS crypto; end
   if test -z "$SVC"; set SVC wallet-rpc; end
-  set res (walletsvc_rpc_call $NS $SVC get_balance '{"account_index":0}')
+  set res (xmrwallet_rpc_call $NS $SVC get_balance '{"account_index":0}')
   set bal (echo $res | jq -r '.result.balance // 0')
   set unl (echo $res | jq -r '.result.unlocked_balance // 0')
 
@@ -982,7 +982,7 @@ function walletsvc_unlocked -a NS SVC
 end
 
 # --- wait until unlocked balance >= threshold (XMR), timeout seconds
-function walletsvc_wait_unlocked -a NS SVC XMR_MIN TIMEOUT
+function xmrwallet_wait_unlocked -a NS SVC XMR_MIN TIMEOUT
   _need python3; or return 1
   if test -z "$NS"; set NS crypto; end
   if test -z "$SVC"; set SVC wallet-rpc; end
@@ -990,7 +990,7 @@ function walletsvc_wait_unlocked -a NS SVC XMR_MIN TIMEOUT
   if test -z "$TIMEOUT"; set TIMEOUT 300; end
   set start (date +%s)
   while true
-    set res (walletsvc_rpc_call $NS $SVC get_balance '{"account_index":0}')
+    set res (xmrwallet_rpc_call $NS $SVC get_balance '{"account_index":0}')
     set unl (echo $res | jq -r '.result.unlocked_balance // 0')
     set unlx (python3 -c 'from decimal import Decimal; import sys; print(Decimal(sys.argv[1]) / Decimal("1e12"))' -- $unl)
     set ge (python3 -c 'from decimal import Decimal; import sys; print(1 if Decimal(sys.argv[1]) >= Decimal(sys.argv[2]) else 0)' -- $unlx $XMR_MIN)
@@ -1007,7 +1007,7 @@ function walletsvc_wait_unlocked -a NS SVC XMR_MIN TIMEOUT
 end
 
 # ---------- friendly overview ----------
-function walletsvc_overview -a NS SVC ACCOUNT
+function xmrwallet_overview -a NS SVC ACCOUNT
   if test -z "$NS"; set NS crypto; end
   if test -z "$SVC"; set SVC wallet-rpc; end
   if test -z "$ACCOUNT"; set ACCOUNT 0; end
@@ -1032,7 +1032,7 @@ function walletsvc_overview -a NS SVC ACCOUNT
   echo "-- Height:"
   if test -n "$err"
     echo "  ERROR: $err"
-    echo "  (Tip: open your wallet: walletsvc_open $NS $SVC main)"
+    echo "  (Tip: open your wallet: xmrwallet_open $NS $SVC main)"
   else
     echo $resp | jq -r '"  wallet_height=\(.result.height)"'
   end
@@ -1110,7 +1110,7 @@ function walletsvc_overview -a NS SVC ACCOUNT
 end
 
 # ---------- list addresses ----------
-function walletsvc_list_addresses -a NS SVC ACCOUNT
+function xmrwallet_list_addresses -a NS SVC ACCOUNT
   if test -z "$NS"; set NS crypto; end
   if test -z "$SVC"; set SVC wallet-rpc; end
   if test -z "$ACCOUNT"; set ACCOUNT 0; end
@@ -1132,7 +1132,7 @@ function walletsvc_list_addresses -a NS SVC ACCOUNT
 end
 
 # ---------- new subaddress ----------
-function walletsvc_new_address -a NS SVC LABEL ACCOUNT
+function xmrwallet_new_address -a NS SVC LABEL ACCOUNT
   if test -z "$NS"; set NS crypto; end
   if test -z "$SVC"; set SVC wallet-rpc; end
   if test -z "$ACCOUNT"; set ACCOUNT 0; end
@@ -1155,13 +1155,13 @@ function walletsvc_new_address -a NS SVC LABEL ACCOUNT
 end
 
 # --- send a specific amount XMR to a single address (optionally payment_id)
-# Usage: walletsvc_send [ns] [svc] <to_address> <amount_xmr> [payment_id_hex]
-function walletsvc_send -a NS SVC TO AMT_XMR PID
+# Usage: xmrwallet_send [ns] [svc] <to_address> <amount_xmr> [payment_id_hex]
+function xmrwallet_send -a NS SVC TO AMT_XMR PID
   _need jq curl python3; or return 1
   if test -z "$NS"; set NS crypto; end
   if test -z "$SVC"; set SVC wallet-rpc; end
   if test -z "$TO" -o -z "$AMT_XMR"
-    echo "Usage: walletsvc_send [ns] [svc] <to_address> <amount_xmr> [payment_id_hex]" >&2
+    echo "Usage: xmrwallet_send [ns] [svc] <to_address> <amount_xmr> [payment_id_hex]" >&2
     return 1
   end
 
@@ -1180,7 +1180,7 @@ function walletsvc_send -a NS SVC TO AMT_XMR PID
     set body $body_base
   end
 
-  set res (walletsvc_rpc_call $NS $SVC transfer $body)
+  set res (xmrwallet_rpc_call $NS $SVC transfer $body)
   set err (echo $res | jq -r '.error.message // empty')
   if test -n "$err"
     echo "ERROR: $err" >&2
@@ -1199,18 +1199,18 @@ function walletsvc_send -a NS SVC TO AMT_XMR PID
 end
 
 # --- sweep all unlocked funds to an address (account 0)
-# Usage: walletsvc_sweep_all [ns] [svc] <to_address>
-function walletsvc_sweep_all -a NS SVC TO
+# Usage: xmrwallet_sweep_all [ns] [svc] <to_address>
+function xmrwallet_sweep_all -a NS SVC TO
   _need jq curl; or return 1
   if test -z "$NS"; set NS crypto; end
   if test -z "$SVC"; set SVC wallet-rpc; end
   if test -z "$TO"
-    echo "Usage: walletsvc_sweep_all [ns] [svc] <to_address>" >&2
+    echo "Usage: xmrwallet_sweep_all [ns] [svc] <to_address>" >&2
     return 1
   end
 
   set body (printf '{"address":"%s","account_index":0,"priority":1,"do_not_relay":false,"get_tx_keys":true}' $TO)
-  set res (walletsvc_rpc_call $NS $SVC sweep_all $body)
+  set res (xmrwallet_rpc_call $NS $SVC sweep_all $body)
   set err (echo $res | jq -r '.error.message // empty')
   if test -n "$err"
     echo "ERROR: $err" >&2
@@ -1221,7 +1221,81 @@ function walletsvc_sweep_all -a NS SVC TO
   echo $res | jq -r '.result.tx_hash_list[]? | "  tx: " + .'
 end
 
-# Optional: non-sensitive cluster snapshot to help tune manifests.
+# Return total size (bytes) of /data/<file> + /data/<file>.keys inside the RPC pod
+# Usage: xmrwallet_wallet_size_bytes [ns] [app] [file]
+function xmrwallet_wallet_size_bytes -a NS APP FILE
+  if test -z "$NS";   set NS crypto; end
+  if test -z "$APP";  set APP wallet-rpc; end
+  if test -z "$FILE"; set FILE main; end
+  set CMD (printf 'f="/data/%s"; k="/data/%s.keys"; s=0; [ -e "$f" ] && s=$(stat -c %%s "$f"); s2=0; [ -e "$k" ] && s2=$(stat -c %%s "$k"); echo $((s+s2))' $FILE $FILE)
+  set SUM (kubectl -n $NS exec deploy/$APP -- sh -lc "$CMD" 2>/dev/null)
+  if test -z "$SUM"; set SUM 0; end
+  echo $SUM
+end
+
+# Prometheus-friendly metric line (total bytes)
+# Usage: xmrwallet_metrics [ns] [app] [file]
+function xmrwallet_metrics -a NS APP FILE
+  if test -z "$NS";   set NS crypto; end
+  if test -z "$APP";  set APP wallet-rpc; end
+  if test -z "$FILE"; set FILE main; end
+  set BYTES (xmrwallet_wallet_size_bytes $NS $APP $FILE)
+  printf "wallet_size_bytes{chain=\"monero\",namespace=\"%s\",app=\"%s\",wallet=\"%s\"} %s\n" $NS $APP $FILE $BYTES
+end
+
+# Restore a wallet file via wallet-RPC from a 25-word seed
+# Usage: xmrwallet_restore [ns] [svc] [wallet_file] [restore_height] [language=English]
+function xmrwallet_restore -a NS SVC FILE RH LANG
+  _need jq curl; or return 1
+  if test -z "$NS";  set NS crypto;    end
+  if test -z "$SVC"; set SVC wallet-rpc; end
+  if test -z "$FILE"; set FILE main;   end
+  if test -z "$RH";   set RH 0;        end
+  if test -z "$LANG"; set LANG English; end
+
+  # Get RPC creds and prompt for wallet password + seed (hidden)
+  set RPCUSER (kubectl -n $NS get secret {$SVC}-rpc-auth -o jsonpath='{.data.username}' | base64 -d)
+  set RPCPASS (kubectl -n $NS get secret {$SVC}-rpc-auth -o jsonpath='{.data.password}' | base64 -d)
+
+  echo (set_color yellow)"New wallet password (input hidden):"(set_color normal)
+  read -s WPASS; echo
+  if test -z "$WPASS"
+    echo (set_color red)"Error:"(set_color normal)" empty wallet password."; return 1
+  end
+
+  echo (set_color yellow)"Paste your 25-word Monero seed (input hidden):"(set_color normal)
+  read -s SEED; echo
+  if test -z "$SEED"
+    echo (set_color red)"Error:"(set_color normal)" empty seed."; return 1
+  end
+
+  # Open a port-forward for the RPC, call restore_deterministic_wallet
+  function _pf_start_local
+    kubectl -n $NS port-forward svc/$SVC 18083:18083 >/dev/null 2>&1 &
+    set -g PF_PID $last_pid
+    sleep 1
+  end
+  function _pf_stop_local
+    if test -n "$PF_PID"; kill $PF_PID 2>/dev/null; set -e PF_PID; end
+  end
+
+  _pf_start_local
+  set body (printf '{"seed":"%s","password":"%s","filename":"%s","language":"%s","restore_height":%s}' $SEED $WPASS $FILE $LANG $RH)
+  set resp (curl -s --digest -u "$RPCUSER:$RPCPASS" -H 'Content-Type: application/json' \
+               -d (printf '{"jsonrpc":"2.0","id":"0","method":"restore_deterministic_wallet","params":%s}' "$body") \
+               http://127.0.0.1:18083/json_rpc)
+  _pf_stop_local
+
+  set err (echo $resp | jq -r '.error.message // empty')
+  if test -n "$err"
+    echo (set_color red)"restore_deterministic_wallet error:"(set_color normal) $err >&2
+    return 1
+  end
+
+  echo "Restored wallet /data/$FILE (from seed). Beginning blockchain sync…"
+  echo (set_color yellow)"Keep your seed offline and secure."(set_color normal)
+end
+
 function cluster_probe
   set OUT cluster-snapshot.txt
   printf "# Cluster snapshot %s\n" (date -Is) > $OUT
@@ -1271,34 +1345,34 @@ function cluster_probe
 end
 
 # --- one-line command reference (keep in sync) ---
-function walletsvc_help
-  echo "walletsvc_bootstrap                # interactive deploy + secrets + PVC + first wallet (multiwallet RPC), idempotent"
-  echo "walletsvc_status [ns] [app]        # show deploy, pods, service, netpol (default ns=crypto)"
-  echo "walletsvc_portforward [ns] [svc]   # port-forward RPC to localhost:18083 (CTRL+C to stop)"
-  echo "walletsvc_logs [ns] [app] [N]      # tail N (default 200) lines of RPC pod logs"
-  echo "walletsvc_wallet_ls [ns] [app]     # list files under /data in the RPC pod (check wallet files)"
-  echo "walletsvc_rpc_test [ns] [svc]      # JSON-RPC get_version (sanity check)"
-  echo "walletsvc_rpc_call [ns] [svc] <method> [params_json]   # raw JSON (stdout) with digest auth"
-  echo "walletsvc_open [ns] [svc] <file> [pass]                # close_wallet (ignore) -> open_wallet"
-  echo "walletsvc_create_wallet [ns] [svc] <file> [pass] [lang]# create wallet (defaults: pass from Secret, lang=English)"
-  echo "walletsvc_ensure_open [ns] [svc] [file]                # create if missing, then open (uses Secret pass)"
-  echo "walletsvc_overview [ns] [svc] [acct=0] # version, height, balances, a few addresses, recent transfers"
-  echo "walletsvc_list_addresses [ns] [svc] [acct=0]           # list all subaddresses for account"
-  echo "walletsvc_new_address [ns] [svc] [label] [acct=0]      # create labeled subaddress"
-  echo "walletsvc_set_rpc_credentials [ns] [app]               # rotate RPC basic auth (secret + rollout)"
-  echo "walletsvc_change_wallet_password [ns] [svc]            # change wallet file password via RPC"
-  echo "walletsvc_stop [ns] [app] [svc]                        # delete deployment+service only"
-  echo "walletsvc_purge [ns] [app] [pvc] [svc]                 # delete deploy+svc+PVC+secrets (danger!)"
+function xmrwallet_help
+  echo "xmrwallet_bootstrap                # interactive deploy + secrets + PVC + first wallet (multiwallet RPC), idempotent"
+  echo "xmrwallet_status [ns] [app]        # show deploy, pods, service, netpol (default ns=crypto)"
+  echo "xmrwallet_portforward [ns] [svc]   # port-forward RPC to localhost:18083 (CTRL+C to stop)"
+  echo "xmrwallet_logs [ns] [app] [N]      # tail N (default 200) lines of RPC pod logs"
+  echo "xmrwallet_wallet_ls [ns] [app]     # list files under /data in the RPC pod (check wallet files)"
+  echo "xmrwallet_rpc_test [ns] [svc]      # JSON-RPC get_version (sanity check)"
+  echo "xmrwallet_rpc_call [ns] [svc] <method> [params_json]   # raw JSON (stdout) with digest auth"
+  echo "xmrwallet_open [ns] [svc] <file> [pass]                # close_wallet (ignore) -> open_wallet"
+  echo "xmrwallet_create_wallet [ns] [svc] <file> [pass] [lang]# create wallet (defaults: pass from Secret, lang=English)"
+  echo "xmrwallet_ensure_open [ns] [svc] [file]                # create if missing, then open (uses Secret pass)"
+  echo "xmrwallet_overview [ns] [svc] [acct=0] # version, height, balances, a few addresses, recent transfers"
+  echo "xmrwallet_list_addresses [ns] [svc] [acct=0]           # list all subaddresses for account"
+  echo "xmrwallet_new_address [ns] [svc] [label] [acct=0]      # create labeled subaddress"
+  echo "xmrwallet_set_rpc_credentials [ns] [app]               # rotate RPC basic auth (secret + rollout)"
+  echo "xmrwallet_change_wallet_password [ns] [svc]            # change wallet file password via RPC"
+  echo "xmrwallet_stop [ns] [app] [svc]                        # delete deployment+service only"
+  echo "xmrwallet_purge [ns] [app] [pvc] [svc]                 # delete deploy+svc+PVC+secrets (danger!)"
 end
 
-function walletsvc_help_detailed
+function xmrwallet_help_detailed
   echo "Commands (defaults: ns=crypto, svc/app=wallet-rpc)"
   echo
-  echo "walletsvc_bootstrap"
+  echo "xmrwallet_bootstrap"
   echo "  Interactive deploy: creates/updates secrets, PVC, Deployment (fsGroup+init perms), Service, NetPolicy."
   echo "  Idempotent: if deploy/svc/netpol already exist, you can clean them up (PVC+secrets kept) and continue."
   echo "  Uses your in-cluster monerod by default (monerod:18081 in ns=crypto)."
   echo "  Probes it via a temporary port-forward so it works from your workstation."
-  echo "  Set WALLETSVC_SKIP_DAEMON_CHECK=1 to bypass the daemon probe (not recommended)."
+  echo "  Set xmrwallet_SKIP_DAEMON_CHECK=1 to bypass the daemon probe (not recommended)."
 end
 

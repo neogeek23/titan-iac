@@ -1,3 +1,4 @@
+# dockerfiles/Dockerfile.monero-p2pool
 # syntax=docker/dockerfile:1.6
 ARG DEBIAN_IMAGE=debian:bookworm-slim
 ARG P2POOL_VERSION=v4.9
