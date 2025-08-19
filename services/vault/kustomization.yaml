@@ -3,5 +3,4 @@ kind: Kustomization
 namespace: vault
 resources:
   - namespace.yaml
-  - helmrepo.yaml
   - helmrelease.yaml

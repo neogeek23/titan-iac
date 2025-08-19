@@ -6,6 +6,7 @@ resources:
 - gotk-sync.yaml
 - kustomization-zot.yaml
 - kustomization-core.yaml
+- kustomization-helm.yaml
 - kustomization-gitea.yaml
 - kustomization-vault.yaml
 - kustomization-crypto.yaml

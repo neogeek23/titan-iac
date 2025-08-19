@@ -5,8 +5,13 @@ metadata:
   namespace: flux-system
 spec:
   interval: 10m
-  path: ./services/vault
-  prune: true
   sourceRef:
     kind: GitRepository
     name: flux-system
+    namespace: flux-system
+  path: ./services/vault
+  targetNamespace: vault
+  prune: true
+  wait: true
+  dependsOn:
+    - name: sources-helm
