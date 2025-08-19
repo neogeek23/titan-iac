@@ -33,7 +33,7 @@ spec:
       dataStorage:
         enabled: true
         size: 10Gi
-        storageClass: sc-astreae
+        storageClass: astreae
       resources:
         requests: { cpu: "100m", memory: "256Mi" }
       service:
