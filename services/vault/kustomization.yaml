@@ -4,3 +4,5 @@ namespace: vault
 resources:
   - namespace.yaml
   - helmrelease.yaml
+  - certificate.yaml
+  - ingressroutetcp.yaml
