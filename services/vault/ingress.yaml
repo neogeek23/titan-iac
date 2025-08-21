@@ -13,7 +13,7 @@ spec:
   ingressClassName: traefik
   tls:
     - hosts: [secret.bstein.dev]
-      secretName: vault-cert
+      secretName: vault-server-tls
   rules:
     - host: secret.bstein.dev
       http:
