@@ -1,0 +1,14 @@
+# services/jellyfin/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: jellyfin
+  namespace: jellyfin
+spec:
+  type: ClusterIP
+  selector:
+    app: jellyfin
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8096

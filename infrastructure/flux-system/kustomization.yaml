@@ -11,4 +11,5 @@ resources:
 - kustomization-vault.yaml
 - kustomization-crypto.yaml
 - kustomization-monerod.yaml
+- kustomization-jellyfin.yaml
 - kustomization-xmr-miner.yaml
