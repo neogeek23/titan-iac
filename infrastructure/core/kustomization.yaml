@@ -2,7 +2,9 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - ./storageclass/kustomization.yaml
-  - ./priorityclass/kustomization.yaml
-  - ./daemonsets/kustomization-device-plugin-minipc.yaml
-  - ./daemonsets/kustomization-device-plugin-jetson.yaml
+  - ./storageclass
+  - ./priorityclass
+  - ./daemonsets/device-plugin-minipc
+  - ./daemonsets/device-plugin-jetson
+  # - ./daemonsets/kustomization-device-plugin-minipc.yaml
+  # - ./daemonsets/kustomization-device-plugin-jetson.yaml
