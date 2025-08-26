@@ -31,7 +31,7 @@ metadata:
   name: jellyfin-media
   namespace: jellyfin
 spec:
-  accessModes: ["ReadWriteOnce"]
+  accessModes: ["ReadWriteMany"]
   resources:
     requests:
       storage: 1Ti
