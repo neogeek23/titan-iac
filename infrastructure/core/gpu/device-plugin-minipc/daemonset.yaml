@@ -1,26 +1,26 @@
-# infrastructure/core/daemonsets/device-plugin-jetson/daemonset.yaml
+# infrastructure/core/gpu/daemonsets/device-plugin-minipc/daemonset.yaml
 apiVersion: apps/v1
 kind: DaemonSet
 metadata:
-  name: nvidia-device-plugin-jetson
+  name: nvidia-device-plugin-minipc
   namespace: kube-system
   labels:
     app.kubernetes.io/name: nvidia-device-plugin
-    app.kubernetes.io/instance: jetson
+    app.kubernetes.io/instance: titan22
 spec:
   selector:
     matchLabels:
       app.kubernetes.io/name: nvidia-device-plugin
-      app.kubernetes.io/instance: jetson
+      app.kubernetes.io/instance: titan22
   template:
     metadata:
       labels:
         app.kubernetes.io/name: nvidia-device-plugin
-        app.kubernetes.io/instance: jetson
+        app.kubernetes.io/instance: titan22
     spec:
       nodeSelector:
-        kubernetes.io/arch: arm64
-        jetson: "true"
+        kubernetes.io/hostname: titan-22
+        kubernetes.io/arch: amd64
       tolerations:
         - operator: Exists
       priorityClassName: system-node-critical

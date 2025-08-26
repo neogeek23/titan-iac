@@ -1,4 +1,4 @@
-# infrastructure/core/priorityclass/scavenger.yaml
+# infrastructure/core/base/priorityclass/scavenger.yaml
 apiVersion: scheduling.k8s.io/v1
 kind: PriorityClass
 metadata:
