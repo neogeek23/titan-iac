@@ -31,7 +31,7 @@ spec:
           imagePullPolicy: IfNotPresent
           args:
             - "--fail-on-init-error=false"
-            - "--device-list-strategy=envvar,cdi"
+            - "--device-list-strategy=envvar"
             - "--mig-strategy=none"
           securityContext:
             privileged: true
