@@ -1,3 +1,4 @@
+# services/gitea/deployment.yaml
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -22,6 +23,21 @@ spec:
     spec:
       nodeSelector:
         node-role.kubernetes.io/worker: "true"
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: hardware
+                operator: In
+                values: ["rpi4","rpi5"]
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 50
+              preference:
+                matchExpressions:
+                - key: hardware
+                  operator: In
+                  values: ["rpi5"]
       containers:
         - name: gitea
           image: gitea/gitea:1.23
