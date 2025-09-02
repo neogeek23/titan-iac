@@ -15,6 +15,14 @@ spec:
       priorityClassName: scavenger
       nodeSelector:
         node-role.kubernetes.io/worker: "true"
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: hardware
+                operator: In
+                values: ["rpi4","rpi5"]
       volumes:
         - name: payout
           secret:

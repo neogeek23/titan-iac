@@ -18,6 +18,21 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       nodeSelector:
         node-role.kubernetes.io/worker: "true"
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: hardware
+                operator: In
+                values: ["rpi4","rpi5"]
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 50
+              preference:
+                matchExpressions:
+                - key: hardware
+                  operator: In
+                  values: ["rpi4"]
       containers:
       - name: monerod
         image: registry.bstein.dev/infra/monerod:0.18.4.1

@@ -15,6 +15,21 @@ spec:
     spec:
       nodeSelector:
         node-role.kubernetes.io/worker: "true"
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: hardware
+                operator: In
+                values: ["rpi4","rpi5"]
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 50
+              preference:
+                matchExpressions:
+                - key: hardware
+                  operator: In
+                  values: ["rpi4"]
       containers:
         - name: zot
           image: ghcr.io/project-zot/zot-linux-arm64:latest
