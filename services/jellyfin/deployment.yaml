@@ -64,4 +64,4 @@ spec:
             claimName: jellyfin-cache-astreae
         - name: media
           persistentVolumeClaim:
-            claimName: jellyfin-media
+            claimName: jellyfin-media-asteria

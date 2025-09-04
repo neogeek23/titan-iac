@@ -30,19 +30,6 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: jellyfin-media
-  namespace: jellyfin
-spec:
-  accessModes: ["ReadWriteMany"]
-  resources:
-    requests:
-      storage: 1Ti
-
----
-
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
   name: jellyfin-media-asteria
   namespace: jellyfin
 spec:
