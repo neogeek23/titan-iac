@@ -193,7 +193,11 @@ if test -n "$REMOTE_SUBDIR"
 end
 
 # --- rsync flags (robust/resumable/overwrite) ---
-set -l RSYNC_FLAGS -a --progress --partial --inplace --append-verify --human-readable --exclude='.nfs*' --chmod=Du=rwx,Dgo=rwx,Fu=rw,Fgo=rw --timeout=60 --contimeout=30
+set -l RSYNC_FLAGS -a --progress --human-readable \
+  --partial --partial-dir=.rsync-partial --delay-updates \
+  --chmod=Du=rwx,Dgo=rwx,Fu=rw,Fgo=rw \
+  --timeout=600 --contimeout=30 \
+  --exclude='.nfs*'
 
 # --- perform copy ---
 set -l copy_ok 0

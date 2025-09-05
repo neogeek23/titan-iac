@@ -9,7 +9,7 @@ spec:
   volumes:
   - name: media
     persistentVolumeClaim:
-      claimName: jellyfin-media
+      claimName: jellyfin-media-asteria
   containers:
   - name: toolbox
     image: alpine:3.19
