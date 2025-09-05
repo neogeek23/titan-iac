@@ -13,3 +13,4 @@ resources:
 - kustomization-monerod.yaml
 - kustomization-jellyfin.yaml
 - kustomization-xmr-miner.yaml
+- kustomization-longhorn-ui.yaml
