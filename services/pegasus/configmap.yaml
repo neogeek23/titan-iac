@@ -1,0 +1,25 @@
+# services/pegasus/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pegasus-config
+  namespace: jellyfin
+data:
+  PEGASUS_MEDIA_ROOT: "/media"
+  PEGASUS_BIND: ":8080"
+  # Optional: PEGASUS_COOKIE_DOMAIN
+
+---
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pegasus-user-map
+  namespace: jellyfin
+data:
+  user-map.yaml: |
+    map:
+      mary_grace_allison: "Allison"
+      maddie_rejcek: "Rejcek"
+      carol_mcguinness: "McGuinness_90s"
+      ed_stein: "Stein_90s"

@@ -9,6 +9,7 @@ resources:
 - kustomization-helm.yaml
 - kustomization-gitea.yaml
 - kustomization-vault.yaml
+- kustomization-jitsi.yaml
 - kustomization-crypto.yaml
 - kustomization-monerod.yaml
 - kustomization-jellyfin.yaml
