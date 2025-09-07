@@ -10,12 +10,6 @@ patches:
   - target: { kind: Deployment, name: pegasus, namespace: jellyfin }
     patch: |
       - op: add
-        path: /spec/template/spec/containers/0/env/-
-        value: { name: PEGASUS_DEBUG, value: "1" }
-      - op: add
-        path: /spec/template/spec/containers/0/env/-
-        value: { name: PEGASUS_DRY_RUN, value: "1" }
-      - op: add
         path: /spec/template/spec/containers/-
         value:
           name: shell
