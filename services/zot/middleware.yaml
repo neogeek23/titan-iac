@@ -24,3 +24,13 @@
 #     maxResponseBodyBytes: 0
 #     memResponseBodyBytes: 0
 #     retryExpression: "IsNetworkError() && Attempts() <= 2"
+
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: add-www-auth
+  namespace: zot
+spec:
+  headers:
+    customResponseHeaders:
+      WWW-Authenticate: Basic realm="zot-registry"

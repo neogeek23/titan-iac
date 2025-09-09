@@ -10,6 +10,7 @@ metadata:
     traefik.ingress.kubernetes.io/router.tls: "true"
     # traefik.ingress.kubernetes.io/router.tls.options: zot-h1only@kubernetescrd
     # traefik.ingress.kubernetes.io/router.middlewares: zot-zot-headers@kubernetescrd,zot-zot-buffering@kubernetescrd
+    traefik.ingress.kubernetes.io/router.middlewares: zot-add-www-auth@kubernetescrd
 spec:
   ingressClassName: traefik
   tls:
