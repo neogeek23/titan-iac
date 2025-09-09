@@ -23,6 +23,13 @@ data:
         },
         "accessControl": {
           "repositories": {
+            "pegasus": {
+              "policies": [
+                { "users": ["bstein"], "actions": ["read", "create", "update", "delete"] }
+              ],
+              "defaultPolicy": [],
+              "anonymousPolicy": []
+            },
             "**": {
               "policies": [
                 { "users": ["bstein"], "actions": ["read", "create", "update", "delete"] }
