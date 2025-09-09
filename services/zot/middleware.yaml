@@ -1,4 +1,4 @@
-# services/zot/middlewares.yaml
+# services/zot/middleware.yaml
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
