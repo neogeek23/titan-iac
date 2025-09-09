@@ -8,4 +8,5 @@ resources:
   - configmap.yaml
   - service.yaml
   - ingress.yaml
+  - middleware.yaml
   
