@@ -5,7 +5,7 @@ metadata:
   name: jitsi-prosody
   namespace: jitsi
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels: { app: jitsi-prosody }
   template:
@@ -13,7 +13,7 @@ spec:
       labels: { app: jitsi-prosody }
     spec:
       nodeSelector:
-        kubernetes.io/hostname: titan-22     # keep everything on titan-22 for simplicity
+        kubernetes.io/hostname: titan-22
         kubernetes.io/arch: amd64
       containers:
         - name: prosody
@@ -51,7 +51,7 @@ metadata:
   name: jitsi-jicofo
   namespace: jitsi
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels: { app: jitsi-jicofo }
   template:
@@ -90,7 +90,7 @@ metadata:
   name: jitsi-jvb
   namespace: jitsi
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels: { app: jitsi-jvb }
   template:
@@ -140,7 +140,7 @@ metadata:
   name: jitsi-web
   namespace: jitsi
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels: { app: jitsi-web }
   template:
