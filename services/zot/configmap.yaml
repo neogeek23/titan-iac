@@ -17,14 +17,17 @@ data:
       "http": {
         "address": "0.0.0.0",
         "port": "5000",
-        "auth": { "htpasswd": { "path": "/etc/zot/htpasswd", "realm": "zot-registry" } },
+        "realm": "zot-registry",
+        "auth": {
+          "htpasswd": { "path": "/etc/zot/htpasswd" }
+        },
         "accessControl": {
           "repositories": {
             "**": {
               "policies": [
                 { "users": ["bstein"], "actions": ["read", "create", "update", "delete"] }
               ],
-              "defaultPolicy":   ["read"],
+              "defaultPolicy": ["read"],
               "anonymousPolicy": ["read"]
             }
           },
@@ -36,8 +39,8 @@ data:
       },
       "log": { "level": "debug" },
       "extensions": {
-        "ui":      { "enable": true },
-        "search":  { "enable": true },
+        "ui": { "enable": true },
+        "search": { "enable": true },
         "metrics": { "enable": true }
       }
     }
