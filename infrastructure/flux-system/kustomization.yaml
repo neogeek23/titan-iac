@@ -12,6 +12,7 @@ resources:
 - kustomization-jitsi.yaml
 - kustomization-crypto.yaml
 - kustomization-monerod.yaml
+- kustomization-pegasus.yaml
 - kustomization-jellyfin.yaml
 - kustomization-xmr-miner.yaml
 - kustomization-longhorn-ui.yaml
