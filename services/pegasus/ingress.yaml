@@ -8,10 +8,11 @@ metadata:
     kubernetes.io/ingress.class: traefik
     traefik.ingress.kubernetes.io/router.entrypoints: websecure
     traefik.ingress.kubernetes.io/router.tls: "true"
-    cert-manager.io/cluster-issuer: letsencrypt
+    cert-manager.io/cluster-issuer: letsencrypt-prod
 spec:
   tls:
     - hosts: [ "pegasus.bstein.dev" ]
+      secretName: pegasus-bstein-dev-tls
   rules:
     - host: pegasus.bstein.dev
       http:
