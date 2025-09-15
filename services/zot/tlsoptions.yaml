@@ -1,9 +1,0 @@
-# # services/zot/tlsoptions.yaml
-# apiVersion: traefik.io/v1alpha1
-# kind: TLSOption
-# metadata:
-#   name: h1only
-#   namespace: zot
-# spec:
-#   alpnProtocols:
-#     - http/1.1
