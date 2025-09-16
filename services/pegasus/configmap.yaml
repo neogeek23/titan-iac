@@ -19,18 +19,24 @@ data:
   user-map.yaml: |
     map:
       mary_grace_allison: 
-        - "Allison"
+        - "allison"
       maddie_rejcek: 
-        - "Rejcek"
+        - "rangeejcek"
       carol_mcguinness: 
-        - "McGuinness_90s"
+        - "mcguinness_90s"
       ed_stein: 
-        - "Stein_90s"
+        - "stein_90s"
       brad_stein: 
-        - "Stein_90s"
+        - "stein_90s"
+        - "movies"
+        - "tv"
+        - "kids_tv"
+        - "kids_movies"
       lisa_stein:
-        - "Scott"
+        - "scott"
       channa_cox: 
-        - "Cox"
+        - "cox"
       chelie_sheehan: 
-        - "Sheehan"
+        - "sheehan"
+      olya_bulgakova:
+        - "bulgakova"
