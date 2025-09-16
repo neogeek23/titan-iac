@@ -18,11 +18,19 @@ metadata:
 data:
   user-map.yaml: |
     map:
-      mary_grace_allison: "Allison"
-      maddie_rejcek: "Rejcek"
-      carol_mcguinness: "McGuinness_90s"
-      ed_stein: "Stein_90s"
-      brad_stein: "Stein_90s"
-      lisa_stein: "Scott"
-      channa_cox: "Cox"
-      chelie_sheehan: "Sheehan"
+      mary_grace_allison: 
+        - "Allison"
+      maddie_rejcek: 
+        - "Rejcek"
+      carol_mcguinness: 
+        - "McGuinness_90s"
+      ed_stein: 
+        - "Stein_90s"
+      brad_stein: 
+        - "Stein_90s"
+      lisa_stein:
+        - "Scott"
+      channa_cox: 
+        - "Cox"
+      chelie_sheehan: 
+        - "Sheehan"
