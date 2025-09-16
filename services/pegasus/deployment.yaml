@@ -28,7 +28,7 @@ spec:
         fsGroupChangePolicy: "OnRootMismatch"
       containers:
       - name: pegasus
-        image: registry.bstein.dev/pegasus:1.2.13 # {"$imagepolicy": "jellyfin:pegasus"}
+        image: registry.bstein.dev/pegasus:1.2.14 # {"$imagepolicy": "jellyfin:pegasus"}
         imagePullPolicy: Always
         command: ["/pegasus"]
         env:
