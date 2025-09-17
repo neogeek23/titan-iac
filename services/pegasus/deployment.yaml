@@ -58,7 +58,7 @@ spec:
 
       containers:
         - name: pegasus
-          image: registry.bstein.dev/pegasus:1.2.28 # {"$imagepolicy": "jellyfin:pegasus"}
+          image: registry.bstein.dev/pegasus:1.2.29 # {"$imagepolicy": "jellyfin:pegasus"}
           imagePullPolicy: Always
           command: ["/pegasus"]
           env:
