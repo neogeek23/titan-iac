@@ -28,10 +28,6 @@ data:
         - "stein_90s"
       brad_stein: 
         - "stein_90s"
-        - "movies"
-        - "tv"
-        - "kids_tv"
-        - "kids_movies"
       lisa_stein:
         - "scott"
       channa_cox: 
