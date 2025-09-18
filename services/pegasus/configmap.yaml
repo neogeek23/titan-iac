@@ -18,31 +18,31 @@ metadata:
 data:
   user-map.yaml: |
     map:
-      mary_grace_allison: 
+      mary_grace_allison:
         - "allison"
-        - "gavilon"
-      maddie_rejcek: 
+        - "gavilan"
+      maddie_rejcek:
         - "rangeejcek"
-        - "gavilon"
-      carol_mcguinness: 
+        - "gavilan"
+      carol_mcguinness:
         - "mcguinness_family"
-        - "gavilon"
-      ed_stein: 
+        - "gavilan"
+      ed_stein:
         - "stein_family"
-        - "gavilon"
-      brad_stein: 
+        - "gavilan"
+      brad_stein:
         - "stein_brad"
-        - "gavilon"
+        - "gavilan"
       lisa_stein:
         - "scott"
-      channa_cox: 
+      channa_cox:
         - "cox"
-        - "gavilon"
-      chelie_sheehan: 
+        - "gavilan"
+      chelie_sheehan:
         - "sheehan"
-        - "gavilon"
+        - "gavilan"
       olya_bulgakova:
         - "bulgakova"
       sean_mcguinness:
-        - "sean"
-        - "gavilon"
+        - "mcguinness_sean"
+        - "gavilan"
