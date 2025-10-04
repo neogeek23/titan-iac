@@ -36,5 +36,5 @@ spec:
   accessModes: ["ReadWriteMany"]
   resources:
     requests:
-      storage: 2Ti
+      storage: 4Ti
   storageClassName: asteria
