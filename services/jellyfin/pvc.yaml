@@ -38,3 +38,17 @@ spec:
     requests:
       storage: 4Ti
   storageClassName: asteria
+
+---
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: jellyfin-media-asteria-new
+  namespace: jellyfin
+spec:
+  accessModes: ["ReadWriteMany"]
+  resources:
+    requests:
+      storage: 4Ti
+  storageClassName: asteria
