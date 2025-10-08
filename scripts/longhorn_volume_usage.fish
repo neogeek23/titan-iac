@@ -1,3 +1,5 @@
+#!/usr/bin/env fish
+
 function pvc-usage --description "Show Longhorn PVC usage (human-readable) mapped to namespace/name"
   begin
     kubectl -n longhorn-system get volumes.longhorn.io -o json \

@@ -107,7 +107,7 @@ spec:
       volumes:
         - name: media
           persistentVolumeClaim:
-            claimName: jellyfin-media-asteria
+            claimName: jellyfin-media-asteria-new
         - name: config
           configMap: { name: pegasus-user-map }
         - name: tmp

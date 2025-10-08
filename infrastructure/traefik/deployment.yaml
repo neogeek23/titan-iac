@@ -35,6 +35,12 @@ items:
           - --entrypoints.web.address=:80
           - --entrypoints.websecure.address=:443
           - --api.dashboard=true
+          - --metrics.prometheus=true
+          - --metrics.prometheus.addEntryPointsLabels=true
+          - --metrics.prometheus.addRoutersLabels=true
+          - --metrics.prometheus.addServicesLabels=true
+          - --entrypoints.metrics.address=:9100
+          - --metrics.prometheus.entryPoint=metrics
           image: traefik:v3.3.3
           imagePullPolicy: IfNotPresent
           name: traefik
@@ -47,6 +53,9 @@ items:
             protocol: TCP
           - containerPort: 8080
             name: admin
+            protocol: TCP
+          - containerPort: 9100
+            name: metrics
             protocol: TCP
           terminationMessagePath: /dev/termination-log
           terminationMessagePolicy: File
