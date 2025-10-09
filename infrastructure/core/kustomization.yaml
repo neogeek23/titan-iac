@@ -5,4 +5,5 @@ resources:
   - base
   # - gpu/profiles/jetson-only 
   # - gpu/profiles/minipc-and-jetson
-  - gpu/profiles/minipc-only 
+  # - gpu/profiles/minipc-only
+  - gpu/profiles/tethys-only
