@@ -1,7 +1,8 @@
+# infrastructure/core/gpu/daemonsets/device-plugin-tethys/daemonset.yaml
 apiVersion: apps/v1
 kind: DaemonSet
 metadata:
-  name: nvidia-device-plugin-titan24
+  name: nvidia-device-plugin-tethys
   namespace: kube-system
   labels:
     app.kubernetes.io/name: nvidia-device-plugin
