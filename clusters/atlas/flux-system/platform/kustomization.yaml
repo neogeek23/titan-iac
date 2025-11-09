@@ -1,0 +1,9 @@
+# clusters/atlas/flux-system/platform/kustomization.yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - core/kustomization.yaml
+  - helm/kustomization.yaml
+  - traefik/kustomization.yaml
+  - monitoring/kustomization.yaml
+  - longhorn-ui/kustomization.yaml

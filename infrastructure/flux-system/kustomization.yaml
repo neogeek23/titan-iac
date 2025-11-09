@@ -2,19 +2,4 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-- gotk-components.yaml
-- gotk-sync.yaml
-- kustomization-zot.yaml
-- kustomization-core.yaml
-- kustomization-helm.yaml
-- kustomization-gitea.yaml
-- kustomization-vault.yaml
-- kustomization-jitsi.yaml
-- kustomization-crypto.yaml
-- kustomization-traefik.yaml
-- kustomization-monerod.yaml
-- kustomization-pegasus.yaml
-- kustomization-jellyfin.yaml
-- kustomization-xmr-miner.yaml
-- kustomization-monitoring.yaml
-- kustomization-longhorn-ui.yaml
+  - ../clusters/atlas/flux-system
