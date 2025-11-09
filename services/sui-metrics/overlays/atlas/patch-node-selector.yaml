@@ -1,0 +1,11 @@
+# services/sui-metrics/overlays/atlas/patch-node-selector.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sui-metrics
+  namespace: sui-metrics
+spec:
+  template:
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: titan-24

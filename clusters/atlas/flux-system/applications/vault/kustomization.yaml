@@ -1,0 +1,18 @@
+# clusters/atlas/flux-system/applications/vault/kustomization.yaml
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: vault
+  namespace: flux-system
+spec:
+  interval: 10m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  path: ./services/vault
+  targetNamespace: vault
+  prune: true
+  wait: true
+  dependsOn:
+    - name: helm
