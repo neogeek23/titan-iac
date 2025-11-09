@@ -4,3 +4,4 @@ kind: Kustomization
 resources:
   - ../modules/base
   - ../modules/profiles/atlas-ha
+  - ../sources/cert-manager/letsencrypt.yaml

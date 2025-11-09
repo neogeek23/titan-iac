@@ -6,7 +6,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 10m
-  path: ./clusters/atlas/platform
+  path: ./infrastructure/core
   prune: true
   sourceRef:
     kind: GitRepository
