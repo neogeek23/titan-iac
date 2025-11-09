@@ -24,7 +24,6 @@ spec:
       tolerations:
         - operator: Exists
       priorityClassName: system-node-critical
-      runtimeClassName: nvidia
       containers:
         - name: nvidia-device-plugin-ctr
           image: nvcr.io/nvidia/k8s-device-plugin:v0.16.2
