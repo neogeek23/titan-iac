@@ -1,4 +1,4 @@
-# hosts/roles/tethys_validator/tasks/main.yaml
+# hosts/roles/tethys_canary/tasks/main.yaml
 ---
 - name: Placeholder for SUI validator container runtime setup
   ansible.builtin.debug:

@@ -26,4 +26,4 @@
   gather_facts: true
   roles:
     - common
-    - tethys_validator
+    - tethys_canary

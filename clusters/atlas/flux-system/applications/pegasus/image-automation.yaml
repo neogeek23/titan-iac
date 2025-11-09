@@ -11,8 +11,9 @@ spec:
     name: flux-system
   git:
     commit:
-      authorEmail: ops@bstein.dev
-      authorName: flux-bot
+      author:
+        email: ops@bstein.dev
+        name: flux-bot
       messageTemplate: "chore(pegasus): update image to {{range .Updated.Images}}{{.}}{{end}}"
   update:
     strategy: Setters
