@@ -12,7 +12,7 @@ spec:
       version: "~6.0.0"
       sourceRef:
         kind: HelmRepository
-        name: prometheus-community
+        name: prometheus
         namespace: flux-system
   values:
     prometheusScrape: true   # annotates for /metrics auto-scrape. :contentReference[oaicite:16]{index=16}
@@ -37,7 +37,7 @@ spec:
       version: "~4.0.0"
       sourceRef:
         kind: HelmRepository
-        name: prometheus-community
+        name: prometheus
         namespace: flux-system
   values:
     service:
