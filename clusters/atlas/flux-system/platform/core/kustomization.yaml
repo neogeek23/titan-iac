@@ -13,10 +13,3 @@ spec:
     name: flux-system
     namespace: flux-system
   wait: true
-
-  # Only wait for the NVIDIA device-plugin DaemonSet on titan-22
-  healthChecks:
-    - apiVersion: apps/v1
-      kind: DaemonSet
-      name: nvidia-device-plugin-minipc
-      namespace: kube-system
