@@ -287,7 +287,7 @@ spec:
             folder: Atlas Public
             type: file
             disableDeletion: false
-            allowUiUpdates: false
+            editable: false
             options:
               path: /var/lib/grafana/dashboards/public
           - name: sre
@@ -295,7 +295,7 @@ spec:
             folder: Atlas SRE
             type: file
             disableDeletion: false
-            allowUiUpdates: true
+            editable: true
             options:
               path: /var/lib/grafana/dashboards/sre
     dashboardsConfigMaps:
