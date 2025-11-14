@@ -5,4 +5,6 @@ namespace: monitoring
 resources:
   - namespace.yaml
   - rbac.yaml
+  - grafana-dashboard-public.yaml
+  - grafana-dashboard-sre.yaml
   - helmrelease.yaml
