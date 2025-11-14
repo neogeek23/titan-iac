@@ -260,7 +260,9 @@ spec:
       annotations:
         cert-manager.io/cluster-issuer: letsencrypt
       hosts:
-        - reporting.bstein.dev
+        - host: reporting.bstein.dev
+          paths:
+            - /
       tls:
         - secretName: grafana-reporting-tls
           hosts:
@@ -297,10 +299,8 @@ spec:
             options:
               path: /var/lib/grafana/dashboards/sre
     dashboardsConfigMaps:
-      - configMapName: grafana-dashboard-public
-        folder: public
-      - configMapName: grafana-dashboard-sre
-        folder: sre
+      public: grafana-dashboard-public
+      sre: grafana-dashboard-sre
 
 ---
 
@@ -326,7 +326,9 @@ spec:
       annotations:
         cert-manager.io/cluster-issuer: letsencrypt
       hosts:
-        - alerts.bstein.dev
+        - host: alerts.bstein.dev
+          paths:
+            - /
       tls:
         - secretName: alerts-bstein-dev-tls
           hosts:
