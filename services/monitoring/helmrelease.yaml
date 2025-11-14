@@ -71,8 +71,8 @@ spec:
 
       persistentVolume:
         enabled: true
-        size: 100Gi              # adjust; uses default StorageClass (Longhorn)
-        # storageClassName: ""   # set if you want a specific class
+        size: 100Gi
+        storageClassName: "astreae"
 
       # Enable built-in Kubernetes scraping
       scrape:
@@ -245,8 +245,8 @@ spec:
       GF_SECURITY_ALLOW_EMBEDDING: "true"
     grafana.ini:
       server:
-        domain: reporting.bstein.dev
-        root_url: https://reporting.bstein.dev/
+        domain: atlas.metrics.bstein.dev
+        root_url: https://atlas.metrics.bstein.dev/
       auth.anonymous:
         hide_version: true
       users:
@@ -322,14 +322,14 @@ spec:
       annotations:
         cert-manager.io/cluster-issuer: letsencrypt
       hosts:
-        - host: alerts.bstein.dev
+        - host: atlas.alerts.bstein.dev
           paths:
             - path: /
               pathType: Prefix
       tls:
         - secretName: alerts-bstein-dev-tls
           hosts:
-            - alerts.bstein.dev
+            - atlas.alerts.bstein.dev
     config:
       global:
         resolve_timeout: 5m
