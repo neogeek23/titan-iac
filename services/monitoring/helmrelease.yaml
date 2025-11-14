@@ -260,9 +260,8 @@ spec:
       annotations:
         cert-manager.io/cluster-issuer: letsencrypt
       hosts:
-        - host: reporting.bstein.dev
-          paths:
-            - /
+        - reporting.bstein.dev
+      path: /
       tls:
         - secretName: grafana-reporting-tls
           hosts:
