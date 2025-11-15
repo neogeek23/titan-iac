@@ -72,7 +72,6 @@ spec:
       persistentVolume:
         enabled: true
         size: 100Gi
-        storageClassName: "astreae"
 
       # Enable built-in Kubernetes scraping
       scrape:
