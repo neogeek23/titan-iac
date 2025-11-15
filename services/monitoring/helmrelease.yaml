@@ -273,6 +273,7 @@ spec:
             isDefault: true
             jsonData:
               timeInterval: "15s"
+            uid: atlas-vm
     dashboardProviders:
       dashboardproviders.yaml:
         apiVersion: 1
