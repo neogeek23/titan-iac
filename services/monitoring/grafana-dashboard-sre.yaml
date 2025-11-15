@@ -38,7 +38,7 @@ data:
           "fieldConfig": {
             "defaults": {
               "color": {
-                "mode": "continuous"
+                "mode": "continuous-RdYlGr"
               },
               "mappings": [],
               "max": 100,
