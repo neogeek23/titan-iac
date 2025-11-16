@@ -297,6 +297,11 @@ spec:
     dashboardsConfigMaps:
       public: grafana-dashboard-public
       sre: grafana-dashboard-sre
+    extraConfigmapMounts:
+      - name: grafana-folders
+        mountPath: /etc/grafana/provisioning/folders
+        configMap: grafana-folders
+        readOnly: true
 
 ---
 
