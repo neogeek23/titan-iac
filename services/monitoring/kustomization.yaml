@@ -7,4 +7,5 @@ resources:
   - rbac.yaml
   - grafana-dashboard-public.yaml
   - grafana-dashboard-sre.yaml
+  - grafana-folders.yaml
   - helmrelease.yaml
