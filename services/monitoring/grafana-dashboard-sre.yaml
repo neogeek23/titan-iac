@@ -45,7 +45,7 @@ data:
           },
           "targets": [
             {
-              "expr": "sum(kube_node_status_condition{condition=\"Ready\",status=\"true\"}) / sum(kube_node_info) * 100",
+              "expr": "sum(kube_node_status_condition{condition=\"Ready\",status=\"true\"}) / count(kube_node_info) * 100",
               "refId": "A"
             }
           ],
@@ -86,7 +86,8 @@ data:
               ],
               "fields": "",
               "values": false
-            }
+            },
+            "textMode": "value"
           }
         },
         {
@@ -146,7 +147,8 @@ data:
               ],
               "fields": "",
               "values": false
-            }
+            },
+            "textMode": "value"
           }
         },
         {
@@ -206,7 +208,8 @@ data:
               ],
               "fields": "",
               "values": false
-            }
+            },
+            "textMode": "value"
           }
         },
         {
@@ -266,7 +269,8 @@ data:
               ],
               "fields": "",
               "values": false
-            }
+            },
+            "textMode": "value"
           }
         },
         {
@@ -285,9 +289,9 @@ data:
           },
           "targets": [
             {
-              "expr": "avg(rate(node_cpu_seconds_total{mode!=\"idle\"}[5m])) by (instance) * 100",
+              "expr": "avg by (node) ((((1 - label_replace(rate(node_cpu_seconds_total{mode=\"idle\"}[5m]), \"internal_ip\", \"$1\", \"instance\", \"([^:]+):.*\")) * 100) * on (internal_ip) group_left(node) kube_node_info))",
               "refId": "A",
-              "legendFormat": "{{instance}}"
+              "legendFormat": "{{node}}"
             }
           ],
           "fieldConfig": {
@@ -322,9 +326,9 @@ data:
           },
           "targets": [
             {
-              "expr": "avg((node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100) by (instance)",
+              "expr": "avg by (node) (((label_replace((node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes, \"internal_ip\", \"$1\", \"instance\", \"([^:]+):.*\") * 100) * on (internal_ip) group_left(node) kube_node_info))",
               "refId": "A",
-              "legendFormat": "{{instance}}"
+              "legendFormat": "{{node}}"
             }
           ],
           "fieldConfig": {
@@ -575,6 +579,5 @@ data:
       },
       "title": "Atlas SRE Overview",
       "uid": "atlas-sre",
-      "version": 2
+      "version": 4
     }
-
