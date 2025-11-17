@@ -476,7 +476,7 @@ def build_overview():
                 unit=unit,
                 thresholds=PERCENT_THRESHOLDS if unit == "percent" else None,
                 text_mode="name_and_value",
-                legend="{{node}}",
+                legend="{{node}}\\n",
                 instant=True,
                 links=link_to("atlas-nodes"),
             )
