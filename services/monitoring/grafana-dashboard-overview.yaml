@@ -479,7 +479,8 @@ data:
               "unit": "percent",
               "custom": {
                 "displayMode": "auto"
-              }
+              },
+              "displayName": "{{__field.labels.node}}\\n"
             },
             "overrides": []
           },
@@ -552,7 +553,8 @@ data:
               "unit": "percent",
               "custom": {
                 "displayMode": "auto"
-              }
+              },
+              "displayName": "{{__field.labels.node}}\\n"
             },
             "overrides": []
           },
@@ -621,7 +623,8 @@ data:
               "unit": "Bps",
               "custom": {
                 "displayMode": "auto"
-              }
+              },
+              "displayName": "{{__field.labels.node}}\\n"
             },
             "overrides": []
           },
@@ -690,7 +693,8 @@ data:
               "unit": "Bps",
               "custom": {
                 "displayMode": "auto"
-              }
+              },
+              "displayName": "{{__field.labels.node}}\\n"
             },
             "overrides": []
           },

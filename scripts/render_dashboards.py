@@ -224,6 +224,7 @@ def stat_panel(
     instant=False,
     value_suffix=None,
     links=None,
+    display_name=None,
 ):
     """Return a Grafana stat panel definition."""
     defaults = {
@@ -242,6 +243,8 @@ def stat_panel(
     }
     if value_suffix:
         defaults["custom"]["valueSuffix"] = value_suffix
+    if display_name:
+        defaults["displayName"] = display_name
     panel = {
         "id": panel_id,
         "type": "stat",
@@ -478,6 +481,7 @@ def build_overview():
                 text_mode="name_and_value",
                 legend="{{node}}",
                 instant=True,
+                display_name="{{__field.labels.node}}\\n",
                 links=link_to("atlas-nodes"),
             )
         )
