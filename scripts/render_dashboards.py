@@ -221,6 +221,7 @@ def stat_panel(
     thresholds=None,
     text_mode="value",
     legend=None,
+    instant=False,
     value_suffix=None,
     links=None,
 ):
@@ -259,6 +260,8 @@ def stat_panel(
     }
     if legend:
         panel["targets"][0]["legendFormat"] = legend
+    if instant:
+        panel["targets"][0]["instant"] = True
     if links:
         panel["links"] = links
     return panel
@@ -339,14 +342,8 @@ def pie_panel(panel_id, title, expr, grid):
         "title": title,
         "datasource": PROM_DS,
         "gridPos": grid,
-        "targets": [{"expr": expr, "refId": "A"}],
-        "fieldConfig": {
-            "defaults": {
-                "unit": "percent",
-                "displayName": "{{namespace}}",
-            },
-            "overrides": [],
-        },
+        "targets": [{"expr": expr, "refId": "A", "legendFormat": "{{namespace}}"}],
+        "fieldConfig": {"defaults": {"unit": "percent"}, "overrides": []},
         "options": {
             "legend": {"displayMode": "list", "placement": "right"},
             "pieType": "pie",
@@ -382,7 +379,7 @@ def build_overview():
         (1, "Running pods", 'sum(kube_pod_status_phase{phase="Running"})', None, None, None),
         (
             2,
-            "Ready workers",
+            "Workers ready",
             f'sum(kube_node_status_condition{{condition="Ready",status="true",node=~"{WORKER_REGEX}"}})',
             WORKER_SUFFIX,
             WORKER_TOTAL,
@@ -480,6 +477,7 @@ def build_overview():
                 thresholds=PERCENT_THRESHOLDS if unit == "percent" else None,
                 text_mode="value_and_name",
                 legend="{{node}}",
+                instant=True,
                 links=link_to("atlas-nodes"),
             )
         )
@@ -1016,6 +1014,7 @@ def build_network_dashboard():
             {"h": 4, "w": 8, "x": 16, "y": 0},
             unit="req/s",
             legend="{{router}}",
+            instant=True,
         )
     )
     panels.append(
