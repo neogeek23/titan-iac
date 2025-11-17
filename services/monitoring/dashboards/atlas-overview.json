@@ -70,7 +70,7 @@
     {
       "id": 2,
       "type": "stat",
-      "title": "Ready workers",
+      "title": "Workers ready",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -440,7 +440,8 @@
         {
           "expr": "topk(1, avg by (node) (((1 - avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))) * 100) * on(instance) group_left(node) label_replace(node_uname_info{nodename!=\"\"}, \"node\", \"$1\", \"nodename\", \"(.*)\")))",
           "refId": "A",
-          "legendFormat": "{{node}}"
+          "legendFormat": "{{node}}",
+          "instant": true
         }
       ],
       "fieldConfig": {
@@ -512,7 +513,8 @@
         {
           "expr": "topk(1, avg by (node) ((avg by (instance) ((node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100)) * on(instance) group_left(node) label_replace(node_uname_info{nodename!=\"\"}, \"node\", \"$1\", \"nodename\", \"(.*)\")))",
           "refId": "A",
-          "legendFormat": "{{node}}"
+          "legendFormat": "{{node}}",
+          "instant": true
         }
       ],
       "fieldConfig": {
@@ -584,7 +586,8 @@
         {
           "expr": "topk(1, avg by (node) (rate(container_network_receive_bytes_total{namespace!=\"\" ,pod!=\"\"}[5m]) + rate(container_network_transmit_bytes_total{namespace!=\"\" ,pod!=\"\"}[5m])))",
           "refId": "A",
-          "legendFormat": "{{node}}"
+          "legendFormat": "{{node}}",
+          "instant": true
         }
       ],
       "fieldConfig": {
@@ -652,7 +655,8 @@
         {
           "expr": "topk(1, avg by (node) (rate(node_disk_read_bytes_total[5m]) + rate(node_disk_written_bytes_total[5m])))",
           "refId": "A",
-          "legendFormat": "{{node}}"
+          "legendFormat": "{{node}}",
+          "instant": true
         }
       ],
       "fieldConfig": {
@@ -719,13 +723,13 @@
       "targets": [
         {
           "expr": "topk(10, sum(rate(container_cpu_usage_seconds_total{namespace!=\"\",pod!=\"\"}[5m])) by (namespace))",
-          "refId": "A"
+          "refId": "A",
+          "legendFormat": "{{namespace}}"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "percent",
-          "displayName": "{{namespace}}"
+          "unit": "percent"
         },
         "overrides": []
       },
@@ -761,13 +765,13 @@
       "targets": [
         {
           "expr": "topk(10, sum(container_memory_working_set_bytes{namespace!=\"\",pod!=\"\"}) by (namespace))",
-          "refId": "A"
+          "refId": "A",
+          "legendFormat": "{{namespace}}"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "percent",
-          "displayName": "{{namespace}}"
+          "unit": "percent"
         },
         "overrides": []
       },

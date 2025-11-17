@@ -142,7 +142,8 @@
         {
           "expr": "topk(1, sum by (router) (rate(traefik_router_requests_total[5m])))",
           "refId": "A",
-          "legendFormat": "{{router}}"
+          "legendFormat": "{{router}}",
+          "instant": true
         }
       ],
       "fieldConfig": {
