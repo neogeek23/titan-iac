@@ -144,6 +144,10 @@ def astreae_free_expr(mount):
     return f"sum(node_filesystem_avail_bytes{{mountpoint=\"{mount}\",fstype!~\"tmpfs|overlay\"}})"
 
 
+def topk_with_node(expr):
+    return f'label_replace(topk(1, {expr}), "__name__", "$1", "node", "(.*)")'
+
+
 def node_net_expr(scope=""):
     base = (
         'sum by (instance) ('
@@ -469,15 +473,15 @@ def build_overview():
     hottest = [
         (7, "Hottest node: CPU", node_cpu_expr(), "percent"),
         (8, "Hottest node: RAM", node_mem_expr(), "percent"),
-        (9, "Hottest node: NET (rx+tx)", node_net_expr(), "Bps"),
-        (10, "Hottest node: I/O (r+w)", node_io_expr(), "Bps"),
+        (9, "Hottest node: NET (rx+tx)", topk_with_node(node_net_expr()), "Bps"),
+        (10, "Hottest node: I/O (r+w)", topk_with_node(node_io_expr()), "Bps"),
     ]
     for idx, (panel_id, title, expr, unit) in enumerate(hottest):
         panels.append(
             stat_panel(
                 panel_id,
                 title,
-                f"topk(1, {expr})",
+                f"{expr}",
                 {"h": 5, "w": 6, "x": 6 * idx, "y": 5},
                 unit=unit,
                 thresholds=PERCENT_THRESHOLDS if unit == "percent" else None,
