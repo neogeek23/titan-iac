@@ -144,12 +144,6 @@ def astreae_free_expr(mount):
     return f"sum(node_filesystem_avail_bytes{{mountpoint=\"{mount}\",fstype!~\"tmpfs|overlay\"}})"
 
 
-def hottest_stat_expr(inner_expr):
-    return (
-        f'label_replace(topk(1, {inner_expr}), "__name__", "$1", "node", "(.*)")'
-    )
-
-
 PROBLEM_PODS_EXPR = 'sum(max by (namespace,pod) (kube_pod_status_phase{phase!~"Running|Succeeded"}))'
 CRASHLOOP_EXPR = (
     'sum(max by (namespace,pod) (kube_pod_container_status_waiting_reason'
@@ -467,22 +461,22 @@ def build_overview():
         )
 
     hottest = [
-        (7, "Hottest node: CPU", hottest_stat_expr(node_cpu_expr()), "percent"),
-        (8, "Hottest node: RAM", hottest_stat_expr(node_mem_expr()), "percent"),
-        (9, "Hottest node: NET", hottest_stat_expr(NET_SERIES_EXPR), "Bps"),
-        (10, "Hottest node: I/O", hottest_stat_expr(IO_SERIES_EXPR), "Bps"),
+        (7, "Hottest node: CPU", node_cpu_expr(), "percent"),
+        (8, "Hottest node: RAM", node_mem_expr(), "percent"),
+        (9, "Hottest node: NET (rx+tx)", NET_SERIES_EXPR, "Bps"),
+        (10, "Hottest node: I/O (r+w)", IO_SERIES_EXPR, "Bps"),
     ]
     for idx, (panel_id, title, expr, unit) in enumerate(hottest):
         panels.append(
             stat_panel(
                 panel_id,
                 title,
-                expr,
+                f"topk(1, {expr})",
                 {"h": 5, "w": 6, "x": 6 * idx, "y": 5},
                 unit=unit,
                 thresholds=PERCENT_THRESHOLDS if unit == "percent" else None,
                 text_mode="name_and_value",
-                legend=None,
+                legend="{{node}}",
                 instant=True,
                 links=link_to("atlas-nodes"),
             )
