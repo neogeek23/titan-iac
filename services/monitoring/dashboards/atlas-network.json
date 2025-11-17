@@ -7,7 +7,7 @@
     {
       "id": 1,
       "type": "stat",
-      "title": "Ingress bytes/s",
+      "title": "Ingress traffic",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -43,7 +43,7 @@
               }
             ]
           },
-          "unit": "bytes/sec",
+          "unit": "Bps",
           "custom": {
             "displayMode": "auto"
           }
@@ -67,7 +67,7 @@
     {
       "id": 2,
       "type": "stat",
-      "title": "Egress bytes/s",
+      "title": "Egress traffic",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -103,7 +103,7 @@
               }
             ]
           },
-          "unit": "bytes/sec",
+          "unit": "Bps",
           "custom": {
             "displayMode": "auto"
           }
@@ -140,7 +140,7 @@
       },
       "targets": [
         {
-          "expr": "max(topk(1, rate(traefik_router_requests_total[5m])))",
+          "expr": "topk(1, sum by (router) (rate(traefik_router_requests_total[5m])))",
           "refId": "A"
         }
       ],
@@ -166,7 +166,8 @@
           "unit": "req/s",
           "custom": {
             "displayMode": "auto"
-          }
+          },
+          "displayName": "{{router}}"
         },
         "overrides": []
       },
@@ -207,7 +208,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "bytes/sec"
+          "unit": "Bps"
         },
         "overrides": []
       },
@@ -243,7 +244,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "bytes/sec"
+          "unit": "Bps"
         },
         "overrides": []
       },
@@ -279,7 +280,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "bytes/sec"
+          "unit": "Bps"
         },
         "overrides": []
       },
@@ -309,7 +310,7 @@
       },
       "targets": [
         {
-          "expr": "topk(10, rate(traefik_router_requests_total[5m]))",
+          "expr": "topk(10, sum by (router) (rate(traefik_router_requests_total[5m])))",
           "refId": "A",
           "legendFormat": "{{router}}"
         }

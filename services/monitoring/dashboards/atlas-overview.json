@@ -339,7 +339,7 @@
       },
       "targets": [
         {
-          "expr": "sum(max by (namespace,pod) (((time() - kube_pod_deletion_timestamp{pod!=\"\"}) > 600) and on(namespace,pod) kube_pod_deletion_timestamp{pod!=\"\"} > 0))",
+          "expr": "sum(max by (namespace,pod) (((time() - kube_pod_deletion_timestamp{pod!=\"\"}) > bool 600) and on(namespace,pod) (kube_pod_deletion_timestamp{pod!=\"\"} > bool 0)))",
           "refId": "A"
         }
       ],
@@ -407,8 +407,7 @@
       "targets": [
         {
           "expr": "topk(1, avg by (node) (((1 - avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))) * 100) * on(instance) group_left(node) label_replace(node_uname_info{nodename!=\"\"}, \"node\", \"$1\", \"nodename\", \"(.*)\")))",
-          "refId": "A",
-          "legendFormat": "{{node}}"
+          "refId": "A"
         }
       ],
       "fieldConfig": {
@@ -437,7 +436,8 @@
           "unit": "percent",
           "custom": {
             "displayMode": "auto"
-          }
+          },
+          "displayName": "{{node}}"
         },
         "overrides": []
       },
@@ -479,8 +479,7 @@
       "targets": [
         {
           "expr": "topk(1, avg by (node) ((avg by (instance) ((node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100)) * on(instance) group_left(node) label_replace(node_uname_info{nodename!=\"\"}, \"node\", \"$1\", \"nodename\", \"(.*)\")))",
-          "refId": "A",
-          "legendFormat": "{{node}}"
+          "refId": "A"
         }
       ],
       "fieldConfig": {
@@ -509,7 +508,8 @@
           "unit": "percent",
           "custom": {
             "displayMode": "auto"
-          }
+          },
+          "displayName": "{{node}}"
         },
         "overrides": []
       },
@@ -551,8 +551,7 @@
       "targets": [
         {
           "expr": "topk(1, avg by (node) (rate(container_network_receive_bytes_total{namespace!=\"\" ,pod!=\"\"}[5m]) + rate(container_network_transmit_bytes_total{namespace!=\"\" ,pod!=\"\"}[5m])))",
-          "refId": "A",
-          "legendFormat": "{{node}}"
+          "refId": "A"
         }
       ],
       "fieldConfig": {
@@ -574,10 +573,11 @@
               }
             ]
           },
-          "unit": "bytes/sec",
+          "unit": "Bps",
           "custom": {
             "displayMode": "auto"
-          }
+          },
+          "displayName": "{{node}}"
         },
         "overrides": []
       },
@@ -619,8 +619,7 @@
       "targets": [
         {
           "expr": "topk(1, avg by (node) (rate(node_disk_read_bytes_total[5m]) + rate(node_disk_written_bytes_total[5m])))",
-          "refId": "A",
-          "legendFormat": "{{node}}"
+          "refId": "A"
         }
       ],
       "fieldConfig": {
@@ -642,10 +641,11 @@
               }
             ]
           },
-          "unit": "bytes/sec",
+          "unit": "Bps",
           "custom": {
             "displayMode": "auto"
-          }
+          },
+          "displayName": "{{node}}"
         },
         "overrides": []
       },
@@ -944,7 +944,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "bytes/sec"
+          "unit": "Bps"
         },
         "overrides": []
       },
@@ -987,7 +987,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "bytes/sec"
+          "unit": "Bps"
         },
         "overrides": []
       },
@@ -1306,7 +1306,7 @@
               }
             ]
           },
-          "unit": "bytesSI",
+          "unit": "decbytes",
           "custom": {
             "displayMode": "auto"
           }
@@ -1373,7 +1373,7 @@
               }
             ]
           },
-          "unit": "bytesSI",
+          "unit": "decbytes",
           "custom": {
             "displayMode": "auto"
           }

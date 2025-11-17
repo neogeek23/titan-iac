@@ -80,6 +80,7 @@ WORKER_TOTAL = len(WORKER_NODES)
 CONTROL_SUFFIX = f"/{CONTROL_TOTAL}"
 WORKER_SUFFIX = f"/{WORKER_TOTAL}"
 CP_ALLOWED_NS = "kube-system|kube-public|kube-node-lease|longhorn-system|monitoring"
+LONGHORN_NODE_REGEX = "titan-1[2-9]|titan-2[24]"
 
 # ---------------------------------------------------------------------------
 # PromQL helpers
@@ -149,9 +150,10 @@ CRASHLOOP_EXPR = (
     '{reason=~"CrashLoopBackOff|ImagePullBackOff"}))'
 )
 STUCK_TERMINATING_EXPR = (
-    'sum(max by (namespace,pod) (('
-    '(time() - kube_pod_deletion_timestamp{pod!=""}) > 600'
-    ') and on(namespace,pod) kube_pod_deletion_timestamp{pod!=""} > 0))'
+    'sum(max by (namespace,pod) ('
+    '((time() - kube_pod_deletion_timestamp{pod!=""}) > bool 600)'
+    ' and on(namespace,pod) (kube_pod_deletion_timestamp{pod!=""} > bool 0)'
+    '))'
 )
 
 PROBLEM_TABLE_EXPR = (
@@ -168,9 +170,11 @@ CRASHLOOP_TABLE_EXPR = (
     "(kube_pod_container_status_waiting_reason{reason=~\"CrashLoopBackOff|ImagePullBackOff\"})"
 )
 STUCK_TABLE_EXPR = (
+    "("
     "((time() - kube_pod_deletion_timestamp{pod!=\"\"}) "
-    "* on(namespace,pod) group_left(node) kube_pod_info) "
-    "and on(namespace,pod) kube_pod_deletion_timestamp{pod!=\"\"} > 0"
+    "and on(namespace,pod) (kube_pod_deletion_timestamp{pod!=\"\"} > bool 0)) "
+    "* on(namespace,pod) group_left(node) kube_pod_info"
+    ")"
 )
 
 NAMESPACE_CPU_EXPR = (
@@ -192,6 +196,7 @@ IO_SERIES_EXPR = (
     "+ rate(node_disk_written_bytes_total[5m]))"
 )
 IO_TOP_EXPR = f"topk(1, {IO_SERIES_EXPR})"
+TRAEFIK_ROUTER_EXPR = "sum by (router) (rate(traefik_router_requests_total[5m]))"
 NET_INGRESS_EXPR = (
     'sum(rate(container_network_receive_bytes_total{namespace!="" ,pod!=""}[5m])) '
     "or on() vector(0)"
@@ -216,6 +221,7 @@ def stat_panel(
     thresholds=None,
     text_mode="value",
     legend=None,
+    display_name=None,
     value_suffix=None,
     links=None,
 ):
@@ -236,6 +242,8 @@ def stat_panel(
     }
     if value_suffix:
         defaults["custom"]["valueSuffix"] = value_suffix
+    if display_name:
+        defaults["displayName"] = display_name
     panel = {
         "id": panel_id,
         "type": "stat",
@@ -449,8 +457,8 @@ def build_overview():
     hottest = [
         (7, "Hottest node: CPU", f"topk(1, {node_cpu_expr()})", "percent"),
         (8, "Hottest node: RAM", f"topk(1, {node_mem_expr()})", "percent"),
-        (9, "Hottest node: NET", NET_TOP_EXPR, "bytes/sec"),
-        (10, "Hottest node: I/O", IO_TOP_EXPR, "bytes/sec"),
+        (9, "Hottest node: NET", NET_TOP_EXPR, "Bps"),
+        (10, "Hottest node: I/O", IO_TOP_EXPR, "Bps"),
     ]
     for idx, (panel_id, title, expr, unit) in enumerate(hottest):
         panels.append(
@@ -462,7 +470,7 @@ def build_overview():
                 unit=unit,
                 thresholds=PERCENT_THRESHOLDS if unit == "percent" else None,
                 text_mode="value_and_name",
-                legend="{{node}}",
+                display_name="{{node}}",
                 links=link_to("atlas-nodes"),
             )
         )
@@ -544,7 +552,7 @@ def build_overview():
             "Cluster ingress throughput",
             NET_INGRESS_EXPR,
             {"h": 7, "w": 12, "x": 0, "y": 34},
-            unit="bytes/sec",
+            unit="Bps",
             legend_display="list",
             legend_placement="bottom",
             links=link_to("atlas-network"),
@@ -556,7 +564,7 @@ def build_overview():
             "Cluster egress throughput",
             NET_EGRESS_EXPR,
             {"h": 7, "w": 12, "x": 12, "y": 34},
-            unit="bytes/sec",
+            unit="Bps",
             legend_display="list",
             legend_placement="bottom",
             links=link_to("atlas-network"),
@@ -616,8 +624,8 @@ def build_overview():
     storage_panels = [
         (21, "Astreae usage", astreae_usage_expr("/mnt/astreae"), "percent"),
         (22, "Asteria usage", astreae_usage_expr("/mnt/asteria"), "percent"),
-        (23, "Astreae free", astreae_free_expr("/mnt/astreae"), "bytesSI"),
-        (24, "Asteria free", astreae_free_expr("/mnt/asteria"), "bytesSI"),
+        (23, "Astreae free", astreae_free_expr("/mnt/astreae"), "decbytes"),
+        (24, "Asteria free", astreae_free_expr("/mnt/asteria"), "decbytes"),
     ]
     for idx, (panel_id, title, expr, unit) in enumerate(storage_panels):
         panels.append(
@@ -911,7 +919,7 @@ def build_storage_dashboard():
             "Astreae free",
             astreae_free_expr("/mnt/astreae"),
             {"h": 5, "w": 6, "x": 12, "y": 0},
-            unit="bytesSI",
+            unit="decbytes",
         )
     )
     panels.append(
@@ -920,14 +928,14 @@ def build_storage_dashboard():
             "Asteria free",
             astreae_free_expr("/mnt/asteria"),
             {"h": 5, "w": 6, "x": 18, "y": 0},
-            unit="bytesSI",
+            unit="decbytes",
         )
     )
     panels.append(
         timeseries_panel(
             5,
             "Astreae per-node usage",
-            filesystem_usage_expr("/mnt/astreae"),
+            filesystem_usage_expr("/mnt/astreae", LONGHORN_NODE_REGEX),
             {"h": 9, "w": 12, "x": 0, "y": 5},
             unit="percent",
             legend="{{node}}",
@@ -940,7 +948,7 @@ def build_storage_dashboard():
         timeseries_panel(
             6,
             "Asteria per-node usage",
-            filesystem_usage_expr("/mnt/asteria"),
+            filesystem_usage_expr("/mnt/asteria", LONGHORN_NODE_REGEX),
             {"h": 9, "w": 12, "x": 12, "y": 5},
             unit="percent",
             legend="{{node}}",
@@ -986,18 +994,19 @@ def build_storage_dashboard():
 def build_network_dashboard():
     panels = []
     panels.append(
-        stat_panel(1, "Ingress bytes/s", NET_INGRESS_EXPR, {"h": 4, "w": 8, "x": 0, "y": 0}, unit="bytes/sec")
+        stat_panel(1, "Ingress traffic", NET_INGRESS_EXPR, {"h": 4, "w": 8, "x": 0, "y": 0}, unit="Bps")
     )
     panels.append(
-        stat_panel(2, "Egress bytes/s", NET_EGRESS_EXPR, {"h": 4, "w": 8, "x": 8, "y": 0}, unit="bytes/sec")
+        stat_panel(2, "Egress traffic", NET_EGRESS_EXPR, {"h": 4, "w": 8, "x": 8, "y": 0}, unit="Bps")
     )
     panels.append(
         stat_panel(
             3,
             "Top router req/s",
-            'max(topk(1, rate(traefik_router_requests_total[5m])))',
+            f"topk(1, {TRAEFIK_ROUTER_EXPR})",
             {"h": 4, "w": 8, "x": 16, "y": 0},
             unit="req/s",
+            display_name="{{router}}",
         )
     )
     panels.append(
@@ -1006,7 +1015,7 @@ def build_network_dashboard():
             "Per-node throughput",
             NET_SERIES_EXPR,
             {"h": 8, "w": 24, "x": 0, "y": 4},
-            unit="bytes/sec",
+            unit="Bps",
             legend="{{node}}",
             legend_display="table",
             legend_placement="right",
@@ -1019,7 +1028,7 @@ def build_network_dashboard():
             'topk(10, sum(rate(container_network_transmit_bytes_total{namespace!=""}[5m]) '
             '+ rate(container_network_receive_bytes_total{namespace!=""}[5m])) by (namespace))',
             {"h": 9, "w": 12, "x": 0, "y": 12},
-            unit="bytes/sec",
+            unit="Bps",
             transformations=[{"id": "labelsToFields", "options": {}}],
         )
     )
@@ -1030,7 +1039,7 @@ def build_network_dashboard():
             'topk(10, sum(rate(container_network_transmit_bytes_total{pod!=""}[5m]) '
             '+ rate(container_network_receive_bytes_total{pod!=""}[5m])) by (namespace,pod))',
             {"h": 9, "w": 12, "x": 12, "y": 12},
-            unit="bytes/sec",
+            unit="Bps",
             transformations=[{"id": "labelsToFields", "options": {}}],
         )
     )
@@ -1038,7 +1047,7 @@ def build_network_dashboard():
         timeseries_panel(
             7,
             "Traefik routers (req/s)",
-            'topk(10, rate(traefik_router_requests_total[5m]))',
+            f"topk(10, {TRAEFIK_ROUTER_EXPR})",
             {"h": 9, "w": 12, "x": 0, "y": 21},
             unit="req/s",
             legend="{{router}}",
