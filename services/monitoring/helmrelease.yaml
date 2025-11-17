@@ -244,8 +244,8 @@ spec:
       GF_SECURITY_ALLOW_EMBEDDING: "true"
     grafana.ini:
       server:
-        domain: atlas.metrics.bstein.dev
-        root_url: https://atlas.metrics.bstein.dev/
+        domain: metrics.bstein.dev
+        root_url: https://metrics.bstein.dev/
       auth.anonymous:
         hide_version: true
       users:
@@ -256,12 +256,12 @@ spec:
       annotations:
         cert-manager.io/cluster-issuer: letsencrypt
       hosts:
-        - atlas.metrics.bstein.dev
+        - metrics.bstein.dev
       path: /
       tls:
-        - secretName: grafana-atlas-metrics-tls
+        - secretName: grafana-metrics-tls
           hosts:
-            - atlas.metrics.bstein.dev
+            - metrics.bstein.dev
     datasources:
       datasources.yaml:
         apiVersion: 1
@@ -278,25 +278,43 @@ spec:
       dashboardproviders.yaml:
         apiVersion: 1
         providers:
-          - name: public
+          - name: overview
             orgId: 1
-            folder: Atlas Public
+            folder: Atlas Overview
             type: file
             disableDeletion: false
             editable: false
             options:
-              path: /var/lib/grafana/dashboards/public
-          - name: sre
+              path: /var/lib/grafana/dashboards/overview
+          - name: pods
             orgId: 1
-            folder: Atlas SRE
+            folder: Atlas Pods
             type: file
             disableDeletion: false
             editable: true
             options:
-              path: /var/lib/grafana/dashboards/sre
+              path: /var/lib/grafana/dashboards/pods
+          - name: nodes
+            orgId: 1
+            folder: Atlas Nodes
+            type: file
+            disableDeletion: false
+            editable: true
+            options:
+              path: /var/lib/grafana/dashboards/nodes
+          - name: storage
+            orgId: 1
+            folder: Atlas Storage
+            type: file
+            disableDeletion: false
+            editable: true
+            options:
+              path: /var/lib/grafana/dashboards/storage
     dashboardsConfigMaps:
-      public: grafana-dashboard-public
-      sre: grafana-dashboard-sre
+      overview: grafana-dashboard-overview
+      pods: grafana-dashboard-pods
+      nodes: grafana-dashboard-nodes
+      storage: grafana-dashboard-storage
     extraConfigmapMounts:
       - name: grafana-folders
         mountPath: /etc/grafana/provisioning/folders
@@ -327,14 +345,14 @@ spec:
       annotations:
         cert-manager.io/cluster-issuer: letsencrypt
       hosts:
-        - host: atlas.alerts.bstein.dev
+        - host: alerts.bstein.dev
           paths:
             - path: /
               pathType: Prefix
       tls:
         - secretName: alerts-bstein-dev-tls
           hosts:
-            - atlas.alerts.bstein.dev
+            - alerts.bstein.dev
     config:
       global:
         resolve_timeout: 5m

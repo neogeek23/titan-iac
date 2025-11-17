@@ -5,7 +5,9 @@ namespace: monitoring
 resources:
   - namespace.yaml
   - rbac.yaml
-  - grafana-dashboard-public.yaml
-  - grafana-dashboard-sre.yaml
+  - grafana-dashboard-overview.yaml
+  - grafana-dashboard-pods.yaml
+  - grafana-dashboard-nodes.yaml
+  - grafana-dashboard-storage.yaml
   - grafana-folders.yaml
   - helmrelease.yaml
