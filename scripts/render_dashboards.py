@@ -376,9 +376,8 @@ def build_overview():
     panels = []
 
     row1_stats = [
-        (1, "Running pods", 'sum(kube_pod_status_phase{phase="Running"})', None, None, None),
         (
-            2,
+            1,
             "Workers ready",
             f'sum(kube_node_status_condition{{condition="Ready",status="true",node=~"{WORKER_REGEX}"}})',
             WORKER_SUFFIX,
@@ -386,7 +385,7 @@ def build_overview():
             None,
         ),
         (
-            3,
+            2,
             "Control plane ready",
             f'sum(kube_node_status_condition{{condition="Ready",status="true",node=~"{CONTROL_REGEX}"}})',
             CONTROL_SUFFIX,
@@ -394,7 +393,7 @@ def build_overview():
             None,
         ),
         (
-            4,
+            3,
             "Control plane workloads",
             f'sum(kube_pod_info{{node=~"{CONTROL_REGEX}",namespace!~"{CP_ALLOWED_NS}"}})',
             None,
@@ -402,7 +401,7 @@ def build_overview():
             link_to("atlas-pods"),
         ),
         (
-            5,
+            4,
             "Problem pods",
             PROBLEM_PODS_EXPR,
             None,
@@ -410,17 +409,18 @@ def build_overview():
             link_to("atlas-pods"),
         ),
         (
-            6,
+            5,
             "Stuck terminating",
             STUCK_TERMINATING_EXPR,
             None,
             1,
             link_to("atlas-pods"),
         ),
+        (6, "Running pods", 'sum(kube_pod_status_phase{phase="Running"})', None, None, None),
     ]
     for idx, (panel_id, title, expr, suffix, ok_value, links) in enumerate(row1_stats):
         thresholds = None
-        if panel_id == 2:
+        if panel_id == 1:
             thresholds = {
                 "mode": "absolute",
                 "steps": [
@@ -430,7 +430,7 @@ def build_overview():
                     {"color": "green", "value": WORKER_TOTAL},
                 ],
             }
-        elif panel_id == 3:
+        elif panel_id == 2:
             thresholds = {
                 "mode": "absolute",
                 "steps": [
@@ -438,7 +438,7 @@ def build_overview():
                     {"color": "green", "value": CONTROL_TOTAL},
                 ],
             }
-        elif panel_id in (4, 5, 6):
+        elif panel_id in (3, 4, 5):
             thresholds = {
                 "mode": "absolute",
                 "steps": [
@@ -475,7 +475,7 @@ def build_overview():
                 {"h": 5, "w": 6, "x": 6 * idx, "y": 5},
                 unit=unit,
                 thresholds=PERCENT_THRESHOLDS if unit == "percent" else None,
-                text_mode="value_and_name",
+                text_mode="name_and_value",
                 legend="{{node}}",
                 instant=True,
                 links=link_to("atlas-nodes"),
