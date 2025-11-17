@@ -221,7 +221,6 @@ def stat_panel(
     thresholds=None,
     text_mode="value",
     legend=None,
-    display_name=None,
     value_suffix=None,
     links=None,
 ):
@@ -242,8 +241,6 @@ def stat_panel(
     }
     if value_suffix:
         defaults["custom"]["valueSuffix"] = value_suffix
-    if display_name:
-        defaults["displayName"] = display_name
     panel = {
         "id": panel_id,
         "type": "stat",
@@ -385,7 +382,7 @@ def build_overview():
         (1, "Running pods", 'sum(kube_pod_status_phase{phase="Running"})', None, None, None),
         (
             2,
-            "Ready nodes",
+            "Ready workers",
             f'sum(kube_node_status_condition{{condition="Ready",status="true",node=~"{WORKER_REGEX}"}})',
             WORKER_SUFFIX,
             WORKER_TOTAL,
@@ -426,20 +423,32 @@ def build_overview():
     ]
     for idx, (panel_id, title, expr, suffix, ok_value, links) in enumerate(row1_stats):
         thresholds = None
-        if panel_id in (2, 3):
+        if panel_id == 2:
             thresholds = {
                 "mode": "absolute",
                 "steps": [
                     {"color": "red", "value": None},
-                    {"color": "green", "value": ok_value},
+                    {"color": "orange", "value": WORKER_TOTAL - 2},
+                    {"color": "yellow", "value": WORKER_TOTAL - 1},
+                    {"color": "green", "value": WORKER_TOTAL},
                 ],
             }
-        elif panel_id >= 4:
+        elif panel_id == 3:
+            thresholds = {
+                "mode": "absolute",
+                "steps": [
+                    {"color": "red", "value": None},
+                    {"color": "green", "value": CONTROL_TOTAL},
+                ],
+            }
+        elif panel_id in (4, 5, 6):
             thresholds = {
                 "mode": "absolute",
                 "steps": [
                     {"color": "green", "value": None},
-                    {"color": "red", "value": 1},
+                    {"color": "yellow", "value": 1},
+                    {"color": "orange", "value": 2},
+                    {"color": "red", "value": 3},
                 ],
             }
         panels.append(
@@ -470,7 +479,7 @@ def build_overview():
                 unit=unit,
                 thresholds=PERCENT_THRESHOLDS if unit == "percent" else None,
                 text_mode="value_and_name",
-                display_name="{{node}}",
+                legend="{{node}}",
                 links=link_to("atlas-nodes"),
             )
         )
@@ -1006,7 +1015,7 @@ def build_network_dashboard():
             f"topk(1, {TRAEFIK_ROUTER_EXPR})",
             {"h": 4, "w": 8, "x": 16, "y": 0},
             unit="req/s",
-            display_name="{{router}}",
+            legend="{{router}}",
         )
     )
     panels.append(
