@@ -288,7 +288,7 @@ spec:
               path: /var/lib/grafana/dashboards/overview
           - name: pods
             orgId: 1
-            folder: Atlas Pods
+            folder: Atlas Internal
             type: file
             disableDeletion: false
             editable: true
@@ -296,7 +296,7 @@ spec:
               path: /var/lib/grafana/dashboards/pods
           - name: nodes
             orgId: 1
-            folder: Atlas Nodes
+            folder: Atlas Internal
             type: file
             disableDeletion: false
             editable: true
@@ -304,17 +304,26 @@ spec:
               path: /var/lib/grafana/dashboards/nodes
           - name: storage
             orgId: 1
-            folder: Atlas Storage
+            folder: Atlas Internal
             type: file
             disableDeletion: false
             editable: true
             options:
               path: /var/lib/grafana/dashboards/storage
+          - name: network
+            orgId: 1
+            folder: Atlas Internal
+            type: file
+            disableDeletion: false
+            editable: true
+            options:
+              path: /var/lib/grafana/dashboards/network
     dashboardsConfigMaps:
       overview: grafana-dashboard-overview
       pods: grafana-dashboard-pods
       nodes: grafana-dashboard-nodes
       storage: grafana-dashboard-storage
+      network: grafana-dashboard-network
     extraConfigmapMounts:
       - name: grafana-folders
         mountPath: /etc/grafana/provisioning/folders

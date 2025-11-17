@@ -10,7 +10,7 @@ data:
     {
       "uid": "atlas-storage",
       "title": "Atlas Storage",
-      "folderUid": "atlas-storage",
+      "folderUid": "atlas-internal",
       "editable": true,
       "panels": [
         {
@@ -40,19 +40,26 @@ data:
               },
               "mappings": [],
               "thresholds": {
-                "mode": "absolute",
+                "mode": "percentage",
                 "steps": [
                   {
-                    "color": "rgba(115, 115, 115, 1)",
+                    "color": "green",
                     "value": null
                   },
                   {
-                    "color": "green",
-                    "value": 1
+                    "color": "yellow",
+                    "value": 70
+                  },
+                  {
+                    "color": "red",
+                    "value": 85
                   }
                 ]
               },
-              "unit": "percent"
+              "unit": "percent",
+              "custom": {
+                "displayMode": "auto"
+              }
             },
             "overrides": []
           },
@@ -97,19 +104,26 @@ data:
               },
               "mappings": [],
               "thresholds": {
-                "mode": "absolute",
+                "mode": "percentage",
                 "steps": [
                   {
-                    "color": "rgba(115, 115, 115, 1)",
+                    "color": "green",
                     "value": null
                   },
                   {
-                    "color": "green",
-                    "value": 1
+                    "color": "yellow",
+                    "value": 70
+                  },
+                  {
+                    "color": "red",
+                    "value": 85
                   }
                 ]
               },
-              "unit": "percent"
+              "unit": "percent",
+              "custom": {
+                "displayMode": "auto"
+              }
             },
             "overrides": []
           },
@@ -166,7 +180,10 @@ data:
                   }
                 ]
               },
-              "unit": "bytesSI"
+              "unit": "bytesSI",
+              "custom": {
+                "displayMode": "auto"
+              }
             },
             "overrides": []
           },
@@ -223,7 +240,10 @@ data:
                   }
                 ]
               },
-              "unit": "bytesSI"
+              "unit": "bytesSI",
+              "custom": {
+                "displayMode": "auto"
+              }
             },
             "overrides": []
           },
@@ -244,20 +264,20 @@ data:
         {
           "id": 5,
           "type": "timeseries",
-          "title": "Root filesystem",
+          "title": "Astreae per-node usage",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
           },
           "gridPos": {
             "h": 9,
-            "w": 24,
+            "w": 12,
             "x": 0,
             "y": 5
           },
           "targets": [
             {
-              "expr": "avg by (node) (((1 - (label_replace(node_filesystem_avail_bytes{mountpoint=\"/\",fstype!~\"tmpfs|overlay\"} / node_filesystem_size_bytes{mountpoint=\"/\",fstype!~\"tmpfs|overlay\"}, \"internal_ip\", \"$1\", \"instance\", \"([^:]+):.*\"))) * 100) * on (internal_ip) group_left(node) kube_node_info)",
+              "expr": "avg by (node) ((avg by (instance) ((1 - (node_filesystem_avail_bytes{mountpoint=\"/mnt/astreae\",fstype!~\"tmpfs|overlay\"} / node_filesystem_size_bytes{mountpoint=\"/mnt/astreae\",fstype!~\"tmpfs|overlay\"})) * 100)) * on(instance) group_left(node) label_replace(node_uname_info{nodename!=\"\"}, \"node\", \"$1\", \"nodename\", \"(.*)\"))",
               "refId": "A",
               "legendFormat": "{{node}}"
             }
@@ -281,21 +301,59 @@ data:
         },
         {
           "id": 6,
-          "type": "table",
-          "title": "Astreae nodes",
+          "type": "timeseries",
+          "title": "Asteria per-node usage",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 10,
+            "h": 9,
+            "w": 12,
+            "x": 12,
+            "y": 5
+          },
+          "targets": [
+            {
+              "expr": "avg by (node) ((avg by (instance) ((1 - (node_filesystem_avail_bytes{mountpoint=\"/mnt/asteria\",fstype!~\"tmpfs|overlay\"} / node_filesystem_size_bytes{mountpoint=\"/mnt/asteria\",fstype!~\"tmpfs|overlay\"})) * 100)) * on(instance) group_left(node) label_replace(node_uname_info{nodename!=\"\"}, \"node\", \"$1\", \"nodename\", \"(.*)\"))",
+              "refId": "A",
+              "legendFormat": "{{node}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "timeFrom": "30d"
+        },
+        {
+          "id": 7,
+          "type": "timeseries",
+          "title": "Astreae usage history",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-vm"
+          },
+          "gridPos": {
+            "h": 9,
             "w": 12,
             "x": 0,
             "y": 14
           },
           "targets": [
             {
-              "expr": "100 - (node_filesystem_avail_bytes{mountpoint=\"/mnt/astreae\",fstype!~\"tmpfs|overlay\"} / node_filesystem_size_bytes{mountpoint=\"/mnt/astreae\",fstype!~\"tmpfs|overlay\"} * 100)",
+              "expr": "100 - (sum(node_filesystem_avail_bytes{mountpoint=\"/mnt/astreae\",fstype!~\"tmpfs|overlay\"}) / sum(node_filesystem_size_bytes{mountpoint=\"/mnt/astreae\",fstype!~\"tmpfs|overlay\"}) * 100)",
               "refId": "A"
             }
           ],
@@ -306,32 +364,33 @@ data:
             "overrides": []
           },
           "options": {
-            "showHeader": true
-          },
-          "transformations": [
-            {
-              "id": "labelsToFields",
-              "options": {}
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
             }
-          ]
+          },
+          "timeFrom": "90d"
         },
         {
-          "id": 7,
-          "type": "table",
-          "title": "Asteria nodes",
+          "id": 8,
+          "type": "timeseries",
+          "title": "Asteria usage history",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 10,
+            "h": 9,
             "w": 12,
             "x": 12,
             "y": 14
           },
           "targets": [
             {
-              "expr": "100 - (node_filesystem_avail_bytes{mountpoint=\"/mnt/asteria\",fstype!~\"tmpfs|overlay\"} / node_filesystem_size_bytes{mountpoint=\"/mnt/asteria\",fstype!~\"tmpfs|overlay\"} * 100)",
+              "expr": "100 - (sum(node_filesystem_avail_bytes{mountpoint=\"/mnt/asteria\",fstype!~\"tmpfs|overlay\"}) / sum(node_filesystem_size_bytes{mountpoint=\"/mnt/asteria\",fstype!~\"tmpfs|overlay\"}) * 100)",
               "refId": "A"
             }
           ],
@@ -342,14 +401,15 @@ data:
             "overrides": []
           },
           "options": {
-            "showHeader": true
-          },
-          "transformations": [
-            {
-              "id": "labelsToFields",
-              "options": {}
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
             }
-          ]
+          },
+          "timeFrom": "90d"
         }
       ],
       "time": {
