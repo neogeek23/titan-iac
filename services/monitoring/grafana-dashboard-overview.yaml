@@ -449,7 +449,7 @@ data:
             {
               "expr": "topk(1, avg by (node) (((1 - avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))) * 100) * on(instance) group_left(node) label_replace(node_uname_info{nodename!=\"\"}, \"node\", \"$1\", \"nodename\", \"(.*)\")))",
               "refId": "A",
-              "legendFormat": "{{node}}\\n",
+              "legendFormat": "{{node}}",
               "instant": true
             }
           ],
@@ -522,7 +522,7 @@ data:
             {
               "expr": "topk(1, avg by (node) ((avg by (instance) ((node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100)) * on(instance) group_left(node) label_replace(node_uname_info{nodename!=\"\"}, \"node\", \"$1\", \"nodename\", \"(.*)\")))",
               "refId": "A",
-              "legendFormat": "{{node}}\\n",
+              "legendFormat": "{{node}}",
               "instant": true
             }
           ],
@@ -593,9 +593,9 @@ data:
           },
           "targets": [
             {
-              "expr": "topk(1, avg by (node) (rate(container_network_receive_bytes_total{namespace!=\"\" ,pod!=\"\"}[5m]) + rate(container_network_transmit_bytes_total{namespace!=\"\" ,pod!=\"\"}[5m])))",
+              "expr": "topk(1, avg by (node) ((sum by (instance) (rate(container_network_receive_bytes_total{namespace!=\"\" ,pod!=\"\"}[5m]) + rate(container_network_transmit_bytes_total{namespace!=\"\" ,pod!=\"\"}[5m]))) * on(instance) group_left(node) label_replace(node_uname_info{nodename!=\"\"}, \"node\", \"$1\", \"nodename\", \"(.*)\")))",
               "refId": "A",
-              "legendFormat": "{{node}}\\n",
+              "legendFormat": "{{node}}",
               "instant": true
             }
           ],
@@ -662,9 +662,9 @@ data:
           },
           "targets": [
             {
-              "expr": "topk(1, avg by (node) (rate(node_disk_read_bytes_total[5m]) + rate(node_disk_written_bytes_total[5m])))",
+              "expr": "topk(1, avg by (node) ((sum by (instance) (rate(node_disk_read_bytes_total[5m]) + rate(node_disk_written_bytes_total[5m]))) * on(instance) group_left(node) label_replace(node_uname_info{nodename!=\"\"}, \"node\", \"$1\", \"nodename\", \"(.*)\")))",
               "refId": "A",
-              "legendFormat": "{{node}}\\n",
+              "legendFormat": "{{node}}",
               "instant": true
             }
           ],
