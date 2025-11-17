@@ -16,7 +16,7 @@ data:
         {
           "id": 1,
           "type": "stat",
-          "title": "Ingress bytes/s",
+          "title": "Ingress traffic",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -52,7 +52,7 @@ data:
                   }
                 ]
               },
-              "unit": "bytes/sec",
+              "unit": "Bps",
               "custom": {
                 "displayMode": "auto"
               }
@@ -76,7 +76,7 @@ data:
         {
           "id": 2,
           "type": "stat",
-          "title": "Egress bytes/s",
+          "title": "Egress traffic",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -112,7 +112,7 @@ data:
                   }
                 ]
               },
-              "unit": "bytes/sec",
+              "unit": "Bps",
               "custom": {
                 "displayMode": "auto"
               }
@@ -149,7 +149,7 @@ data:
           },
           "targets": [
             {
-              "expr": "max(topk(1, rate(traefik_router_requests_total[5m])))",
+              "expr": "topk(1, sum by (router) (rate(traefik_router_requests_total[5m])))",
               "refId": "A"
             }
           ],
@@ -175,7 +175,8 @@ data:
               "unit": "req/s",
               "custom": {
                 "displayMode": "auto"
-              }
+              },
+              "displayName": "{{router}}"
             },
             "overrides": []
           },
@@ -216,7 +217,7 @@ data:
           ],
           "fieldConfig": {
             "defaults": {
-              "unit": "bytes/sec"
+              "unit": "Bps"
             },
             "overrides": []
           },
@@ -252,7 +253,7 @@ data:
           ],
           "fieldConfig": {
             "defaults": {
-              "unit": "bytes/sec"
+              "unit": "Bps"
             },
             "overrides": []
           },
@@ -288,7 +289,7 @@ data:
           ],
           "fieldConfig": {
             "defaults": {
-              "unit": "bytes/sec"
+              "unit": "Bps"
             },
             "overrides": []
           },
@@ -318,7 +319,7 @@ data:
           },
           "targets": [
             {
-              "expr": "topk(10, rate(traefik_router_requests_total[5m]))",
+              "expr": "topk(10, sum by (router) (rate(traefik_router_requests_total[5m])))",
               "refId": "A",
               "legendFormat": "{{router}}"
             }
