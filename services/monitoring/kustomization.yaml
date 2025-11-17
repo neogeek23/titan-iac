@@ -9,5 +9,6 @@ resources:
   - grafana-dashboard-pods.yaml
   - grafana-dashboard-nodes.yaml
   - grafana-dashboard-storage.yaml
+  - grafana-dashboard-network.yaml
   - grafana-folders.yaml
   - helmrelease.yaml
