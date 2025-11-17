@@ -1,13 +1,15 @@
-# services/monitoring/grafana-dashboard-public.yaml
+# services/monitoring/grafana-dashboard-overview.yaml
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: grafana-dashboard-public
+  name: grafana-dashboard-overview
   labels:
     grafana_dashboard: "1"
 data:
-  atlas-public-overview.json: |
+  atlas-overview.json: |
     {
+      "uid": "atlas-overview",
+      "title": "Atlas Overview",
       "annotations": {
         "list": [
           {
@@ -25,9 +27,28 @@ data:
         ]
       },
       "editable": false,
-      "folderUid": "atlas-public",
+      "folderUid": "atlas-overview",
       "graphTooltip": 0,
-      "links": [],
+      "links": [
+        {
+          "title": "Pods dashboard",
+          "type": "dashboard",
+          "dashboardUid": "atlas-pods",
+          "keepTime": false
+        },
+        {
+          "title": "Nodes dashboard",
+          "type": "dashboard",
+          "dashboardUid": "atlas-nodes",
+          "keepTime": false
+        },
+        {
+          "title": "Storage dashboard",
+          "type": "dashboard",
+          "dashboardUid": "atlas-storage",
+          "keepTime": false
+        }
+      ],
       "panels": [
         {
           "id": 1,
@@ -146,7 +167,7 @@ data:
         {
           "id": 3,
           "type": "stat",
-          "title": "Cluster nodes",
+          "title": "Control plane ready",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -159,7 +180,7 @@ data:
           },
           "targets": [
             {
-              "expr": "count(kube_node_info)",
+              "expr": "sum(kube_node_status_condition{condition=\"Ready\",status=\"true\",node=~\"titan-0a|titan-0b|titan-0c\"})",
               "refId": "A"
             }
           ],
@@ -203,7 +224,7 @@ data:
         {
           "id": 4,
           "type": "stat",
-          "title": "Hottest node CPU",
+          "title": "Control plane schedulable",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -216,8 +237,180 @@ data:
           },
           "targets": [
             {
-              "expr": "topk(1, avg by (node) ((((1 - label_replace(rate(node_cpu_seconds_total{mode=\"idle\"}[5m]), \"internal_ip\", \"$1\", \"instance\", \"([^:]+):.*\")) * 100) * on (internal_ip) group_left(node) kube_node_info)))",
+              "expr": "sum(kube_node_spec_unschedulable{node=~\"titan-0a|titan-0b|titan-0c\"} == 0)",
               "refId": "A"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "rgba(115, 115, 115, 1)",
+                    "value": null
+                  },
+                  {
+                    "color": "green",
+                    "value": 1
+                  }
+                ]
+              },
+              "unit": "none"
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value"
+          }
+        },
+        {
+          "id": 5,
+          "type": "stat",
+          "title": "Problem pods",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-vm"
+          },
+          "gridPos": {
+            "h": 5,
+            "w": 4,
+            "x": 16,
+            "y": 0
+          },
+          "targets": [
+            {
+              "expr": "sum(kube_pod_status_phase{phase!~\"Running|Succeeded\"})",
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "rgba(115, 115, 115, 1)",
+                    "value": null
+                  },
+                  {
+                    "color": "green",
+                    "value": 1
+                  }
+                ]
+              },
+              "unit": "none"
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value"
+          }
+        },
+        {
+          "id": 6,
+          "type": "stat",
+          "title": "Stuck terminating",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-vm"
+          },
+          "gridPos": {
+            "h": 5,
+            "w": 4,
+            "x": 20,
+            "y": 0
+          },
+          "targets": [
+            {
+              "expr": "sum(((time() - kube_pod_deletion_timestamp) > 600))",
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "rgba(115, 115, 115, 1)",
+                    "value": null
+                  },
+                  {
+                    "color": "green",
+                    "value": 1
+                  }
+                ]
+              },
+              "unit": "none"
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value"
+          }
+        },
+        {
+          "id": 7,
+          "type": "stat",
+          "title": "Hottest node: CPU",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-vm"
+          },
+          "gridPos": {
+            "h": 5,
+            "w": 4,
+            "x": 24,
+            "y": 0
+          },
+          "targets": [
+            {
+              "expr": "avg by (node) ((((1 - label_replace(rate(node_cpu_seconds_total{mode=\"idle\"}[5m]), \"internal_ip\", \"$1\", \"instance\", \"([^:]+):.*\")) * 100) * on (internal_ip) group_left(node) kube_node_info))",
+              "refId": "A",
+              "legendFormat": "{{node}}"
             }
           ],
           "fieldConfig": {
@@ -262,9 +455,9 @@ data:
           }
         },
         {
-          "id": 5,
+          "id": 8,
           "type": "stat",
-          "title": "Hottest node memory",
+          "title": "Hottest node: RAM",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -272,13 +465,14 @@ data:
           "gridPos": {
             "h": 5,
             "w": 4,
-            "x": 16,
+            "x": 28,
             "y": 0
           },
           "targets": [
             {
-              "expr": "topk(1, avg by (node) (((label_replace((node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes, \"internal_ip\", \"$1\", \"instance\", \"([^:]+):.*\") * 100) * on (internal_ip) group_left(node) kube_node_info)))",
-              "refId": "A"
+              "expr": "avg by (node) (((label_replace((node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes, \"internal_ip\", \"$1\", \"instance\", \"([^:]+):.*\") * 100) * on (internal_ip) group_left(node) kube_node_info))",
+              "refId": "A",
+              "legendFormat": "{{node}}"
             }
           ],
           "fieldConfig": {
@@ -296,11 +490,11 @@ data:
                   },
                   {
                     "color": "yellow",
-                    "value": 75
+                    "value": 70
                   },
                   {
                     "color": "red",
-                    "value": 90
+                    "value": 85
                   }
                 ]
               },
@@ -323,68 +517,7 @@ data:
           }
         },
         {
-          "id": 6,
-          "type": "stat",
-          "title": "Failed pods (24h)",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "atlas-vm"
-          },
-          "gridPos": {
-            "h": 5,
-            "w": 4,
-            "x": 20,
-            "y": 0
-          },
-          "targets": [
-            {
-              "expr": "sum(increase(kube_pod_status_phase{phase=\"Failed\"}[24h]))",
-              "refId": "A"
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "palette-classic"
-              },
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
-                  },
-                  {
-                    "color": "yellow",
-                    "value": 1
-                  },
-                  {
-                    "color": "red",
-                    "value": 3
-                  }
-                ]
-              },
-              "unit": "none"
-            },
-            "overrides": []
-          },
-          "options": {
-            "colorMode": "value",
-            "graphMode": "area",
-            "justifyMode": "center",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "textMode": "value"
-          }
-        },
-        {
-          "id": 7,
+          "id": 9,
           "type": "piechart",
           "title": "Namespace CPU share",
           "datasource": {
@@ -400,12 +533,13 @@ data:
           "targets": [
             {
               "expr": "topk(10, sum(rate(container_cpu_usage_seconds_total{namespace!=\"\",pod!=\"\",container!=\"\"}[5m])) by (namespace))",
-              "refId": "A"
+              "refId": "A",
+              "legendFormat": "{{namespace}}"
             }
           ],
           "fieldConfig": {
             "defaults": {
-              "unit": "cores"
+              "unit": "percent"
             },
             "overrides": []
           },
@@ -425,9 +559,9 @@ data:
           }
         },
         {
-          "id": 8,
+          "id": 10,
           "type": "piechart",
-          "title": "Namespace memory share",
+          "title": "Namespace RAM share",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -441,12 +575,13 @@ data:
           "targets": [
             {
               "expr": "topk(10, sum(container_memory_working_set_bytes{namespace!=\"\",pod!=\"\",container!=\"\"}) by (namespace))",
-              "refId": "A"
+              "refId": "A",
+              "legendFormat": "{{namespace}}"
             }
           ],
           "fieldConfig": {
             "defaults": {
-              "unit": "bytes"
+              "unit": "percent"
             },
             "overrides": []
           },
@@ -455,7 +590,7 @@ data:
               "displayMode": "list",
               "placement": "right"
             },
-            "pieType": "donut",
+            "pieType": "pie",
             "reduceOptions": {
               "calcs": [
                 "lastNotNull"
@@ -466,9 +601,9 @@ data:
           }
         },
         {
-          "id": 9,
+          "id": 11,
           "type": "timeseries",
-          "title": "Node CPU usage (per node)",
+          "title": "Cluster node CPU",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -495,7 +630,10 @@ data:
           "options": {
             "legend": {
               "displayMode": "table",
-              "placement": "bottom"
+              "placement": "right",
+              "calcs": [
+                "last"
+              ]
             },
             "tooltip": {
               "mode": "multi"
@@ -503,9 +641,9 @@ data:
           }
         },
         {
-          "id": 10,
+          "id": 12,
           "type": "timeseries",
-          "title": "Node memory usage (per node)",
+          "title": "Cluster node RAM",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -532,7 +670,10 @@ data:
           "options": {
             "legend": {
               "displayMode": "table",
-              "placement": "bottom"
+              "placement": "right",
+              "calcs": [
+                "last"
+              ]
             },
             "tooltip": {
               "mode": "multi"
@@ -540,72 +681,9 @@ data:
           }
         },
         {
-          "id": 11,
-          "type": "table",
-          "title": "Key service availability",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "atlas-vm"
-          },
-          "gridPos": {
-            "h": 7,
-            "w": 12,
-            "x": 0,
-            "y": 22
-          },
-          "targets": [
-            {
-              "expr": "label_replace((sum by (deployment,namespace) (kube_deployment_status_replicas_available{deployment=~\"traefik|gitea|grafana\",namespace=~\"traefik|gitea|monitoring\"}) / sum by (deployment,namespace) (kube_deployment_spec_replicas{deployment=~\"traefik|gitea|grafana\",namespace=~\"traefik|gitea|monitoring\"})), \"service\", \"$1\", \"deployment\", \"(.*)\") or label_replace((sum by (statefulset,namespace) (kube_statefulset_status_replicas_ready{statefulset=~\"vault|alertmanager|victoria-metrics-single-server\",namespace=~\"vault|monitoring\"}) / sum by (statefulset,namespace) (kube_statefulset_status_replicas{statefulset=~\"vault|alertmanager|victoria-metrics-single-server\",namespace=~\"vault|monitoring\"})), \"service\", \"$1\", \"statefulset\", \"(.*)\")",
-              "refId": "A"
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "custom": {
-                "align": "auto"
-              },
-              "unit": "percent"
-            },
-            "overrides": []
-          },
-          "options": {
-            "showHeader": true
-          }
-        },
-        {
-          "id": 12,
-          "type": "table",
-          "title": "Failed pods by namespace (24h)",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "atlas-vm"
-          },
-          "gridPos": {
-            "h": 7,
-            "w": 12,
-            "x": 12,
-            "y": 22
-          },
-          "targets": [
-            {
-              "expr": "topk(10, sum by (namespace) (increase(kube_pod_status_phase{phase=\"Failed\"}[24h])))",
-              "refId": "A"
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "unit": "none"
-            },
-            "overrides": []
-          },
-          "options": {
-            "showHeader": true
-          }
-        },
-        {
           "id": 13,
-          "type": "timeseries",
-          "title": "Root filesystem usage per node",
+          "type": "table",
+          "title": "Problem pods (details)",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -614,11 +692,91 @@ data:
             "h": 8,
             "w": 12,
             "x": 0,
-            "y": 29
+            "y": 22
           },
           "targets": [
             {
-              "expr": "avg by (node) (((label_replace(1 - (node_filesystem_avail_bytes{mountpoint=\"/\",fstype!~\"tmpfs|overlay\"} / node_filesystem_size_bytes{mountpoint=\"/\",fstype!~\"tmpfs|overlay\"}), \"internal_ip\", \"$1\", \"instance\", \"([^:]+):.*\") * 100) * on (internal_ip) group_left(node) kube_node_info))",
+              "expr": "(time() - kube_pod_created) * on(namespace,pod) group_left(node) kube_pod_info * on(namespace,pod) group_left(phase) sum by (namespace,pod,phase) (kube_pod_status_phase{phase!~\"Running|Succeeded\"})",
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "options": {
+            "showHeader": true
+          },
+          "transformations": [
+            {
+              "id": "labelsToFields",
+              "options": {}
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "type": "table",
+          "title": "Terminating >10m",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-vm"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 22
+          },
+          "targets": [
+            {
+              "expr": "(time() - kube_pod_deletion_timestamp) * on(namespace,pod) group_left(node) kube_pod_info",
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "options": {
+            "showHeader": true
+          },
+          "transformations": [
+            {
+              "id": "labelsToFields",
+              "options": {}
+            },
+            {
+              "id": "filterByValue",
+              "options": {
+                "match": "Value",
+                "operator": "gt",
+                "value": 600
+              }
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "type": "timeseries",
+          "title": "Control plane CPU",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-vm"
+          },
+          "gridPos": {
+            "h": 7,
+            "w": 12,
+            "x": 0,
+            "y": 30
+          },
+          "targets": [
+            {
+              "expr": "avg by (node) ((((1 - label_replace(rate(node_cpu_seconds_total{mode=\"idle\"}[5m]), \"internal_ip\", \"$1\", \"instance\", \"([^:]+):.*\")) * 100) * on (internal_ip) group_left(node) kube_node_info)) * on(node) group_left() kube_node_info{node=~\"titan-0a|titan-0b|titan-0c\"}",
               "refId": "A",
               "legendFormat": "{{node}}"
             }
@@ -640,7 +798,85 @@ data:
           }
         },
         {
-          "id": 14,
+          "id": 16,
+          "type": "timeseries",
+          "title": "Control plane RAM",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-vm"
+          },
+          "gridPos": {
+            "h": 7,
+            "w": 12,
+            "x": 12,
+            "y": 30
+          },
+          "targets": [
+            {
+              "expr": "avg by (node) (((label_replace((node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes, \"internal_ip\", \"$1\", \"instance\", \"([^:]+):.*\") * 100) * on (internal_ip) group_left(node) kube_node_info)) * on(node) group_left() kube_node_info{node=~\"titan-0a|titan-0b|titan-0c\"}",
+              "refId": "A",
+              "legendFormat": "{{node}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          }
+        },
+        {
+          "id": 17,
+          "type": "timeseries",
+          "title": "Root filesystem usage",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-vm"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 37
+          },
+          "targets": [
+            {
+              "expr": "avg by (node) (((1 - (label_replace(node_filesystem_avail_bytes{mountpoint=\"/\",fstype!~\"tmpfs|overlay\"} / node_filesystem_size_bytes{mountpoint=\"/\",fstype!~\"tmpfs|overlay\"}, \"internal_ip\", \"$1\", \"instance\", \"([^:]+):.*\"))) * 100) * on (internal_ip) group_left(node) kube_node_info)",
+              "refId": "A",
+              "legendFormat": "{{node}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "last"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "timeFrom": "7d"
+        },
+        {
+          "id": 18,
           "type": "bargauge",
           "title": "Nodes closest to full root disks",
           "datasource": {
@@ -651,19 +887,41 @@ data:
             "h": 8,
             "w": 12,
             "x": 12,
-            "y": 29
+            "y": 37
           },
           "targets": [
             {
-              "expr": "topk(8, avg by (node) (((label_replace(1 - (node_filesystem_avail_bytes{mountpoint=\"/\",fstype!~\"tmpfs|overlay\"} / node_filesystem_size_bytes{mountpoint=\"/\",fstype!~\"tmpfs|overlay\"}), \"internal_ip\", \"$1\", \"instance\", \"([^:]+):.*\") * 100) * on (internal_ip) group_left(node) kube_node_info)))",
-              "refId": "A"
+              "expr": "topk(8, avg by (node) (((1 - (label_replace(node_filesystem_avail_bytes{mountpoint=\"/\",fstype!~\"tmpfs|overlay\"} / node_filesystem_size_bytes{mountpoint=\"/\",fstype!~\"tmpfs|overlay\"}, \"internal_ip\", \"$1\", \"instance\", \"([^:]+):.*\"))) * 100) * on (internal_ip) group_left(node) kube_node_info))",
+              "refId": "A",
+              "legendFormat": "{{node}}"
             }
           ],
           "fieldConfig": {
             "defaults": {
               "unit": "percent",
               "min": 0,
-              "max": 100
+              "max": 100,
+              "thresholds": {
+                "mode": "percentage",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 50
+                  },
+                  {
+                    "color": "orange",
+                    "value": 70
+                  },
+                  {
+                    "color": "red",
+                    "value": 85
+                  }
+                ]
+              }
             },
             "overrides": []
           },
@@ -680,7 +938,7 @@ data:
           }
         },
         {
-          "id": 15,
+          "id": 19,
           "type": "stat",
           "title": "Astreae usage",
           "datasource": {
@@ -688,14 +946,14 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 7,
+            "h": 6,
             "w": 6,
             "x": 0,
-            "y": 37
+            "y": 45
           },
           "targets": [
             {
-              "expr": "(sum(longhorn_disk_usage_bytes{disk=~\"astreae-.*\"}) / sum(longhorn_disk_capacity_bytes{disk=~\"astreae-.*\"})) * 100",
+              "expr": "100 - (sum(node_filesystem_avail_bytes{mountpoint=\"/mnt/astreae\",fstype!~\"tmpfs|overlay\"}) / sum(node_filesystem_size_bytes{mountpoint=\"/mnt/astreae\",fstype!~\"tmpfs|overlay\"}) * 100)",
               "refId": "A"
             }
           ],
@@ -741,7 +999,7 @@ data:
           }
         },
         {
-          "id": 16,
+          "id": 20,
           "type": "stat",
           "title": "Asteria usage",
           "datasource": {
@@ -749,14 +1007,14 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 7,
+            "h": 6,
             "w": 6,
             "x": 6,
-            "y": 37
+            "y": 45
           },
           "targets": [
             {
-              "expr": "(sum(longhorn_disk_usage_bytes{disk=~\"asteria-.*\"}) / sum(longhorn_disk_capacity_bytes{disk=~\"asteria-.*\"})) * 100",
+              "expr": "100 - (sum(node_filesystem_avail_bytes{mountpoint=\"/mnt/asteria\",fstype!~\"tmpfs|overlay\"}) / sum(node_filesystem_size_bytes{mountpoint=\"/mnt/asteria\",fstype!~\"tmpfs|overlay\"}) * 100)",
               "refId": "A"
             }
           ],
@@ -802,22 +1060,22 @@ data:
           }
         },
         {
-          "id": 17,
+          "id": 21,
           "type": "stat",
-          "title": "Astreae schedulable",
+          "title": "Astreae free",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 7,
+            "h": 6,
             "w": 6,
             "x": 12,
-            "y": 37
+            "y": 45
           },
           "targets": [
             {
-              "expr": "(sum(longhorn_disk_capacity_bytes{disk=~\"astreae-.*\"}) - sum(longhorn_disk_usage_bytes{disk=~\"astreae-.*\"}) - sum(longhorn_disk_reservation_bytes{disk=~\"astreae-.*\"}))",
+              "expr": "sum(node_filesystem_avail_bytes{mountpoint=\"/mnt/astreae\",fstype!~\"tmpfs|overlay\"})",
               "refId": "A"
             }
           ],
@@ -859,22 +1117,22 @@ data:
           }
         },
         {
-          "id": 18,
+          "id": 22,
           "type": "stat",
-          "title": "Asteria schedulable",
+          "title": "Asteria free",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 7,
+            "h": 6,
             "w": 6,
             "x": 18,
-            "y": 37
+            "y": 45
           },
           "targets": [
             {
-              "expr": "(sum(longhorn_disk_capacity_bytes{disk=~\"asteria-.*\"}) - sum(longhorn_disk_usage_bytes{disk=~\"asteria-.*\"}) - sum(longhorn_disk_reservation_bytes{disk=~\"asteria-.*\"}))",
+              "expr": "sum(node_filesystem_avail_bytes{mountpoint=\"/mnt/asteria\",fstype!~\"tmpfs|overlay\"})",
               "refId": "A"
             }
           ],
@@ -916,112 +1174,91 @@ data:
           }
         },
         {
-          "id": 19,
-          "type": "piechart",
-          "title": "Longhorn node readiness",
+          "id": 23,
+          "type": "table",
+          "title": "Astreae per-node usage",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 7,
+            "h": 8,
             "w": 12,
             "x": 0,
-            "y": 44
+            "y": 51
           },
           "targets": [
             {
-              "expr": "sum(longhorn_node_status{condition=\"ready\"})",
-              "refId": "A",
-              "legendFormat": "Ready"
-            },
-            {
-              "expr": "(longhorn_node_count_total - sum(longhorn_node_status{condition=\"ready\"}))",
-              "refId": "B",
-              "legendFormat": "Offline"
+              "expr": "100 - (node_filesystem_avail_bytes{mountpoint=\"/mnt/astreae\",fstype!~\"tmpfs|overlay\"} / node_filesystem_size_bytes{mountpoint=\"/mnt/astreae\",fstype!~\"tmpfs|overlay\"} * 100)",
+              "refId": "A"
             }
           ],
           "fieldConfig": {
             "defaults": {
-              "unit": "none"
+              "unit": "percent"
             },
             "overrides": []
           },
           "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "right"
-            },
-            "pieType": "donut",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
+            "showHeader": true
+          },
+          "transformations": [
+            {
+              "id": "labelsToFields",
+              "options": {}
             }
-          }
+          ]
         },
         {
-          "id": 20,
-          "type": "piechart",
-          "title": "Longhorn disk schedulability",
+          "id": 24,
+          "type": "table",
+          "title": "Asteria per-node usage",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 7,
+            "h": 8,
             "w": 12,
             "x": 12,
-            "y": 44
+            "y": 51
           },
           "targets": [
             {
-              "expr": "sum(sum by (node,disk) (longhorn_disk_status{condition=\"schedulable\"}))",
-              "refId": "A",
-              "legendFormat": "Schedulable"
-            },
-            {
-              "expr": "(count(sum by (node,disk) (longhorn_disk_status{condition=\"ready\"})) - sum(sum by (node,disk) (longhorn_disk_status{condition=\"schedulable\"})))",
-              "refId": "B",
-              "legendFormat": "Blocked"
+              "expr": "100 - (node_filesystem_avail_bytes{mountpoint=\"/mnt/asteria\",fstype!~\"tmpfs|overlay\"} / node_filesystem_size_bytes{mountpoint=\"/mnt/asteria\",fstype!~\"tmpfs|overlay\"} * 100)",
+              "refId": "A"
             }
           ],
           "fieldConfig": {
             "defaults": {
-              "unit": "none"
+              "unit": "percent"
             },
             "overrides": []
           },
           "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "right"
-            },
-            "pieType": "donut",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
+            "showHeader": true
+          },
+          "transformations": [
+            {
+              "id": "labelsToFields",
+              "options": {}
             }
-          }
+          ]
         },
         {
-          "id": 21,
+          "id": 25,
           "type": "text",
           "title": "About this dashboard",
           "gridPos": {
             "h": 5,
             "w": 24,
             "x": 0,
-            "y": 51
+            "y": 59
           },
+          "datasource": null,
           "options": {
             "mode": "markdown",
-            "content": "### Atlas at a glance\n- Flux-managed Pi + Jetson cluster with 20+ active nodes\n- Longhorn tiers: Astreae (3x replicas) & Asteria (2x replicas) tracked separately\n- Login for the SRE view with alert routing, Longhorn drilldowns, and workload burn rates"
+            "content": "### Atlas at a glance\n- Summary metrics above pull from dedicated Pods/Nodes/Storage dashboards\n- Click the dashboard links in the header to drill into details\n- Anonymous users see this overview; login unlocks the detailed folders"
           }
         }
       ],
@@ -1030,7 +1267,7 @@ data:
       "style": "dark",
       "tags": [
         "atlas",
-        "public"
+        "overview"
       ],
       "templating": {
         "list": []
@@ -1038,8 +1275,5 @@ data:
       "time": {
         "from": "now-12h",
         "to": "now"
-      },
-      "title": "Atlas Public Overview",
-      "uid": "atlas-public",
-      "version": 5
+      }
     }

@@ -10,8 +10,8 @@ data:
   folders.yaml: |
     apiVersion: 1
     folders:
-      - uid: atlas-public
-        title: Atlas Public
+      - uid: atlas-overview
+        title: Atlas Overview
         permissions:
           - role: Viewer
             permission: View
@@ -19,8 +19,22 @@ data:
             permission: Edit
           - role: Admin
             permission: Admin
-      - uid: atlas-sre
-        title: Atlas SRE
+      - uid: atlas-pods
+        title: Atlas Pods
+        permissions:
+          - role: Editor
+            permission: View
+          - role: Admin
+            permission: Admin
+      - uid: atlas-nodes
+        title: Atlas Nodes
+        permissions:
+          - role: Editor
+            permission: View
+          - role: Admin
+            permission: Admin
+      - uid: atlas-storage
+        title: Atlas Storage
         permissions:
           - role: Editor
             permission: View

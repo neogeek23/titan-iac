@@ -1,38 +1,22 @@
-# services/monitoring/grafana-dashboard-sre.yaml
+# services/monitoring/grafana-dashboard-nodes.yaml
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: grafana-dashboard-sre
+  name: grafana-dashboard-nodes
   labels:
     grafana_dashboard: "1"
 data:
-  atlas-sre-overview.json: |
+  atlas-nodes.json: |
     {
-      "annotations": {
-        "list": [
-          {
-            "builtIn": 1,
-            "datasource": {
-              "type": "datasource",
-              "uid": "grafana"
-            },
-            "enable": true,
-            "hide": true,
-            "iconColor": "rgba(0, 211, 255, 1)",
-            "name": "Annotations & Alerts",
-            "type": "dashboard"
-          }
-        ]
-      },
+      "uid": "atlas-nodes",
+      "title": "Atlas Nodes",
+      "folderUid": "atlas-nodes",
       "editable": true,
-      "folderUid": "atlas-sre",
-      "graphTooltip": 0,
-      "links": [],
       "panels": [
         {
           "id": 1,
           "type": "stat",
-          "title": "Ready nodes",
+          "title": "Node count",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -45,7 +29,7 @@ data:
           },
           "targets": [
             {
-              "expr": "sum(kube_node_status_condition{condition=\"Ready\",status=\"true\"}) / count(kube_node_info) * 100",
+              "expr": "count(kube_node_info)",
               "refId": "A"
             }
           ],
@@ -56,23 +40,19 @@ data:
               },
               "mappings": [],
               "thresholds": {
-                "mode": "percentage",
+                "mode": "absolute",
                 "steps": [
                   {
-                    "color": "red",
+                    "color": "rgba(115, 115, 115, 1)",
                     "value": null
                   },
                   {
-                    "color": "yellow",
-                    "value": 95
-                  },
-                  {
                     "color": "green",
-                    "value": 99
+                    "value": 1
                   }
                 ]
               },
-              "unit": "percent"
+              "unit": "none"
             },
             "overrides": []
           },
@@ -93,7 +73,7 @@ data:
         {
           "id": 2,
           "type": "stat",
-          "title": "Pending pods",
+          "title": "Ready nodes",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -106,7 +86,7 @@ data:
           },
           "targets": [
             {
-              "expr": "sum(kube_pod_status_phase{phase=\"Pending\"})",
+              "expr": "sum(kube_node_status_condition{condition=\"Ready\",status=\"true\"})",
               "refId": "A"
             }
           ],
@@ -120,16 +100,12 @@ data:
                 "mode": "absolute",
                 "steps": [
                   {
-                    "color": "green",
+                    "color": "rgba(115, 115, 115, 1)",
                     "value": null
                   },
                   {
-                    "color": "yellow",
-                    "value": 3
-                  },
-                  {
-                    "color": "red",
-                    "value": 10
+                    "color": "green",
+                    "value": 1
                   }
                 ]
               },
@@ -154,7 +130,7 @@ data:
         {
           "id": 3,
           "type": "stat",
-          "title": "Unavailable deployment replicas",
+          "title": "Control plane CPU avg",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -167,8 +143,9 @@ data:
           },
           "targets": [
             {
-              "expr": "sum(kube_deployment_status_replicas_unavailable)",
-              "refId": "A"
+              "expr": "avg by (node) ((((1 - label_replace(rate(node_cpu_seconds_total{mode=\"idle\"}[5m]), \"internal_ip\", \"$1\", \"instance\", \"([^:]+):.*\")) * 100) * on (internal_ip) group_left(node) kube_node_info)) * on(node) group_left() kube_node_info{node=~\"titan-0a|titan-0b|titan-0c\"}",
+              "refId": "A",
+              "legendFormat": "{{node}}"
             }
           ],
           "fieldConfig": {
@@ -181,20 +158,16 @@ data:
                 "mode": "absolute",
                 "steps": [
                   {
-                    "color": "green",
+                    "color": "rgba(115, 115, 115, 1)",
                     "value": null
                   },
                   {
-                    "color": "yellow",
+                    "color": "green",
                     "value": 1
-                  },
-                  {
-                    "color": "red",
-                    "value": 3
                   }
                 ]
               },
-              "unit": "none"
+              "unit": "percent"
             },
             "overrides": []
           },
@@ -209,13 +182,13 @@ data:
               "fields": "",
               "values": false
             },
-            "textMode": "value"
+            "textMode": "value_and_name"
           }
         },
         {
           "id": 4,
           "type": "stat",
-          "title": "Active alerts",
+          "title": "Control plane RAM avg",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -228,8 +201,9 @@ data:
           },
           "targets": [
             {
-              "expr": "sum(ALERTS{alertstate=\"firing\"})",
-              "refId": "A"
+              "expr": "avg by (node) (((label_replace((node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes, \"internal_ip\", \"$1\", \"instance\", \"([^:]+):.*\") * 100) * on (internal_ip) group_left(node) kube_node_info)) * on(node) group_left() kube_node_info{node=~\"titan-0a|titan-0b|titan-0c\"}",
+              "refId": "A",
+              "legendFormat": "{{node}}"
             }
           ],
           "fieldConfig": {
@@ -242,20 +216,16 @@ data:
                 "mode": "absolute",
                 "steps": [
                   {
-                    "color": "green",
+                    "color": "rgba(115, 115, 115, 1)",
                     "value": null
                   },
                   {
-                    "color": "yellow",
+                    "color": "green",
                     "value": 1
-                  },
-                  {
-                    "color": "red",
-                    "value": 3
                   }
                 ]
               },
-              "unit": "none"
+              "unit": "percent"
             },
             "overrides": []
           },
@@ -270,20 +240,20 @@ data:
               "fields": "",
               "values": false
             },
-            "textMode": "value"
+            "textMode": "value_and_name"
           }
         },
         {
           "id": 5,
           "type": "timeseries",
-          "title": "Node CPU usage",
+          "title": "Node CPU",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
           },
           "gridPos": {
             "h": 9,
-            "w": 12,
+            "w": 24,
             "x": 0,
             "y": 5
           },
@@ -303,7 +273,10 @@ data:
           "options": {
             "legend": {
               "displayMode": "table",
-              "placement": "bottom"
+              "placement": "right",
+              "calcs": [
+                "last"
+              ]
             },
             "tooltip": {
               "mode": "multi"
@@ -313,16 +286,16 @@ data:
         {
           "id": 6,
           "type": "timeseries",
-          "title": "Node memory usage",
+          "title": "Node RAM",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
           },
           "gridPos": {
             "h": 9,
-            "w": 12,
-            "x": 12,
-            "y": 5
+            "w": 24,
+            "x": 0,
+            "y": 14
           },
           "targets": [
             {
@@ -340,7 +313,10 @@ data:
           "options": {
             "legend": {
               "displayMode": "table",
-              "placement": "bottom"
+              "placement": "right",
+              "calcs": [
+                "last"
+              ]
             },
             "tooltip": {
               "mode": "multi"
@@ -350,201 +326,22 @@ data:
         {
           "id": 7,
           "type": "timeseries",
-          "title": "Top pod CPU (5m avg)",
+          "title": "Root filesystem",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
           },
           "gridPos": {
             "h": 9,
-            "w": 12,
-            "x": 0,
-            "y": 14
-          },
-          "targets": [
-            {
-              "expr": "topk(5, sum(rate(container_cpu_usage_seconds_total{pod!=\"\",container!=\"\"}[5m])) by (namespace,pod))",
-              "refId": "A",
-              "legendFormat": "{{namespace}}/{{pod}}"
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "unit": "cores"
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "bottom"
-            },
-            "tooltip": {
-              "mode": "multi"
-            }
-          }
-        },
-        {
-          "id": 8,
-          "type": "timeseries",
-          "title": "Top pod memory working set",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "atlas-vm"
-          },
-          "gridPos": {
-            "h": 9,
-            "w": 12,
-            "x": 12,
-            "y": 14
-          },
-          "targets": [
-            {
-              "expr": "topk(5, sum(container_memory_working_set_bytes{pod!=\"\",container!=\"\"}) by (namespace,pod))",
-              "refId": "A",
-              "legendFormat": "{{namespace}}/{{pod}}"
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "unit": "bytes"
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "bottom"
-            },
-            "tooltip": {
-              "mode": "multi"
-            }
-          }
-        },
-        {
-          "id": 9,
-          "type": "bargauge",
-          "title": "Namespace restart rate (6h)",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "atlas-vm"
-          },
-          "gridPos": {
-            "h": 8,
-            "w": 12,
+            "w": 24,
             "x": 0,
             "y": 23
           },
           "targets": [
             {
-              "expr": "topk(8, sum(increase(kube_pod_container_status_restarts_total{namespace!=\"\"}[6h])) by (namespace))",
-              "refId": "A"
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "unit": "none"
-            },
-            "overrides": []
-          },
-          "options": {
-            "displayMode": "gradient",
-            "orientation": "horizontal",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            }
-          }
-        },
-        {
-          "id": 10,
-          "type": "table",
-          "title": "Deployments missing replicas",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "atlas-vm"
-          },
-          "gridPos": {
-            "h": 8,
-            "w": 12,
-            "x": 12,
-            "y": 23
-          },
-          "targets": [
-            {
-              "expr": "topk(10, sum by (namespace,deployment) (kube_deployment_status_replicas_unavailable))",
-              "refId": "A"
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "unit": "none"
-            },
-            "overrides": []
-          },
-          "options": {
-            "showHeader": true
-          }
-        },
-        {
-          "id": 11,
-          "type": "timeseries",
-          "title": "Pod phase breakdown",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "atlas-vm"
-          },
-          "gridPos": {
-            "h": 9,
-            "w": 12,
-            "x": 0,
-            "y": 31
-          },
-          "targets": [
-            {
-              "expr": "sum(kube_pod_status_phase) by (phase)",
+              "expr": "avg by (node) (((1 - (label_replace(node_filesystem_avail_bytes{mountpoint=\"/\",fstype!~\"tmpfs|overlay\"} / node_filesystem_size_bytes{mountpoint=\"/\",fstype!~\"tmpfs|overlay\"}, \"internal_ip\", \"$1\", \"instance\", \"([^:]+):.*\"))) * 100) * on (internal_ip) group_left(node) kube_node_info)",
               "refId": "A",
-              "legendFormat": "{{phase}}"
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "unit": "none"
-            },
-            "overrides": []
-          },
-          "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "bottom"
-            },
-            "tooltip": {
-              "mode": "multi"
-            }
-          }
-        },
-        {
-          "id": 12,
-          "type": "timeseries",
-          "title": "PVC usage (top 8)",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "atlas-vm"
-          },
-          "gridPos": {
-            "h": 9,
-            "w": 12,
-            "x": 12,
-            "y": 31
-          },
-          "targets": [
-            {
-              "expr": "topk(8, sum by (namespace,persistentvolumeclaim) (kubelet_volume_stats_used_bytes / kubelet_volume_stats_capacity_bytes * 100))",
-              "refId": "A",
-              "legendFormat": "{{namespace}}/{{persistentvolumeclaim}}"
+              "legendFormat": "{{node}}"
             }
           ],
           "fieldConfig": {
@@ -556,28 +353,26 @@ data:
           "options": {
             "legend": {
               "displayMode": "table",
-              "placement": "bottom"
+              "placement": "right"
             },
             "tooltip": {
               "mode": "multi"
             }
-          }
+          },
+          "timeFrom": "7d"
         }
       ],
-      "schemaVersion": 39,
-      "style": "dark",
-      "tags": [
-        "atlas",
-        "sre"
-      ],
-      "templating": {
-        "list": []
-      },
       "time": {
         "from": "now-12h",
         "to": "now"
       },
-      "title": "Atlas SRE Overview",
-      "uid": "atlas-sre",
-      "version": 4
+      "annotations": {
+        "list": []
+      },
+      "schemaVersion": 39,
+      "style": "dark",
+      "tags": [
+        "atlas",
+        "nodes"
+      ]
     }
