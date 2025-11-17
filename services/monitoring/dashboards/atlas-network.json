@@ -141,7 +141,8 @@
       "targets": [
         {
           "expr": "topk(1, sum by (router) (rate(traefik_router_requests_total[5m])))",
-          "refId": "A"
+          "refId": "A",
+          "legendFormat": "{{router}}"
         }
       ],
       "fieldConfig": {
@@ -166,8 +167,7 @@
           "unit": "req/s",
           "custom": {
             "displayMode": "auto"
-          },
-          "displayName": "{{router}}"
+          }
         },
         "overrides": []
       },

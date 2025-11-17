@@ -70,7 +70,7 @@
     {
       "id": 2,
       "type": "stat",
-      "title": "Ready nodes",
+      "title": "Ready workers",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -99,6 +99,14 @@
               {
                 "color": "red",
                 "value": null
+              },
+              {
+                "color": "orange",
+                "value": 16
+              },
+              {
+                "color": "yellow",
+                "value": 17
               },
               {
                 "color": "green",
@@ -223,8 +231,16 @@
                 "value": null
               },
               {
-                "color": "red",
+                "color": "yellow",
                 "value": 1
+              },
+              {
+                "color": "orange",
+                "value": 2
+              },
+              {
+                "color": "red",
+                "value": 3
               }
             ]
           },
@@ -290,8 +306,16 @@
                 "value": null
               },
               {
-                "color": "red",
+                "color": "yellow",
                 "value": 1
+              },
+              {
+                "color": "orange",
+                "value": 2
+              },
+              {
+                "color": "red",
+                "value": 3
               }
             ]
           },
@@ -357,8 +381,16 @@
                 "value": null
               },
               {
-                "color": "red",
+                "color": "yellow",
                 "value": 1
+              },
+              {
+                "color": "orange",
+                "value": 2
+              },
+              {
+                "color": "red",
+                "value": 3
               }
             ]
           },
@@ -407,7 +439,8 @@
       "targets": [
         {
           "expr": "topk(1, avg by (node) (((1 - avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))) * 100) * on(instance) group_left(node) label_replace(node_uname_info{nodename!=\"\"}, \"node\", \"$1\", \"nodename\", \"(.*)\")))",
-          "refId": "A"
+          "refId": "A",
+          "legendFormat": "{{node}}"
         }
       ],
       "fieldConfig": {
@@ -436,8 +469,7 @@
           "unit": "percent",
           "custom": {
             "displayMode": "auto"
-          },
-          "displayName": "{{node}}"
+          }
         },
         "overrides": []
       },
@@ -479,7 +511,8 @@
       "targets": [
         {
           "expr": "topk(1, avg by (node) ((avg by (instance) ((node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100)) * on(instance) group_left(node) label_replace(node_uname_info{nodename!=\"\"}, \"node\", \"$1\", \"nodename\", \"(.*)\")))",
-          "refId": "A"
+          "refId": "A",
+          "legendFormat": "{{node}}"
         }
       ],
       "fieldConfig": {
@@ -508,8 +541,7 @@
           "unit": "percent",
           "custom": {
             "displayMode": "auto"
-          },
-          "displayName": "{{node}}"
+          }
         },
         "overrides": []
       },
@@ -551,7 +583,8 @@
       "targets": [
         {
           "expr": "topk(1, avg by (node) (rate(container_network_receive_bytes_total{namespace!=\"\" ,pod!=\"\"}[5m]) + rate(container_network_transmit_bytes_total{namespace!=\"\" ,pod!=\"\"}[5m])))",
-          "refId": "A"
+          "refId": "A",
+          "legendFormat": "{{node}}"
         }
       ],
       "fieldConfig": {
@@ -576,8 +609,7 @@
           "unit": "Bps",
           "custom": {
             "displayMode": "auto"
-          },
-          "displayName": "{{node}}"
+          }
         },
         "overrides": []
       },
@@ -619,7 +651,8 @@
       "targets": [
         {
           "expr": "topk(1, avg by (node) (rate(node_disk_read_bytes_total[5m]) + rate(node_disk_written_bytes_total[5m])))",
-          "refId": "A"
+          "refId": "A",
+          "legendFormat": "{{node}}"
         }
       ],
       "fieldConfig": {
@@ -644,8 +677,7 @@
           "unit": "Bps",
           "custom": {
             "displayMode": "auto"
-          },
-          "displayName": "{{node}}"
+          }
         },
         "overrides": []
       },
