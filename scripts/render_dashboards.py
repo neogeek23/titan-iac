@@ -238,7 +238,7 @@ NAMESPACE_GPU_RAW = (
     + NAMESPACE_GPU_ALLOC
     + " * 0)"
 )
-NAMESPACE_GPU_WEIGHT = NAMESPACE_GPU_RAW
+NAMESPACE_GPU_WEIGHT = NAMESPACE_GPU_ALLOC
 NAMESPACE_COMBINED_FILTER = (
     'topk(10, ('
     + NAMESPACE_CPU_RAW
@@ -317,6 +317,49 @@ def stat_panel(
     if links:
         panel["links"] = links
     return panel
+
+
+def gauge_panel(
+    panel_id,
+    title,
+    expr,
+    grid,
+    *,
+    min_value=0,
+    max_value=1,
+    thresholds=None,
+    links=None,
+):
+    return {
+        "id": panel_id,
+        "type": "gauge",
+        "title": title,
+        "datasource": PROM_DS,
+        "gridPos": grid,
+        "targets": [{"expr": expr, "refId": "A"}],
+        "fieldConfig": {
+            "defaults": {
+                "min": min_value,
+                "max": max_value,
+                "thresholds": thresholds
+                or {
+                    "mode": "absolute",
+                    "steps": [
+                        {"color": "green", "value": None},
+                        {"color": "red", "value": max_value},
+                    ],
+                },
+            },
+            "overrides": [],
+        },
+        "options": {
+            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
+            "orientation": "auto",
+            "showThresholdMarkers": False,
+            "showThresholdLabels": False,
+        },
+        **({"links": links} if links else {}),
+    }
 
 
 def timeseries_panel(
@@ -472,7 +515,10 @@ def build_overview():
     ]
     for idx, (panel_id, title, expr, suffix, ok_value, links) in enumerate(row1_stats):
         thresholds = None
+        min_value = 0
+        max_value = ok_value or 5
         if panel_id == 1:
+            max_value = WORKER_TOTAL
             thresholds = {
                 "mode": "absolute",
                 "steps": [
@@ -483,6 +529,7 @@ def build_overview():
                 ],
             }
         elif panel_id == 2:
+            max_value = CONTROL_TOTAL
             thresholds = {
                 "mode": "absolute",
                 "steps": [
@@ -491,6 +538,7 @@ def build_overview():
                 ],
             }
         elif panel_id in (3, 4, 5):
+            max_value = 4
             thresholds = {
                 "mode": "absolute",
                 "steps": [
@@ -500,13 +548,22 @@ def build_overview():
                     {"color": "red", "value": 3},
                 ],
             }
+        else:
+            thresholds = {
+                "mode": "absolute",
+                "steps": [
+                    {"color": "green", "value": None},
+                    {"color": "red", "value": max_value},
+                ],
+            }
         panels.append(
-            stat_panel(
+            gauge_panel(
                 panel_id,
                 title,
                 expr,
                 {"h": 5, "w": 4, "x": 4 * idx, "y": 0},
-                value_suffix=suffix,
+                min_value=min_value,
+                max_value=max_value,
                 thresholds=thresholds,
                 links=links,
             )
