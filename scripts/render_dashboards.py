@@ -81,6 +81,7 @@ CONTROL_SUFFIX = f"/{CONTROL_TOTAL}"
 WORKER_SUFFIX = f"/{WORKER_TOTAL}"
 CP_ALLOWED_NS = "kube-system|kube-public|kube-node-lease|longhorn-system|monitoring"
 LONGHORN_NODE_REGEX = "titan-1[2-9]|titan-2[24]"
+GAUGE_WIDTHS = [5, 5, 5, 5, 4]
 
 # ---------------------------------------------------------------------------
 # PromQL helpers
@@ -262,13 +263,18 @@ TRAEFIK_NET_EGRESS = (
     'sum(rate(container_network_transmit_bytes_total{namespace="traefik",pod=~"traefik-.*"}[5m]))'
     " or on() vector(0)"
 )
-NET_TOTAL_EXPR = (
+NET_CLUSTER_RX = (
+    'sum(rate(container_network_receive_bytes_total{namespace!="",pod!="",container!=""}[5m]))'
+    " or on() vector(0)"
+)
+NET_CLUSTER_TX = (
     'sum(rate(container_network_transmit_bytes_total{namespace!="",pod!="",container!=""}[5m]))'
     " or on() vector(0)"
 )
+NET_TOTAL_EXPR = NET_CLUSTER_TX
 NET_INGRESS_EXPR = TRAEFIK_NET_INGRESS
 NET_EGRESS_EXPR = TRAEFIK_NET_EGRESS
-NET_INTERNAL_EXPR = f"clamp_min(({NET_TOTAL_EXPR}) - ({TRAEFIK_NET_EGRESS}), 0)"
+NET_INTERNAL_EXPR = f"clamp_min((({NET_CLUSTER_RX}) + ({NET_CLUSTER_TX})) - (({TRAEFIK_NET_INGRESS}) + ({TRAEFIK_NET_EGRESS})), 0)"
 
 # ---------------------------------------------------------------------------
 # Panel factories
@@ -534,6 +540,11 @@ def build_overview():
             link_to("atlas-pods"),
         ),
     ]
+    def gauge_grid(idx):
+        width = GAUGE_WIDTHS[idx] if idx < len(GAUGE_WIDTHS) else 4
+        x = sum(GAUGE_WIDTHS[:idx])
+        return width, x
+
     for idx, (panel_id, title, expr, suffix, ok_value, links) in enumerate(row1_stats):
         thresholds = None
         min_value = 0
@@ -577,12 +588,13 @@ def build_overview():
                     {"color": "red", "value": max_value},
                 ],
             }
+        width, x = gauge_grid(idx)
         panels.append(
             gauge_panel(
                 panel_id,
                 title,
                 expr,
-                {"h": 5, "w": 4, "x": 4 * idx, "y": 0},
+                {"h": 5, "w": width, "x": x, "y": 0},
                 min_value=min_value,
                 max_value=max_value,
                 thresholds=thresholds,
@@ -662,7 +674,7 @@ def build_overview():
             14,
             "Worker node CPU",
             node_cpu_expr(worker_filter),
-            {"h": 8, "w": 12, "x": 0, "y": 25},
+            {"h": 8, "w": 12, "x": 0, "y": 32},
             unit="percent",
             legend="{{node}}",
             legend_calcs=["last"],
@@ -676,7 +688,7 @@ def build_overview():
             15,
             "Worker node RAM",
             node_mem_expr(worker_filter),
-            {"h": 8, "w": 12, "x": 12, "y": 25},
+            {"h": 8, "w": 12, "x": 12, "y": 32},
             unit="percent",
             legend="{{node}}",
             legend_calcs=["last"],
@@ -691,7 +703,7 @@ def build_overview():
             16,
             "Control plane CPU",
             node_cpu_expr(CONTROL_REGEX),
-            {"h": 7, "w": 12, "x": 0, "y": 33},
+            {"h": 7, "w": 12, "x": 0, "y": 40},
             unit="percent",
             legend="{{node}}",
             legend_display="table",
@@ -703,7 +715,7 @@ def build_overview():
             17,
             "Control plane RAM",
             node_mem_expr(CONTROL_REGEX),
-            {"h": 7, "w": 12, "x": 12, "y": 33},
+            {"h": 7, "w": 12, "x": 12, "y": 40},
             unit="percent",
             legend="{{node}}",
             legend_display="table",
@@ -716,7 +728,7 @@ def build_overview():
             18,
             "Cluster ingress throughput",
             NET_INGRESS_EXPR,
-            {"h": 7, "w": 8, "x": 0, "y": 40},
+            {"h": 7, "w": 8, "x": 0, "y": 25},
             unit="Bps",
             legend="Ingress (Traefik)",
             legend_display="list",
@@ -729,7 +741,7 @@ def build_overview():
             19,
             "Cluster egress throughput",
             NET_EGRESS_EXPR,
-            {"h": 7, "w": 8, "x": 8, "y": 40},
+            {"h": 7, "w": 8, "x": 8, "y": 25},
             unit="Bps",
             legend="Egress (Traefik)",
             legend_display="list",
@@ -742,7 +754,7 @@ def build_overview():
             20,
             "Intra-cluster throughput",
             NET_INTERNAL_EXPR,
-            {"h": 7, "w": 8, "x": 16, "y": 40},
+            {"h": 7, "w": 8, "x": 16, "y": 25},
             unit="Bps",
             legend="Internal traffic",
             legend_display="list",
