@@ -151,8 +151,8 @@ def topk_with_node(expr):
 def node_net_expr(scope=""):
     base = (
         'sum by (instance) ('
-        'rate(container_network_receive_bytes_total{namespace!="" ,pod!=""}[5m]) '
-        '+ rate(container_network_transmit_bytes_total{namespace!="" ,pod!=""}[5m]))'
+        'rate(node_network_receive_bytes_total{device!~"lo"}[5m]) '
+        '+ rate(node_network_transmit_bytes_total{device!~"lo"}[5m]))'
     )
     return scoped_node_expr(base, scope)
 
@@ -471,8 +471,8 @@ def build_overview():
         )
 
     hottest = [
-        (7, "Hottest node: CPU", node_cpu_expr(), "percent"),
-        (8, "Hottest node: RAM", node_mem_expr(), "percent"),
+        (7, "Hottest node: CPU", topk_with_node(node_cpu_expr()), "percent"),
+        (8, "Hottest node: RAM", topk_with_node(node_mem_expr()), "percent"),
         (9, "Hottest node: NET (rx+tx)", topk_with_node(node_net_expr()), "Bps"),
         (10, "Hottest node: I/O (r+w)", topk_with_node(node_io_expr()), "Bps"),
     ]
