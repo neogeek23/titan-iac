@@ -509,11 +509,12 @@ def build_overview():
         )
     )
 
+    worker_filter = f"{WORKER_REGEX}"
     panels.append(
         timeseries_panel(
             13,
-            "Cluster node CPU",
-            node_cpu_expr(),
+            "Worker node CPU",
+            node_cpu_expr(worker_filter),
             {"h": 8, "w": 12, "x": 0, "y": 19},
             unit="percent",
             legend="{{node}}",
@@ -526,8 +527,8 @@ def build_overview():
     panels.append(
         timeseries_panel(
             14,
-            "Cluster node RAM",
-            node_mem_expr(),
+            "Worker node RAM",
+            node_mem_expr(worker_filter),
             {"h": 8, "w": 12, "x": 12, "y": 19},
             unit="percent",
             legend="{{node}}",
@@ -541,8 +542,8 @@ def build_overview():
     panels.append(
         timeseries_panel(
             15,
-            "Control plane CPU (incl. titan-db)",
-            node_cpu_expr(CONTROL_ALL_REGEX),
+            "Control plane CPU",
+            node_cpu_expr(CONTROL_REGEX),
             {"h": 7, "w": 12, "x": 0, "y": 27},
             unit="percent",
             legend="{{node}}",
@@ -553,8 +554,8 @@ def build_overview():
     panels.append(
         timeseries_panel(
             16,
-            "Control plane RAM (incl. titan-db)",
-            node_mem_expr(CONTROL_ALL_REGEX),
+            "Control plane RAM",
+            node_mem_expr(CONTROL_REGEX),
             {"h": 7, "w": 12, "x": 12, "y": 27},
             unit="percent",
             legend="{{node}}",
