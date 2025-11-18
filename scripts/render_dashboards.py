@@ -165,22 +165,22 @@ def node_io_expr(scope=""):
     return scoped_node_expr(base, scope)
 
 
-def namespace_cpu_share_expr():
-    selected = f"( {NAMESPACE_CPU_RAW} ) and on(namespace) ( {NAMESPACE_COMBINED_FILTER} )"
-    total = f"clamp_min(sum( {NAMESPACE_CPU_RAW} ), 1)"
+def namespace_share_expr(resource_expr):
+    selected = f"( {resource_expr} ) and on(namespace) ( {NAMESPACE_TOP_FILTER} )"
+    total = f"clamp_min(sum( {resource_expr} ), 1)"
     return f"100 * ( {selected} ) / {total}"
+
+
+def namespace_cpu_share_expr():
+    return namespace_share_expr(NAMESPACE_CPU_RAW)
 
 
 def namespace_ram_share_expr():
-    selected = f"( {NAMESPACE_RAM_RAW} ) and on(namespace) ( {NAMESPACE_COMBINED_FILTER} )"
-    total = f"clamp_min(sum( {NAMESPACE_RAM_RAW} ), 1)"
-    return f"100 * ( {selected} ) / {total}"
+    return namespace_share_expr(NAMESPACE_RAM_RAW)
 
 
 def namespace_gpu_share_expr():
-    selected = f"( {NAMESPACE_GPU_RAW} ) and on(namespace) ( {NAMESPACE_COMBINED_FILTER} )"
-    total = f"clamp_min(sum( {NAMESPACE_GPU_RAW} ), 1)"
-    return f"100 * ( {selected} ) / {total}"
+    return namespace_share_expr(NAMESPACE_GPU_RAW)
 
 
 PROBLEM_PODS_EXPR = 'sum(max by (namespace,pod) (kube_pod_status_phase{phase!~"Running|Succeeded"}))'
@@ -228,35 +228,47 @@ NAMESPACE_GPU_ALLOC = (
     'sum((kube_pod_container_resource_requests{namespace!="",resource="nvidia.com/gpu"}'
     ' or kube_pod_container_resource_limits{namespace!="",resource="nvidia.com/gpu"})) by (namespace)'
 )
-NAMESPACE_GPU_USAGE = (
-    'sum(rate(container_accelerator_duty_cycle{namespace!="",accelerator="nvidia.com/gpu"}[5m])) by (namespace)'
-)
+NAMESPACE_GPU_USAGE = 'sum(DCGM_FI_DEV_GPU_UTIL{namespace!="",pod!=""}) by (namespace)'
 NAMESPACE_GPU_RAW = (
     "("
     + NAMESPACE_GPU_USAGE
     + ") or on(namespace) ("
-    + NAMESPACE_GPU_ALLOC
+    + NAMESPACE_CPU_RAW
     + " * 0)"
 )
-NAMESPACE_GPU_WEIGHT = NAMESPACE_GPU_ALLOC
-NAMESPACE_COMBINED_FILTER = (
-    'topk(10, ('
+NAMESPACE_GPU_WEIGHT = (
+    "("
+    + NAMESPACE_GPU_ALLOC
+    + ") or on(namespace) ("
     + NAMESPACE_CPU_RAW
-    + ") + ("
-    + NAMESPACE_RAM_RAW
-    + ' / 1e9) + ('
-    + NAMESPACE_GPU_WEIGHT
-    + " * 10))"
+    + " * 0)"
 )
+NAMESPACE_ACTIVITY_SCORE = (
+    "( "
+    + NAMESPACE_CPU_RAW
+    + " ) + ("
+    + NAMESPACE_RAM_RAW
+    + " / 1e9) + ("
+    + NAMESPACE_GPU_WEIGHT
+    + " * 100)"
+)
+NAMESPACE_TOP_FILTER = "(topk(10, " + NAMESPACE_ACTIVITY_SCORE + ") >= bool 0)"
 TRAEFIK_ROUTER_EXPR = "sum by (router) (rate(traefik_router_requests_total[5m]))"
-NET_INGRESS_EXPR = (
-    'sum(rate(container_network_receive_bytes_total{namespace!="",pod!="",container!=""}[5m]))'
+TRAEFIK_NET_INGRESS = (
+    'sum(rate(container_network_receive_bytes_total{namespace="traefik",pod=~"traefik-.*"}[5m]))'
     " or on() vector(0)"
 )
-NET_EGRESS_EXPR = (
+TRAEFIK_NET_EGRESS = (
+    'sum(rate(container_network_transmit_bytes_total{namespace="traefik",pod=~"traefik-.*"}[5m]))'
+    " or on() vector(0)"
+)
+NET_TOTAL_EXPR = (
     'sum(rate(container_network_transmit_bytes_total{namespace!="",pod!="",container!=""}[5m]))'
     " or on() vector(0)"
 )
+NET_INGRESS_EXPR = TRAEFIK_NET_INGRESS
+NET_EGRESS_EXPR = TRAEFIK_NET_EGRESS
+NET_INTERNAL_EXPR = f"clamp_min(({NET_TOTAL_EXPR}) - ({TRAEFIK_NET_EGRESS}), 0)"
 
 # ---------------------------------------------------------------------------
 # Panel factories
@@ -438,10 +450,20 @@ def pie_panel(panel_id, title, expr, grid):
         "datasource": PROM_DS,
         "gridPos": grid,
         "targets": [{"expr": expr, "refId": "A", "legendFormat": "{{namespace}}"}],
-        "fieldConfig": {"defaults": {"unit": "percent"}, "overrides": []},
+        "fieldConfig": {
+            "defaults": {
+                "unit": "percent",
+                "color": {"mode": "palette-classic"},
+            },
+            "overrides": [],
+        },
         "options": {
             "legend": {"displayMode": "list", "placement": "right"},
             "pieType": "pie",
+            "displayLabels": ["percent"],
+            "tooltip": {"mode": "single"},
+            "colorScheme": "interpolateSpectral",
+            "colorBy": "value",
             "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
         },
     }
@@ -511,7 +533,6 @@ def build_overview():
             1,
             link_to("atlas-pods"),
         ),
-        (6, "Running pods", 'sum(kube_pod_status_phase{phase="Running"})', None, None, None),
     ]
     for idx, (panel_id, title, expr, suffix, ok_value, links) in enumerate(row1_stats):
         thresholds = None
@@ -591,12 +612,31 @@ def build_overview():
             )
         )
 
+    storage_panels = [
+        (23, "Astreae usage", astreae_usage_expr("/mnt/astreae"), "percent"),
+        (24, "Asteria usage", astreae_usage_expr("/mnt/asteria"), "percent"),
+        (25, "Astreae free", astreae_free_expr("/mnt/astreae"), "decbytes"),
+        (26, "Asteria free", astreae_free_expr("/mnt/asteria"), "decbytes"),
+    ]
+    for idx, (panel_id, title, expr, unit) in enumerate(storage_panels):
+        panels.append(
+            stat_panel(
+                panel_id,
+                title,
+                expr,
+                {"h": 6, "w": 6, "x": 6 * idx, "y": 10},
+                unit=unit,
+                thresholds=PERCENT_THRESHOLDS if unit == "percent" else None,
+                links=link_to("atlas-storage"),
+            )
+        )
+
     panels.append(
         pie_panel(
             11,
             "Namespace CPU share",
             namespace_cpu_share_expr(),
-            {"h": 9, "w": 8, "x": 0, "y": 10},
+            {"h": 9, "w": 8, "x": 0, "y": 16},
         )
     )
     panels.append(
@@ -604,7 +644,7 @@ def build_overview():
             12,
             "Namespace GPU share",
             namespace_gpu_share_expr(),
-            {"h": 9, "w": 8, "x": 8, "y": 10},
+            {"h": 9, "w": 8, "x": 8, "y": 16},
         )
     )
     panels.append(
@@ -612,7 +652,7 @@ def build_overview():
             13,
             "Namespace RAM share",
             namespace_ram_share_expr(),
-            {"h": 9, "w": 8, "x": 16, "y": 10},
+            {"h": 9, "w": 8, "x": 16, "y": 16},
         )
     )
 
@@ -622,7 +662,7 @@ def build_overview():
             14,
             "Worker node CPU",
             node_cpu_expr(worker_filter),
-            {"h": 8, "w": 12, "x": 0, "y": 19},
+            {"h": 8, "w": 12, "x": 0, "y": 25},
             unit="percent",
             legend="{{node}}",
             legend_calcs=["last"],
@@ -636,7 +676,7 @@ def build_overview():
             15,
             "Worker node RAM",
             node_mem_expr(worker_filter),
-            {"h": 8, "w": 12, "x": 12, "y": 19},
+            {"h": 8, "w": 12, "x": 12, "y": 25},
             unit="percent",
             legend="{{node}}",
             legend_calcs=["last"],
@@ -651,7 +691,7 @@ def build_overview():
             16,
             "Control plane CPU",
             node_cpu_expr(CONTROL_REGEX),
-            {"h": 7, "w": 12, "x": 0, "y": 27},
+            {"h": 7, "w": 12, "x": 0, "y": 33},
             unit="percent",
             legend="{{node}}",
             legend_display="table",
@@ -663,7 +703,7 @@ def build_overview():
             17,
             "Control plane RAM",
             node_mem_expr(CONTROL_REGEX),
-            {"h": 7, "w": 12, "x": 12, "y": 27},
+            {"h": 7, "w": 12, "x": 12, "y": 33},
             unit="percent",
             legend="{{node}}",
             legend_display="table",
@@ -676,9 +716,9 @@ def build_overview():
             18,
             "Cluster ingress throughput",
             NET_INGRESS_EXPR,
-            {"h": 7, "w": 12, "x": 0, "y": 34},
+            {"h": 7, "w": 8, "x": 0, "y": 40},
             unit="Bps",
-            legend="Ingress",
+            legend="Ingress (Traefik)",
             legend_display="list",
             legend_placement="bottom",
             links=link_to("atlas-network"),
@@ -689,9 +729,22 @@ def build_overview():
             19,
             "Cluster egress throughput",
             NET_EGRESS_EXPR,
-            {"h": 7, "w": 12, "x": 12, "y": 34},
+            {"h": 7, "w": 8, "x": 8, "y": 40},
             unit="Bps",
-            legend="Egress",
+            legend="Egress (Traefik)",
+            legend_display="list",
+            legend_placement="bottom",
+            links=link_to("atlas-network"),
+        )
+    )
+    panels.append(
+        timeseries_panel(
+            20,
+            "Intra-cluster throughput",
+            NET_INTERNAL_EXPR,
+            {"h": 7, "w": 8, "x": 16, "y": 40},
+            unit="Bps",
+            legend="Internal traffic",
             legend_display="list",
             legend_placement="bottom",
             links=link_to("atlas-network"),
@@ -700,10 +753,10 @@ def build_overview():
 
     panels.append(
         timeseries_panel(
-            20,
+            21,
             "Root filesystem usage",
             root_usage_expr(),
-            {"h": 8, "w": 12, "x": 0, "y": 41},
+            {"h": 8, "w": 12, "x": 0, "y": 47},
             unit="percent",
             legend="{{node}}",
             legend_calcs=["last"],
@@ -715,11 +768,11 @@ def build_overview():
     )
     panels.append(
         {
-            "id": 21,
+            "id": 22,
             "type": "bargauge",
             "title": "Nodes closest to full root disks",
             "datasource": PROM_DS,
-            "gridPos": {"h": 8, "w": 12, "x": 12, "y": 41},
+            "gridPos": {"h": 8, "w": 12, "x": 12, "y": 47},
             "targets": [{"expr": f"topk(8, {root_usage_expr()})", "refId": "A", "legendFormat": "{{node}}"}],
             "fieldConfig": {
                 "defaults": {
@@ -744,27 +797,9 @@ def build_overview():
                 "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
             },
             "links": link_to("atlas-storage"),
+            "transformations": [{"id": "labelsToFields", "options": {}}],
         }
     )
-
-    storage_panels = [
-        (21, "Astreae usage", astreae_usage_expr("/mnt/astreae"), "percent"),
-        (22, "Asteria usage", astreae_usage_expr("/mnt/asteria"), "percent"),
-        (23, "Astreae free", astreae_free_expr("/mnt/astreae"), "decbytes"),
-        (24, "Asteria free", astreae_free_expr("/mnt/asteria"), "decbytes"),
-    ]
-    for idx, (panel_id, title, expr, unit) in enumerate(storage_panels):
-        panels.append(
-            stat_panel(
-                panel_id,
-                title,
-                expr,
-                {"h": 6, "w": 6, "x": 6 * idx, "y": 49},
-                unit=unit,
-                thresholds=PERCENT_THRESHOLDS if unit == "percent" else None,
-                links=link_to("atlas-storage"),
-            )
-        )
 
     return {
         "uid": "atlas-overview",
@@ -1111,11 +1146,14 @@ def build_network_dashboard():
         stat_panel(2, "Egress traffic", NET_EGRESS_EXPR, {"h": 4, "w": 8, "x": 8, "y": 0}, unit="Bps")
     )
     panels.append(
+        stat_panel(3, "Intra-cluster traffic", NET_INTERNAL_EXPR, {"h": 4, "w": 8, "x": 16, "y": 0}, unit="Bps")
+    )
+    panels.append(
         stat_panel(
-            3,
+            4,
             "Top router req/s",
             f"topk(1, {TRAEFIK_ROUTER_EXPR})",
-            {"h": 4, "w": 8, "x": 16, "y": 0},
+            {"h": 4, "w": 8, "x": 0, "y": 4},
             unit="req/s",
             legend="{{router}}",
             instant=True,
@@ -1123,10 +1161,10 @@ def build_network_dashboard():
     )
     panels.append(
         timeseries_panel(
-            4,
+            5,
             "Per-node throughput",
             node_net_expr(),
-            {"h": 8, "w": 24, "x": 0, "y": 4},
+            {"h": 8, "w": 24, "x": 0, "y": 8},
             unit="Bps",
             legend="{{node}}",
             legend_display="table",
@@ -1135,32 +1173,32 @@ def build_network_dashboard():
     )
     panels.append(
         table_panel(
-            5,
+            6,
             "Top namespaces",
             'topk(10, sum(rate(container_network_transmit_bytes_total{namespace!=""}[5m]) '
             '+ rate(container_network_receive_bytes_total{namespace!=""}[5m])) by (namespace))',
-            {"h": 9, "w": 12, "x": 0, "y": 12},
+            {"h": 9, "w": 12, "x": 0, "y": 16},
             unit="Bps",
             transformations=[{"id": "labelsToFields", "options": {}}],
         )
     )
     panels.append(
         table_panel(
-            6,
+            7,
             "Top pods",
             'topk(10, sum(rate(container_network_transmit_bytes_total{pod!=""}[5m]) '
             '+ rate(container_network_receive_bytes_total{pod!=""}[5m])) by (namespace,pod))',
-            {"h": 9, "w": 12, "x": 12, "y": 12},
+            {"h": 9, "w": 12, "x": 12, "y": 16},
             unit="Bps",
             transformations=[{"id": "labelsToFields", "options": {}}],
         )
     )
     panels.append(
         timeseries_panel(
-            7,
+            8,
             "Traefik routers (req/s)",
             f"topk(10, {TRAEFIK_ROUTER_EXPR})",
-            {"h": 9, "w": 12, "x": 0, "y": 21},
+            {"h": 9, "w": 12, "x": 0, "y": 25},
             unit="req/s",
             legend="{{router}}",
             legend_display="table",
@@ -1169,10 +1207,10 @@ def build_network_dashboard():
     )
     panels.append(
         timeseries_panel(
-            8,
+            9,
             "Traefik entrypoints (req/s)",
             'sum by (entrypoint) (rate(traefik_entrypoint_requests_total[5m]))',
-            {"h": 9, "w": 12, "x": 12, "y": 21},
+            {"h": 9, "w": 12, "x": 12, "y": 25},
             unit="req/s",
             legend="{{entrypoint}}",
             legend_display="table",

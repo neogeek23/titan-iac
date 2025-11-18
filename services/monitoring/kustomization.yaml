@@ -10,5 +10,6 @@ resources:
   - grafana-dashboard-nodes.yaml
   - grafana-dashboard-storage.yaml
   - grafana-dashboard-network.yaml
+  - dcgm-exporter.yaml
   - grafana-folders.yaml
   - helmrelease.yaml
