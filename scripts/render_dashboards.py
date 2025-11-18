@@ -145,7 +145,7 @@ def astreae_free_expr(mount):
 
 
 def topk_with_node(expr):
-    return f'label_replace(topk(1, {expr}), "__name__", "$1", "node", "(.*)")'
+    return f"topk(1, {expr})"
 
 
 def node_net_expr(scope=""):
