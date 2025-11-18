@@ -178,7 +178,10 @@ def namespace_ram_share_expr():
 
 
 def namespace_gpu_share_expr():
-    selected = f"( {NAMESPACE_GPU_RAW} ) and on(namespace) ( {NAMESPACE_COMBINED_FILTER} )"
+    selected = (
+        f"(( {NAMESPACE_GPU_RAW} ) and on(namespace) ( {NAMESPACE_COMBINED_FILTER} ))"
+        f" or on(namespace) ( {NAMESPACE_COMBINED_FILTER} * 0)"
+    )
     total = f"clamp_min(sum( {NAMESPACE_GPU_RAW} ), 1)"
     return f"100 * ( {selected} ) / {total}"
 
@@ -225,14 +228,21 @@ NAMESPACE_RAM_RAW = (
 NAMESPACE_GPU_RAW = (
     'sum(kube_pod_container_resource_requests{namespace!="",resource="nvidia.com/gpu"}) by (namespace)'
 )
+NAMESPACE_GPU_WEIGHT = (
+    "(( "
+    + NAMESPACE_GPU_RAW
+    + " ) or on(namespace) ( "
+    + NAMESPACE_CPU_RAW
+    + " * 0))"
+)
 NAMESPACE_COMBINED_FILTER = (
     'topk(10, ('
     + NAMESPACE_CPU_RAW
     + ") + ("
     + NAMESPACE_RAM_RAW
-    + ' / 1e9) + ( '
-    + NAMESPACE_GPU_RAW
-    + ' * 10))'
+    + ' / 1e9) + ('
+    + NAMESPACE_GPU_WEIGHT
+    + " * 10))"
 )
 TRAEFIK_ROUTER_EXPR = "sum by (router) (rate(traefik_router_requests_total[5m]))"
 NET_INGRESS_EXPR = (
@@ -664,7 +674,6 @@ def build_overview():
                             {"color": "red", "value": 85},
                         ],
                     },
-                    "displayName": "{{node}}",
                 },
                 "overrides": [],
             },
