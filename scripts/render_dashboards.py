@@ -178,9 +178,7 @@ def namespace_ram_share_expr():
 
 
 def namespace_gpu_share_expr():
-    selected = (
-        f"( {NAMESPACE_GPU_RAW} ) + on(namespace) group_left() (0 * {NAMESPACE_COMBINED_FILTER})"
-    )
+    selected = f"( {NAMESPACE_GPU_RAW} ) and on(namespace) ( {NAMESPACE_COMBINED_FILTER} )"
     total = f"clamp_min(sum( {NAMESPACE_GPU_RAW} ), 1)"
     return f"100 * ( {selected} ) / {total}"
 
@@ -231,13 +229,14 @@ NAMESPACE_GPU_REQUEST = (
     ' or kube_pod_container_resource_limits{namespace!="",resource="nvidia.com/gpu"})) by (namespace)'
 )
 NAMESPACE_GPU_FALLBACK = (
-    'sum by (namespace) (kube_pod_info{namespace!=""}'
-    f' and on(node) kube_node_info{{node=~"{GPU_NODE_REGEX}"}})'
+    'sum by (namespace) (kube_pod_info{namespace!="",node=~"'
+    + GPU_NODE_REGEX
+    + '"})'
 )
 NAMESPACE_GPU_RAW = (
     "("
     + NAMESPACE_GPU_REQUEST
-    + ") or on(namespace) group_left() ("
+    + ") or on(namespace) ("
     + NAMESPACE_GPU_FALLBACK
     + ")"
 )
@@ -252,8 +251,14 @@ NAMESPACE_COMBINED_FILTER = (
     + " * 10))"
 )
 TRAEFIK_ROUTER_EXPR = "sum by (router) (rate(traefik_router_requests_total[5m]))"
-NET_INGRESS_EXPR = 'sum(rate(container_network_receive_bytes_total{namespace!="",pod!="",container!=""}[5m]))'
-NET_EGRESS_EXPR = 'sum(rate(container_network_transmit_bytes_total{namespace!="",pod!="",container!=""}[5m]))'
+NET_INGRESS_EXPR = (
+    'sum(rate(container_network_receive_bytes_total{namespace!="",pod!="",container!=""}[5m]))'
+    " or on() vector(0)"
+)
+NET_EGRESS_EXPR = (
+    'sum(rate(container_network_transmit_bytes_total{namespace!="",pod!="",container!=""}[5m]))'
+    " or on() vector(0)"
+)
 
 # ---------------------------------------------------------------------------
 # Panel factories
