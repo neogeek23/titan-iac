@@ -79,7 +79,7 @@ CONTROL_TOTAL = len(CONTROL_PLANE_NODES)
 WORKER_TOTAL = len(WORKER_NODES)
 CONTROL_SUFFIX = f"/{CONTROL_TOTAL}"
 WORKER_SUFFIX = f"/{WORKER_TOTAL}"
-CP_ALLOWED_NS = "kube-system|kube-public|kube-node-lease|longhorn-system|monitoring"
+CP_ALLOWED_NS = "kube-system|kube-public|kube-node-lease|longhorn-system|monitoring|flux-system"
 LONGHORN_NODE_REGEX = "titan-1[2-9]|titan-2[24]"
 GAUGE_WIDTHS = [5, 5, 5, 5, 4]
 
@@ -271,10 +271,21 @@ NET_CLUSTER_TX = (
     'sum(rate(container_network_transmit_bytes_total{namespace!="",pod!="",container!=""}[5m]))'
     " or on() vector(0)"
 )
-NET_TOTAL_EXPR = NET_CLUSTER_TX
-NET_INGRESS_EXPR = TRAEFIK_NET_INGRESS
-NET_EGRESS_EXPR = TRAEFIK_NET_EGRESS
-NET_INTERNAL_EXPR = f"clamp_min((({NET_CLUSTER_RX}) + ({NET_CLUSTER_TX})) - (({TRAEFIK_NET_INGRESS}) + ({TRAEFIK_NET_EGRESS})), 0)"
+PHYSICAL_NET_FILTER = 'device!~"lo|cni.*|veth.*|flannel.*|docker.*|virbr.*|vxlan.*|wg.*"'
+NET_NODE_RX_PHYS = (
+    f'sum(rate(node_network_receive_bytes_total{{{PHYSICAL_NET_FILTER}}}[5m])) or on() vector(0)'
+)
+NET_NODE_TX_PHYS = (
+    f'sum(rate(node_network_transmit_bytes_total{{{PHYSICAL_NET_FILTER}}}[5m])) or on() vector(0)'
+)
+NET_TOTAL_EXPR = NET_NODE_TX_PHYS
+NET_INGRESS_EXPR = NET_NODE_RX_PHYS
+NET_EGRESS_EXPR = NET_NODE_TX_PHYS
+NET_INTERNAL_EXPR = (
+    'sum(rate(container_network_receive_bytes_total{namespace!="traefik",pod!="",container!=""}[5m]) '
+    '+ rate(container_network_transmit_bytes_total{namespace!="traefik",pod!="",container!=""}[5m]))'
+    ' or on() vector(0)'
+)
 
 # ---------------------------------------------------------------------------
 # Panel factories
