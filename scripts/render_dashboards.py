@@ -361,6 +361,18 @@ def table_panel(
 
 def pie_panel(panel_id, title, expr, grid):
     """Return a pie chart panel with readable namespace labels."""
+    palette = [
+        "#EF476F",
+        "#FFD166",
+        "#06D6A0",
+        "#118AB2",
+        "#073B4C",
+        "#F78C6B",
+        "#8EECF5",
+        "#E0FF4F",
+        "#B5179E",
+        "#52B788",
+    ]
     return {
         "id": panel_id,
         "type": "piechart",
@@ -368,7 +380,28 @@ def pie_panel(panel_id, title, expr, grid):
         "datasource": PROM_DS,
         "gridPos": grid,
         "targets": [{"expr": expr, "refId": "A", "legendFormat": "{{namespace}}"}],
-        "fieldConfig": {"defaults": {"unit": "percent"}, "overrides": []},
+        "fieldConfig": {
+            "defaults": {
+                "unit": "percent",
+                "custom": {"gradientMode": "scheme"},
+                "color": {"mode": "palette-classic"},
+            },
+            "overrides": [
+                {
+                    "matcher": {"id": "byIndex", "options": idx},
+                    "properties": [
+                        {
+                            "id": "color",
+                            "value": {
+                                "mode": "fixed",
+                                "fixedColor": palette[idx % len(palette)],
+                            },
+                        }
+                    ],
+                }
+                for idx in range(10)
+            ],
+        },
         "options": {
             "legend": {"displayMode": "list", "placement": "right"},
             "pieType": "pie",
