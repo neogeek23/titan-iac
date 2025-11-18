@@ -145,7 +145,7 @@ def astreae_free_expr(mount):
 
 
 def topk_with_node(expr):
-    return f"topk(1, {expr})"
+    return f'label_replace(topk(1, {expr}), "__name__", "$1", "node", "(.*)")'
 
 
 def node_net_expr(scope=""):
@@ -167,20 +167,12 @@ def node_io_expr(scope=""):
 
 def namespace_cpu_share_expr():
     selected = f"( {NAMESPACE_CPU_RAW} ) and on(namespace) ( {NAMESPACE_COMBINED_FILTER} )"
-    total = f"clamp_min(sum( {NAMESPACE_CPU_RAW} ), 1)"
-    return f"100 * ( {selected} ) / {total}"
+    return f"100 * ( {selected} ) / sum( {NAMESPACE_CPU_RAW} )"
 
 
 def namespace_ram_share_expr():
     selected = f"( {NAMESPACE_RAM_RAW} ) and on(namespace) ( {NAMESPACE_COMBINED_FILTER} )"
-    total = f"clamp_min(sum( {NAMESPACE_RAM_RAW} ), 1)"
-    return f"100 * ( {selected} ) / {total}"
-
-
-def namespace_gpu_share_expr():
-    selected = f"( {NAMESPACE_GPU_RAW} ) and on(namespace) ( {NAMESPACE_COMBINED_FILTER} )"
-    total = f"clamp_min(sum( {NAMESPACE_GPU_RAW} ), 1)"
-    return f"100 * ( {selected} ) / {total}"
+    return f"100 * ( {selected} ) / sum( {NAMESPACE_RAM_RAW} )"
 
 
 PROBLEM_PODS_EXPR = 'sum(max by (namespace,pod) (kube_pod_status_phase{phase!~"Running|Succeeded"}))'
@@ -222,20 +214,12 @@ NAMESPACE_CPU_RAW = (
 NAMESPACE_RAM_RAW = (
     'sum(container_memory_working_set_bytes{namespace!="",pod!="",container!=""}) by (namespace)'
 )
-NAMESPACE_GPU_RAW = (
-    'sum(rate(container_gpu_usage_seconds_total{namespace!="",pod!="",container!=""}[5m])) by (namespace)'
-)
-NAMESPACE_GPU_RAW = (
-    'sum(kube_pod_container_resource_requests{resource="nvidia.com/gpu",namespace!=""}) by (namespace)'
-)
 NAMESPACE_COMBINED_FILTER = (
     'topk(10, ('
     + NAMESPACE_CPU_RAW
     + ") + ("
     + NAMESPACE_RAM_RAW
-    + ' / 1e9) + ('
-    + NAMESPACE_GPU_RAW
-    + ' * 10))'
+    + ' / 1e9))'
 )
 TRAEFIK_ROUTER_EXPR = "sum by (router) (rate(traefik_router_requests_total[5m]))"
 NET_INGRESS_EXPR = (
@@ -526,32 +510,24 @@ def build_overview():
     panels.append(
         pie_panel(
             11,
-            "Namespace GPU share",
-            namespace_gpu_share_expr(),
-            {"h": 9, "w": 8, "x": 0, "y": 10},
+            "Namespace CPU share",
+            namespace_cpu_share_expr(),
+            {"h": 9, "w": 12, "x": 0, "y": 10},
         )
     )
     panels.append(
         pie_panel(
             12,
-            "Namespace CPU share",
-            namespace_cpu_share_expr(),
-            {"h": 9, "w": 8, "x": 8, "y": 10},
-        )
-    )
-    panels.append(
-        pie_panel(
-            13,
             "Namespace RAM share",
             namespace_ram_share_expr(),
-            {"h": 9, "w": 8, "x": 16, "y": 10},
+            {"h": 9, "w": 12, "x": 12, "y": 10},
         )
     )
 
     worker_filter = f"{WORKER_REGEX}"
     panels.append(
         timeseries_panel(
-            14,
+            13,
             "Worker node CPU",
             node_cpu_expr(worker_filter),
             {"h": 8, "w": 12, "x": 0, "y": 19},
@@ -565,7 +541,7 @@ def build_overview():
     )
     panels.append(
         timeseries_panel(
-            15,
+            14,
             "Worker node RAM",
             node_mem_expr(worker_filter),
             {"h": 8, "w": 12, "x": 12, "y": 19},
@@ -580,7 +556,7 @@ def build_overview():
 
     panels.append(
         timeseries_panel(
-            16,
+            15,
             "Control plane CPU",
             node_cpu_expr(CONTROL_REGEX),
             {"h": 7, "w": 12, "x": 0, "y": 27},
@@ -592,7 +568,7 @@ def build_overview():
     )
     panels.append(
         timeseries_panel(
-            17,
+            16,
             "Control plane RAM",
             node_mem_expr(CONTROL_REGEX),
             {"h": 7, "w": 12, "x": 12, "y": 27},
@@ -605,7 +581,7 @@ def build_overview():
 
     panels.append(
         timeseries_panel(
-            18,
+            17,
             "Cluster ingress throughput",
             NET_INGRESS_EXPR,
             {"h": 7, "w": 12, "x": 0, "y": 34},
@@ -617,7 +593,7 @@ def build_overview():
     )
     panels.append(
         timeseries_panel(
-            19,
+            18,
             "Cluster egress throughput",
             NET_EGRESS_EXPR,
             {"h": 7, "w": 12, "x": 12, "y": 34},
@@ -630,7 +606,7 @@ def build_overview():
 
     panels.append(
         timeseries_panel(
-            20,
+            19,
             "Root filesystem usage",
             root_usage_expr(),
             {"h": 8, "w": 12, "x": 0, "y": 41},
@@ -645,7 +621,7 @@ def build_overview():
     )
     panels.append(
         {
-            "id": 21,
+            "id": 20,
             "type": "bargauge",
             "title": "Nodes closest to full root disks",
             "datasource": PROM_DS,
@@ -679,10 +655,10 @@ def build_overview():
     )
 
     storage_panels = [
-        (22, "Astreae usage", astreae_usage_expr("/mnt/astreae"), "percent"),
-        (23, "Asteria usage", astreae_usage_expr("/mnt/asteria"), "percent"),
-        (24, "Astreae free", astreae_free_expr("/mnt/astreae"), "decbytes"),
-        (25, "Asteria free", astreae_free_expr("/mnt/asteria"), "decbytes"),
+        (21, "Astreae usage", astreae_usage_expr("/mnt/astreae"), "percent"),
+        (22, "Asteria usage", astreae_usage_expr("/mnt/asteria"), "percent"),
+        (23, "Astreae free", astreae_free_expr("/mnt/astreae"), "decbytes"),
+        (24, "Asteria free", astreae_free_expr("/mnt/asteria"), "decbytes"),
     ]
     for idx, (panel_id, title, expr, unit) in enumerate(storage_panels):
         panels.append(
@@ -699,7 +675,7 @@ def build_overview():
 
     panels.append(
         text_panel(
-            26,
+            25,
             "About this dashboard",
             textwrap.dedent(
                 """\
