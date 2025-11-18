@@ -166,11 +166,17 @@ def node_io_expr(scope=""):
 
 
 def namespace_cpu_share_expr():
-    return f"({NAMESPACE_CPU_EXPR}) * on(namespace) group_left() ({NAMESPACE_COMBINED_FILTER})"
+    return (
+        f"(100 * ( {NAMESPACE_CPU_RAW} ) / sum( {NAMESPACE_CPU_RAW} )) * on(namespace) group_left() "
+        f"( {NAMESPACE_COMBINED_FILTER} )"
+    )
 
 
 def namespace_ram_share_expr():
-    return f"({NAMESPACE_RAM_EXPR}) * on(namespace) group_left() ({NAMESPACE_COMBINED_FILTER})"
+    return (
+        f"(100 * ( {NAMESPACE_RAM_RAW} ) / sum( {NAMESPACE_RAM_RAW} )) * on(namespace) group_left() "
+        f"( {NAMESPACE_COMBINED_FILTER} )"
+    )
 
 
 PROBLEM_PODS_EXPR = 'sum(max by (namespace,pod) (kube_pod_status_phase{phase!~"Running|Succeeded"}))'
@@ -206,17 +212,17 @@ STUCK_TABLE_EXPR = (
     ")"
 )
 
-NAMESPACE_CPU_EXPR = (
+NAMESPACE_CPU_RAW = (
     'sum(rate(container_cpu_usage_seconds_total{namespace!="",pod!="",container!=""}[5m])) by (namespace)'
 )
-NAMESPACE_RAM_EXPR = (
+NAMESPACE_RAM_RAW = (
     'sum(container_memory_working_set_bytes{namespace!="",pod!="",container!=""}) by (namespace)'
 )
 NAMESPACE_COMBINED_FILTER = (
     'topk(10, ('
-    + NAMESPACE_CPU_EXPR
+    + NAMESPACE_CPU_RAW
     + ") + ("
-    + NAMESPACE_RAM_EXPR
+    + NAMESPACE_RAM_RAW
     + ' / 1e9))'
 )
 TRAEFIK_ROUTER_EXPR = "sum by (router) (rate(traefik_router_requests_total[5m]))"
