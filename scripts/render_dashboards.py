@@ -224,21 +224,19 @@ NAMESPACE_RAM_RAW = (
 )
 GPU_NODES = ["titan-20", "titan-21", "titan-22", "titan-24"]
 GPU_NODE_REGEX = "|".join(GPU_NODES)
-NAMESPACE_GPU_REQUEST = (
+NAMESPACE_GPU_ALLOC = (
     'sum((kube_pod_container_resource_requests{namespace!="",resource="nvidia.com/gpu"}'
     ' or kube_pod_container_resource_limits{namespace!="",resource="nvidia.com/gpu"})) by (namespace)'
 )
-NAMESPACE_GPU_FALLBACK = (
-    'sum by (namespace) (kube_pod_info{namespace!="",node=~"'
-    + GPU_NODE_REGEX
-    + '"})'
+NAMESPACE_GPU_USAGE = (
+    'sum(rate(container_accelerator_duty_cycle{namespace!="",accelerator="nvidia.com/gpu"}[5m])) by (namespace)'
 )
 NAMESPACE_GPU_RAW = (
     "("
-    + NAMESPACE_GPU_REQUEST
+    + NAMESPACE_GPU_USAGE
     + ") or on(namespace) ("
-    + NAMESPACE_GPU_FALLBACK
-    + ")"
+    + NAMESPACE_GPU_ALLOC
+    + " * 0)"
 )
 NAMESPACE_GPU_WEIGHT = NAMESPACE_GPU_RAW
 NAMESPACE_COMBINED_FILTER = (
@@ -710,21 +708,6 @@ def build_overview():
                 links=link_to("atlas-storage"),
             )
         )
-
-    panels.append(
-        text_panel(
-            25,
-            "About this dashboard",
-            textwrap.dedent(
-                """\
-### Atlas Overview
-- Anonymous users land here; follow the panel links for pod/node/storage/network drill-downs.
-- Control plane workload count flags any non-system pods that slipped onto the HA nodes.
-- Problem and stuck pods use kube-state-metrics so counts and detail tables match exactly."""
-            ),
-            {"h": 5, "w": 24, "x": 0, "y": 55},
-        )
-    )
 
     return {
         "uid": "atlas-overview",
