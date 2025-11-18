@@ -222,18 +222,24 @@ NAMESPACE_CPU_RAW = (
 NAMESPACE_RAM_RAW = (
     'sum(container_memory_working_set_bytes{namespace!="",pod!="",container!=""}) by (namespace)'
 )
-NAMESPACE_GPU_RAW = (
+GPU_NODES = ["titan-20", "titan-21", "titan-22", "titan-24"]
+GPU_NODE_REGEX = "|".join(GPU_NODES)
+NAMESPACE_GPU_REQUEST = (
     'sum((kube_pod_container_resource_requests{namespace!="",resource="nvidia.com/gpu"}'
-    ' or kube_pod_container_resource_limits{namespace!="",resource="nvidia.com/gpu"})'
-    ') by (namespace)'
+    ' or kube_pod_container_resource_limits{namespace!="",resource="nvidia.com/gpu"})) by (namespace)'
 )
-NAMESPACE_GPU_WEIGHT = (
-    "(( "
-    + NAMESPACE_GPU_RAW
-    + " ) or on(namespace) ( "
-    + NAMESPACE_CPU_RAW
-    + " * 0))"
+NAMESPACE_GPU_FALLBACK = (
+    'sum by (namespace) (kube_pod_info{namespace!=""}'
+    f' and on(node) kube_node_info{{node=~"{GPU_NODE_REGEX}"}})'
 )
+NAMESPACE_GPU_RAW = (
+    "("
+    + NAMESPACE_GPU_REQUEST
+    + ") or on(namespace) group_left() ("
+    + NAMESPACE_GPU_FALLBACK
+    + ")"
+)
+NAMESPACE_GPU_WEIGHT = NAMESPACE_GPU_RAW
 NAMESPACE_COMBINED_FILTER = (
     'topk(10, ('
     + NAMESPACE_CPU_RAW
