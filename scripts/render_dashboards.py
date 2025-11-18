@@ -82,6 +82,9 @@ WORKER_SUFFIX = f"/{WORKER_TOTAL}"
 CP_ALLOWED_NS = "kube-system|kube-public|kube-node-lease|longhorn-system|monitoring|flux-system"
 LONGHORN_NODE_REGEX = "titan-1[2-9]|titan-2[24]"
 GAUGE_WIDTHS = [5, 5, 5, 5, 4]
+CONTROL_WORKLOADS_EXPR = (
+    f'sum(kube_pod_info{{node=~"{CONTROL_REGEX}",namespace!~"{CP_ALLOWED_NS}"}}) or on() vector(0)'
+)
 
 # ---------------------------------------------------------------------------
 # PromQL helpers
@@ -168,7 +171,7 @@ def node_io_expr(scope=""):
 
 def namespace_share_expr(resource_expr):
     selected = f"( {resource_expr} ) and on(namespace) ( {NAMESPACE_TOP_FILTER} )"
-    total = f"clamp_min(sum( {resource_expr} ), 1)"
+    total = f"clamp_min(sum( {selected} ), 1)"
     return f"100 * ( {selected} ) / {total}"
 
 
@@ -282,8 +285,8 @@ NET_TOTAL_EXPR = NET_NODE_TX_PHYS
 NET_INGRESS_EXPR = NET_NODE_RX_PHYS
 NET_EGRESS_EXPR = NET_NODE_TX_PHYS
 NET_INTERNAL_EXPR = (
-    'sum(rate(container_network_receive_bytes_total{namespace!="traefik",pod!="",container!=""}[5m]) '
-    '+ rate(container_network_transmit_bytes_total{namespace!="traefik",pod!="",container!=""}[5m]))'
+    'sum(rate(container_network_receive_bytes_total{namespace!="traefik",pod!=""}[5m]) '
+    '+ rate(container_network_transmit_bytes_total{namespace!="traefik",pod!=""}[5m]))'
     ' or on() vector(0)'
 )
 
@@ -529,9 +532,9 @@ def build_overview():
         (
             3,
             "Control plane workloads",
-            f'sum(kube_pod_info{{node=~"{CONTROL_REGEX}",namespace!~"{CP_ALLOWED_NS}"}})',
+            CONTROL_WORKLOADS_EXPR,
             None,
-            1,
+            4,
             link_to("atlas-pods"),
         ),
         (
@@ -600,18 +603,31 @@ def build_overview():
                 ],
             }
         width, x = gauge_grid(idx)
-        panels.append(
-            gauge_panel(
-                panel_id,
-                title,
-                expr,
-                {"h": 5, "w": width, "x": x, "y": 0},
-                min_value=min_value,
-                max_value=max_value,
-                thresholds=thresholds,
-                links=links,
+        if panel_id == 3:
+            panels.append(
+                stat_panel(
+                    panel_id,
+                    title,
+                    expr,
+                    {"h": 5, "w": width, "x": x, "y": 0},
+                    thresholds=thresholds,
+                    legend=None,
+                    links=links,
+                )
             )
-        )
+        else:
+            panels.append(
+                gauge_panel(
+                    panel_id,
+                    title,
+                    expr,
+                    {"h": 5, "w": width, "x": x, "y": 0},
+                    min_value=min_value,
+                    max_value=max_value,
+                    thresholds=thresholds,
+                    links=links,
+                )
+            )
 
     hottest = [
         (7, "Hottest node: CPU", topk_with_node(node_cpu_expr()), "percent"),
