@@ -438,7 +438,7 @@
       },
       "targets": [
         {
-          "expr": "topk(1, avg by (node) (((1 - avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))) * 100) * on(instance) group_left(node) label_replace(node_uname_info{nodename!=\"\"}, \"node\", \"$1\", \"nodename\", \"(.*)\")))",
+          "expr": "label_replace(topk(1, avg by (node) (((1 - avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))) * 100) * on(instance) group_left(node) label_replace(node_uname_info{nodename!=\"\"}, \"node\", \"$1\", \"nodename\", \"(.*)\"))), \"__name__\", \"$1\", \"node\", \"(.*)\")",
           "refId": "A",
           "legendFormat": "{{node}}",
           "instant": true
@@ -511,7 +511,7 @@
       },
       "targets": [
         {
-          "expr": "topk(1, avg by (node) ((avg by (instance) ((node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100)) * on(instance) group_left(node) label_replace(node_uname_info{nodename!=\"\"}, \"node\", \"$1\", \"nodename\", \"(.*)\")))",
+          "expr": "label_replace(topk(1, avg by (node) ((avg by (instance) ((node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100)) * on(instance) group_left(node) label_replace(node_uname_info{nodename!=\"\"}, \"node\", \"$1\", \"nodename\", \"(.*)\"))), \"__name__\", \"$1\", \"node\", \"(.*)\")",
           "refId": "A",
           "legendFormat": "{{node}}",
           "instant": true
@@ -584,7 +584,7 @@
       },
       "targets": [
         {
-          "expr": "topk(1, avg by (node) ((sum by (instance) (rate(node_network_receive_bytes_total{device!~\"lo\"}[5m]) + rate(node_network_transmit_bytes_total{device!~\"lo\"}[5m]))) * on(instance) group_left(node) label_replace(node_uname_info{nodename!=\"\"}, \"node\", \"$1\", \"nodename\", \"(.*)\")))",
+          "expr": "label_replace(topk(1, avg by (node) ((sum by (instance) (rate(node_network_receive_bytes_total{device!~\"lo\"}[5m]) + rate(node_network_transmit_bytes_total{device!~\"lo\"}[5m]))) * on(instance) group_left(node) label_replace(node_uname_info{nodename!=\"\"}, \"node\", \"$1\", \"nodename\", \"(.*)\"))), \"__name__\", \"$1\", \"node\", \"(.*)\")",
           "refId": "A",
           "legendFormat": "{{node}}",
           "instant": true
@@ -653,7 +653,7 @@
       },
       "targets": [
         {
-          "expr": "topk(1, avg by (node) ((sum by (instance) (rate(node_disk_read_bytes_total[5m]) + rate(node_disk_written_bytes_total[5m]))) * on(instance) group_left(node) label_replace(node_uname_info{nodename!=\"\"}, \"node\", \"$1\", \"nodename\", \"(.*)\")))",
+          "expr": "label_replace(topk(1, avg by (node) ((sum by (instance) (rate(node_disk_read_bytes_total[5m]) + rate(node_disk_written_bytes_total[5m]))) * on(instance) group_left(node) label_replace(node_uname_info{nodename!=\"\"}, \"node\", \"$1\", \"nodename\", \"(.*)\"))), \"__name__\", \"$1\", \"node\", \"(.*)\")",
           "refId": "A",
           "legendFormat": "{{node}}",
           "instant": true
@@ -709,20 +709,20 @@
     {
       "id": 11,
       "type": "piechart",
-      "title": "Namespace GPU share",
+      "title": "Namespace CPU share",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
       },
       "gridPos": {
         "h": 9,
-        "w": 8,
+        "w": 12,
         "x": 0,
         "y": 10
       },
       "targets": [
         {
-          "expr": "100 * ( ( sum(kube_pod_container_resource_requests{resource=\"nvidia.com/gpu\",namespace!=\"\"}) by (namespace) ) and on(namespace) ( topk(10, (sum(rate(container_cpu_usage_seconds_total{namespace!=\"\",pod!=\"\",container!=\"\"}[5m])) by (namespace)) + (sum(container_memory_working_set_bytes{namespace!=\"\",pod!=\"\",container!=\"\"}) by (namespace) / 1e9) + (sum(kube_pod_container_resource_requests{resource=\"nvidia.com/gpu\",namespace!=\"\"}) by (namespace) * 10)) ) ) / clamp_min(sum( sum(kube_pod_container_resource_requests{resource=\"nvidia.com/gpu\",namespace!=\"\"}) by (namespace) ), 1)",
+          "expr": "100 * ( ( sum(rate(container_cpu_usage_seconds_total{namespace!=\"\",pod!=\"\",container!=\"\"}[5m])) by (namespace) ) and on(namespace) ( topk(10, (sum(rate(container_cpu_usage_seconds_total{namespace!=\"\",pod!=\"\",container!=\"\"}[5m])) by (namespace)) + (sum(container_memory_working_set_bytes{namespace!=\"\",pod!=\"\",container!=\"\"}) by (namespace) / 1e9)) ) ) / sum( sum(rate(container_cpu_usage_seconds_total{namespace!=\"\",pod!=\"\",container!=\"\"}[5m])) by (namespace) )",
           "refId": "A",
           "legendFormat": "{{namespace}}"
         }
@@ -751,20 +751,20 @@
     {
       "id": 12,
       "type": "piechart",
-      "title": "Namespace CPU share",
+      "title": "Namespace RAM share",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
       },
       "gridPos": {
         "h": 9,
-        "w": 8,
-        "x": 8,
+        "w": 12,
+        "x": 12,
         "y": 10
       },
       "targets": [
         {
-          "expr": "100 * ( ( sum(rate(container_cpu_usage_seconds_total{namespace!=\"\",pod!=\"\",container!=\"\"}[5m])) by (namespace) ) and on(namespace) ( topk(10, (sum(rate(container_cpu_usage_seconds_total{namespace!=\"\",pod!=\"\",container!=\"\"}[5m])) by (namespace)) + (sum(container_memory_working_set_bytes{namespace!=\"\",pod!=\"\",container!=\"\"}) by (namespace) / 1e9) + (sum(kube_pod_container_resource_requests{resource=\"nvidia.com/gpu\",namespace!=\"\"}) by (namespace) * 10)) ) ) / clamp_min(sum( sum(rate(container_cpu_usage_seconds_total{namespace!=\"\",pod!=\"\",container!=\"\"}[5m])) by (namespace) ), 1)",
+          "expr": "100 * ( ( sum(container_memory_working_set_bytes{namespace!=\"\",pod!=\"\",container!=\"\"}) by (namespace) ) and on(namespace) ( topk(10, (sum(rate(container_cpu_usage_seconds_total{namespace!=\"\",pod!=\"\",container!=\"\"}[5m])) by (namespace)) + (sum(container_memory_working_set_bytes{namespace!=\"\",pod!=\"\",container!=\"\"}) by (namespace) / 1e9)) ) ) / sum( sum(container_memory_working_set_bytes{namespace!=\"\",pod!=\"\",container!=\"\"}) by (namespace) )",
           "refId": "A",
           "legendFormat": "{{namespace}}"
         }
@@ -792,48 +792,6 @@
     },
     {
       "id": 13,
-      "type": "piechart",
-      "title": "Namespace RAM share",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "atlas-vm"
-      },
-      "gridPos": {
-        "h": 9,
-        "w": 8,
-        "x": 16,
-        "y": 10
-      },
-      "targets": [
-        {
-          "expr": "100 * ( ( sum(container_memory_working_set_bytes{namespace!=\"\",pod!=\"\",container!=\"\"}) by (namespace) ) and on(namespace) ( topk(10, (sum(rate(container_cpu_usage_seconds_total{namespace!=\"\",pod!=\"\",container!=\"\"}[5m])) by (namespace)) + (sum(container_memory_working_set_bytes{namespace!=\"\",pod!=\"\",container!=\"\"}) by (namespace) / 1e9) + (sum(kube_pod_container_resource_requests{resource=\"nvidia.com/gpu\",namespace!=\"\"}) by (namespace) * 10)) ) ) / clamp_min(sum( sum(container_memory_working_set_bytes{namespace!=\"\",pod!=\"\",container!=\"\"}) by (namespace) ), 1)",
-          "refId": "A",
-          "legendFormat": "{{namespace}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent"
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "right"
-        },
-        "pieType": "pie",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        }
-      }
-    },
-    {
-      "id": 14,
       "type": "timeseries",
       "title": "Worker node CPU",
       "datasource": {
@@ -880,7 +838,7 @@
       ]
     },
     {
-      "id": 15,
+      "id": 14,
       "type": "timeseries",
       "title": "Worker node RAM",
       "datasource": {
@@ -927,7 +885,7 @@
       ]
     },
     {
-      "id": 16,
+      "id": 15,
       "type": "timeseries",
       "title": "Control plane CPU",
       "datasource": {
@@ -964,7 +922,7 @@
       }
     },
     {
-      "id": 17,
+      "id": 16,
       "type": "timeseries",
       "title": "Control plane RAM",
       "datasource": {
@@ -1001,7 +959,7 @@
       }
     },
     {
-      "id": 18,
+      "id": 17,
       "type": "timeseries",
       "title": "Cluster ingress throughput",
       "datasource": {
@@ -1044,7 +1002,7 @@
       ]
     },
     {
-      "id": 19,
+      "id": 18,
       "type": "timeseries",
       "title": "Cluster egress throughput",
       "datasource": {
@@ -1087,7 +1045,7 @@
       ]
     },
     {
-      "id": 20,
+      "id": 19,
       "type": "timeseries",
       "title": "Root filesystem usage",
       "datasource": {
@@ -1135,7 +1093,7 @@
       ]
     },
     {
-      "id": 21,
+      "id": 20,
       "type": "bargauge",
       "title": "Nodes closest to full root disks",
       "datasource": {
@@ -1204,7 +1162,7 @@
       ]
     },
     {
-      "id": 22,
+      "id": 21,
       "type": "stat",
       "title": "Astreae usage",
       "datasource": {
@@ -1275,7 +1233,7 @@
       ]
     },
     {
-      "id": 23,
+      "id": 22,
       "type": "stat",
       "title": "Asteria usage",
       "datasource": {
@@ -1346,7 +1304,7 @@
       ]
     },
     {
-      "id": 24,
+      "id": 23,
       "type": "stat",
       "title": "Astreae free",
       "datasource": {
@@ -1413,7 +1371,7 @@
       ]
     },
     {
-      "id": 25,
+      "id": 24,
       "type": "stat",
       "title": "Asteria free",
       "datasource": {
@@ -1480,7 +1438,7 @@
       ]
     },
     {
-      "id": 26,
+      "id": 25,
       "type": "text",
       "title": "About this dashboard",
       "gridPos": {
