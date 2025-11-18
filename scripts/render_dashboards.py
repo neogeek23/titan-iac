@@ -175,6 +175,11 @@ def namespace_ram_share_expr():
     return f"100 * ( {selected} ) / sum( {NAMESPACE_RAM_RAW} )"
 
 
+def namespace_gpu_share_expr():
+    selected = f"( {NAMESPACE_GPU_RAW} ) and on(namespace) ( {NAMESPACE_COMBINED_FILTER} )"
+    return f"100 * ( {selected} ) / sum( {NAMESPACE_GPU_RAW} )"
+
+
 PROBLEM_PODS_EXPR = 'sum(max by (namespace,pod) (kube_pod_status_phase{phase!~"Running|Succeeded"}))'
 CRASHLOOP_EXPR = (
     'sum(max by (namespace,pod) (kube_pod_container_status_waiting_reason'
@@ -213,6 +218,9 @@ NAMESPACE_CPU_RAW = (
 )
 NAMESPACE_RAM_RAW = (
     'sum(container_memory_working_set_bytes{namespace!="",pod!="",container!=""}) by (namespace)'
+)
+NAMESPACE_GPU_RAW = (
+    'sum(rate(container_gpu_usage_seconds_total{namespace!="",pod!="",container!=""}[5m])) by (namespace)'
 )
 NAMESPACE_COMBINED_FILTER = (
     'topk(10, ('
@@ -512,7 +520,7 @@ def build_overview():
             11,
             "Namespace CPU share",
             namespace_cpu_share_expr(),
-            {"h": 9, "w": 12, "x": 0, "y": 10},
+            {"h": 9, "w": 8, "x": 0, "y": 10},
         )
     )
     panels.append(
@@ -520,14 +528,22 @@ def build_overview():
             12,
             "Namespace RAM share",
             namespace_ram_share_expr(),
-            {"h": 9, "w": 12, "x": 12, "y": 10},
+            {"h": 9, "w": 8, "x": 8, "y": 10},
+        )
+    )
+    panels.append(
+        pie_panel(
+            13,
+            "Namespace GPU share",
+            namespace_gpu_share_expr(),
+            {"h": 9, "w": 8, "x": 16, "y": 10},
         )
     )
 
     worker_filter = f"{WORKER_REGEX}"
     panels.append(
         timeseries_panel(
-            13,
+            14,
             "Worker node CPU",
             node_cpu_expr(worker_filter),
             {"h": 8, "w": 12, "x": 0, "y": 19},
@@ -541,7 +557,7 @@ def build_overview():
     )
     panels.append(
         timeseries_panel(
-            14,
+            15,
             "Worker node RAM",
             node_mem_expr(worker_filter),
             {"h": 8, "w": 12, "x": 12, "y": 19},
@@ -556,7 +572,7 @@ def build_overview():
 
     panels.append(
         timeseries_panel(
-            15,
+            16,
             "Control plane CPU",
             node_cpu_expr(CONTROL_REGEX),
             {"h": 7, "w": 12, "x": 0, "y": 27},
@@ -568,7 +584,7 @@ def build_overview():
     )
     panels.append(
         timeseries_panel(
-            16,
+            17,
             "Control plane RAM",
             node_mem_expr(CONTROL_REGEX),
             {"h": 7, "w": 12, "x": 12, "y": 27},
@@ -581,7 +597,7 @@ def build_overview():
 
     panels.append(
         timeseries_panel(
-            17,
+            18,
             "Cluster ingress throughput",
             NET_INGRESS_EXPR,
             {"h": 7, "w": 12, "x": 0, "y": 34},
@@ -593,7 +609,7 @@ def build_overview():
     )
     panels.append(
         timeseries_panel(
-            18,
+            19,
             "Cluster egress throughput",
             NET_EGRESS_EXPR,
             {"h": 7, "w": 12, "x": 12, "y": 34},
@@ -606,7 +622,7 @@ def build_overview():
 
     panels.append(
         timeseries_panel(
-            19,
+            20,
             "Root filesystem usage",
             root_usage_expr(),
             {"h": 8, "w": 12, "x": 0, "y": 41},
@@ -621,7 +637,7 @@ def build_overview():
     )
     panels.append(
         {
-            "id": 20,
+            "id": 21,
             "type": "bargauge",
             "title": "Nodes closest to full root disks",
             "datasource": PROM_DS,
@@ -655,10 +671,10 @@ def build_overview():
     )
 
     storage_panels = [
-        (21, "Astreae usage", astreae_usage_expr("/mnt/astreae"), "percent"),
-        (22, "Asteria usage", astreae_usage_expr("/mnt/asteria"), "percent"),
-        (23, "Astreae free", astreae_free_expr("/mnt/astreae"), "decbytes"),
-        (24, "Asteria free", astreae_free_expr("/mnt/asteria"), "decbytes"),
+        (22, "Astreae usage", astreae_usage_expr("/mnt/astreae"), "percent"),
+        (23, "Asteria usage", astreae_usage_expr("/mnt/asteria"), "percent"),
+        (24, "Astreae free", astreae_free_expr("/mnt/astreae"), "decbytes"),
+        (25, "Asteria free", astreae_free_expr("/mnt/asteria"), "decbytes"),
     ]
     for idx, (panel_id, title, expr, unit) in enumerate(storage_panels):
         panels.append(
@@ -675,7 +691,7 @@ def build_overview():
 
     panels.append(
         text_panel(
-            25,
+            26,
             "About this dashboard",
             textwrap.dedent(
                 """\
