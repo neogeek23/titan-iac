@@ -26,7 +26,7 @@ data:
           },
           "gridPos": {
             "h": 5,
-            "w": 4,
+            "w": 5,
             "x": 0,
             "y": 0
           },
@@ -87,8 +87,8 @@ data:
           },
           "gridPos": {
             "h": 5,
-            "w": 4,
-            "x": 4,
+            "w": 5,
+            "x": 5,
             "y": 0
           },
           "targets": [
@@ -140,8 +140,8 @@ data:
           },
           "gridPos": {
             "h": 5,
-            "w": 4,
-            "x": 8,
+            "w": 5,
+            "x": 10,
             "y": 0
           },
           "targets": [
@@ -208,8 +208,8 @@ data:
           },
           "gridPos": {
             "h": 5,
-            "w": 4,
-            "x": 12,
+            "w": 5,
+            "x": 15,
             "y": 0
           },
           "targets": [
@@ -277,7 +277,7 @@ data:
           "gridPos": {
             "h": 5,
             "w": 4,
-            "x": 16,
+            "x": 20,
             "y": 0
           },
           "targets": [
@@ -1065,7 +1065,7 @@ data:
             "h": 8,
             "w": 12,
             "x": 0,
-            "y": 25
+            "y": 32
           },
           "targets": [
             {
@@ -1112,7 +1112,7 @@ data:
             "h": 8,
             "w": 12,
             "x": 12,
-            "y": 25
+            "y": 32
           },
           "targets": [
             {
@@ -1159,7 +1159,7 @@ data:
             "h": 7,
             "w": 12,
             "x": 0,
-            "y": 33
+            "y": 40
           },
           "targets": [
             {
@@ -1196,7 +1196,7 @@ data:
             "h": 7,
             "w": 12,
             "x": 12,
-            "y": 33
+            "y": 40
           },
           "targets": [
             {
@@ -1233,7 +1233,7 @@ data:
             "h": 7,
             "w": 8,
             "x": 0,
-            "y": 40
+            "y": 25
           },
           "targets": [
             {
@@ -1277,7 +1277,7 @@ data:
             "h": 7,
             "w": 8,
             "x": 8,
-            "y": 40
+            "y": 25
           },
           "targets": [
             {
@@ -1321,11 +1321,11 @@ data:
             "h": 7,
             "w": 8,
             "x": 16,
-            "y": 40
+            "y": 25
           },
           "targets": [
             {
-              "expr": "clamp_min((sum(rate(container_network_transmit_bytes_total{namespace!=\"\",pod!=\"\",container!=\"\"}[5m])) or on() vector(0)) - (sum(rate(container_network_transmit_bytes_total{namespace=\"traefik\",pod=~\"traefik-.*\"}[5m])) or on() vector(0)), 0)",
+              "expr": "clamp_min(((sum(rate(container_network_receive_bytes_total{namespace!=\"\",pod!=\"\",container!=\"\"}[5m])) or on() vector(0)) + (sum(rate(container_network_transmit_bytes_total{namespace!=\"\",pod!=\"\",container!=\"\"}[5m])) or on() vector(0))) - ((sum(rate(container_network_receive_bytes_total{namespace=\"traefik\",pod=~\"traefik-.*\"}[5m])) or on() vector(0)) + (sum(rate(container_network_transmit_bytes_total{namespace=\"traefik\",pod=~\"traefik-.*\"}[5m])) or on() vector(0))), 0)",
               "refId": "A",
               "legendFormat": "Internal traffic"
             }
