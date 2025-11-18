@@ -167,17 +167,20 @@ def node_io_expr(scope=""):
 
 def namespace_cpu_share_expr():
     selected = f"( {NAMESPACE_CPU_RAW} ) and on(namespace) ( {NAMESPACE_COMBINED_FILTER} )"
-    return f"100 * ( {selected} ) / sum( {NAMESPACE_CPU_RAW} )"
+    total = f"clamp_min(sum( {NAMESPACE_CPU_RAW} ), 1)"
+    return f"100 * ( {selected} ) / {total}"
 
 
 def namespace_ram_share_expr():
     selected = f"( {NAMESPACE_RAM_RAW} ) and on(namespace) ( {NAMESPACE_COMBINED_FILTER} )"
-    return f"100 * ( {selected} ) / sum( {NAMESPACE_RAM_RAW} )"
+    total = f"clamp_min(sum( {NAMESPACE_RAM_RAW} ), 1)"
+    return f"100 * ( {selected} ) / {total}"
 
 
 def namespace_gpu_share_expr():
     selected = f"( {NAMESPACE_GPU_RAW} ) and on(namespace) ( {NAMESPACE_COMBINED_FILTER} )"
-    return f"100 * ( {selected} ) / sum( {NAMESPACE_GPU_RAW} )"
+    total = f"clamp_min(sum( {NAMESPACE_GPU_RAW} ), 1)"
+    return f"100 * ( {selected} ) / {total}"
 
 
 PROBLEM_PODS_EXPR = 'sum(max by (namespace,pod) (kube_pod_status_phase{phase!~"Running|Succeeded"}))'
@@ -222,12 +225,17 @@ NAMESPACE_RAM_RAW = (
 NAMESPACE_GPU_RAW = (
     'sum(rate(container_gpu_usage_seconds_total{namespace!="",pod!="",container!=""}[5m])) by (namespace)'
 )
+NAMESPACE_GPU_RAW = (
+    'sum(kube_pod_container_resource_requests{resource="nvidia.com/gpu",namespace!=""}) by (namespace)'
+)
 NAMESPACE_COMBINED_FILTER = (
     'topk(10, ('
     + NAMESPACE_CPU_RAW
     + ") + ("
     + NAMESPACE_RAM_RAW
-    + ' / 1e9))'
+    + ' / 1e9) + ('
+    + NAMESPACE_GPU_RAW
+    + ' * 10))'
 )
 TRAEFIK_ROUTER_EXPR = "sum by (router) (rate(traefik_router_requests_total[5m]))"
 NET_INGRESS_EXPR = (
@@ -518,24 +526,24 @@ def build_overview():
     panels.append(
         pie_panel(
             11,
-            "Namespace CPU share",
-            namespace_cpu_share_expr(),
+            "Namespace GPU share",
+            namespace_gpu_share_expr(),
             {"h": 9, "w": 8, "x": 0, "y": 10},
         )
     )
     panels.append(
         pie_panel(
             12,
-            "Namespace RAM share",
-            namespace_ram_share_expr(),
+            "Namespace CPU share",
+            namespace_cpu_share_expr(),
             {"h": 9, "w": 8, "x": 8, "y": 10},
         )
     )
     panels.append(
         pie_panel(
             13,
-            "Namespace GPU share",
-            namespace_gpu_share_expr(),
+            "Namespace RAM share",
+            namespace_ram_share_expr(),
             {"h": 9, "w": 8, "x": 16, "y": 10},
         )
     )
