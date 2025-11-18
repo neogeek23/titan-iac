@@ -39,14 +39,12 @@ items:
           - --metrics.prometheus.addEntryPointsLabels=true
           - --metrics.prometheus.addRoutersLabels=true
           - --metrics.prometheus.addServicesLabels=true
-          - --entrypoints.web.forwardingTimeouts.dialTimeout=120s
-          - --entrypoints.web.forwardingTimeouts.responseHeaderTimeout=10m
-          - --entrypoints.web.transport.respondingTimeouts.readTimeout=0
-          - --entrypoints.web.transport.respondingTimeouts.idleTimeout=0
-          - --entrypoints.websecure.forwardingTimeouts.dialTimeout=120s
-          - --entrypoints.websecure.forwardingTimeouts.responseHeaderTimeout=10m
-          - --entrypoints.websecure.transport.respondingTimeouts.readTimeout=0
-          - --entrypoints.websecure.transport.respondingTimeouts.idleTimeout=0
+          - --entrypoints.web.transport.respondingTimeouts.readTimeout=0s
+          - --entrypoints.web.transport.respondingTimeouts.writeTimeout=0s
+          - --entrypoints.web.transport.respondingTimeouts.idleTimeout=0s
+          - --entrypoints.websecure.transport.respondingTimeouts.readTimeout=0s
+          - --entrypoints.websecure.transport.respondingTimeouts.writeTimeout=0s
+          - --entrypoints.websecure.transport.respondingTimeouts.idleTimeout=0s
           - --entrypoints.metrics.address=:9100
           - --metrics.prometheus.entryPoint=metrics
           image: traefik:v3.3.3
