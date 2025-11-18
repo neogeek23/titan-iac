@@ -35,7 +35,7 @@ spec:
         - operator: Exists
       containers:
         - name: dcgm-exporter
-          image: nvcr.io/nvidia/k8s/dcgm-exporter:3.3.5-1
+          image: docker.io/nvidia/dcgm-exporter:3.3.5-1-ubuntu22.04
           imagePullPolicy: IfNotPresent
           ports:
             - name: metrics
