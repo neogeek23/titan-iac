@@ -178,7 +178,9 @@ def namespace_ram_share_expr():
 
 
 def namespace_gpu_share_expr():
-    selected = f"( {NAMESPACE_GPU_RAW} ) and on(namespace) ( {NAMESPACE_COMBINED_FILTER} )"
+    selected = (
+        f"( {NAMESPACE_GPU_RAW} ) + on(namespace) group_left() (0 * {NAMESPACE_COMBINED_FILTER})"
+    )
     total = f"clamp_min(sum( {NAMESPACE_GPU_RAW} ), 1)"
     return f"100 * ( {selected} ) / {total}"
 
@@ -250,8 +252,8 @@ NAMESPACE_COMBINED_FILTER = (
     + " * 10))"
 )
 TRAEFIK_ROUTER_EXPR = "sum by (router) (rate(traefik_router_requests_total[5m]))"
-NET_INGRESS_EXPR = 'sum(rate(node_network_receive_bytes_total{device!~"lo"}[5m])) or on() vector(0)'
-NET_EGRESS_EXPR = 'sum(rate(node_network_transmit_bytes_total{device!~"lo"}[5m])) or on() vector(0)'
+NET_INGRESS_EXPR = 'sum(rate(container_network_receive_bytes_total{namespace!="",pod!="",container!=""}[5m]))'
+NET_EGRESS_EXPR = 'sum(rate(container_network_transmit_bytes_total{namespace!="",pod!="",container!=""}[5m]))'
 
 # ---------------------------------------------------------------------------
 # Panel factories
@@ -471,7 +473,7 @@ def build_overview():
             thresholds = {
                 "mode": "absolute",
                 "steps": [
-                    {"color": "red", "value": 0},
+                    {"color": "red", "value": None},
                     {"color": "orange", "value": WORKER_TOTAL - 2},
                     {"color": "yellow", "value": WORKER_TOTAL - 1},
                     {"color": "green", "value": WORKER_TOTAL},
@@ -481,7 +483,7 @@ def build_overview():
             thresholds = {
                 "mode": "absolute",
                 "steps": [
-                    {"color": "red", "value": 0},
+                    {"color": "red", "value": None},
                     {"color": "green", "value": CONTROL_TOTAL},
                 ],
             }
@@ -489,7 +491,7 @@ def build_overview():
             thresholds = {
                 "mode": "absolute",
                 "steps": [
-                    {"color": "green", "value": 0},
+                    {"color": "green", "value": None},
                     {"color": "yellow", "value": 1},
                     {"color": "orange", "value": 2},
                     {"color": "red", "value": 3},
