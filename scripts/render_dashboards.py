@@ -178,7 +178,7 @@ def namespace_ram_share_expr():
 
 
 def namespace_gpu_share_expr():
-    selected = f"(( {NAMESPACE_GPU_RAW} ) or on(namespace) ( {NAMESPACE_COMBINED_FILTER} * 0)) and on(namespace) ( {NAMESPACE_COMBINED_FILTER} )"
+    selected = f"( {NAMESPACE_GPU_RAW} ) and on(namespace) ( {NAMESPACE_COMBINED_FILTER} )"
     total = f"clamp_min(sum( {NAMESPACE_GPU_RAW} ), 1)"
     return f"100 * ( {selected} ) / {total}"
 
@@ -223,8 +223,9 @@ NAMESPACE_RAM_RAW = (
     'sum(container_memory_working_set_bytes{namespace!="",pod!="",container!=""}) by (namespace)'
 )
 NAMESPACE_GPU_RAW = (
-    'sum(kube_pod_container_resource_requests{namespace!="",resource="nvidia.com/gpu"} '
-    'or kube_pod_resource_request{namespace!="",resource="nvidia.com/gpu"}) by (namespace)'
+    'sum((kube_pod_container_resource_requests{namespace!="",resource="nvidia.com/gpu"}'
+    ' or kube_pod_container_resource_limits{namespace!="",resource="nvidia.com/gpu"})'
+    ') by (namespace)'
 )
 NAMESPACE_GPU_WEIGHT = (
     "(( "
