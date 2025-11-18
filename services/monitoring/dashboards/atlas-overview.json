@@ -716,7 +716,7 @@
       },
       "gridPos": {
         "h": 9,
-        "w": 12,
+        "w": 8,
         "x": 0,
         "y": 10
       },
@@ -758,8 +758,8 @@
       },
       "gridPos": {
         "h": 9,
-        "w": 12,
-        "x": 12,
+        "w": 8,
+        "x": 8,
         "y": 10
       },
       "targets": [
@@ -792,6 +792,48 @@
     },
     {
       "id": 13,
+      "type": "piechart",
+      "title": "Namespace GPU share",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-vm"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 10
+      },
+      "targets": [
+        {
+          "expr": "100 * ( ( sum(rate(container_gpu_usage_seconds_total{namespace!=\"\",pod!=\"\",container!=\"\"}[5m])) by (namespace) ) and on(namespace) ( topk(10, (sum(rate(container_cpu_usage_seconds_total{namespace!=\"\",pod!=\"\",container!=\"\"}[5m])) by (namespace)) + (sum(container_memory_working_set_bytes{namespace!=\"\",pod!=\"\",container!=\"\"}) by (namespace) / 1e9)) ) ) / sum( sum(rate(container_gpu_usage_seconds_total{namespace!=\"\",pod!=\"\",container!=\"\"}[5m])) by (namespace) )",
+          "refId": "A",
+          "legendFormat": "{{namespace}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "right"
+        },
+        "pieType": "pie",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 14,
       "type": "timeseries",
       "title": "Worker node CPU",
       "datasource": {
@@ -838,7 +880,7 @@
       ]
     },
     {
-      "id": 14,
+      "id": 15,
       "type": "timeseries",
       "title": "Worker node RAM",
       "datasource": {
@@ -885,7 +927,7 @@
       ]
     },
     {
-      "id": 15,
+      "id": 16,
       "type": "timeseries",
       "title": "Control plane CPU",
       "datasource": {
@@ -922,7 +964,7 @@
       }
     },
     {
-      "id": 16,
+      "id": 17,
       "type": "timeseries",
       "title": "Control plane RAM",
       "datasource": {
@@ -959,7 +1001,7 @@
       }
     },
     {
-      "id": 17,
+      "id": 18,
       "type": "timeseries",
       "title": "Cluster ingress throughput",
       "datasource": {
@@ -1002,7 +1044,7 @@
       ]
     },
     {
-      "id": 18,
+      "id": 19,
       "type": "timeseries",
       "title": "Cluster egress throughput",
       "datasource": {
@@ -1045,7 +1087,7 @@
       ]
     },
     {
-      "id": 19,
+      "id": 20,
       "type": "timeseries",
       "title": "Root filesystem usage",
       "datasource": {
@@ -1093,7 +1135,7 @@
       ]
     },
     {
-      "id": 20,
+      "id": 21,
       "type": "bargauge",
       "title": "Nodes closest to full root disks",
       "datasource": {
@@ -1162,7 +1204,7 @@
       ]
     },
     {
-      "id": 21,
+      "id": 22,
       "type": "stat",
       "title": "Astreae usage",
       "datasource": {
@@ -1233,7 +1275,7 @@
       ]
     },
     {
-      "id": 22,
+      "id": 23,
       "type": "stat",
       "title": "Asteria usage",
       "datasource": {
@@ -1304,7 +1346,7 @@
       ]
     },
     {
-      "id": 23,
+      "id": 24,
       "type": "stat",
       "title": "Astreae free",
       "datasource": {
@@ -1371,7 +1413,7 @@
       ]
     },
     {
-      "id": 24,
+      "id": 25,
       "type": "stat",
       "title": "Asteria free",
       "datasource": {
@@ -1438,7 +1480,7 @@
       ]
     },
     {
-      "id": 25,
+      "id": 26,
       "type": "text",
       "title": "About this dashboard",
       "gridPos": {

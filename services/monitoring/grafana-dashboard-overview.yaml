@@ -725,7 +725,7 @@ data:
           },
           "gridPos": {
             "h": 9,
-            "w": 12,
+            "w": 8,
             "x": 0,
             "y": 10
           },
@@ -767,8 +767,8 @@ data:
           },
           "gridPos": {
             "h": 9,
-            "w": 12,
-            "x": 12,
+            "w": 8,
+            "x": 8,
             "y": 10
           },
           "targets": [
@@ -801,6 +801,48 @@ data:
         },
         {
           "id": 13,
+          "type": "piechart",
+          "title": "Namespace GPU share",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-vm"
+          },
+          "gridPos": {
+            "h": 9,
+            "w": 8,
+            "x": 16,
+            "y": 10
+          },
+          "targets": [
+            {
+              "expr": "100 * ( ( sum(rate(container_gpu_usage_seconds_total{namespace!=\"\",pod!=\"\",container!=\"\"}[5m])) by (namespace) ) and on(namespace) ( topk(10, (sum(rate(container_cpu_usage_seconds_total{namespace!=\"\",pod!=\"\",container!=\"\"}[5m])) by (namespace)) + (sum(container_memory_working_set_bytes{namespace!=\"\",pod!=\"\",container!=\"\"}) by (namespace) / 1e9)) ) ) / sum( sum(rate(container_gpu_usage_seconds_total{namespace!=\"\",pod!=\"\",container!=\"\"}[5m])) by (namespace) )",
+              "refId": "A",
+              "legendFormat": "{{namespace}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "right"
+            },
+            "pieType": "pie",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          }
+        },
+        {
+          "id": 14,
           "type": "timeseries",
           "title": "Worker node CPU",
           "datasource": {
@@ -847,7 +889,7 @@ data:
           ]
         },
         {
-          "id": 14,
+          "id": 15,
           "type": "timeseries",
           "title": "Worker node RAM",
           "datasource": {
@@ -894,7 +936,7 @@ data:
           ]
         },
         {
-          "id": 15,
+          "id": 16,
           "type": "timeseries",
           "title": "Control plane CPU",
           "datasource": {
@@ -931,7 +973,7 @@ data:
           }
         },
         {
-          "id": 16,
+          "id": 17,
           "type": "timeseries",
           "title": "Control plane RAM",
           "datasource": {
@@ -968,7 +1010,7 @@ data:
           }
         },
         {
-          "id": 17,
+          "id": 18,
           "type": "timeseries",
           "title": "Cluster ingress throughput",
           "datasource": {
@@ -1011,7 +1053,7 @@ data:
           ]
         },
         {
-          "id": 18,
+          "id": 19,
           "type": "timeseries",
           "title": "Cluster egress throughput",
           "datasource": {
@@ -1054,7 +1096,7 @@ data:
           ]
         },
         {
-          "id": 19,
+          "id": 20,
           "type": "timeseries",
           "title": "Root filesystem usage",
           "datasource": {
@@ -1102,7 +1144,7 @@ data:
           ]
         },
         {
-          "id": 20,
+          "id": 21,
           "type": "bargauge",
           "title": "Nodes closest to full root disks",
           "datasource": {
@@ -1171,7 +1213,7 @@ data:
           ]
         },
         {
-          "id": 21,
+          "id": 22,
           "type": "stat",
           "title": "Astreae usage",
           "datasource": {
@@ -1242,7 +1284,7 @@ data:
           ]
         },
         {
-          "id": 22,
+          "id": 23,
           "type": "stat",
           "title": "Asteria usage",
           "datasource": {
@@ -1313,7 +1355,7 @@ data:
           ]
         },
         {
-          "id": 23,
+          "id": 24,
           "type": "stat",
           "title": "Astreae free",
           "datasource": {
@@ -1380,7 +1422,7 @@ data:
           ]
         },
         {
-          "id": 24,
+          "id": 25,
           "type": "stat",
           "title": "Asteria free",
           "datasource": {
@@ -1447,7 +1489,7 @@ data:
           ]
         },
         {
-          "id": 25,
+          "id": 26,
           "type": "text",
           "title": "About this dashboard",
           "gridPos": {
