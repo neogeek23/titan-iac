@@ -854,7 +854,7 @@ def build_overview():
         bargauge_panel(
             22,
             "Nodes Closest to Full Root Disks",
-            f"topk(8, {root_usage_expr()})",
+            f"topk(12, {root_usage_expr()})",
             {"h": 16, "w": 12, "x": 12, "y": 54},
             unit="percent",
             links=link_to("atlas-storage"),
