@@ -55,6 +55,8 @@ spec:
           volumeMounts:
             - name: pod-resources
               mountPath: /var/lib/kubelet/pod-resources
+      imagePullSecrets:
+        - name: zot-regcred
       volumes:
         - name: pod-resources
           hostPath:
