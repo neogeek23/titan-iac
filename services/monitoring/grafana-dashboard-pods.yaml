@@ -16,7 +16,7 @@ data:
         {
           "id": 1,
           "type": "stat",
-          "title": "Problem pods",
+          "title": "Problem Pods",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -136,7 +136,7 @@ data:
         {
           "id": 3,
           "type": "stat",
-          "title": "Stuck terminating (>10m)",
+          "title": "Stuck Terminating (>10m)",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -196,7 +196,7 @@ data:
         {
           "id": 4,
           "type": "stat",
-          "title": "Control plane workloads",
+          "title": "Control Plane Workloads",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -256,7 +256,7 @@ data:
         {
           "id": 5,
           "type": "table",
-          "title": "Pods not running",
+          "title": "Pods Not Running",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"

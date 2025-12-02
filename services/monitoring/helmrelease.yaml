@@ -256,6 +256,8 @@ spec:
       server:
         domain: metrics.bstein.dev
         root_url: https://metrics.bstein.dev/
+      dashboards:
+        default_home_dashboard_path: /var/lib/grafana/dashboards/overview/atlas-overview.json
       auth.anonymous:
         hide_version: true
       users:
@@ -290,7 +292,7 @@ spec:
         providers:
           - name: overview
             orgId: 1
-            folder: Atlas Overview
+            folder: Overview
             type: file
             disableDeletion: false
             editable: false

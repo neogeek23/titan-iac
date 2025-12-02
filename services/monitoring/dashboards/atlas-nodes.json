@@ -7,7 +7,7 @@
     {
       "id": 1,
       "type": "stat",
-      "title": "Worker nodes ready",
+      "title": "Worker Nodes Ready",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -68,7 +68,7 @@
     {
       "id": 2,
       "type": "stat",
-      "title": "Control plane ready",
+      "title": "Control Plane Ready",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -129,7 +129,7 @@
     {
       "id": 3,
       "type": "stat",
-      "title": "Control plane workloads",
+      "title": "Control Plane Workloads",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -269,7 +269,7 @@
     {
       "id": 6,
       "type": "timeseries",
-      "title": "Control plane (incl. titan-db) CPU",
+      "title": "Control Plane (incl. titan-db) CPU",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -306,7 +306,7 @@
     {
       "id": 7,
       "type": "timeseries",
-      "title": "Control plane (incl. titan-db) RAM",
+      "title": "Control Plane (incl. titan-db) RAM",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -343,7 +343,7 @@
     {
       "id": 8,
       "type": "timeseries",
-      "title": "Root filesystem usage",
+      "title": "Root Filesystem Usage",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"

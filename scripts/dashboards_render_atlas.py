@@ -32,7 +32,7 @@ data:
 )
 
 PROM_DS = {"type": "prometheus", "uid": "atlas-vm"}
-PUBLIC_FOLDER = "atlas-overview"
+PUBLIC_FOLDER = "overview"
 PRIVATE_FOLDER = "atlas-internal"
 
 PERCENT_THRESHOLDS = {
@@ -231,10 +231,13 @@ NAMESPACE_GPU_ALLOC = (
     'sum((kube_pod_container_resource_requests{namespace!="",resource="nvidia.com/gpu"}'
     ' or kube_pod_container_resource_limits{namespace!="",resource="nvidia.com/gpu"})) by (namespace)'
 )
-NAMESPACE_GPU_USAGE = 'sum(DCGM_FI_DEV_GPU_UTIL{namespace!="",pod!=""}) by (namespace)'
+NAMESPACE_GPU_USAGE_SHARE = (
+    'avg_over_time(DCGM_FI_DEV_GPU_UTIL{namespace!=\"\",pod!=\"\"}[1h]) by (namespace)'
+)
+NAMESPACE_GPU_USAGE_INSTANT = 'sum(DCGM_FI_DEV_GPU_UTIL{namespace!="",pod!=""}) by (namespace)'
 NAMESPACE_GPU_RAW = (
     "("
-    + NAMESPACE_GPU_USAGE
+    + NAMESPACE_GPU_USAGE_SHARE
     + ") or on(namespace) ("
     + NAMESPACE_CPU_RAW
     + " * 0)"
@@ -519,7 +522,7 @@ def bargauge_panel(panel_id, title, expr, grid, *, unit="none", links=None):
             "orientation": "horizontal",
             "reduceOptions": {
                 "calcs": ["lastNotNull"],
-                "fields": "/.*/",
+                "fields": "Value",
                 "values": False,
             },
         },
@@ -555,7 +558,7 @@ def build_overview():
     row1_stats = [
         (
             1,
-            "Workers ready",
+            "Workers Ready",
             f'sum(kube_node_status_condition{{condition="Ready",status="true",node=~"{WORKER_REGEX}"}})',
             WORKER_SUFFIX,
             WORKER_TOTAL,
@@ -563,7 +566,7 @@ def build_overview():
         ),
         (
             2,
-            "Control plane ready",
+            "Control Plane Ready",
             f'sum(kube_node_status_condition{{condition="Ready",status="true",node=~"{CONTROL_REGEX}"}})',
             CONTROL_SUFFIX,
             CONTROL_TOTAL,
@@ -571,7 +574,7 @@ def build_overview():
         ),
         (
             3,
-            "Control plane workloads",
+            "Control Plane Workloads",
             CONTROL_WORKLOADS_EXPR,
             None,
             4,
@@ -579,7 +582,7 @@ def build_overview():
         ),
         (
             4,
-            "Problem pods",
+            "Problem Pods",
             PROBLEM_PODS_EXPR,
             None,
             1,
@@ -587,7 +590,7 @@ def build_overview():
         ),
         (
             5,
-            "Stuck terminating",
+            "Stuck Terminating",
             STUCK_TERMINATING_EXPR,
             None,
             1,
@@ -644,7 +647,7 @@ def build_overview():
                 ],
             }
         width, x = gauge_grid(idx)
-        if panel_id == 3:
+        if panel_id in (3, 4, 5):
             panels.append(
                 stat_panel(
                     panel_id,
@@ -654,6 +657,7 @@ def build_overview():
                     thresholds=thresholds,
                     legend=None,
                     links=links,
+                    text_mode="value",
                 )
             )
         else:
@@ -693,10 +697,10 @@ def build_overview():
         )
 
     storage_panels = [
-        (23, "Astreae usage", astreae_usage_expr("/mnt/astreae"), "percent"),
-        (24, "Asteria usage", astreae_usage_expr("/mnt/asteria"), "percent"),
-        (25, "Astreae free", astreae_free_expr("/mnt/astreae"), "decbytes"),
-        (26, "Asteria free", astreae_free_expr("/mnt/asteria"), "decbytes"),
+        (23, "Astreae Usage", astreae_usage_expr("/mnt/astreae"), "percent"),
+        (24, "Asteria Usage", astreae_usage_expr("/mnt/asteria"), "percent"),
+        (25, "Astreae Free", astreae_free_expr("/mnt/astreae"), "decbytes"),
+        (26, "Asteria Free", astreae_free_expr("/mnt/asteria"), "decbytes"),
     ]
     for idx, (panel_id, title, expr, unit) in enumerate(storage_panels):
         panels.append(
@@ -714,7 +718,7 @@ def build_overview():
     panels.append(
         pie_panel(
             11,
-            "Namespace CPU share",
+            "Namespace CPU Share",
             namespace_cpu_share_expr(),
             {"h": 9, "w": 8, "x": 0, "y": 16},
         )
@@ -722,7 +726,7 @@ def build_overview():
     panels.append(
         pie_panel(
             12,
-            "Namespace GPU share",
+            "Namespace GPU Share",
             namespace_gpu_share_expr(),
             {"h": 9, "w": 8, "x": 8, "y": 16},
         )
@@ -730,7 +734,7 @@ def build_overview():
     panels.append(
         pie_panel(
             13,
-            "Namespace RAM share",
+            "Namespace RAM Share",
             namespace_ram_share_expr(),
             {"h": 9, "w": 8, "x": 16, "y": 16},
         )
@@ -740,7 +744,7 @@ def build_overview():
     panels.append(
         timeseries_panel(
             14,
-            "Worker node CPU",
+            "Worker Node CPU",
             node_cpu_expr(worker_filter),
             {"h": 8, "w": 12, "x": 0, "y": 32},
             unit="percent",
@@ -754,7 +758,7 @@ def build_overview():
     panels.append(
         timeseries_panel(
             15,
-            "Worker node RAM",
+            "Worker Node RAM",
             node_mem_expr(worker_filter),
             {"h": 8, "w": 12, "x": 12, "y": 32},
             unit="percent",
@@ -794,7 +798,7 @@ def build_overview():
     panels.append(
         timeseries_panel(
             18,
-            "Cluster ingress throughput",
+            "Cluster Ingress Throughput",
             NET_INGRESS_EXPR,
             {"h": 7, "w": 8, "x": 0, "y": 25},
             unit="Bps",
@@ -807,7 +811,7 @@ def build_overview():
     panels.append(
         timeseries_panel(
             19,
-            "Cluster egress throughput",
+            "Cluster Egress Throughput",
             NET_EGRESS_EXPR,
             {"h": 7, "w": 8, "x": 8, "y": 25},
             unit="Bps",
@@ -820,7 +824,7 @@ def build_overview():
     panels.append(
         timeseries_panel(
             20,
-            "Intra-cluster throughput",
+            "Intra-Cluster Throughput",
             NET_INTERNAL_EXPR,
             {"h": 7, "w": 8, "x": 16, "y": 25},
             unit="Bps",
@@ -834,7 +838,7 @@ def build_overview():
     panels.append(
         timeseries_panel(
             21,
-            "Root filesystem usage",
+            "Root Filesystem Usage",
             root_usage_expr(),
             {"h": 8, "w": 12, "x": 0, "y": 47},
             unit="percent",
@@ -849,7 +853,7 @@ def build_overview():
     panels.append(
         bargauge_panel(
             22,
-            "Nodes closest to full root disks",
+            "Nodes Closest to Full Root Disks",
             f"topk(8, {root_usage_expr()})",
             {"h": 8, "w": 12, "x": 12, "y": 47},
             unit="percent",
@@ -868,7 +872,8 @@ def build_overview():
         "style": "dark",
         "tags": ["atlas", "overview"],
         "templating": {"list": []},
-        "time": {"from": "now-12h", "to": "now"},
+        "time": {"from": "now-1h", "to": "now"},
+        "refresh": "1m",
         "links": [
             {"title": "Atlas Pods", "type": "dashboard", "dashboardUid": "atlas-pods", "keepTime": False},
             {"title": "Atlas Nodes", "type": "dashboard", "dashboardUid": "atlas-nodes", "keepTime": False},
@@ -884,7 +889,7 @@ def build_pods_dashboard():
     panels.append(
         stat_panel(
             1,
-            "Problem pods",
+            "Problem Pods",
             PROBLEM_PODS_EXPR,
             {"h": 4, "w": 6, "x": 0, "y": 0},
             thresholds={
@@ -914,7 +919,7 @@ def build_pods_dashboard():
     panels.append(
         stat_panel(
             3,
-            "Stuck terminating (>10m)",
+            "Stuck Terminating (>10m)",
             STUCK_TERMINATING_EXPR,
             {"h": 4, "w": 6, "x": 12, "y": 0},
             thresholds={
@@ -929,7 +934,7 @@ def build_pods_dashboard():
     panels.append(
         stat_panel(
             4,
-            "Control plane workloads",
+            "Control Plane Workloads",
             f'sum(kube_pod_info{{node=~"{CONTROL_REGEX}",namespace!~"{CP_ALLOWED_NS}"}})',
             {"h": 4, "w": 6, "x": 18, "y": 0},
             thresholds={
@@ -945,7 +950,7 @@ def build_pods_dashboard():
     panels.append(
         table_panel(
             5,
-            "Pods not running",
+            "Pods Not Running",
             PROBLEM_TABLE_EXPR,
             {"h": 10, "w": 24, "x": 0, "y": 4},
             unit="s",
@@ -994,7 +999,7 @@ def build_nodes_dashboard():
     panels.append(
         stat_panel(
             1,
-            "Worker nodes ready",
+            "Worker Nodes Ready",
             f'sum(kube_node_status_condition{{condition="Ready",status="true",node=~"{WORKER_REGEX}"}})',
             {"h": 4, "w": 8, "x": 0, "y": 0},
             value_suffix=WORKER_SUFFIX,
@@ -1003,7 +1008,7 @@ def build_nodes_dashboard():
     panels.append(
         stat_panel(
             2,
-            "Control plane ready",
+            "Control Plane Ready",
             f'sum(kube_node_status_condition{{condition="Ready",status="true",node=~"{CONTROL_REGEX}"}})',
             {"h": 4, "w": 8, "x": 8, "y": 0},
             value_suffix=CONTROL_SUFFIX,
@@ -1012,7 +1017,7 @@ def build_nodes_dashboard():
     panels.append(
         stat_panel(
             3,
-            "Control plane workloads",
+            "Control Plane Workloads",
             f'sum(kube_pod_info{{node=~"{CONTROL_REGEX}",namespace!~"{CP_ALLOWED_NS}"}})',
             {"h": 4, "w": 8, "x": 16, "y": 0},
         )
@@ -1046,7 +1051,7 @@ def build_nodes_dashboard():
     panels.append(
         timeseries_panel(
             6,
-            "Control plane (incl. titan-db) CPU",
+            "Control Plane (incl. titan-db) CPU",
             node_cpu_expr(CONTROL_ALL_REGEX),
             {"h": 9, "w": 12, "x": 0, "y": 22},
             unit="percent",
@@ -1058,7 +1063,7 @@ def build_nodes_dashboard():
     panels.append(
         timeseries_panel(
             7,
-            "Control plane (incl. titan-db) RAM",
+            "Control Plane (incl. titan-db) RAM",
             node_mem_expr(CONTROL_ALL_REGEX),
             {"h": 9, "w": 12, "x": 12, "y": 22},
             unit="percent",
@@ -1070,7 +1075,7 @@ def build_nodes_dashboard():
     panels.append(
         timeseries_panel(
             8,
-            "Root filesystem usage",
+            "Root Filesystem Usage",
             root_usage_expr(),
             {"h": 9, "w": 24, "x": 0, "y": 31},
             unit="percent",
@@ -1099,7 +1104,7 @@ def build_storage_dashboard():
     panels.append(
         stat_panel(
             1,
-            "Astreae usage",
+            "Astreae Usage",
             astreae_usage_expr("/mnt/astreae"),
             {"h": 5, "w": 6, "x": 0, "y": 0},
             unit="percent",
@@ -1109,7 +1114,7 @@ def build_storage_dashboard():
     panels.append(
         stat_panel(
             2,
-            "Asteria usage",
+            "Asteria Usage",
             astreae_usage_expr("/mnt/asteria"),
             {"h": 5, "w": 6, "x": 6, "y": 0},
             unit="percent",
@@ -1119,7 +1124,7 @@ def build_storage_dashboard():
     panels.append(
         stat_panel(
             3,
-            "Astreae free",
+            "Astreae Free",
             astreae_free_expr("/mnt/astreae"),
             {"h": 5, "w": 6, "x": 12, "y": 0},
             unit="decbytes",
@@ -1128,7 +1133,7 @@ def build_storage_dashboard():
     panels.append(
         stat_panel(
             4,
-            "Asteria free",
+            "Asteria Free",
             astreae_free_expr("/mnt/asteria"),
             {"h": 5, "w": 6, "x": 18, "y": 0},
             unit="decbytes",
@@ -1137,7 +1142,7 @@ def build_storage_dashboard():
     panels.append(
         timeseries_panel(
             5,
-            "Astreae per-node usage",
+            "Astreae Per-Node Usage",
             filesystem_usage_expr("/mnt/astreae", LONGHORN_NODE_REGEX),
             {"h": 9, "w": 12, "x": 0, "y": 5},
             unit="percent",
@@ -1150,7 +1155,7 @@ def build_storage_dashboard():
     panels.append(
         timeseries_panel(
             6,
-            "Asteria per-node usage",
+            "Asteria Per-Node Usage",
             filesystem_usage_expr("/mnt/asteria", LONGHORN_NODE_REGEX),
             {"h": 9, "w": 12, "x": 12, "y": 5},
             unit="percent",
@@ -1163,7 +1168,7 @@ def build_storage_dashboard():
     panels.append(
         timeseries_panel(
             7,
-            "Astreae usage history",
+            "Astreae Usage History",
             astreae_usage_expr("/mnt/astreae"),
             {"h": 9, "w": 12, "x": 0, "y": 14},
             unit="percent",
@@ -1173,7 +1178,7 @@ def build_storage_dashboard():
     panels.append(
         timeseries_panel(
             8,
-            "Asteria usage history",
+            "Asteria Usage History",
             astreae_usage_expr("/mnt/asteria"),
             {"h": 9, "w": 12, "x": 12, "y": 14},
             unit="percent",
@@ -1199,7 +1204,7 @@ def build_network_dashboard():
     panels.append(
         stat_panel(
             1,
-            "Ingress traffic",
+            "Ingress Traffic",
             NET_INGRESS_EXPR,
             {"h": 4, "w": 8, "x": 0, "y": 0},
             unit="Bps",
@@ -1208,7 +1213,7 @@ def build_network_dashboard():
     panels.append(
         stat_panel(
             2,
-            "Egress traffic",
+            "Egress Traffic",
             NET_EGRESS_EXPR,
             {"h": 4, "w": 8, "x": 8, "y": 0},
             unit="Bps",
@@ -1217,7 +1222,7 @@ def build_network_dashboard():
     panels.append(
         stat_panel(
             3,
-            "Intra-cluster traffic",
+            "Intra-Cluster Traffic",
             NET_INTERNAL_EXPR,
             {"h": 4, "w": 8, "x": 16, "y": 0},
             unit="Bps",
@@ -1226,7 +1231,7 @@ def build_network_dashboard():
     panels.append(
         stat_panel(
             4,
-            "Top router req/s",
+            "Top Router req/s",
             f"topk(1, {TRAEFIK_ROUTER_EXPR})",
             {"h": 4, "w": 8, "x": 0, "y": 4},
             unit="req/s",
@@ -1236,7 +1241,7 @@ def build_network_dashboard():
     panels.append(
         timeseries_panel(
             5,
-            "Per-node throughput",
+            "Per-Node Throughput",
             f'avg by (node) (({NET_NODE_TX_PHYS} + {NET_NODE_RX_PHYS}) * on(instance) group_left(node) {NODE_INFO})',
             {"h": 8, "w": 24, "x": 0, "y": 8},
             unit="Bps",
@@ -1248,7 +1253,7 @@ def build_network_dashboard():
     panels.append(
         table_panel(
             6,
-            "Top namespaces",
+            "Top Namespaces",
             'topk(10, sum(rate(container_network_transmit_bytes_total{namespace!=""}[5m]) '
             '+ rate(container_network_receive_bytes_total{namespace!=""}[5m])) by (namespace))',
             {"h": 9, "w": 12, "x": 0, "y": 16},
@@ -1259,7 +1264,7 @@ def build_network_dashboard():
     panels.append(
         table_panel(
             7,
-            "Top pods",
+            "Top Pods",
             'topk(10, sum(rate(container_network_transmit_bytes_total{pod!=""}[5m]) '
             '+ rate(container_network_receive_bytes_total{pod!=""}[5m])) by (namespace,pod))',
             {"h": 9, "w": 12, "x": 12, "y": 16},
@@ -1270,7 +1275,7 @@ def build_network_dashboard():
     panels.append(
         timeseries_panel(
             8,
-            "Traefik routers (req/s)",
+            "Traefik Routers (req/s)",
             f"topk(10, {TRAEFIK_ROUTER_EXPR})",
             {"h": 9, "w": 12, "x": 0, "y": 25},
             unit="req/s",
@@ -1282,7 +1287,7 @@ def build_network_dashboard():
     panels.append(
         timeseries_panel(
             9,
-            "Traefik entrypoints (req/s)",
+            "Traefik Entrypoints (req/s)",
             'sum by (entrypoint) (rate(traefik_entrypoint_requests_total[5m]))',
             {"h": 9, "w": 12, "x": 12, "y": 25},
             unit="req/s",
@@ -1310,7 +1315,7 @@ def build_gpu_dashboard():
     panels.append(
         pie_panel(
             1,
-            "Namespace GPU share",
+            "Namespace GPU Share",
             namespace_gpu_share_expr(),
             {"h": 8, "w": 12, "x": 0, "y": 0},
         )
@@ -1318,8 +1323,8 @@ def build_gpu_dashboard():
     panels.append(
         timeseries_panel(
             2,
-            "GPU util by namespace",
-            NAMESPACE_GPU_USAGE,
+            "GPU Util by Namespace",
+            NAMESPACE_GPU_USAGE_INSTANT,
             {"h": 8, "w": 12, "x": 12, "y": 0},
             unit="percent",
             legend="{{namespace}}",
@@ -1330,7 +1335,7 @@ def build_gpu_dashboard():
     panels.append(
         timeseries_panel(
             3,
-            "GPU util by node",
+            "GPU Util by Node",
             'sum by (Hostname) (DCGM_FI_DEV_GPU_UTIL{pod!=""})',
             {"h": 8, "w": 12, "x": 0, "y": 8},
             unit="percent",
@@ -1342,7 +1347,7 @@ def build_gpu_dashboard():
     panels.append(
         table_panel(
             4,
-            "Top pods by GPU util",
+            "Top Pods by GPU Util",
             'topk(10, sum(DCGM_FI_DEV_GPU_UTIL{pod!=""}) by (namespace,pod,Hostname))',
             {"h": 8, "w": 12, "x": 12, "y": 8},
             unit="percent",

@@ -16,7 +16,7 @@ data:
         {
           "id": 1,
           "type": "stat",
-          "title": "Astreae usage",
+          "title": "Astreae Usage",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -80,7 +80,7 @@ data:
         {
           "id": 2,
           "type": "stat",
-          "title": "Asteria usage",
+          "title": "Asteria Usage",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -144,7 +144,7 @@ data:
         {
           "id": 3,
           "type": "stat",
-          "title": "Astreae free",
+          "title": "Astreae Free",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -204,7 +204,7 @@ data:
         {
           "id": 4,
           "type": "stat",
-          "title": "Asteria free",
+          "title": "Asteria Free",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -264,7 +264,7 @@ data:
         {
           "id": 5,
           "type": "timeseries",
-          "title": "Astreae per-node usage",
+          "title": "Astreae Per-Node Usage",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -302,7 +302,7 @@ data:
         {
           "id": 6,
           "type": "timeseries",
-          "title": "Asteria per-node usage",
+          "title": "Asteria Per-Node Usage",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -340,7 +340,7 @@ data:
         {
           "id": 7,
           "type": "timeseries",
-          "title": "Astreae usage history",
+          "title": "Astreae Usage History",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -377,7 +377,7 @@ data:
         {
           "id": 8,
           "type": "timeseries",
-          "title": "Asteria usage history",
+          "title": "Asteria Usage History",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
