@@ -364,7 +364,7 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 5,
+            "h": 3,
             "w": 6,
             "x": 0,
             "y": 5
@@ -437,7 +437,7 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 5,
+            "h": 3,
             "w": 6,
             "x": 6,
             "y": 5
@@ -510,7 +510,7 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 5,
+            "h": 3,
             "w": 6,
             "x": 12,
             "y": 5
@@ -579,7 +579,7 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 5,
+            "h": 3,
             "w": 6,
             "x": 18,
             "y": 5

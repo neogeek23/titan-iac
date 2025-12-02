@@ -686,7 +686,7 @@ def build_overview():
                 panel_id,
                 title,
                 f"{expr}",
-                {"h": 5, "w": 6, "x": 6 * idx, "y": 5},
+                {"h": 3, "w": 6, "x": 6 * idx, "y": 5},
                 unit=unit,
                 thresholds=PERCENT_THRESHOLDS if unit == "percent" else None,
                 text_mode="name_and_value",
