@@ -10,6 +10,9 @@ spec:
   selector:
     matchLabels:
       app: dcgm-exporter
+  updateStrategy:
+    rollingUpdate:
+      maxUnavailable: 2
   template:
     metadata:
       labels:
