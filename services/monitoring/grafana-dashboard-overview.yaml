@@ -1083,7 +1083,7 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 8,
+            "h": 12,
             "w": 12,
             "x": 0,
             "y": 32
@@ -1130,7 +1130,7 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 8,
+            "h": 12,
             "w": 12,
             "x": 12,
             "y": 32
@@ -1177,10 +1177,10 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 7,
+            "h": 10,
             "w": 12,
             "x": 0,
-            "y": 40
+            "y": 44
           },
           "targets": [
             {
@@ -1214,10 +1214,10 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 7,
+            "h": 10,
             "w": 12,
             "x": 12,
-            "y": 40
+            "y": 44
           },
           "targets": [
             {
@@ -1383,10 +1383,10 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 8,
+            "h": 16,
             "w": 12,
             "x": 0,
-            "y": 47
+            "y": 54
           },
           "targets": [
             {
@@ -1431,10 +1431,10 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 8,
+            "h": 16,
             "w": 12,
             "x": 12,
-            "y": 47
+            "y": 54
           },
           "targets": [
             {
