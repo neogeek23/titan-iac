@@ -22,6 +22,7 @@ spec:
         prometheus.io/port: "9400"
     spec:
       serviceAccountName: default
+      runtimeClassName: nvidia
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
