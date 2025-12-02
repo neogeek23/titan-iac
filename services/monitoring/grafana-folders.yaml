@@ -10,8 +10,8 @@ data:
   folders.yaml: |
     apiVersion: 1
     folders:
-      - uid: atlas-overview
-        title: Atlas Overview
+      - uid: overview
+        title: Overview
         permissions:
           - role: Viewer
             permission: View
@@ -21,6 +21,13 @@ data:
             permission: Admin
       - uid: atlas-internal
         title: Atlas Internal
+        permissions:
+          - role: Editor
+            permission: View
+          - role: Admin
+            permission: Admin
+      - uid: oceanus-internal
+        title: Oceanus Internal
         permissions:
           - role: Editor
             permission: View

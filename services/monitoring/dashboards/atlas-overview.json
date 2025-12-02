@@ -1,7 +1,7 @@
 {
   "uid": "atlas-overview",
   "title": "Atlas Overview",
-  "folderUid": "atlas-overview",
+  "folderUid": "overview",
   "editable": false,
   "annotations": {
     "list": []
@@ -10,7 +10,7 @@
     {
       "id": 1,
       "type": "gauge",
-      "title": "Workers ready",
+      "title": "Workers Ready",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -71,7 +71,7 @@
     {
       "id": 2,
       "type": "gauge",
-      "title": "Control plane ready",
+      "title": "Control Plane Ready",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -124,7 +124,7 @@
     {
       "id": 3,
       "type": "stat",
-      "title": "Control plane workloads",
+      "title": "Control Plane Workloads",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -198,8 +198,8 @@
     },
     {
       "id": 4,
-      "type": "gauge",
-      "title": "Problem pods",
+      "type": "stat",
+      "title": "Problem Pods",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -218,8 +218,10 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "min": 0,
-          "max": 4,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -240,11 +242,18 @@
                 "value": 3
               }
             ]
+          },
+          "unit": "none",
+          "custom": {
+            "displayMode": "auto"
           }
         },
         "overrides": []
       },
       "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -252,9 +261,7 @@
           "fields": "",
           "values": false
         },
-        "orientation": "auto",
-        "showThresholdMarkers": false,
-        "showThresholdLabels": false
+        "textMode": "value"
       },
       "links": [
         {
@@ -266,8 +273,8 @@
     },
     {
       "id": 5,
-      "type": "gauge",
-      "title": "Stuck terminating",
+      "type": "stat",
+      "title": "Stuck Terminating",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -286,8 +293,10 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "min": 0,
-          "max": 4,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -308,11 +317,18 @@
                 "value": 3
               }
             ]
+          },
+          "unit": "none",
+          "custom": {
+            "displayMode": "auto"
           }
         },
         "overrides": []
       },
       "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -320,9 +336,7 @@
           "fields": "",
           "values": false
         },
-        "orientation": "auto",
-        "showThresholdMarkers": false,
-        "showThresholdLabels": false
+        "textMode": "value"
       },
       "links": [
         {
@@ -619,7 +633,7 @@
     {
       "id": 23,
       "type": "stat",
-      "title": "Astreae usage",
+      "title": "Astreae Usage",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -690,7 +704,7 @@
     {
       "id": 24,
       "type": "stat",
-      "title": "Asteria usage",
+      "title": "Asteria Usage",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -761,7 +775,7 @@
     {
       "id": 25,
       "type": "stat",
-      "title": "Astreae free",
+      "title": "Astreae Free",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -828,7 +842,7 @@
     {
       "id": 26,
       "type": "stat",
-      "title": "Asteria free",
+      "title": "Asteria Free",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -895,7 +909,7 @@
     {
       "id": 11,
       "type": "piechart",
-      "title": "Namespace CPU share",
+      "title": "Namespace CPU Share",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -948,7 +962,7 @@
     {
       "id": 12,
       "type": "piechart",
-      "title": "Namespace GPU share",
+      "title": "Namespace GPU Share",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -961,7 +975,7 @@
       },
       "targets": [
         {
-          "expr": "100 * ( ( (sum(DCGM_FI_DEV_GPU_UTIL{namespace!=\"\",pod!=\"\"}) by (namespace)) or on(namespace) (sum(rate(container_cpu_usage_seconds_total{namespace!=\"\",pod!=\"\",container!=\"\"}[5m])) by (namespace) * 0) ) and on(namespace) ( (topk(10, ( sum(rate(container_cpu_usage_seconds_total{namespace!=\"\",pod!=\"\",container!=\"\"}[5m])) by (namespace) ) + (sum(container_memory_working_set_bytes{namespace!=\"\",pod!=\"\",container!=\"\"}) by (namespace) / 1e9) + ((sum((kube_pod_container_resource_requests{namespace!=\"\",resource=\"nvidia.com/gpu\"} or kube_pod_container_resource_limits{namespace!=\"\",resource=\"nvidia.com/gpu\"})) by (namespace)) or on(namespace) (sum(rate(container_cpu_usage_seconds_total{namespace!=\"\",pod!=\"\",container!=\"\"}[5m])) by (namespace) * 0) * 100)) >= bool 0) ) ) / clamp_min(sum( ( (sum(DCGM_FI_DEV_GPU_UTIL{namespace!=\"\",pod!=\"\"}) by (namespace)) or on(namespace) (sum(rate(container_cpu_usage_seconds_total{namespace!=\"\",pod!=\"\",container!=\"\"}[5m])) by (namespace) * 0) ) and on(namespace) ( (topk(10, ( sum(rate(container_cpu_usage_seconds_total{namespace!=\"\",pod!=\"\",container!=\"\"}[5m])) by (namespace) ) + (sum(container_memory_working_set_bytes{namespace!=\"\",pod!=\"\",container!=\"\"}) by (namespace) / 1e9) + ((sum((kube_pod_container_resource_requests{namespace!=\"\",resource=\"nvidia.com/gpu\"} or kube_pod_container_resource_limits{namespace!=\"\",resource=\"nvidia.com/gpu\"})) by (namespace)) or on(namespace) (sum(rate(container_cpu_usage_seconds_total{namespace!=\"\",pod!=\"\",container!=\"\"}[5m])) by (namespace) * 0) * 100)) >= bool 0) ) ), 1)",
+          "expr": "100 * ( ( (avg_over_time(DCGM_FI_DEV_GPU_UTIL{namespace!=\"\",pod!=\"\"}[1h]) by (namespace)) or on(namespace) (sum(rate(container_cpu_usage_seconds_total{namespace!=\"\",pod!=\"\",container!=\"\"}[5m])) by (namespace) * 0) ) and on(namespace) ( (topk(10, ( sum(rate(container_cpu_usage_seconds_total{namespace!=\"\",pod!=\"\",container!=\"\"}[5m])) by (namespace) ) + (sum(container_memory_working_set_bytes{namespace!=\"\",pod!=\"\",container!=\"\"}) by (namespace) / 1e9) + ((sum((kube_pod_container_resource_requests{namespace!=\"\",resource=\"nvidia.com/gpu\"} or kube_pod_container_resource_limits{namespace!=\"\",resource=\"nvidia.com/gpu\"})) by (namespace)) or on(namespace) (sum(rate(container_cpu_usage_seconds_total{namespace!=\"\",pod!=\"\",container!=\"\"}[5m])) by (namespace) * 0) * 100)) >= bool 0) ) ) / clamp_min(sum( ( (avg_over_time(DCGM_FI_DEV_GPU_UTIL{namespace!=\"\",pod!=\"\"}[1h]) by (namespace)) or on(namespace) (sum(rate(container_cpu_usage_seconds_total{namespace!=\"\",pod!=\"\",container!=\"\"}[5m])) by (namespace) * 0) ) and on(namespace) ( (topk(10, ( sum(rate(container_cpu_usage_seconds_total{namespace!=\"\",pod!=\"\",container!=\"\"}[5m])) by (namespace) ) + (sum(container_memory_working_set_bytes{namespace!=\"\",pod!=\"\",container!=\"\"}) by (namespace) / 1e9) + ((sum((kube_pod_container_resource_requests{namespace!=\"\",resource=\"nvidia.com/gpu\"} or kube_pod_container_resource_limits{namespace!=\"\",resource=\"nvidia.com/gpu\"})) by (namespace)) or on(namespace) (sum(rate(container_cpu_usage_seconds_total{namespace!=\"\",pod!=\"\",container!=\"\"}[5m])) by (namespace) * 0) * 100)) >= bool 0) ) ), 1)",
           "refId": "A",
           "legendFormat": "{{namespace}}"
         }
@@ -1001,7 +1015,7 @@
     {
       "id": 13,
       "type": "piechart",
-      "title": "Namespace RAM share",
+      "title": "Namespace RAM Share",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -1054,7 +1068,7 @@
     {
       "id": 14,
       "type": "timeseries",
-      "title": "Worker node CPU",
+      "title": "Worker Node CPU",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -1101,7 +1115,7 @@
     {
       "id": 15,
       "type": "timeseries",
-      "title": "Worker node RAM",
+      "title": "Worker Node RAM",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -1222,7 +1236,7 @@
     {
       "id": 18,
       "type": "timeseries",
-      "title": "Cluster ingress throughput",
+      "title": "Cluster Ingress Throughput",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -1266,7 +1280,7 @@
     {
       "id": 19,
       "type": "timeseries",
-      "title": "Cluster egress throughput",
+      "title": "Cluster Egress Throughput",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -1310,7 +1324,7 @@
     {
       "id": 20,
       "type": "timeseries",
-      "title": "Intra-cluster throughput",
+      "title": "Intra-Cluster Throughput",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -1354,7 +1368,7 @@
     {
       "id": 21,
       "type": "timeseries",
-      "title": "Root filesystem usage",
+      "title": "Root Filesystem Usage",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -1402,7 +1416,7 @@
     {
       "id": 22,
       "type": "bargauge",
-      "title": "Nodes closest to full root disks",
+      "title": "Nodes Closest to Full Root Disks",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -1456,7 +1470,7 @@
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "/.*/",
+          "fields": "Value",
           "values": false
         }
       },
@@ -1479,9 +1493,10 @@
     "list": []
   },
   "time": {
-    "from": "now-12h",
+    "from": "now-1h",
     "to": "now"
   },
+  "refresh": "1m",
   "links": [
     {
       "title": "Atlas Pods",

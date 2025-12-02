@@ -16,7 +16,7 @@ data:
         {
           "id": 1,
           "type": "stat",
-          "title": "Ingress traffic",
+          "title": "Ingress Traffic",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -76,7 +76,7 @@ data:
         {
           "id": 2,
           "type": "stat",
-          "title": "Egress traffic",
+          "title": "Egress Traffic",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -136,7 +136,7 @@ data:
         {
           "id": 3,
           "type": "stat",
-          "title": "Intra-cluster traffic",
+          "title": "Intra-Cluster Traffic",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -196,7 +196,7 @@ data:
         {
           "id": 4,
           "type": "stat",
-          "title": "Top router req/s",
+          "title": "Top Router req/s",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -257,7 +257,7 @@ data:
         {
           "id": 5,
           "type": "timeseries",
-          "title": "Per-node throughput",
+          "title": "Per-Node Throughput",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -294,7 +294,7 @@ data:
         {
           "id": 6,
           "type": "table",
-          "title": "Top namespaces",
+          "title": "Top Namespaces",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -330,7 +330,7 @@ data:
         {
           "id": 7,
           "type": "table",
-          "title": "Top pods",
+          "title": "Top Pods",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -366,7 +366,7 @@ data:
         {
           "id": 8,
           "type": "timeseries",
-          "title": "Traefik routers (req/s)",
+          "title": "Traefik Routers (req/s)",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -403,7 +403,7 @@ data:
         {
           "id": 9,
           "type": "timeseries",
-          "title": "Traefik entrypoints (req/s)",
+          "title": "Traefik Entrypoints (req/s)",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
