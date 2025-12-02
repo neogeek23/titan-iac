@@ -1456,7 +1456,7 @@
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
+          "fields": "/.*/",
           "values": false
         }
       },
@@ -1465,12 +1465,6 @@
           "title": "Open atlas-storage dashboard",
           "url": "/d/atlas-storage",
           "targetBlank": true
-        }
-      ],
-      "transformations": [
-        {
-          "id": "labelsToFields",
-          "options": {}
         }
       ]
     }
@@ -1511,6 +1505,12 @@
       "title": "Atlas Network",
       "type": "dashboard",
       "dashboardUid": "atlas-network",
+      "keepTime": false
+    },
+    {
+      "title": "Atlas GPU",
+      "type": "dashboard",
+      "dashboardUid": "atlas-gpu",
       "keepTime": false
     }
   ]

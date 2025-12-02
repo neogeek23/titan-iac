@@ -320,6 +320,14 @@ spec:
             editable: true
             options:
               path: /var/lib/grafana/dashboards/storage
+          - name: gpu
+            orgId: 1
+            folder: Atlas Internal
+            type: file
+            disableDeletion: false
+            editable: true
+            options:
+              path: /var/lib/grafana/dashboards/gpu
           - name: network
             orgId: 1
             folder: Atlas Internal
@@ -333,6 +341,7 @@ spec:
       pods: grafana-dashboard-pods
       nodes: grafana-dashboard-nodes
       storage: grafana-dashboard-storage
+      gpu: grafana-dashboard-gpu
       network: grafana-dashboard-network
     extraConfigmapMounts:
       - name: grafana-folders

@@ -2,8 +2,8 @@
 """Generate Atlas Grafana dashboards and render them into ConfigMaps.
 
 Usage:
-  scripts/render_dashboards.py --build   # rebuild JSON + ConfigMaps
-  scripts/render_dashboards.py           # re-render ConfigMaps from JSON
+  scripts/dashboards_render_atlas.py --build   # rebuild JSON + ConfigMaps
+  scripts/dashboards_render_atlas.py           # re-render ConfigMaps from JSON
 """
 
 import argparse
@@ -198,7 +198,6 @@ STUCK_TERMINATING_EXPR = (
     ' and on(namespace,pod) (kube_pod_deletion_timestamp{pod!=""} > bool 0)'
     '))'
 )
-
 PROBLEM_TABLE_EXPR = (
     "(time() - kube_pod_created{pod!=\"\"}) "
     "* on(namespace,pod) group_left(node) kube_pod_info "
@@ -489,6 +488,47 @@ def pie_panel(panel_id, title, expr, grid):
     }
 
 
+def bargauge_panel(panel_id, title, expr, grid, *, unit="none", links=None):
+    """Return a bar gauge panel with label-aware reduction."""
+    panel = {
+        "id": panel_id,
+        "type": "bargauge",
+        "title": title,
+        "datasource": PROM_DS,
+        "gridPos": grid,
+        "targets": [{"expr": expr, "refId": "A", "legendFormat": "{{node}}"}],
+        "fieldConfig": {
+            "defaults": {
+                "unit": unit,
+                "min": 0,
+                "max": 100 if unit == "percent" else None,
+                "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                        {"color": "green", "value": None},
+                        {"color": "yellow", "value": 50},
+                        {"color": "orange", "value": 70},
+                        {"color": "red", "value": 85},
+                    ],
+                },
+            },
+            "overrides": [],
+        },
+        "options": {
+            "displayMode": "gradient",
+            "orientation": "horizontal",
+            "reduceOptions": {
+                "calcs": ["lastNotNull"],
+                "fields": "/.*/",
+                "values": False,
+            },
+        },
+    }
+    if links:
+        panel["links"] = links
+    return panel
+
+
 def text_panel(panel_id, title, content, grid):
     return {
         "id": panel_id,
@@ -554,6 +594,7 @@ def build_overview():
             link_to("atlas-pods"),
         ),
     ]
+
     def gauge_grid(idx):
         width = GAUGE_WIDTHS[idx] if idx < len(GAUGE_WIDTHS) else 4
         x = sum(GAUGE_WIDTHS[:idx])
@@ -806,38 +847,14 @@ def build_overview():
         )
     )
     panels.append(
-        {
-            "id": 22,
-            "type": "bargauge",
-            "title": "Nodes closest to full root disks",
-            "datasource": PROM_DS,
-            "gridPos": {"h": 8, "w": 12, "x": 12, "y": 47},
-            "targets": [{"expr": f"topk(8, {root_usage_expr()})", "refId": "A", "legendFormat": "{{node}}"}],
-            "fieldConfig": {
-                "defaults": {
-                    "unit": "percent",
-                    "min": 0,
-                    "max": 100,
-                    "thresholds": {
-                        "mode": "absolute",
-                        "steps": [
-                            {"color": "green", "value": None},
-                            {"color": "yellow", "value": 50},
-                            {"color": "orange", "value": 70},
-                            {"color": "red", "value": 85},
-                        ],
-                    },
-                },
-                "overrides": [],
-            },
-            "options": {
-                "displayMode": "gradient",
-                "orientation": "horizontal",
-                "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
-            },
-            "links": link_to("atlas-storage"),
-            "transformations": [{"id": "labelsToFields", "options": {}}],
-        }
+        bargauge_panel(
+            22,
+            "Nodes closest to full root disks",
+            f"topk(8, {root_usage_expr()})",
+            {"h": 8, "w": 12, "x": 12, "y": 47},
+            unit="percent",
+            links=link_to("atlas-storage"),
+        )
     )
 
     return {
@@ -857,6 +874,7 @@ def build_overview():
             {"title": "Atlas Nodes", "type": "dashboard", "dashboardUid": "atlas-nodes", "keepTime": False},
             {"title": "Atlas Storage", "type": "dashboard", "dashboardUid": "atlas-storage", "keepTime": False},
             {"title": "Atlas Network", "type": "dashboard", "dashboardUid": "atlas-network", "keepTime": False},
+            {"title": "Atlas GPU", "type": "dashboard", "dashboardUid": "atlas-gpu", "keepTime": False},
         ],
     }
 
@@ -1179,13 +1197,31 @@ def build_storage_dashboard():
 def build_network_dashboard():
     panels = []
     panels.append(
-        stat_panel(1, "Ingress traffic", NET_INGRESS_EXPR, {"h": 4, "w": 8, "x": 0, "y": 0}, unit="Bps")
+        stat_panel(
+            1,
+            "Ingress traffic",
+            NET_INGRESS_EXPR,
+            {"h": 4, "w": 8, "x": 0, "y": 0},
+            unit="Bps",
+        )
     )
     panels.append(
-        stat_panel(2, "Egress traffic", NET_EGRESS_EXPR, {"h": 4, "w": 8, "x": 8, "y": 0}, unit="Bps")
+        stat_panel(
+            2,
+            "Egress traffic",
+            NET_EGRESS_EXPR,
+            {"h": 4, "w": 8, "x": 8, "y": 0},
+            unit="Bps",
+        )
     )
     panels.append(
-        stat_panel(3, "Intra-cluster traffic", NET_INTERNAL_EXPR, {"h": 4, "w": 8, "x": 16, "y": 0}, unit="Bps")
+        stat_panel(
+            3,
+            "Intra-cluster traffic",
+            NET_INTERNAL_EXPR,
+            {"h": 4, "w": 8, "x": 16, "y": 0},
+            unit="Bps",
+        )
     )
     panels.append(
         stat_panel(
@@ -1195,14 +1231,13 @@ def build_network_dashboard():
             {"h": 4, "w": 8, "x": 0, "y": 4},
             unit="req/s",
             legend="{{router}}",
-            instant=True,
         )
     )
     panels.append(
         timeseries_panel(
             5,
             "Per-node throughput",
-            node_net_expr(),
+            f'avg by (node) (({NET_NODE_TX_PHYS} + {NET_NODE_RX_PHYS}) * on(instance) group_left(node) {NODE_INFO})',
             {"h": 8, "w": 24, "x": 0, "y": 8},
             unit="Bps",
             legend="{{node}}",
@@ -1270,6 +1305,64 @@ def build_network_dashboard():
     }
 
 
+def build_gpu_dashboard():
+    panels = []
+    panels.append(
+        pie_panel(
+            1,
+            "Namespace GPU share",
+            namespace_gpu_share_expr(),
+            {"h": 8, "w": 12, "x": 0, "y": 0},
+        )
+    )
+    panels.append(
+        timeseries_panel(
+            2,
+            "GPU util by namespace",
+            NAMESPACE_GPU_USAGE,
+            {"h": 8, "w": 12, "x": 12, "y": 0},
+            unit="percent",
+            legend="{{namespace}}",
+            legend_display="table",
+            legend_placement="right",
+        )
+    )
+    panels.append(
+        timeseries_panel(
+            3,
+            "GPU util by node",
+            'sum by (Hostname) (DCGM_FI_DEV_GPU_UTIL{pod!=""})',
+            {"h": 8, "w": 12, "x": 0, "y": 8},
+            unit="percent",
+            legend="{{Hostname}}",
+            legend_display="table",
+            legend_placement="right",
+        )
+    )
+    panels.append(
+        table_panel(
+            4,
+            "Top pods by GPU util",
+            'topk(10, sum(DCGM_FI_DEV_GPU_UTIL{pod!=""}) by (namespace,pod,Hostname))',
+            {"h": 8, "w": 12, "x": 12, "y": 8},
+            unit="percent",
+            transformations=[{"id": "labelsToFields", "options": {}}],
+        )
+    )
+    return {
+        "uid": "atlas-gpu",
+        "title": "Atlas GPU",
+        "folderUid": PRIVATE_FOLDER,
+        "editable": True,
+        "panels": panels,
+        "time": {"from": "now-12h", "to": "now"},
+        "annotations": {"list": []},
+        "schemaVersion": 39,
+        "style": "dark",
+        "tags": ["atlas", "gpu"],
+    }
+
+
 DASHBOARDS = {
     "atlas-overview": {
         "builder": build_overview,
@@ -1290,6 +1383,10 @@ DASHBOARDS = {
     "atlas-network": {
         "builder": build_network_dashboard,
         "configmap": ROOT / "services" / "monitoring" / "grafana-dashboard-network.yaml",
+    },
+    "atlas-gpu": {
+        "builder": build_gpu_dashboard,
+        "configmap": ROOT / "services" / "monitoring" / "grafana-dashboard-gpu.yaml",
     },
 }
 
