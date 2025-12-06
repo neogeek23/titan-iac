@@ -55,6 +55,14 @@ spec:
               value: edge
             - name: KC_HTTP_ENABLED
               value: "true"
+            - name: KC_HTTP_MANAGEMENT_PORT
+              value: "9000"
+            - name: KC_HTTP_MANAGEMENT_BIND_ADDRESS
+              value: 0.0.0.0
+            - name: KC_HEALTH_ENABLED
+              value: "true"
+            - name: KC_METRICS_ENABLED
+              value: "true"
             - name: KEYCLOAK_ADMIN
               valueFrom:
                 secretKeyRef:
