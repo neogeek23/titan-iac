@@ -22,7 +22,6 @@ spec:
           imagePullPolicy: IfNotPresent
           args:
             - start
-            - --optimized
           env:
             - name: KC_DB
               value: postgres
