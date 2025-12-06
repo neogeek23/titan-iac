@@ -24,6 +24,8 @@ spec:
                   - key: hardware
                     operator: In
                     values: ["rpi5","rpi4"]
+                  - key: node-role.kubernetes.io/worker
+                    operator: Exists
               - matchExpressions:
                   - key: kubernetes.io/hostname
                     operator: In
