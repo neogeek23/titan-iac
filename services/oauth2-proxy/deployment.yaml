@@ -25,7 +25,6 @@ spec:
             - --redirect-url=https://auth.bstein.dev/oauth2/callback
             - --oidc-issuer-url=https://sso.bstein.dev/realms/atlas
             - --scope=openid profile email groups
-            - --allowed-group=admin
             - --email-domain=*
             - --set-xauthrequest=true
             - --pass-access-token=true
