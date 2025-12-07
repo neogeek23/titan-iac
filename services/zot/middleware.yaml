@@ -34,7 +34,7 @@ metadata:
   namespace: zot
 spec:
   forwardAuth:
-    address: https://auth.bstein.dev/oauth2/auth
+    address: http://oauth2-proxy.sso.svc.cluster.local:4180/oauth2/auth
     trustForwardHeader: true
     authResponseHeaders:
       - Authorization
