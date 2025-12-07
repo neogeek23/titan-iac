@@ -7,9 +7,7 @@ metadata:
   annotations:
     kubernetes.io/ingress.class: traefik
     traefik.ingress.kubernetes.io/router.entrypoints: websecure
-    traefik.ingress.kubernetes.io/router.middlewares: vault-vault-forward-auth@kubernetescrd
-    traefik.ingress.kubernetes.io/service.serversscheme: https
-    traefik.ingress.kubernetes.io/service.serversTransport: vault-vault-to-https@kubernetescrd
+    traefik.ingress.kubernetes.io/router.middlewares: ""
 spec:
   ingressClassName: traefik
   tls:
@@ -23,6 +21,6 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: vault-ui
+                name: oauth2-proxy-vault
                 port:
-                  number: 8200
+                  number: 80
