@@ -18,7 +18,25 @@ data:
         "address": "0.0.0.0",
         "port": "5000",
         "realm": "zot-registry",
-        "compat": ["docker2s2"]
+        "compat": ["docker2s2"],
+        "auth": {
+          "htpasswd": { "path": "/etc/zot/htpasswd" }
+        },
+        "accessControl": {
+          "repositories": {
+            "**": {
+              "policies": [
+                { "users": ["bstein"], "actions": ["read", "create", "update", "delete"] }
+              ],
+              "defaultPolicy": [],
+              "anonymousPolicy": []
+            }
+          },
+          "adminPolicy": {
+            "users": ["bstein"],
+            "actions": ["read", "create", "update", "delete"]
+          }
+        }
       },
       "log": { "level": "info" },
       "extensions": {
