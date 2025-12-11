@@ -7,5 +7,4 @@ resources:
   - helmrelease.yaml
   - certificate.yaml
   - ingress.yaml
-  - middleware.yaml
   - serverstransport.yaml
