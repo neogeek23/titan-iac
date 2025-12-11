@@ -1,9 +1,0 @@
-# services/vault/middleware.yaml
-apiVersion: traefik.io/v1alpha1
-kind: Middleware
-metadata:
-  name: vault-basicauth
-  namespace: vault
-spec:
-  basicAuth:
-    secret: vault-basic-auth
