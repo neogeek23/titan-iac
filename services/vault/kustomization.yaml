@@ -9,4 +9,3 @@ resources:
   - ingress.yaml
   - middleware.yaml
   - serverstransport.yaml
-  - oauth2-proxy-vault.yaml
