@@ -554,7 +554,7 @@ def pie_panel(panel_id, title, expr, grid):
         "options": {
             "legend": {"displayMode": "list", "placement": "right"},
             "pieType": "pie",
-            "displayLabels": ["name", "percent"],
+            "displayLabels": [],
             "tooltip": {"mode": "single"},
             "colorScheme": "interpolateSpectral",
             "colorBy": "value",
@@ -686,7 +686,7 @@ def build_overview():
             "thresholds": {
                 "mode": "absolute",
                 "steps": [
-                    {"color": "green", "value": None},
+                    {"color": "green", "value": 0},
                     {"color": "red", "value": 1},
                 ],
             },
@@ -700,7 +700,7 @@ def build_overview():
             "thresholds": {
                 "mode": "absolute",
                 "steps": [
-                    {"color": "green", "value": None},
+                    {"color": "green", "value": 0},
                     {"color": "red", "value": 1},
                 ],
             },
@@ -724,7 +724,7 @@ def build_overview():
             "thresholds": {
                 "mode": "absolute",
                 "steps": [
-                    {"color": "green", "value": None},
+                    {"color": "green", "value": 0},
                     {"color": "red", "value": 1},
                 ],
             },
@@ -738,7 +738,7 @@ def build_overview():
             "thresholds": {
                 "mode": "absolute",
                 "steps": [
-                    {"color": "green", "value": None},
+                    {"color": "green", "value": 0},
                     {"color": "red", "value": 1},
                 ],
             },
@@ -927,7 +927,7 @@ def build_overview():
         pie_panel(
             28,
             "Node Pod Share",
-            'sum(kube_pod_info{pod!="" , node!=""}) by (node)',
+            '(sum(kube_pod_info{pod!="" , node!=""}) by (node) / clamp_min(sum(kube_pod_info{pod!="" , node!=""}), 1)) * 100',
             {"h": 10, "w": 12, "x": 0, "y": 54},
         )
     )
@@ -1136,7 +1136,7 @@ def build_pods_dashboard():
         pie_panel(
             8,
             "Node Pod Share",
-            'sum(kube_pod_info{pod!="" , node!=""}) by (node)',
+            '(sum(kube_pod_info{pod!="" , node!=""}) by (node) / clamp_min(sum(kube_pod_info{pod!="" , node!=""}), 1)) * 100',
             {"h": 8, "w": 12, "x": 12, "y": 34},
         )
     )
