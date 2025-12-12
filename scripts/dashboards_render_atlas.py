@@ -234,9 +234,9 @@ UPTIME_PERCENT_THRESHOLDS = {
     "mode": "absolute",
     "steps": [
         {"color": "red", "value": None},
-        {"color": "orange", "value": 0.99},
-        {"color": "yellow", "value": 0.999},
-        {"color": "green", "value": 0.9999},
+        {"color": "orange", "value": 0.999},
+        {"color": "yellow", "value": 0.9999},
+        {"color": "green", "value": 0.99999},
     ],
 }
 PROBLEM_TABLE_EXPR = (
@@ -686,8 +686,10 @@ def build_overview():
             "thresholds": {
                 "mode": "absolute",
                 "steps": [
-                    {"color": "green", "value": 0},
-                    {"color": "red", "value": 1},
+                    {"color": "green", "value": None},
+                    {"color": "yellow", "value": 1},
+                    {"color": "orange", "value": 2},
+                    {"color": "red", "value": 3},
                 ],
             },
             "links": link_to("atlas-pods"),
@@ -700,8 +702,10 @@ def build_overview():
             "thresholds": {
                 "mode": "absolute",
                 "steps": [
-                    {"color": "green", "value": 0},
-                    {"color": "red", "value": 1},
+                    {"color": "green", "value": None},
+                    {"color": "yellow", "value": 1},
+                    {"color": "orange", "value": 2},
+                    {"color": "red", "value": 3},
                 ],
             },
             "links": link_to("atlas-pods"),
@@ -724,8 +728,10 @@ def build_overview():
             "thresholds": {
                 "mode": "absolute",
                 "steps": [
-                    {"color": "green", "value": 0},
-                    {"color": "red", "value": 1},
+                    {"color": "green", "value": None},
+                    {"color": "yellow", "value": 1},
+                    {"color": "orange", "value": 2},
+                    {"color": "red", "value": 3},
                 ],
             },
             "links": link_to("atlas-pods"),
@@ -738,8 +744,10 @@ def build_overview():
             "thresholds": {
                 "mode": "absolute",
                 "steps": [
-                    {"color": "green", "value": 0},
-                    {"color": "red", "value": 1},
+                    {"color": "green", "value": None},
+                    {"color": "yellow", "value": 1},
+                    {"color": "orange", "value": 2},
+                    {"color": "red", "value": 3},
                 ],
             },
             "links": link_to("atlas-pods"),
