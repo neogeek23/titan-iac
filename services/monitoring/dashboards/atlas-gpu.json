@@ -41,6 +41,7 @@
         },
         "pieType": "pie",
         "displayLabels": [
+          "name",
           "percent"
         ],
         "tooltip": {

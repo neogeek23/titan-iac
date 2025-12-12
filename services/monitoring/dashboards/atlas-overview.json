@@ -94,16 +94,8 @@
                 "value": null
               },
               {
-                "color": "yellow",
-                "value": 1
-              },
-              {
-                "color": "orange",
-                "value": 2
-              },
-              {
                 "color": "red",
-                "value": 3
+                "value": 1
               }
             ]
           },
@@ -151,7 +143,7 @@
       },
       "targets": [
         {
-          "expr": "sum(max by (namespace,pod) (((time() - kube_pod_deletion_timestamp{pod!=\"\"}) > bool 600) and on(namespace,pod) (kube_pod_deletion_timestamp{pod!=\"\"} > bool 0)))",
+          "expr": "sum(max by (namespace,pod) (((time() - kube_pod_deletion_timestamp{pod!=\"\"}) > bool 600) and on(namespace,pod) (kube_pod_deletion_timestamp{pod!=\"\"} > bool 0))) or on() vector(0)",
           "refId": "A"
         }
       ],
@@ -169,16 +161,8 @@
                 "value": null
               },
               {
-                "color": "yellow",
-                "value": 1
-              },
-              {
-                "color": "orange",
-                "value": 2
-              },
-              {
                 "color": "red",
-                "value": 3
+                "value": 1
               }
             ]
           },
@@ -295,7 +279,7 @@
       },
       "targets": [
         {
-          "expr": "sum(max by (namespace,pod) (kube_pod_status_phase{phase!~\"Running|Succeeded\"}))",
+          "expr": "sum(max by (namespace,pod) (kube_pod_status_phase{phase!~\"Running|Succeeded\"})) or on() vector(0)",
           "refId": "A"
         }
       ],
@@ -313,16 +297,8 @@
                 "value": null
               },
               {
-                "color": "yellow",
-                "value": 1
-              },
-              {
-                "color": "orange",
-                "value": 2
-              },
-              {
                 "color": "red",
-                "value": 3
+                "value": 1
               }
             ]
           },
@@ -370,7 +346,7 @@
       },
       "targets": [
         {
-          "expr": "sum(max by (namespace,pod) (kube_pod_container_status_waiting_reason{reason=~\"CrashLoopBackOff|ImagePullBackOff\"}))",
+          "expr": "sum(max by (namespace,pod) (kube_pod_container_status_waiting_reason{reason=~\"CrashLoopBackOff|ImagePullBackOff\"})) or on() vector(0)",
           "refId": "A"
         }
       ],
@@ -388,16 +364,8 @@
                 "value": null
               },
               {
-                "color": "yellow",
-                "value": 1
-              },
-              {
-                "color": "orange",
-                "value": 2
-              },
-              {
                 "color": "red",
-                "value": 3
+                "value": 1
               }
             ]
           },
@@ -1087,6 +1055,7 @@
         },
         "pieType": "pie",
         "displayLabels": [
+          "name",
           "percent"
         ],
         "tooltip": {
@@ -1140,6 +1109,7 @@
         },
         "pieType": "pie",
         "displayLabels": [
+          "name",
           "percent"
         ],
         "tooltip": {
@@ -1193,6 +1163,7 @@
         },
         "pieType": "pie",
         "displayLabels": [
+          "name",
           "percent"
         ],
         "tooltip": {
@@ -1380,7 +1351,7 @@
     {
       "id": 28,
       "type": "piechart",
-      "title": "Pods by Node",
+      "title": "Node Pod Share",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -1414,6 +1385,7 @@
         },
         "pieType": "pie",
         "displayLabels": [
+          "name",
           "percent"
         ],
         "tooltip": {
@@ -1448,7 +1420,8 @@
         {
           "expr": "topk(12, sum(kube_pod_info{pod!=\"\" , node!=\"\"}) by (node))",
           "refId": "A",
-          "legendFormat": "{{node}}"
+          "legendFormat": "{{node}}",
+          "instant": true
         }
       ],
       "fieldConfig": {

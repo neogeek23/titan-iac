@@ -187,16 +187,21 @@ def namespace_gpu_share_expr():
     return namespace_share_expr(NAMESPACE_GPU_RAW)
 
 
-PROBLEM_PODS_EXPR = 'sum(max by (namespace,pod) (kube_pod_status_phase{phase!~"Running|Succeeded"}))'
+PROBLEM_PODS_EXPR = (
+    'sum(max by (namespace,pod) (kube_pod_status_phase{phase!~"Running|Succeeded"})) '
+    "or on() vector(0)"
+)
 CRASHLOOP_EXPR = (
     'sum(max by (namespace,pod) (kube_pod_container_status_waiting_reason'
-    '{reason=~"CrashLoopBackOff|ImagePullBackOff"}))'
+    '{reason=~"CrashLoopBackOff|ImagePullBackOff"})) '
+    "or on() vector(0)"
 )
 STUCK_TERMINATING_EXPR = (
     'sum(max by (namespace,pod) ('
     '((time() - kube_pod_deletion_timestamp{pod!=""}) > bool 600)'
     ' and on(namespace,pod) (kube_pod_deletion_timestamp{pod!=""} > bool 0)'
-    '))'
+    ')) '
+    "or on() vector(0)"
 )
 UPTIME_WINDOW = "30d"
 TRAEFIK_READY_EXPR = (
@@ -549,7 +554,7 @@ def pie_panel(panel_id, title, expr, grid):
         "options": {
             "legend": {"displayMode": "list", "placement": "right"},
             "pieType": "pie",
-            "displayLabels": ["percent"],
+            "displayLabels": ["name", "percent"],
             "tooltip": {"mode": "single"},
             "colorScheme": "interpolateSpectral",
             "colorBy": "value",
@@ -569,6 +574,7 @@ def bargauge_panel(
     limit=None,
     thresholds=None,
     decimals=None,
+    instant=False,
 ):
     """Return a bar gauge panel with label-aware reduction."""
     panel = {
@@ -577,7 +583,9 @@ def bargauge_panel(
         "title": title,
         "datasource": PROM_DS,
         "gridPos": grid,
-        "targets": [{"expr": expr, "refId": "A", "legendFormat": "{{node}}"}],
+        "targets": [
+            {"expr": expr, "refId": "A", "legendFormat": "{{node}}", **({"instant": True} if instant else {})}
+        ],
         "fieldConfig": {
             "defaults": {
                 "unit": unit,
@@ -675,7 +683,13 @@ def build_overview():
             "title": "Control Plane Workloads",
             "expr": CONTROL_WORKLOADS_EXPR,
             "kind": "stat",
-            "thresholds": count_thresholds,
+            "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                    {"color": "green", "value": None},
+                    {"color": "red", "value": 1},
+                ],
+            },
             "links": link_to("atlas-pods"),
         },
         {
@@ -683,7 +697,13 @@ def build_overview():
             "title": "Stuck Terminating",
             "expr": STUCK_TERMINATING_EXPR,
             "kind": "stat",
-            "thresholds": count_thresholds,
+            "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                    {"color": "green", "value": None},
+                    {"color": "red", "value": 1},
+                ],
+            },
             "links": link_to("atlas-pods"),
         },
         {
@@ -701,7 +721,13 @@ def build_overview():
             "title": "Problem Pods",
             "expr": PROBLEM_PODS_EXPR,
             "kind": "stat",
-            "thresholds": count_thresholds,
+            "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                    {"color": "green", "value": None},
+                    {"color": "red", "value": 1},
+                ],
+            },
             "links": link_to("atlas-pods"),
         },
         {
@@ -709,7 +735,13 @@ def build_overview():
             "title": "CrashLoop / ImagePull",
             "expr": CRASHLOOP_EXPR,
             "kind": "stat",
-            "thresholds": count_thresholds,
+            "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                    {"color": "green", "value": None},
+                    {"color": "red", "value": 1},
+                ],
+            },
             "links": link_to("atlas-pods"),
         },
         {
@@ -894,7 +926,7 @@ def build_overview():
     panels.append(
         pie_panel(
             28,
-            "Pods by Node",
+            "Node Pod Share",
             'sum(kube_pod_info{pod!="" , node!=""}) by (node)',
             {"h": 10, "w": 12, "x": 0, "y": 54},
         )
@@ -917,6 +949,7 @@ def build_overview():
                     {"color": "red", "value": 100},
                 ],
             },
+            instant=True,
         )
     )
 
@@ -1102,7 +1135,7 @@ def build_pods_dashboard():
     panels.append(
         pie_panel(
             8,
-            "Pods by Node",
+            "Node Pod Share",
             'sum(kube_pod_info{pod!="" , node!=""}) by (node)',
             {"h": 8, "w": 12, "x": 12, "y": 34},
         )
@@ -1125,6 +1158,7 @@ def build_pods_dashboard():
                     {"color": "red", "value": 100},
                 ],
             },
+            instant=True,
         )
     )
     return {
