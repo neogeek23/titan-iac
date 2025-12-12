@@ -214,7 +214,7 @@ UPTIME_AVAIL_EXPR = (
     f"min(({CONTROL_READY_FRACTION_EXPR}), ({TRAEFIK_READY_EXPR}))"
 )
 UPTIME_AVG_EXPR = f"avg_over_time(({UPTIME_AVAIL_EXPR})[{UPTIME_WINDOW}:5m])"
-UPTIME_PERCENT_EXPR = f"({UPTIME_AVG_EXPR}) * 100"
+UPTIME_PERCENT_EXPR = UPTIME_AVG_EXPR
 UPTIME_NINES_EXPR = f"-log10(1 - clamp_max({UPTIME_AVG_EXPR}, 0.999999999))"
 UPTIME_THRESHOLDS = {
     "mode": "absolute",
@@ -229,9 +229,9 @@ UPTIME_PERCENT_THRESHOLDS = {
     "mode": "absolute",
     "steps": [
         {"color": "red", "value": None},
-        {"color": "orange", "value": 99},
-        {"color": "yellow", "value": 99.9},
-        {"color": "green", "value": 99.99},
+        {"color": "orange", "value": 0.99},
+        {"color": "yellow", "value": 0.999},
+        {"color": "green", "value": 0.9999},
     ],
 }
 PROBLEM_TABLE_EXPR = (
@@ -641,7 +641,6 @@ def build_overview():
             "expr": UPTIME_PERCENT_EXPR,
             "kind": "stat",
             "thresholds": UPTIME_PERCENT_THRESHOLDS,
-            "value_suffix": "%",
             "unit": "percentunit",
             "decimals": 3,
             "text_mode": "value",
