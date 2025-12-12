@@ -383,7 +383,7 @@ def stat_panel(
 ):
     """Return a Grafana stat panel definition."""
     defaults = {
-        "color": {"mode": "palette-classic"},
+        "color": {"mode": "thresholds"},
         "mappings": [],
         "thresholds": thresholds
         or {
