@@ -100,11 +100,19 @@ data:
                 "steps": [
                   {
                     "color": "green",
-                    "value": 0
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 1
+                  },
+                  {
+                    "color": "orange",
+                    "value": 2
                   },
                   {
                     "color": "red",
-                    "value": 1
+                    "value": 3
                   }
                 ]
               },
@@ -167,11 +175,19 @@ data:
                 "steps": [
                   {
                     "color": "green",
-                    "value": 0
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 1
+                  },
+                  {
+                    "color": "orange",
+                    "value": 2
                   },
                   {
                     "color": "red",
-                    "value": 1
+                    "value": 3
                   }
                 ]
               },
@@ -238,15 +254,15 @@ data:
                   },
                   {
                     "color": "orange",
-                    "value": 0.99
-                  },
-                  {
-                    "color": "yellow",
                     "value": 0.999
                   },
                   {
-                    "color": "green",
+                    "color": "yellow",
                     "value": 0.9999
+                  },
+                  {
+                    "color": "green",
+                    "value": 0.99999
                   }
                 ]
               },
@@ -303,11 +319,19 @@ data:
                 "steps": [
                   {
                     "color": "green",
-                    "value": 0
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 1
+                  },
+                  {
+                    "color": "orange",
+                    "value": 2
                   },
                   {
                     "color": "red",
-                    "value": 1
+                    "value": 3
                   }
                 ]
               },
@@ -370,11 +394,19 @@ data:
                 "steps": [
                   {
                     "color": "green",
-                    "value": 0
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 1
+                  },
+                  {
+                    "color": "orange",
+                    "value": 2
                   },
                   {
                     "color": "red",
-                    "value": 1
+                    "value": 3
                   }
                 ]
               },
