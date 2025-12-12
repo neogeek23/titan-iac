@@ -214,6 +214,7 @@ UPTIME_AVAIL_EXPR = (
     f"min(({CONTROL_READY_FRACTION_EXPR}), ({TRAEFIK_READY_EXPR}))"
 )
 UPTIME_AVG_EXPR = f"avg_over_time(({UPTIME_AVAIL_EXPR})[{UPTIME_WINDOW}:5m])"
+UPTIME_PERCENT_EXPR = f"({UPTIME_AVG_EXPR}) * 100"
 UPTIME_NINES_EXPR = f"-log10(1 - clamp_max({UPTIME_AVG_EXPR}, 0.999999999))"
 UPTIME_THRESHOLDS = {
     "mode": "absolute",
@@ -222,6 +223,15 @@ UPTIME_THRESHOLDS = {
         {"color": "orange", "value": 2},
         {"color": "yellow", "value": 3},
         {"color": "green", "value": 3.5},
+    ],
+}
+UPTIME_PERCENT_THRESHOLDS = {
+    "mode": "absolute",
+    "steps": [
+        {"color": "red", "value": None},
+        {"color": "orange", "value": 99},
+        {"color": "yellow", "value": 99.9},
+        {"color": "green", "value": 99.99},
     ],
 }
 PROBLEM_TABLE_EXPR = (
@@ -624,11 +634,11 @@ def build_overview():
         },
         {
             "id": 27,
-            "title": "Atlas Uptime (30d, 9s)",
-            "expr": UPTIME_NINES_EXPR,
+            "title": "Atlas Availability (30d)",
+            "expr": UPTIME_PERCENT_EXPR,
             "kind": "stat",
-            "thresholds": UPTIME_THRESHOLDS,
-            "value_suffix": " 9s",
+            "thresholds": UPTIME_PERCENT_THRESHOLDS,
+            "value_suffix": "%",
             "text_mode": "value",
         },
         {
