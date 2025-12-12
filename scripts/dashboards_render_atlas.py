@@ -1055,6 +1055,15 @@ def build_pods_dashboard():
             {"h": 8, "w": 12, "x": 12, "y": 34},
         )
     )
+    panels.append(
+        bargauge_panel(
+            9,
+            "Top Nodes by Pod Count",
+            'topk(12, sum(kube_pod_info{pod!=""}) by (node))',
+            {"h": 8, "w": 12, "x": 0, "y": 34},
+            unit="none",
+        )
+    )
     return {
         "uid": "atlas-pods",
         "title": "Atlas Pods",
