@@ -1469,14 +1469,15 @@
               },
               {
                 "color": "orange",
-                "value": 70
+                "value": 75
               },
               {
                 "color": "red",
-                "value": 85
+                "value": 100
               }
             ]
-          }
+          },
+          "decimals": 0
         },
         "overrides": []
       },
