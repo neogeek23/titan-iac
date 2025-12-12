@@ -266,11 +266,12 @@ data:
                   }
                 ]
               },
-              "unit": "none",
+              "unit": "percentunit",
               "custom": {
                 "displayMode": "auto",
                 "valueSuffix": "%"
-              }
+              },
+              "decimals": 3
             },
             "overrides": []
           },
