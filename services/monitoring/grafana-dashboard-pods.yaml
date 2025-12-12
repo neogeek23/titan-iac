@@ -492,6 +492,12 @@ data:
                 ],
                 "order": "desc"
               }
+            },
+            {
+              "id": "limit",
+              "options": {
+                "limit": 12
+              }
             }
           ]
         }
