@@ -385,7 +385,7 @@ data:
           },
           "targets": [
             {
-              "expr": "sum(kube_pod_info{pod!=\"\"}) by (node)",
+              "expr": "sum(kube_pod_info{pod!=\"\" , node!=\"\"}) by (node)",
               "refId": "A",
               "legendFormat": "{{namespace}}"
             }
@@ -438,7 +438,7 @@ data:
           },
           "targets": [
             {
-              "expr": "topk(12, sum(kube_pod_info{pod!=\"\"}) by (node))",
+              "expr": "topk(12, sum(kube_pod_info{pod!=\"\" , node!=\"\"}) by (node))",
               "refId": "A",
               "legendFormat": "{{node}}"
             }

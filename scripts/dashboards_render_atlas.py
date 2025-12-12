@@ -881,7 +881,7 @@ def build_overview():
         pie_panel(
             28,
             "Pods by Node",
-            'sum(kube_pod_info{pod!=""}) by (node)',
+            'sum(kube_pod_info{pod!="" , node!=""}) by (node)',
             {"h": 10, "w": 12, "x": 0, "y": 54},
         )
     )
@@ -889,7 +889,7 @@ def build_overview():
         bargauge_panel(
             29,
             "Top Nodes by Pod Count",
-            'topk(12, sum(kube_pod_info{pod!=""}) by (node))',
+            'topk(12, sum(kube_pod_info{pod!="" , node!=""}) by (node))',
             {"h": 10, "w": 12, "x": 12, "y": 54},
             unit="none",
             limit=12,
@@ -1079,7 +1079,7 @@ def build_pods_dashboard():
         pie_panel(
             8,
             "Pods by Node",
-            'sum(kube_pod_info{pod!=""}) by (node)',
+            'sum(kube_pod_info{pod!="" , node!=""}) by (node)',
             {"h": 8, "w": 12, "x": 12, "y": 34},
         )
     )
@@ -1087,7 +1087,7 @@ def build_pods_dashboard():
         bargauge_panel(
             9,
             "Top Nodes by Pod Count",
-            'topk(12, sum(kube_pod_info{pod!=""}) by (node))',
+            'topk(12, sum(kube_pod_info{pod!="" , node!=""}) by (node))',
             {"h": 8, "w": 12, "x": 0, "y": 34},
             unit="none",
             limit=12,
