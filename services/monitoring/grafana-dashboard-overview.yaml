@@ -1650,36 +1650,5 @@ data:
         "to": "now"
       },
       "refresh": "1m",
-      "links": [
-        {
-          "title": "Atlas Pods",
-          "type": "dashboard",
-          "dashboardUid": "atlas-pods",
-          "keepTime": false
-        },
-        {
-          "title": "Atlas Nodes",
-          "type": "dashboard",
-          "dashboardUid": "atlas-nodes",
-          "keepTime": false
-        },
-        {
-          "title": "Atlas Storage",
-          "type": "dashboard",
-          "dashboardUid": "atlas-storage",
-          "keepTime": false
-        },
-        {
-          "title": "Atlas Network",
-          "type": "dashboard",
-          "dashboardUid": "atlas-network",
-          "keepTime": false
-        },
-        {
-          "title": "Atlas GPU",
-          "type": "dashboard",
-          "dashboardUid": "atlas-gpu",
-          "keepTime": false
-        }
-      ]
+      "links": []
     }
