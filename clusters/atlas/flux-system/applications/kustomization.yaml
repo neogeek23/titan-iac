@@ -15,3 +15,4 @@ resources:
   - sui-metrics/kustomization.yaml
   - keycloak/kustomization.yaml
   - oauth2-proxy/kustomization.yaml
+  - mailu/kustomization.yaml
