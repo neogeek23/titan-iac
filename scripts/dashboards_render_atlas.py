@@ -199,8 +199,22 @@ STUCK_TERMINATING_EXPR = (
     '))'
 )
 UPTIME_WINDOW = "30d"
-UPTIME_AVG_EXPR = f"avg(avg_over_time(up[{UPTIME_WINDOW}]))"
-UPTIME_NINES_EXPR = f"-log10(1 - clamp_max({UPTIME_AVG_EXPR}, 0.999999))"
+TRAEFIK_READY_EXPR = (
+    "("
+    'sum(kube_deployment_status_replicas_available{namespace=~"traefik|kube-system",deployment="traefik"})'
+    " / clamp_min("
+    'sum(kube_deployment_spec_replicas{namespace=~"traefik|kube-system",deployment="traefik"}), 1)'
+    ")"
+)
+CONTROL_READY_FRACTION_EXPR = (
+    f"(sum(kube_node_status_condition{{condition=\"Ready\",status=\"true\",node=~\"{CONTROL_REGEX}\"}})"
+    f" / {CONTROL_TOTAL})"
+)
+UPTIME_AVAIL_EXPR = (
+    f"min(({CONTROL_READY_FRACTION_EXPR}), ({TRAEFIK_READY_EXPR}))"
+)
+UPTIME_AVG_EXPR = f"avg_over_time(({UPTIME_AVAIL_EXPR})[{UPTIME_WINDOW}:5m])"
+UPTIME_NINES_EXPR = f"-log10(1 - clamp_max({UPTIME_AVG_EXPR}, 0.999999999))"
 UPTIME_THRESHOLDS = {
     "mode": "absolute",
     "steps": [
@@ -579,22 +593,6 @@ def build_overview():
 
     row1_stats = [
         {
-            "id": 1,
-            "title": "Workers Ready",
-            "expr": f'sum(kube_node_status_condition{{condition="Ready",status="true",node=~"{WORKER_REGEX}"}})',
-            "kind": "gauge",
-            "max_value": WORKER_TOTAL,
-            "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                    {"color": "red", "value": None},
-                    {"color": "orange", "value": WORKER_TOTAL - 2},
-                    {"color": "yellow", "value": WORKER_TOTAL - 1},
-                    {"color": "green", "value": WORKER_TOTAL},
-                ],
-            },
-        },
-        {
             "id": 2,
             "title": "Control Plane Ready",
             "expr": f'sum(kube_node_status_condition{{condition="Ready",status="true",node=~"{CONTROL_REGEX}"}})',
@@ -612,6 +610,14 @@ def build_overview():
             "id": 3,
             "title": "Control Plane Workloads",
             "expr": CONTROL_WORKLOADS_EXPR,
+            "kind": "stat",
+            "thresholds": count_thresholds,
+            "links": link_to("atlas-pods"),
+        },
+        {
+            "id": 5,
+            "title": "Stuck Terminating",
+            "expr": STUCK_TERMINATING_EXPR,
             "kind": "stat",
             "thresholds": count_thresholds,
             "links": link_to("atlas-pods"),
@@ -642,12 +648,20 @@ def build_overview():
             "links": link_to("atlas-pods"),
         },
         {
-            "id": 5,
-            "title": "Stuck Terminating",
-            "expr": STUCK_TERMINATING_EXPR,
-            "kind": "stat",
-            "thresholds": count_thresholds,
-            "links": link_to("atlas-pods"),
+            "id": 1,
+            "title": "Workers Ready",
+            "expr": f'sum(kube_node_status_condition{{condition="Ready",status="true",node=~"{WORKER_REGEX}"}})',
+            "kind": "gauge",
+            "max_value": WORKER_TOTAL,
+            "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                    {"color": "red", "value": None},
+                    {"color": "orange", "value": WORKER_TOTAL - 2},
+                    {"color": "yellow", "value": WORKER_TOTAL - 1},
+                    {"color": "green", "value": WORKER_TOTAL},
+                ],
+            },
         },
     ]
 
