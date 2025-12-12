@@ -226,7 +226,7 @@
       },
       "targets": [
         {
-          "expr": "(avg_over_time((min(((sum(kube_node_status_condition{condition=\"Ready\",status=\"true\",node=~\"titan-0a|titan-0b|titan-0c\"}) / 3)), ((sum(kube_deployment_status_replicas_available{namespace=~\"traefik|kube-system\",deployment=\"traefik\"}) / clamp_min(sum(kube_deployment_spec_replicas{namespace=~\"traefik|kube-system\",deployment=\"traefik\"}), 1)))))[30d:5m])) * 100",
+          "expr": "avg_over_time((min(((sum(kube_node_status_condition{condition=\"Ready\",status=\"true\",node=~\"titan-0a|titan-0b|titan-0c\"}) / 3)), ((sum(kube_deployment_status_replicas_available{namespace=~\"traefik|kube-system\",deployment=\"traefik\"}) / clamp_min(sum(kube_deployment_spec_replicas{namespace=~\"traefik|kube-system\",deployment=\"traefik\"}), 1)))))[30d:5m])",
           "refId": "A"
         }
       ],
@@ -245,22 +245,21 @@
               },
               {
                 "color": "orange",
-                "value": 99
+                "value": 0.99
               },
               {
                 "color": "yellow",
-                "value": 99.9
+                "value": 0.999
               },
               {
                 "color": "green",
-                "value": 99.99
+                "value": 0.9999
               }
             ]
           },
           "unit": "percentunit",
           "custom": {
-            "displayMode": "auto",
-            "valueSuffix": "%"
+            "displayMode": "auto"
           },
           "decimals": 3
         },
