@@ -596,6 +596,13 @@ def bargauge_panel(panel_id, title, expr, grid, *, unit="none", links=None):
     }
     if links:
         panel["links"] = links
+    # Keep bars ordered by value descending for readability.
+    panel["transformations"] = [
+        {
+            "id": "sortBy",
+            "options": {"fields": ["Value"], "order": "desc"},
+        }
+    ]
     return panel
 
 
@@ -869,6 +876,24 @@ def build_overview():
     )
 
     panels.append(
+        pie_panel(
+            28,
+            "Pods by Node",
+            'sum(kube_pod_info{pod!=""}) by (node)',
+            {"h": 10, "w": 12, "x": 0, "y": 54},
+        )
+    )
+    panels.append(
+        bargauge_panel(
+            29,
+            "Top Nodes by Pod Count",
+            'topk(12, sum(kube_pod_info{pod!=""}) by (node))',
+            {"h": 10, "w": 12, "x": 12, "y": 54},
+            unit="none",
+        )
+    )
+
+    panels.append(
         timeseries_panel(
             18,
             "Cluster Ingress Throughput",
@@ -913,7 +938,7 @@ def build_overview():
             21,
             "Root Filesystem Usage",
             root_usage_expr(),
-            {"h": 16, "w": 12, "x": 0, "y": 54},
+            {"h": 16, "w": 12, "x": 0, "y": 64},
             unit="percent",
             legend="{{node}}",
             legend_calcs=["last"],
@@ -928,7 +953,7 @@ def build_overview():
             22,
             "Nodes Closest to Full Root Disks",
             f"topk(12, {root_usage_expr()})",
-            {"h": 16, "w": 12, "x": 12, "y": 54},
+            {"h": 16, "w": 12, "x": 12, "y": 64},
             unit="percent",
             links=link_to("atlas-storage"),
         )
