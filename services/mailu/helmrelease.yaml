@@ -55,6 +55,8 @@ spec:
     front:
       hostnames: [mail.bstein.dev]
       proxied: true
+      hostPort:
+        enabled: false
       https:
         enabled: true
         external: true
@@ -62,7 +64,7 @@ spec:
       externalService:
         enabled: true
         type: LoadBalancer
-        externalTrafficPolicy: Local
+        externalTrafficPolicy: Cluster
         nodePorts:
           pop3: 30010
           pop3s: 30011
@@ -92,6 +94,11 @@ spec:
           value: 127.0.0.1,10.42.0.0/16
         - name: DNS_RESOLVERS
           value: 1.1.1.1,9.9.9.9
+      dnsPolicy: None
+      dnsConfig:
+        nameservers:
+          - 1.1.1.1
+          - 9.9.9.9
     clamav:
       logLevel: DEBUG
       nodeSelector:
