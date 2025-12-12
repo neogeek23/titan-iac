@@ -18,6 +18,8 @@ spec:
     remediation: { retries: 3 }
   upgrade:
     remediation: { retries: 3 }
+    force: true
+    cleanupOnFail: true
   values:
     mailuVersion: "2024.06"
     domain: bstein.dev
@@ -94,11 +96,42 @@ spec:
           value: 127.0.0.1,10.42.0.0/16
         - name: DNS_RESOLVERS
           value: 1.1.1.1,9.9.9.9
+      extraVolumes:
+        - name: unbound-config
+          configMap:
+            name: mailu-unbound
+        - name: unbound-run
+          emptyDir: {}
+      extraVolumeMounts:
+        - name: unbound-config
+          mountPath: /etc/unbound
+        - name: unbound-run
+          mountPath: /var/lib/unbound
+      extraContainers:
+        - name: unbound
+          image: ghcr.io/mailu/unbound:1.19
+          args:
+            - -d
+            - -c
+            - /etc/unbound/unbound.conf
+          ports:
+            - containerPort: 53
+              protocol: UDP
+            - containerPort: 53
+              protocol: TCP
+          volumeMounts:
+            - name: unbound-config
+              mountPath: /etc/unbound
+            - name: unbound-run
+              mountPath: /var/lib/unbound
       dnsPolicy: None
       dnsConfig:
         nameservers:
-          - 1.1.1.1
-          - 9.9.9.9
+          - 127.0.0.1
+        searches:
+          - mailu-mailserver.svc.cluster.local
+          - svc.cluster.local
+          - cluster.local
     clamav:
       logLevel: DEBUG
       nodeSelector:

@@ -7,3 +7,4 @@ resources:
   - helmrelease.yaml
   - certificate.yaml
   - vip-controller.yaml
+  - unbound-configmap.yaml
