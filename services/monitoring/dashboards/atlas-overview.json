@@ -91,7 +91,7 @@
             "steps": [
               {
                 "color": "green",
-                "value": null
+                "value": 0
               },
               {
                 "color": "red",
@@ -158,7 +158,7 @@
             "steps": [
               {
                 "color": "green",
-                "value": null
+                "value": 0
               },
               {
                 "color": "red",
@@ -294,7 +294,7 @@
             "steps": [
               {
                 "color": "green",
-                "value": null
+                "value": 0
               },
               {
                 "color": "red",
@@ -361,7 +361,7 @@
             "steps": [
               {
                 "color": "green",
-                "value": null
+                "value": 0
               },
               {
                 "color": "red",
@@ -1054,10 +1054,7 @@
           "placement": "right"
         },
         "pieType": "pie",
-        "displayLabels": [
-          "name",
-          "percent"
-        ],
+        "displayLabels": [],
         "tooltip": {
           "mode": "single"
         },
@@ -1108,10 +1105,7 @@
           "placement": "right"
         },
         "pieType": "pie",
-        "displayLabels": [
-          "name",
-          "percent"
-        ],
+        "displayLabels": [],
         "tooltip": {
           "mode": "single"
         },
@@ -1162,10 +1156,7 @@
           "placement": "right"
         },
         "pieType": "pie",
-        "displayLabels": [
-          "name",
-          "percent"
-        ],
+        "displayLabels": [],
         "tooltip": {
           "mode": "single"
         },
@@ -1364,7 +1355,7 @@
       },
       "targets": [
         {
-          "expr": "sum(kube_pod_info{pod!=\"\" , node!=\"\"}) by (node)",
+          "expr": "(sum(kube_pod_info{pod!=\"\" , node!=\"\"}) by (node) / clamp_min(sum(kube_pod_info{pod!=\"\" , node!=\"\"}), 1)) * 100",
           "refId": "A",
           "legendFormat": "{{namespace}}"
         }
@@ -1384,10 +1375,7 @@
           "placement": "right"
         },
         "pieType": "pie",
-        "displayLabels": [
-          "name",
-          "percent"
-        ],
+        "displayLabels": [],
         "tooltip": {
           "mode": "single"
         },

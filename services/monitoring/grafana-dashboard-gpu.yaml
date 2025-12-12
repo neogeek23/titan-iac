@@ -49,10 +49,7 @@ data:
               "placement": "right"
             },
             "pieType": "pie",
-            "displayLabels": [
-              "name",
-              "percent"
-            ],
+            "displayLabels": [],
             "tooltip": {
               "mode": "single"
             },
