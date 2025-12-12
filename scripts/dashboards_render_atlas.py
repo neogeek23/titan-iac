@@ -947,13 +947,7 @@ def build_overview():
         "templating": {"list": []},
         "time": {"from": "now-1h", "to": "now"},
         "refresh": "1m",
-        "links": [
-            {"title": "Atlas Pods", "type": "dashboard", "dashboardUid": "atlas-pods", "keepTime": False},
-            {"title": "Atlas Nodes", "type": "dashboard", "dashboardUid": "atlas-nodes", "keepTime": False},
-            {"title": "Atlas Storage", "type": "dashboard", "dashboardUid": "atlas-storage", "keepTime": False},
-            {"title": "Atlas Network", "type": "dashboard", "dashboardUid": "atlas-network", "keepTime": False},
-            {"title": "Atlas GPU", "type": "dashboard", "dashboardUid": "atlas-gpu", "keepTime": False},
-        ],
+        "links": [],
     }
 
 
@@ -1051,6 +1045,14 @@ def build_pods_dashboard():
                 {"id": "labelsToFields", "options": {}},
                 {"id": "filterByValue", "options": {"match": "Value", "operator": "gt", "value": 600}},
             ],
+        )
+    )
+    panels.append(
+        pie_panel(
+            8,
+            "Pods by Node",
+            'sum(kube_pod_info{pod!=""}) by (node)',
+            {"h": 8, "w": 12, "x": 12, "y": 34},
         )
     )
     return {
