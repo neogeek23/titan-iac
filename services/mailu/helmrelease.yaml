@@ -16,9 +16,13 @@ spec:
         namespace: flux-system
   install:
     remediation: { retries: 3 }
+    timeout: 10m
   upgrade:
-    remediation: { retries: 3 }
+    remediation:
+      retries: 3
+      remediateLastFailure: true
     cleanupOnFail: true
+    timeout: 10m
   values:
     mailuVersion: "2024.06"
     domain: bstein.dev
@@ -59,13 +63,15 @@ spec:
       hostPort:
         enabled: false
       https:
-        enabled: true
-        external: true
+        enabled: false
+        external: false
         forceHttps: false
       externalService:
         enabled: true
         type: LoadBalancer
         externalTrafficPolicy: Cluster
+        ports:
+          submission: true
         nodePorts:
           pop3: 30010
           pop3s: 30011
@@ -82,6 +88,20 @@ spec:
       logLevel: DEBUG
       nodeSelector:
         hardware: rpi4
+      podLivenessProbe:
+        enabled: true
+        initialDelaySeconds: 30
+        periodSeconds: 10
+        timeoutSeconds: 5
+        failureThreshold: 6
+        successThreshold: 1
+      podReadinessProbe:
+        enabled: true
+        initialDelaySeconds: 20
+        periodSeconds: 10
+        timeoutSeconds: 5
+        failureThreshold: 6
+        successThreshold: 1
       extraEnvVars:
         - name: FLASK_DEBUG
           value: "1"
@@ -102,13 +122,28 @@ spec:
         - name: unbound-run
           emptyDir: {}
       extraVolumeMounts:
-        - name: unbound-config
-          mountPath: /etc/unbound
         - name: unbound-run
           mountPath: /var/lib/unbound
       extraContainers:
         - name: unbound
-          image: docker.io/mvance/unbound:1.22.0
+          image: docker.io/alpine:3.20
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              while :; do
+                printf "nameserver 10.43.0.10\n" > /etc/resolv.conf
+                if apk add --no-cache unbound bind-tools; then
+                  break
+                fi
+                echo "apk failed, retrying" >&2
+                sleep 10
+              done
+              cat >/etc/resolv.conf <<'EOF'
+              search mailu-mailserver.svc.cluster.local svc.cluster.local cluster.local
+              nameserver 127.0.0.1
+              EOF
+              unbound-anchor -a /var/lib/unbound/root.key || true
+              exec unbound -d -c /opt/unbound/etc/unbound/unbound.conf
           ports:
             - containerPort: 53
               protocol: UDP
@@ -148,8 +183,8 @@ spec:
       architecture: standalone
       logLevel: DEBUG
       image:
-        repository: bitnami/redis
-        tag: 7.2.4-debian-12-r6
+        repository: bitnamilegacy/redis
+        tag: 8.0.3-debian-12-r3
       master:
         nodeSelector:
           hardware: rpi4
@@ -178,12 +213,14 @@ spec:
       nodeSelector:
         hardware: rpi4
     ingress:
-      enabled: true
+      enabled: false
       ingressClassName: traefik
       tls: true
       existingSecret: mailu-certificates
       annotations:
         traefik.ingress.kubernetes.io/router.entrypoints: websecure
+        traefik.ingress.kubernetes.io/service.serversscheme: https
+        traefik.ingress.kubernetes.io/service.serverstransport: mailu-transport@kubernetescrd
       extraRules:
         - host: mail.bstein.dev
           http:
