@@ -1184,17 +1184,24 @@ def build_pods_dashboard():
         '(sum by (namespace,node) (kube_pod_info{pod=~".+"}) '
         '/ on(namespace) group_left() clamp_min(sum by (namespace) (kube_pod_info{pod=~".+"}), 1) * 100)'
     )
+    rank_expr = " + ".join(
+        f"(sum by (node) (kube_node_info{{node=\"{node}\"}}) * {idx})"
+        for idx, node in enumerate(CONTROL_ALL + WORKER_NODES, start=1)
+    )
+    score_expr = f"(({share_expr}) * 1000) + on(node) group_left() ({rank_expr})"
     panels.append(
         table_panel(
             10,
-            "Namespace Plurality by Node v10",
-            f"{share_expr} * on(namespace,node) ("
-            f"{share_expr} == bool on(namespace) group_left() (max by (namespace) ({share_expr}))"
-            ")",
+            "Namespace Plurality by Node v11",
+            (
+                f"topk by (namespace) (1, {score_expr}) "
+                f"* on(namespace,node) group_left() ({share_expr})"
+            ),
             {"h": 8, "w": 24, "x": 0, "y": 42},
             unit="percent",
             transformations=[
                 {"id": "labelsToFields", "options": {}},
+                {"id": "organize", "options": {"excludeByName": {"Time": True}}},
                 {"id": "filterByValue", "options": {"match": "Value", "operator": "gt", "value": 0}},
                 {"id": "sortBy", "options": {"fields": ["node", "Value"], "order": "asc"}},
             ],
