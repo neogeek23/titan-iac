@@ -1181,12 +1181,12 @@ def build_pods_dashboard():
                 "("
                 "  {share}"
                 "  * on(namespace) group_left(node)"
-                "    ({share} >= bool on(namespace) group_left() (max by (namespace) ({share}) - 1e-9))"
+                "    ({share} == bool on(namespace) group_left() (max by (namespace) ({share})))"
                 ") * 100"
             ).format(
                 share=(
                     "(sum by (namespace,node) (kube_pod_info{pod!=\"\"}) "
-                    "/ on(namespace) clamp_min(sum by (namespace) (kube_pod_info{pod!=\"\"}), 1))"
+                    "/ ignoring(node) clamp_min(sum by (namespace) (kube_pod_info{pod!=\"\"}), 1))"
                 )
             ),
             {"h": 8, "w": 24, "x": 0, "y": 42},
