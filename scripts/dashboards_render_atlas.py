@@ -1178,13 +1178,10 @@ def build_pods_dashboard():
             10,
             "Namespace Plurality by Node",
             (
-                "("
+                "max by (namespace,node) ("
                 "  {share}"
-                ")"
-                "* on(namespace) group_left(node) ("
-                "  ({share})"
-                "  == bool on(namespace) group_left() ("
-                "    max by (namespace) ({share})"
+                "  * on(namespace) group_left(node) ("
+                "    {share} == bool on(namespace) group_left() (max by (namespace) ({share}))"
                 "  )"
                 ")"
             ).format(
