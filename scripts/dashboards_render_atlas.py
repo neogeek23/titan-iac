@@ -1210,7 +1210,7 @@ def build_pods_dashboard():
     panels.append(
         table_panel(
             10,
-            "Namespace Plurality by Node v25",
+            "Namespace Plurality by Node v26",
             (
                 f"{share_expr} * on(namespace,node) group_left() "
                 f"({mask_expr})"
