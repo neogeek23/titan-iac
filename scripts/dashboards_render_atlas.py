@@ -1201,18 +1201,14 @@ def build_pods_dashboard():
     panels.append(
         table_panel(
             10,
-            "Namespace Plurality by Node v21",
+            "Namespace Plurality by Node v22",
             (
                 f"{share_expr} * on(namespace,node) group_left() "
                 f"({mask_expr}) * on(namespace,node) group_left() ({nonzero_expr})"
             ),
             {"h": 8, "w": 24, "x": 0, "y": 42},
             unit="percent",
-            transformations=[
-                {"id": "labelsToFields", "options": {}},
-                {"id": "organize", "options": {"excludeByName": {"Time": True}}},
-                {"id": "sortBy", "options": {"fields": ["node", "Value"], "order": "asc"}},
-            ],
+            transformations=None,
             instant=True,
             options={"showColumnFilters": False},
             filterable=False,

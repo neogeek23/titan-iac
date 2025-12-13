@@ -516,7 +516,7 @@ data:
         {
           "id": 10,
           "type": "table",
-          "title": "Namespace Plurality by Node v21",
+          "title": "Namespace Plurality by Node v22",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -552,31 +552,7 @@ data:
               "fields": "",
               "calcs": []
             }
-          },
-          "transformations": [
-            {
-              "id": "labelsToFields",
-              "options": {}
-            },
-            {
-              "id": "organize",
-              "options": {
-                "excludeByName": {
-                  "Time": true
-                }
-              }
-            },
-            {
-              "id": "sortBy",
-              "options": {
-                "fields": [
-                  "node",
-                  "Value"
-                ],
-                "order": "asc"
-              }
-            }
-          ]
+          }
         }
       ],
       "time": {
