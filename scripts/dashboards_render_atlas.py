@@ -1198,18 +1198,18 @@ def build_pods_dashboard():
         '/ on(namespace) group_left() clamp_min(sum by (namespace) (kube_pod_info{pod!=""}), 1) * 100)'
     )
     rank_expr = " + ".join(
-        f"(sum by (node) (kube_node_info{{node=\"{node}\"}}) * 1e-6 * {idx})"
+        f"(sum by (node) (kube_node_info{{node=\"{node}\"}}) * 1e-3 * {idx})"
         for idx, node in enumerate(CONTROL_ALL + WORKER_NODES, start=1)
     )
     score_expr = f"{share_expr} + on(node) group_left() ({rank_expr})"
     mask_expr = (
-        f"{share_expr} == bool on(namespace) group_left() "
-        f"(max by (namespace) ({share_expr}))"
+        f"{score_expr} == bool on(namespace) group_left() "
+        f"(max by (namespace) ({score_expr}))"
     )
     panels.append(
         table_panel(
             10,
-            "Namespace Plurality by Node v24",
+            "Namespace Plurality by Node v25",
             (
                 f"{share_expr} * on(namespace,node) group_left() "
                 f"({mask_expr})"
