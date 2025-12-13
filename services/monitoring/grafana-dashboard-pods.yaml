@@ -517,7 +517,7 @@ data:
           },
           "targets": [
             {
-              "expr": "topk(1, sum by (namespace,node) (kube_pod_info{pod!=\"\"}) / on(namespace) group_left sum by (namespace) (kube_pod_info{pod!=\"\"}))",
+              "expr": "( (sum by (namespace,node) (kube_pod_info{pod!=\"\"})    / sum by (namespace) (kube_pod_info{pod!=\"\"})) == on(namespace)  max by (namespace) (sum by (namespace,node) (kube_pod_info{pod!=\"\"})    / sum by (namespace) (kube_pod_info{pod!=\"\"})))",
               "refId": "A",
               "instant": true
             }
