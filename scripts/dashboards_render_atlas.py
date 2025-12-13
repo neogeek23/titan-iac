@@ -529,6 +529,7 @@ def table_panel(
     options=None,
     filterable=True,
     footer=None,
+    format=None,
 ):
     """Return a Grafana table panel definition."""
     # Optional PromQL subquery helpers in expr: share(), etc.
@@ -538,13 +539,16 @@ def table_panel(
     if footer is not None:
         panel_options["footer"] = footer
     field_defaults = {"unit": unit, "custom": {"filterable": filterable}}
+    target = {"expr": expr, "refId": "A", **({"instant": True} if instant else {})}
+    if format:
+        target["format"] = format
     panel = {
         "id": panel_id,
         "type": "table",
         "title": title,
         "datasource": PROM_DS,
         "gridPos": grid,
-        "targets": [{"expr": expr, "refId": "A", **({"instant": True} if instant else {})}],
+        "targets": [target],
         "fieldConfig": {"defaults": field_defaults, "overrides": []},
         "options": panel_options,
     }
@@ -1190,29 +1194,42 @@ def build_pods_dashboard():
     )
 
     share_expr = (
-        '(sum by (namespace,node) (kube_pod_info{pod!=""}) '
+        '(sum by (namespace,node) (kube_pod_info{pod!="" , node!=""}) '
         '/ on(namespace) group_left() clamp_min(sum by (namespace) (kube_pod_info{pod!=""}), 1) * 100)'
     )
+    rank_expr = " + ".join(
+        f"(sum by (node) (kube_node_info{{node=\"{node}\"}}) * 1e-6 * {idx})"
+        for idx, node in enumerate(CONTROL_ALL + WORKER_NODES, start=1)
+    )
+    score_expr = f"{share_expr} + on(node) group_left() ({rank_expr})"
     mask_expr = (
-        f"{share_expr} == bool on(namespace) group_left() "
-        f"(max by (namespace) ({share_expr}))"
+        f"{score_expr} == bool on(namespace) group_left() "
+        f"(max by (namespace) ({score_expr}))"
     )
     nonzero_expr = f"{share_expr} > bool 0"
     panels.append(
         table_panel(
             10,
-            "Namespace Plurality by Node v22",
+            "Namespace Plurality by Node v23",
             (
                 f"{share_expr} * on(namespace,node) group_left() "
                 f"({mask_expr}) * on(namespace,node) group_left() ({nonzero_expr})"
             ),
             {"h": 8, "w": 24, "x": 0, "y": 42},
             unit="percent",
-            transformations=None,
+            transformations=[
+                {"id": "labelsToFields", "options": {}},
+                {"id": "organize", "options": {"excludeByName": {"Time": True}}},
+                {
+                    "id": "sortBy",
+                    "options": {"fields": ["node", "Value"], "order": "asc"},
+                },
+            ],
             instant=True,
             options={"showColumnFilters": False},
             filterable=False,
             footer={"show": False, "fields": "", "calcs": []},
+            format="table",
         )
     )
 
