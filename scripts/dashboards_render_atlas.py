@@ -1176,17 +1176,12 @@ def build_pods_dashboard():
         table_panel(
             10,
             "Namespace Plurality by Node",
-            '('
-            ' sum by (namespace,node) (kube_pod_info{pod!=""}) '
-            '/ sum by (namespace) (kube_pod_info{pod!=""})'
-            ')'
-            '* on(namespace) group_left(node)'
-            '('
-            ' (sum by (namespace,node) (kube_pod_info{pod!=""}) '
-            '   / sum by (namespace) (kube_pod_info{pod!=""})) '
-            '>= on(namespace) group_left() '
-            ' (max by (namespace) (sum by (namespace,node) (kube_pod_info{pod!=""}) '
-            '   / sum by (namespace) (kube_pod_info{pod!=""})) - 1e-9)'
+            'sum by (namespace,node) (kube_pod_info{pod!=""}) '
+            '/ sum by (namespace) (kube_pod_info{pod!=""}) '
+            '== bool on(namespace) group_left(node) '
+            'max by (namespace) ('
+            '  sum by (namespace,node) (kube_pod_info{pod!=""}) '
+            '  / sum by (namespace) (kube_pod_info{pod!=""})'
             ')',
             {"h": 8, "w": 24, "x": 0, "y": 42},
             unit="percent",
