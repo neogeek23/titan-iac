@@ -1203,23 +1203,23 @@ def build_pods_dashboard():
     )
     score_expr = f"{share_expr} + on(node) group_left() ({rank_expr})"
     mask_expr = (
-        f"{score_expr} == bool on(namespace) group_left() "
-        f"(max by (namespace) ({score_expr}))"
+        f"{share_expr} == bool on(namespace) group_left() "
+        f"(max by (namespace) ({share_expr}))"
     )
-    nonzero_expr = f"{share_expr} > bool 0"
     panels.append(
         table_panel(
             10,
-            "Namespace Plurality by Node v23",
+            "Namespace Plurality by Node v24",
             (
                 f"{share_expr} * on(namespace,node) group_left() "
-                f"({mask_expr}) * on(namespace,node) group_left() ({nonzero_expr})"
+                f"({mask_expr})"
             ),
             {"h": 8, "w": 24, "x": 0, "y": 42},
             unit="percent",
             transformations=[
                 {"id": "labelsToFields", "options": {}},
                 {"id": "organize", "options": {"excludeByName": {"Time": True}}},
+                {"id": "filterByValue", "options": {"match": "Value", "operator": "gt", "value": 0}},
                 {
                     "id": "sortBy",
                     "options": {"fields": ["node", "Value"], "order": "asc"},
