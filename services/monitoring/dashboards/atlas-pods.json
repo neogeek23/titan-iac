@@ -508,7 +508,7 @@
       },
       "targets": [
         {
-          "expr": "( (sum by (namespace,node) (kube_pod_info{pod!=\"\"})    / sum by (namespace) (kube_pod_info{pod!=\"\"})) == on(namespace)  max by (namespace) (sum by (namespace,node) (kube_pod_info{pod!=\"\"})    / sum by (namespace) (kube_pod_info{pod!=\"\"})))",
+          "expr": "( sum by (namespace,node) (kube_pod_info{pod!=\"\"}) / sum by (namespace) (kube_pod_info{pod!=\"\"}))* on(namespace) group_left(node)( (sum by (namespace,node) (kube_pod_info{pod!=\"\"})    / sum by (namespace) (kube_pod_info{pod!=\"\"})) >= on(namespace) group_left()  (max by (namespace) (sum by (namespace,node) (kube_pod_info{pod!=\"\"})    / sum by (namespace) (kube_pod_info{pod!=\"\"})) - 1e-9))",
           "refId": "A",
           "instant": true
         }
