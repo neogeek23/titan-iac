@@ -1180,18 +1180,22 @@ def build_pods_dashboard():
         )
     )
 
+    share_expr = (
+        '(sum by (namespace,node) (kube_pod_info{pod=~".+"}) '
+        '/ on(namespace) group_left() clamp_min(sum by (namespace) (kube_pod_info{pod=~".+"}), 1) * 100)'
+    )
     panels.append(
         table_panel(
             10,
-            "Namespace Plurality by Node",
-            'topk by (namespace) (1, '
-            '(sum by (namespace,node) (kube_pod_info{pod!=""}) '
-            '/ on(namespace) group_left() clamp_min(sum by (namespace) (kube_pod_info{pod!=""}), 1) * 100)'
-            ')',
+            "Namespace Plurality by Node v10",
+            f"{share_expr} * on(namespace,node) ("
+            f"{share_expr} == bool on(namespace) group_left() (max by (namespace) ({share_expr}))"
+            ")",
             {"h": 8, "w": 24, "x": 0, "y": 42},
             unit="percent",
             transformations=[
                 {"id": "labelsToFields", "options": {}},
+                {"id": "filterByValue", "options": {"match": "Value", "operator": "gt", "value": 0}},
                 {"id": "sortBy", "options": {"fields": ["node", "Value"], "order": "asc"}},
             ],
             instant=True,
