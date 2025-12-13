@@ -540,9 +540,10 @@ data:
               "id": "sortBy",
               "options": {
                 "fields": [
+                  "node",
                   "Value"
                 ],
-                "order": "desc"
+                "order": "asc"
               }
             }
           ]
