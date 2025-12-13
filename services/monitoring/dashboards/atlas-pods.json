@@ -266,7 +266,10 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "s"
+          "unit": "s",
+          "custom": {
+            "filterable": true
+          }
         },
         "overrides": []
       },
@@ -303,7 +306,10 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "s"
+          "unit": "s",
+          "custom": {
+            "filterable": true
+          }
         },
         "overrides": []
       },
@@ -340,7 +346,10 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "s"
+          "unit": "s",
+          "custom": {
+            "filterable": true
+          }
         },
         "overrides": []
       },
@@ -498,7 +507,7 @@
     {
       "id": 10,
       "type": "table",
-      "title": "Namespace Plurality by Node v19",
+      "title": "Namespace Plurality by Node v20",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -518,7 +527,10 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "percent"
+          "unit": "percent",
+          "custom": {
+            "filterable": false
+          }
         },
         "overrides": []
       },
