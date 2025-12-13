@@ -1194,7 +1194,6 @@ def build_pods_dashboard():
             unit="percent",
             transformations=[
                 {"id": "labelsToFields", "options": {}},
-                {"id": "filterByValue", "options": {"match": "Value", "operator": "gt", "value": 0}},
                 {"id": "sortBy", "options": {"fields": ["node", "Value"], "order": "asc"}},
             ],
             instant=True,
