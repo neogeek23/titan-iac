@@ -517,7 +517,7 @@ data:
           },
           "targets": [
             {
-              "expr": "(  (sum by (namespace,node) (kube_pod_info{pod!=\"\"}) / on(namespace) clamp_min(sum by (namespace) (kube_pod_info{pod!=\"\"}), 1))  * on(namespace) group_left(node)    ((sum by (namespace,node) (kube_pod_info{pod!=\"\"}) / on(namespace) clamp_min(sum by (namespace) (kube_pod_info{pod!=\"\"}), 1)) >= bool on(namespace) group_left() (max by (namespace) ((sum by (namespace,node) (kube_pod_info{pod!=\"\"}) / on(namespace) clamp_min(sum by (namespace) (kube_pod_info{pod!=\"\"}), 1))) - 1e-9))) * 100",
+              "expr": "(  (sum by (namespace,node) (kube_pod_info{pod!=\"\"}) / ignoring(node) clamp_min(sum by (namespace) (kube_pod_info{pod!=\"\"}), 1))  * on(namespace) group_left(node)    ((sum by (namespace,node) (kube_pod_info{pod!=\"\"}) / ignoring(node) clamp_min(sum by (namespace) (kube_pod_info{pod!=\"\"}), 1)) == bool on(namespace) group_left() (max by (namespace) ((sum by (namespace,node) (kube_pod_info{pod!=\"\"}) / ignoring(node) clamp_min(sum by (namespace) (kube_pod_info{pod!=\"\"}), 1)))))) * 100",
               "refId": "A",
               "instant": true
             }
