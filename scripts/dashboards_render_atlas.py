@@ -911,7 +911,7 @@ def build_overview():
         timeseries_panel(
             16,
             "Control plane CPU",
-            node_cpu_expr(CONTROL_REGEX),
+            node_cpu_expr(CONTROL_ALL_REGEX),
             {"h": 10, "w": 12, "x": 0, "y": 44},
             unit="percent",
             legend="{{node}}",
@@ -923,7 +923,7 @@ def build_overview():
         timeseries_panel(
             17,
             "Control plane RAM",
-            node_mem_expr(CONTROL_REGEX),
+            node_mem_expr(CONTROL_ALL_REGEX),
             {"h": 10, "w": 12, "x": 12, "y": 44},
             unit="percent",
             legend="{{node}}",
