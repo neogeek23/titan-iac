@@ -1197,10 +1197,11 @@ def build_pods_dashboard():
         '(sum by (namespace,node) (kube_pod_info{pod!="" , node!=""}) '
         '/ on(namespace) group_left() clamp_min(sum by (namespace) (kube_pod_info{pod!=""}), 1) * 100)'
     )
-    rank_expr = " + ".join(
-        f"(sum by (node) (kube_node_info{{node=\"{node}\"}}) * 1e-3 * {idx})"
+    rank_terms = [
+        f"(sum by (node) (kube_node_info{{node=\"{node}\"}}) * 0 + {idx * 1e-3})"
         for idx, node in enumerate(CONTROL_ALL + WORKER_NODES, start=1)
-    )
+    ]
+    rank_expr = " or ".join(rank_terms)
     score_expr = f"{share_expr} + on(node) group_left() ({rank_expr})"
     mask_expr = (
         f"{score_expr} == bool on(namespace) group_left() "
