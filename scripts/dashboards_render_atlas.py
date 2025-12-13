@@ -1178,21 +1178,19 @@ def build_pods_dashboard():
             10,
             "Namespace Plurality by Node",
             (
-                "("
-                "  {share}"
-                "  * on(namespace) group_left(node)"
-                "    ({share} == bool on(namespace) group_left() (max by (namespace) ({share})))"
-                ") * 100"
+                "{share} * "
+                "({share} == bool on(namespace) group_left() (max by (namespace) ({share})))"
             ).format(
                 share=(
                     "(sum by (namespace,node) (kube_pod_info{pod!=\"\"}) "
-                    "/ ignoring(node) clamp_min(sum by (namespace) (kube_pod_info{pod!=\"\"}), 1))"
+                    "/ on(namespace) group_left() clamp_min(sum by (namespace) (kube_pod_info{pod!=\"\"}), 1) * 100)"
                 )
             ),
             {"h": 8, "w": 24, "x": 0, "y": 42},
             unit="percent",
             transformations=[
                 {"id": "labelsToFields", "options": {}},
+                {"id": "filterByValue", "options": {"match": "Value", "operator": "gt", "value": 0}},
                 {"id": "sortBy", "options": {"fields": ["node", "Value"], "order": "asc"}},
             ],
             instant=True,
