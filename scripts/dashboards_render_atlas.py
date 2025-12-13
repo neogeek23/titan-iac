@@ -1176,8 +1176,8 @@ def build_pods_dashboard():
         table_panel(
             10,
             "Namespace Plurality by Node",
-            'sort_desc(topk(100, sum by (namespace,node) (kube_pod_info{pod!=""}) '
-            '/ on(namespace) group_left sum by (namespace) (kube_pod_info{pod!=""})))',
+            'topk(1, sum by (namespace,node) (kube_pod_info{pod!=""}) '
+            '/ on(namespace) group_left sum by (namespace) (kube_pod_info{pod!=""}))',
             {"h": 8, "w": 24, "x": 0, "y": 42},
             unit="percent",
             transformations=[
