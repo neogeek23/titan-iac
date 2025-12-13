@@ -40,7 +40,7 @@ data:
               },
               "mappings": [],
               "thresholds": {
-                "mode": "percentage",
+                "mode": "absolute",
                 "steps": [
                   {
                     "color": "green",
@@ -48,11 +48,15 @@ data:
                   },
                   {
                     "color": "yellow",
-                    "value": 70
+                    "value": 50
+                  },
+                  {
+                    "color": "orange",
+                    "value": 75
                   },
                   {
                     "color": "red",
-                    "value": 85
+                    "value": 91.5
                   }
                 ]
               },
@@ -104,7 +108,7 @@ data:
               },
               "mappings": [],
               "thresholds": {
-                "mode": "percentage",
+                "mode": "absolute",
                 "steps": [
                   {
                     "color": "green",
@@ -112,11 +116,15 @@ data:
                   },
                   {
                     "color": "yellow",
-                    "value": 70
+                    "value": 50
+                  },
+                  {
+                    "color": "orange",
+                    "value": 75
                   },
                   {
                     "color": "red",
-                    "value": 85
+                    "value": 91.5
                   }
                 ]
               },
