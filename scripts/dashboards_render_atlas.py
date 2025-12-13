@@ -1178,8 +1178,15 @@ def build_pods_dashboard():
             10,
             "Namespace Plurality by Node",
             (
-                "{share} * "
-                "({share} == bool on(namespace) group_left() (max by (namespace) ({share})))"
+                "("
+                "  {share}"
+                ")"
+                "* on(namespace) group_left(node) ("
+                "  ({share})"
+                "  == bool on(namespace) group_left() ("
+                "    max by (namespace) ({share})"
+                "  )"
+                ")"
             ).format(
                 share=(
                     "(sum by (namespace,node) (kube_pod_info{pod!=\"\"}) "
