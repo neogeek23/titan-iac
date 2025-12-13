@@ -1171,6 +1171,20 @@ def build_pods_dashboard():
             instant=True,
         )
     )
+    panels.append(
+        table_panel(
+            10,
+            "Namespace Plurality by Node",
+            'topk(1, sum by (namespace,node) (kube_pod_info{pod!=""}) '
+            '/ ignoring(node) sum by (namespace) (kube_pod_info{pod!=""}))',
+            {"h": 8, "w": 24, "x": 0, "y": 42},
+            unit="percent",
+            transformations=[
+                {"id": "labelsToFields", "options": {}},
+                {"id": "sortBy", "options": {"fields": ["Value"], "order": "desc"}},
+            ],
+        )
+    )
     return {
         "uid": "atlas-pods",
         "title": "Atlas Pods",
