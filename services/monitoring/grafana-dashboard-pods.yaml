@@ -516,7 +516,7 @@ data:
         {
           "id": 10,
           "type": "table",
-          "title": "Namespace Plurality by Node v20",
+          "title": "Namespace Plurality by Node v21",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -546,7 +546,12 @@ data:
           "options": {
             "showHeader": true,
             "columnFilters": false,
-            "showColumnFilters": false
+            "showColumnFilters": false,
+            "footer": {
+              "show": false,
+              "fields": "",
+              "calcs": []
+            }
           },
           "transformations": [
             {
