@@ -280,7 +280,8 @@ data:
             "overrides": []
           },
           "options": {
-            "showHeader": true
+            "showHeader": true,
+            "columnFilters": false
           },
           "transformations": [
             {
@@ -316,7 +317,8 @@ data:
             "overrides": []
           },
           "options": {
-            "showHeader": true
+            "showHeader": true,
+            "columnFilters": false
           },
           "transformations": [
             {
@@ -352,7 +354,8 @@ data:
             "overrides": []
           },
           "options": {
-            "showHeader": true
+            "showHeader": true,
+            "columnFilters": false
           },
           "transformations": [
             {
@@ -504,7 +507,7 @@ data:
         {
           "id": 10,
           "type": "table",
-          "title": "Namespace Plurality by Node v17",
+          "title": "Namespace Plurality by Node v18",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -530,6 +533,7 @@ data:
           },
           "options": {
             "showHeader": true,
+            "columnFilters": false,
             "showColumnFilters": false
           },
           "transformations": [

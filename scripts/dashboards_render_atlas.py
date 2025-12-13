@@ -530,7 +530,7 @@ def table_panel(
 ):
     """Return a Grafana table panel definition."""
     # Optional PromQL subquery helpers in expr: share(), etc.
-    panel_options = {"showHeader": True}
+    panel_options = {"showHeader": True, "columnFilters": False}
     if options:
         panel_options.update(options)
     panel = {
@@ -1195,7 +1195,7 @@ def build_pods_dashboard():
     panels.append(
         table_panel(
             10,
-            "Namespace Plurality by Node v17",
+            "Namespace Plurality by Node v18",
             (
                 f"{share_expr} * on(namespace,node) group_left() "
                 f"({mask_expr})"
