@@ -18,6 +18,9 @@ data:
       qname-minimisation: yes
       harden-dnssec-stripped: yes
       val-clean-additional: yes
+      domain-insecure: "mailu-mailserver.svc.cluster.local."
+      domain-insecure: "svc.cluster.local."
+      domain-insecure: "cluster.local."
       cache-min-ttl: 120
       cache-max-ttl: 86400
       access-control: 0.0.0.0/0 allow
