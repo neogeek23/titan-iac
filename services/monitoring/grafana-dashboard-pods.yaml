@@ -516,7 +516,7 @@ data:
         {
           "id": 10,
           "type": "table",
-          "title": "Namespace Plurality by Node v25",
+          "title": "Namespace Plurality by Node v26",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
