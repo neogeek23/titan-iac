@@ -1210,7 +1210,7 @@ def build_pods_dashboard():
     panels.append(
         table_panel(
             10,
-            "Namespace Plurality by Node v26",
+            "Namespace Plurality by Node v27",
             (
                 f"{share_expr} * on(namespace,node) group_left() "
                 f"({mask_expr})"
@@ -1223,7 +1223,21 @@ def build_pods_dashboard():
                 {"id": "filterByValue", "options": {"match": "Value", "operator": "gt", "value": 0}},
                 {
                     "id": "sortBy",
-                    "options": {"fields": ["node", "Value"], "order": "asc"},
+                    "options": {"fields": ["Value"], "order": "desc"},
+                },
+                {
+                    "id": "groupBy",
+                    "options": {
+                        "fields": {
+                            "namespace": {
+                                "aggregations": [
+                                    {"field": "Value", "operation": "max"},
+                                    {"field": "node", "operation": "first"},
+                                ]
+                            }
+                        },
+                        "rowBy": ["namespace"],
+                    },
                 },
             ],
             instant=True,
