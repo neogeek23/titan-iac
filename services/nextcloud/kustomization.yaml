@@ -15,11 +15,11 @@ resources:
 configMapGenerator:
   - name: nextcloud-maintenance-script
     files:
-      - maintenance.sh=scripts/nextcloud-maintenance.sh
+      - maintenance.sh=../../scripts/nextcloud-maintenance.sh
     options:
       disableNameSuffixHash: true
   - name: nextcloud-mail-sync-script
     files:
-      - sync.sh=scripts/nextcloud-mail-sync.sh
+      - sync.sh=../../scripts/nextcloud-mail-sync.sh
     options:
       disableNameSuffixHash: true
