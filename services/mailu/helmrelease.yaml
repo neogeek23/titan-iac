@@ -32,9 +32,16 @@ spec:
         enabled: true
         dkim:
           enabled: true
+    externalRelay:
+      host: "[email-smtp.us-east-2.amazonaws.com]:587"
+      existingSecret: mailu-ses-relay
+      usernameKey: relay-username
+      passwordKey: relay-password
     timezone: Etc/UTC
     subnet: 10.42.0.0/16
     existingSecret: mailu-secret
+    tls:
+      outboundLevel: encrypt
     externalDatabase:
       enabled: true
       type: postgresql
@@ -209,6 +216,10 @@ spec:
       logLevel: DEBUG
       nodeSelector:
         hardware: rpi4
+      overrides:
+        smtp_use_tls: "yes"
+        smtp_tls_security_level: "encrypt"
+        smtp_sasl_security_options: "noanonymous"
     redis:
       enabled: true
       architecture: standalone
