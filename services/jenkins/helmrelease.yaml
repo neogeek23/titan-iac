@@ -36,12 +36,7 @@ spec:
           - secretName: jenkins-tls
             hosts:
               - ci.bstein.dev
-      installPlugins:
-        - kubernetes
-        - workflow-aggregator
-        - git
-        - configuration-as-code
-        - oic-auth
+      installPlugins: []
       containerEnv:
         - name: ENABLE_OIDC
           value: "false"
