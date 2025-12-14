@@ -25,7 +25,7 @@ spec:
             - name: MAILU_DOMAIN
               value: bstein.dev
             - name: MAILU_DEFAULT_QUOTA
-              value: "1000000000"
+              value: "20000000000"
             - name: MAILU_DB_HOST
               value: postgres-service.postgres.svc.cluster.local
             - name: MAILU_DB_PORT

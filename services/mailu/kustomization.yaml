@@ -11,6 +11,8 @@ resources:
   - serverstransport.yaml
   - ingressroute.yaml
   - mailu-sync-job.yaml
+  - mailu-sync-cronjob.yaml
+  - mailu-sync-listener.yaml
 
 configMapGenerator:
   - name: mailu-sync-script
