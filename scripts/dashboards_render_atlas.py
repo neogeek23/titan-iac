@@ -36,11 +36,12 @@ PUBLIC_FOLDER = "overview"
 PRIVATE_FOLDER = "atlas-internal"
 
 PERCENT_THRESHOLDS = {
-    "mode": "percentage",
+    "mode": "absolute",
     "steps": [
         {"color": "green", "value": None},
-        {"color": "yellow", "value": 70},
-        {"color": "red", "value": 85},
+        {"color": "yellow", "value": 50},
+        {"color": "orange", "value": 75},
+        {"color": "red", "value": 91.5},
     ],
 }
 
@@ -81,7 +82,7 @@ CONTROL_SUFFIX = f"/{CONTROL_TOTAL}"
 WORKER_SUFFIX = f"/{WORKER_TOTAL}"
 CP_ALLOWED_NS = "kube-system|kube-public|kube-node-lease|longhorn-system|monitoring|flux-system"
 LONGHORN_NODE_REGEX = "titan-1[2-9]|titan-2[24]"
-GAUGE_WIDTHS = [5, 5, 5, 5, 4]
+GAUGE_WIDTHS = [4, 3, 3, 4, 3, 3, 4]
 CONTROL_WORKLOADS_EXPR = (
     f'sum(kube_pod_info{{node=~"{CONTROL_REGEX}",namespace!~"{CP_ALLOWED_NS}"}}) or on() vector(0)'
 )
@@ -187,17 +188,64 @@ def namespace_gpu_share_expr():
     return namespace_share_expr(NAMESPACE_GPU_RAW)
 
 
-PROBLEM_PODS_EXPR = 'sum(max by (namespace,pod) (kube_pod_status_phase{phase!~"Running|Succeeded"}))'
+PROBLEM_PODS_EXPR = (
+    'sum(max by (namespace,pod) (kube_pod_status_phase{phase!~"Running|Succeeded"})) '
+    "or on() vector(0)"
+)
 CRASHLOOP_EXPR = (
     'sum(max by (namespace,pod) (kube_pod_container_status_waiting_reason'
-    '{reason=~"CrashLoopBackOff|ImagePullBackOff"}))'
+    '{reason=~"CrashLoopBackOff|ImagePullBackOff"})) '
+    "or on() vector(0)"
 )
 STUCK_TERMINATING_EXPR = (
     'sum(max by (namespace,pod) ('
     '((time() - kube_pod_deletion_timestamp{pod!=""}) > bool 600)'
     ' and on(namespace,pod) (kube_pod_deletion_timestamp{pod!=""} > bool 0)'
-    '))'
+    ')) '
+    "or on() vector(0)"
 )
+UPTIME_WINDOW = "30d"
+TRAEFIK_READY_EXPR = (
+    "("
+    'sum(kube_deployment_status_replicas_available{namespace=~"traefik|kube-system",deployment="traefik"})'
+    " / clamp_min("
+    'sum(kube_deployment_spec_replicas{namespace=~"traefik|kube-system",deployment="traefik"}), 1)'
+    ")"
+)
+CONTROL_READY_FRACTION_EXPR = (
+    f"(sum(kube_node_status_condition{{condition=\"Ready\",status=\"true\",node=~\"{CONTROL_REGEX}\"}})"
+    f" / {CONTROL_TOTAL})"
+)
+UPTIME_AVAIL_EXPR = (
+    f"min(({CONTROL_READY_FRACTION_EXPR}), ({TRAEFIK_READY_EXPR}))"
+)
+
+# Tie-breaker to deterministically pick one node per namespace when shares tie.
+NODE_TIEBREAKER = " + ".join(
+    f"({node_filter(node)}) * 1e-6 * {idx}"
+    for idx, node in enumerate(CONTROL_ALL + WORKER_NODES, start=1)
+)
+UPTIME_AVG_EXPR = f"avg_over_time(({UPTIME_AVAIL_EXPR})[{UPTIME_WINDOW}:5m])"
+UPTIME_PERCENT_EXPR = UPTIME_AVG_EXPR
+UPTIME_NINES_EXPR = f"-log10(1 - clamp_max({UPTIME_AVG_EXPR}, 0.999999999))"
+UPTIME_THRESHOLDS = {
+    "mode": "absolute",
+    "steps": [
+        {"color": "red", "value": None},
+        {"color": "orange", "value": 2},
+        {"color": "yellow", "value": 3},
+        {"color": "green", "value": 3.5},
+    ],
+}
+UPTIME_PERCENT_THRESHOLDS = {
+    "mode": "absolute",
+    "steps": [
+        {"color": "red", "value": None},
+        {"color": "orange", "value": 0.999},
+        {"color": "yellow", "value": 0.9999},
+        {"color": "green", "value": 0.99999},
+    ],
+}
 PROBLEM_TABLE_EXPR = (
     "(time() - kube_pod_created{pod!=\"\"}) "
     "* on(namespace,pod) group_left(node) kube_pod_info "
@@ -291,6 +339,34 @@ NET_INTERNAL_EXPR = (
     '+ rate(container_network_transmit_bytes_total{namespace!="traefik",pod!=""}[5m]))'
     ' or on() vector(0)'
 )
+APISERVER_5XX_RATE = 'sum(rate(apiserver_request_total{code=~"5.."}[5m]))'
+APISERVER_P99_LATENCY_MS = (
+    "histogram_quantile(0.99, sum by (le) (rate(apiserver_request_duration_seconds_bucket[5m]))) * 1000"
+)
+ETCD_P99_LATENCY_MS = (
+    "histogram_quantile(0.99, sum by (le) (rate(etcd_request_duration_seconds_bucket[5m]))) * 1000"
+)
+TRAEFIK_TOTAL_5M = "sum(rate(traefik_entrypoint_requests_total[5m]))"
+TRAEFIK_SUCCESS_5M = 'sum(rate(traefik_entrypoint_requests_total{code!~"5.."}[5m]))'
+TRAEFIK_SLI_5M = f"({TRAEFIK_SUCCESS_5M}) / clamp_min({TRAEFIK_TOTAL_5M}, 1)"
+TRAEFIK_P99_LATENCY_MS = (
+    "histogram_quantile(0.99, sum by (le) (rate(traefik_entrypoint_request_duration_seconds_bucket[5m]))) * 1000"
+)
+TRAEFIK_P95_LATENCY_MS = (
+    "histogram_quantile(0.95, sum by (le) (rate(traefik_entrypoint_request_duration_seconds_bucket[5m]))) * 1000"
+)
+SLO_AVAILABILITY = 0.999
+
+
+def traefik_sli(window):
+    total = f'sum(rate(traefik_entrypoint_requests_total[{window}]))'
+    success = f'sum(rate(traefik_entrypoint_requests_total{{code!~"5.."}}[{window}]))'
+    return f"({success}) / clamp_min({total}, 1)"
+
+
+def traefik_burn(window):
+    sli = traefik_sli(window)
+    return f"(1 - ({sli})) / {1 - SLO_AVAILABILITY}"
 
 # ---------------------------------------------------------------------------
 # Panel factories
@@ -304,6 +380,7 @@ def stat_panel(
     grid,
     *,
     unit="none",
+    decimals=None,
     thresholds=None,
     text_mode="value",
     legend=None,
@@ -313,7 +390,7 @@ def stat_panel(
 ):
     """Return a Grafana stat panel definition."""
     defaults = {
-        "color": {"mode": "palette-classic"},
+        "color": {"mode": "thresholds"},
         "mappings": [],
         "thresholds": thresholds
         or {
@@ -328,6 +405,8 @@ def stat_panel(
     }
     if value_suffix:
         defaults["custom"]["valueSuffix"] = value_suffix
+    if decimals is not None:
+        defaults["decimals"] = decimals
     panel = {
         "id": panel_id,
         "type": "stat",
@@ -446,17 +525,32 @@ def table_panel(
     *,
     unit="none",
     transformations=None,
+    instant=False,
+    options=None,
+    filterable=True,
+    footer=None,
+    format=None,
 ):
     """Return a Grafana table panel definition."""
+    # Optional PromQL subquery helpers in expr: share(), etc.
+    panel_options = {"showHeader": True, "columnFilters": False}
+    if options:
+        panel_options.update(options)
+    if footer is not None:
+        panel_options["footer"] = footer
+    field_defaults = {"unit": unit, "custom": {"filterable": filterable}}
+    target = {"expr": expr, "refId": "A", **({"instant": True} if instant else {})}
+    if format:
+        target["format"] = format
     panel = {
         "id": panel_id,
         "type": "table",
         "title": title,
         "datasource": PROM_DS,
         "gridPos": grid,
-        "targets": [{"expr": expr, "refId": "A"}],
-        "fieldConfig": {"defaults": {"unit": unit}, "overrides": []},
-        "options": {"showHeader": True},
+        "targets": [target],
+        "fieldConfig": {"defaults": field_defaults, "overrides": []},
+        "options": panel_options,
     }
     if transformations:
         panel["transformations"] = transformations
@@ -482,7 +576,7 @@ def pie_panel(panel_id, title, expr, grid):
         "options": {
             "legend": {"displayMode": "list", "placement": "right"},
             "pieType": "pie",
-            "displayLabels": ["percent"],
+            "displayLabels": [],
             "tooltip": {"mode": "single"},
             "colorScheme": "interpolateSpectral",
             "colorBy": "value",
@@ -491,7 +585,19 @@ def pie_panel(panel_id, title, expr, grid):
     }
 
 
-def bargauge_panel(panel_id, title, expr, grid, *, unit="none", links=None):
+def bargauge_panel(
+    panel_id,
+    title,
+    expr,
+    grid,
+    *,
+    unit="none",
+    links=None,
+    limit=None,
+    thresholds=None,
+    decimals=None,
+    instant=False,
+):
     """Return a bar gauge panel with label-aware reduction."""
     panel = {
         "id": panel_id,
@@ -499,13 +605,16 @@ def bargauge_panel(panel_id, title, expr, grid, *, unit="none", links=None):
         "title": title,
         "datasource": PROM_DS,
         "gridPos": grid,
-        "targets": [{"expr": expr, "refId": "A", "legendFormat": "{{node}}"}],
+        "targets": [
+            {"expr": expr, "refId": "A", "legendFormat": "{{node}}", **({"instant": True} if instant else {})}
+        ],
         "fieldConfig": {
             "defaults": {
                 "unit": unit,
                 "min": 0,
                 "max": 100 if unit == "percent" else None,
-                "thresholds": {
+                "thresholds": thresholds
+                or {
                     "mode": "absolute",
                     "steps": [
                         {"color": "green", "value": None},
@@ -527,8 +636,19 @@ def bargauge_panel(panel_id, title, expr, grid, *, unit="none", links=None):
             },
         },
     }
+    if decimals is not None:
+        panel["fieldConfig"]["defaults"]["decimals"] = decimals
     if links:
         panel["links"] = links
+    # Keep bars ordered by value descending for readability.
+    panel["transformations"] = [
+        {
+            "id": "sortBy",
+            "options": {"fields": ["Value"], "order": "desc"},
+        }
+    ]
+    if limit:
+        panel["transformations"].append({"id": "limit", "options": {"limit": limit}})
     return panel
 
 
@@ -555,81 +675,37 @@ def link_to(uid):
 def build_overview():
     panels = []
 
+    count_thresholds = {
+        "mode": "absolute",
+        "steps": [
+            {"color": "green", "value": None},
+            {"color": "yellow", "value": 1},
+            {"color": "orange", "value": 2},
+            {"color": "red", "value": 3},
+        ],
+    }
+
     row1_stats = [
-        (
-            1,
-            "Workers Ready",
-            f'sum(kube_node_status_condition{{condition="Ready",status="true",node=~"{WORKER_REGEX}"}})',
-            WORKER_SUFFIX,
-            WORKER_TOTAL,
-            None,
-        ),
-        (
-            2,
-            "Control Plane Ready",
-            f'sum(kube_node_status_condition{{condition="Ready",status="true",node=~"{CONTROL_REGEX}"}})',
-            CONTROL_SUFFIX,
-            CONTROL_TOTAL,
-            None,
-        ),
-        (
-            3,
-            "Control Plane Workloads",
-            CONTROL_WORKLOADS_EXPR,
-            None,
-            4,
-            link_to("atlas-pods"),
-        ),
-        (
-            4,
-            "Problem Pods",
-            PROBLEM_PODS_EXPR,
-            None,
-            1,
-            link_to("atlas-pods"),
-        ),
-        (
-            5,
-            "Stuck Terminating",
-            STUCK_TERMINATING_EXPR,
-            None,
-            1,
-            link_to("atlas-pods"),
-        ),
-    ]
-
-    def gauge_grid(idx):
-        width = GAUGE_WIDTHS[idx] if idx < len(GAUGE_WIDTHS) else 4
-        x = sum(GAUGE_WIDTHS[:idx])
-        return width, x
-
-    for idx, (panel_id, title, expr, suffix, ok_value, links) in enumerate(row1_stats):
-        thresholds = None
-        min_value = 0
-        max_value = ok_value or 5
-        if panel_id == 1:
-            max_value = WORKER_TOTAL
-            thresholds = {
-                "mode": "absolute",
-                "steps": [
-                    {"color": "red", "value": None},
-                    {"color": "orange", "value": WORKER_TOTAL - 2},
-                    {"color": "yellow", "value": WORKER_TOTAL - 1},
-                    {"color": "green", "value": WORKER_TOTAL},
-                ],
-            }
-        elif panel_id == 2:
-            max_value = CONTROL_TOTAL
-            thresholds = {
+        {
+            "id": 2,
+            "title": "Control Plane Ready",
+            "expr": f'sum(kube_node_status_condition{{condition="Ready",status="true",node=~"{CONTROL_REGEX}"}})',
+            "kind": "gauge",
+            "max_value": CONTROL_TOTAL,
+            "thresholds": {
                 "mode": "absolute",
                 "steps": [
                     {"color": "red", "value": None},
                     {"color": "green", "value": CONTROL_TOTAL},
                 ],
-            }
-        elif panel_id in (3, 4, 5):
-            max_value = 4
-            thresholds = {
+            },
+        },
+        {
+            "id": 3,
+            "title": "Control Plane Workloads",
+            "expr": CONTROL_WORKLOADS_EXPR,
+            "kind": "stat",
+            "thresholds": {
                 "mode": "absolute",
                 "steps": [
                     {"color": "green", "value": None},
@@ -637,40 +713,122 @@ def build_overview():
                     {"color": "orange", "value": 2},
                     {"color": "red", "value": 3},
                 ],
-            }
-        else:
-            thresholds = {
+            },
+            "links": link_to("atlas-pods"),
+        },
+        {
+            "id": 5,
+            "title": "Stuck Terminating",
+            "expr": STUCK_TERMINATING_EXPR,
+            "kind": "stat",
+            "thresholds": {
                 "mode": "absolute",
                 "steps": [
                     {"color": "green", "value": None},
-                    {"color": "red", "value": max_value},
+                    {"color": "yellow", "value": 1},
+                    {"color": "orange", "value": 2},
+                    {"color": "red", "value": 3},
                 ],
-            }
+            },
+            "links": link_to("atlas-pods"),
+        },
+        {
+            "id": 27,
+            "title": "Atlas Availability (30d)",
+            "expr": UPTIME_PERCENT_EXPR,
+            "kind": "stat",
+            "thresholds": UPTIME_PERCENT_THRESHOLDS,
+            "unit": "percentunit",
+            "decimals": 3,
+            "text_mode": "value",
+        },
+        {
+            "id": 4,
+            "title": "Problem Pods",
+            "expr": PROBLEM_PODS_EXPR,
+            "kind": "stat",
+            "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                    {"color": "green", "value": None},
+                    {"color": "yellow", "value": 1},
+                    {"color": "orange", "value": 2},
+                    {"color": "red", "value": 3},
+                ],
+            },
+            "links": link_to("atlas-pods"),
+        },
+        {
+            "id": 6,
+            "title": "CrashLoop / ImagePull",
+            "expr": CRASHLOOP_EXPR,
+            "kind": "stat",
+            "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                    {"color": "green", "value": None},
+                    {"color": "yellow", "value": 1},
+                    {"color": "orange", "value": 2},
+                    {"color": "red", "value": 3},
+                ],
+            },
+            "links": link_to("atlas-pods"),
+        },
+        {
+            "id": 1,
+            "title": "Workers Ready",
+            "expr": f'sum(kube_node_status_condition{{condition="Ready",status="true",node=~"{WORKER_REGEX}"}})',
+            "kind": "gauge",
+            "max_value": WORKER_TOTAL,
+            "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                    {"color": "red", "value": None},
+                    {"color": "orange", "value": WORKER_TOTAL - 2},
+                    {"color": "yellow", "value": WORKER_TOTAL - 1},
+                    {"color": "green", "value": WORKER_TOTAL},
+                ],
+            },
+        },
+    ]
+
+    def gauge_grid(idx):
+        width = GAUGE_WIDTHS[idx] if idx < len(GAUGE_WIDTHS) else 4
+        x = sum(GAUGE_WIDTHS[:idx])
+        return width, x
+
+    for idx, item in enumerate(row1_stats):
+        panel_id = item["id"]
         width, x = gauge_grid(idx)
-        if panel_id in (3, 4, 5):
+        grid = {"h": 5, "w": width, "x": x, "y": 0}
+        kind = item.get("kind", "gauge")
+        if kind == "stat":
             panels.append(
                 stat_panel(
                     panel_id,
-                    title,
-                    expr,
-                    {"h": 5, "w": width, "x": x, "y": 0},
-                    thresholds=thresholds,
-                    legend=None,
-                    links=links,
-                    text_mode="value",
-                )
-            )
+                    item["title"],
+                    item["expr"],
+                    grid,
+                    thresholds=item.get("thresholds"),
+            legend=None,
+            links=item.get("links"),
+            text_mode=item.get("text_mode", "value"),
+            value_suffix=item.get("value_suffix"),
+            unit=item.get("unit", "none"),
+            decimals=item.get("decimals"),
+        )
+    )
         else:
             panels.append(
                 gauge_panel(
                     panel_id,
-                    title,
-                    expr,
-                    {"h": 5, "w": width, "x": x, "y": 0},
-                    min_value=min_value,
-                    max_value=max_value,
-                    thresholds=thresholds,
-                    links=links,
+                    item["title"],
+                    item["expr"],
+                    grid,
+                    min_value=0,
+                    max_value=item.get("max_value", 5),
+                    thresholds=item.get("thresholds"),
+                    links=item.get("links"),
                 )
             )
 
@@ -774,7 +932,7 @@ def build_overview():
         timeseries_panel(
             16,
             "Control plane CPU",
-            node_cpu_expr(CONTROL_REGEX),
+            node_cpu_expr(CONTROL_ALL_REGEX),
             {"h": 10, "w": 12, "x": 0, "y": 44},
             unit="percent",
             legend="{{node}}",
@@ -786,12 +944,42 @@ def build_overview():
         timeseries_panel(
             17,
             "Control plane RAM",
-            node_mem_expr(CONTROL_REGEX),
+            node_mem_expr(CONTROL_ALL_REGEX),
             {"h": 10, "w": 12, "x": 12, "y": 44},
             unit="percent",
             legend="{{node}}",
             legend_display="table",
             legend_placement="right",
+        )
+    )
+
+    panels.append(
+        pie_panel(
+            28,
+            "Node Pod Share",
+            '(sum(kube_pod_info{pod!="" , node!=""}) by (node) / clamp_min(sum(kube_pod_info{pod!="" , node!=""}), 1)) * 100',
+            {"h": 10, "w": 12, "x": 0, "y": 54},
+        )
+    )
+    panels.append(
+        bargauge_panel(
+            29,
+            "Top Nodes by Pod Count",
+            'topk(12, sum(kube_pod_info{pod!="" , node!=""}) by (node))',
+            {"h": 10, "w": 12, "x": 12, "y": 54},
+            unit="none",
+            limit=12,
+            decimals=0,
+            thresholds={
+                "mode": "absolute",
+                "steps": [
+                    {"color": "green", "value": None},
+                    {"color": "yellow", "value": 50},
+                    {"color": "orange", "value": 75},
+                    {"color": "red", "value": 100},
+                ],
+            },
+            instant=True,
         )
     )
 
@@ -840,7 +1028,7 @@ def build_overview():
             21,
             "Root Filesystem Usage",
             root_usage_expr(),
-            {"h": 16, "w": 12, "x": 0, "y": 54},
+            {"h": 16, "w": 12, "x": 0, "y": 64},
             unit="percent",
             legend="{{node}}",
             legend_calcs=["last"],
@@ -855,8 +1043,9 @@ def build_overview():
             22,
             "Nodes Closest to Full Root Disks",
             f"topk(12, {root_usage_expr()})",
-            {"h": 16, "w": 12, "x": 12, "y": 54},
+            {"h": 16, "w": 12, "x": 12, "y": 64},
             unit="percent",
+            thresholds=PERCENT_THRESHOLDS,
             links=link_to("atlas-storage"),
         )
     )
@@ -874,13 +1063,7 @@ def build_overview():
         "templating": {"list": []},
         "time": {"from": "now-1h", "to": "now"},
         "refresh": "1m",
-        "links": [
-            {"title": "Atlas Pods", "type": "dashboard", "dashboardUid": "atlas-pods", "keepTime": False},
-            {"title": "Atlas Nodes", "type": "dashboard", "dashboardUid": "atlas-nodes", "keepTime": False},
-            {"title": "Atlas Storage", "type": "dashboard", "dashboardUid": "atlas-storage", "keepTime": False},
-            {"title": "Atlas Network", "type": "dashboard", "dashboardUid": "atlas-network", "keepTime": False},
-            {"title": "Atlas GPU", "type": "dashboard", "dashboardUid": "atlas-gpu", "keepTime": False},
-        ],
+        "links": [],
     }
 
 
@@ -980,6 +1163,91 @@ def build_pods_dashboard():
             ],
         )
     )
+    panels.append(
+        pie_panel(
+            8,
+            "Node Pod Share",
+            '(sum(kube_pod_info{pod!="" , node!=""}) by (node) / clamp_min(sum(kube_pod_info{pod!="" , node!=""}), 1)) * 100',
+            {"h": 8, "w": 12, "x": 12, "y": 34},
+        )
+    )
+    panels.append(
+        bargauge_panel(
+            9,
+            "Top Nodes by Pod Count",
+            'topk(12, sum(kube_pod_info{pod!="" , node!=""}) by (node))',
+            {"h": 8, "w": 12, "x": 0, "y": 34},
+            unit="none",
+            limit=12,
+            decimals=0,
+            thresholds={
+                "mode": "absolute",
+                "steps": [
+                    {"color": "green", "value": None},
+                    {"color": "yellow", "value": 50},
+                    {"color": "orange", "value": 75},
+                    {"color": "red", "value": 100},
+                ],
+            },
+            instant=True,
+        )
+    )
+
+    share_expr = (
+        '(sum by (namespace,node) (kube_pod_info{pod!="" , node!=""}) '
+        '/ on(namespace) group_left() clamp_min(sum by (namespace) (kube_pod_info{pod!=""}), 1) * 100)'
+    )
+    rank_terms = [
+        f"(sum by (node) (kube_node_info{{node=\"{node}\"}}) * 0 + {idx * 1e-3})"
+        for idx, node in enumerate(CONTROL_ALL + WORKER_NODES, start=1)
+    ]
+    rank_expr = " or ".join(rank_terms)
+    score_expr = f"{share_expr} + on(node) group_left() ({rank_expr})"
+    mask_expr = (
+        f"{score_expr} == bool on(namespace) group_left() "
+        f"(max by (namespace) ({score_expr}))"
+    )
+    panels.append(
+        table_panel(
+            10,
+            "Namespace Plurality by Node v27",
+            (
+                f"{share_expr} * on(namespace,node) group_left() "
+                f"({mask_expr})"
+            ),
+            {"h": 8, "w": 24, "x": 0, "y": 42},
+            unit="percent",
+            transformations=[
+                {"id": "labelsToFields", "options": {}},
+                {"id": "organize", "options": {"excludeByName": {"Time": True}}},
+                {"id": "filterByValue", "options": {"match": "Value", "operator": "gt", "value": 0}},
+                {
+                    "id": "sortBy",
+                    "options": {"fields": ["Value"], "order": "desc"},
+                },
+                {
+                    "id": "groupBy",
+                    "options": {
+                        "fields": {
+                            "namespace": {
+                                "aggregations": [
+                                    {"field": "Value", "operation": "max"},
+                                    {"field": "node", "operation": "first"},
+                                ]
+                            }
+                        },
+                        "rowBy": ["namespace"],
+                    },
+                },
+            ],
+            instant=True,
+            options={"showColumnFilters": False},
+            filterable=False,
+            footer={"show": False, "fields": "", "calcs": []},
+            format="table",
+        )
+    )
+
     return {
         "uid": "atlas-pods",
         "title": "Atlas Pods",
@@ -1023,11 +1291,68 @@ def build_nodes_dashboard():
         )
     )
     panels.append(
+        stat_panel(
+            9,
+            "API Server 5xx rate",
+            APISERVER_5XX_RATE,
+            {"h": 4, "w": 8, "x": 0, "y": 4},
+            unit="req/s",
+            thresholds={
+                "mode": "absolute",
+                "steps": [
+                    {"color": "green", "value": None},
+                    {"color": "yellow", "value": 0.05},
+                    {"color": "orange", "value": 0.2},
+                    {"color": "red", "value": 0.5},
+                ],
+            },
+            decimals=3,
+        )
+    )
+    panels.append(
+        stat_panel(
+            10,
+            "API Server P99 latency",
+            APISERVER_P99_LATENCY_MS,
+            {"h": 4, "w": 8, "x": 8, "y": 4},
+            unit="ms",
+            thresholds={
+                "mode": "absolute",
+                "steps": [
+                    {"color": "green", "value": None},
+                    {"color": "yellow", "value": 250},
+                    {"color": "orange", "value": 400},
+                    {"color": "red", "value": 600},
+                ],
+            },
+            decimals=1,
+        )
+    )
+    panels.append(
+        stat_panel(
+            11,
+            "etcd P99 latency",
+            ETCD_P99_LATENCY_MS,
+            {"h": 4, "w": 8, "x": 16, "y": 4},
+            unit="ms",
+            thresholds={
+                "mode": "absolute",
+                "steps": [
+                    {"color": "green", "value": None},
+                    {"color": "yellow", "value": 50},
+                    {"color": "orange", "value": 100},
+                    {"color": "red", "value": 200},
+                ],
+            },
+            decimals=1,
+        )
+    )
+    panels.append(
         timeseries_panel(
             4,
             "Node CPU",
             node_cpu_expr(),
-            {"h": 9, "w": 24, "x": 0, "y": 4},
+            {"h": 9, "w": 24, "x": 0, "y": 8},
             unit="percent",
             legend="{{node}}",
             legend_calcs=["last"],
@@ -1040,7 +1365,7 @@ def build_nodes_dashboard():
             5,
             "Node RAM",
             node_mem_expr(),
-            {"h": 9, "w": 24, "x": 0, "y": 13},
+            {"h": 9, "w": 24, "x": 0, "y": 17},
             unit="percent",
             legend="{{node}}",
             legend_calcs=["last"],
@@ -1053,7 +1378,7 @@ def build_nodes_dashboard():
             6,
             "Control Plane (incl. titan-db) CPU",
             node_cpu_expr(CONTROL_ALL_REGEX),
-            {"h": 9, "w": 12, "x": 0, "y": 22},
+            {"h": 9, "w": 12, "x": 0, "y": 26},
             unit="percent",
             legend="{{node}}",
             legend_display="table",
@@ -1065,7 +1390,7 @@ def build_nodes_dashboard():
             7,
             "Control Plane (incl. titan-db) RAM",
             node_mem_expr(CONTROL_ALL_REGEX),
-            {"h": 9, "w": 12, "x": 12, "y": 22},
+            {"h": 9, "w": 12, "x": 12, "y": 26},
             unit="percent",
             legend="{{node}}",
             legend_display="table",
@@ -1077,7 +1402,7 @@ def build_nodes_dashboard():
             8,
             "Root Filesystem Usage",
             root_usage_expr(),
-            {"h": 9, "w": 24, "x": 0, "y": 31},
+            {"h": 9, "w": 24, "x": 0, "y": 35},
             unit="percent",
             legend="{{node}}",
             legend_display="table",
@@ -1204,43 +1529,107 @@ def build_network_dashboard():
     panels.append(
         stat_panel(
             1,
-            "Ingress Traffic",
-            NET_INGRESS_EXPR,
-            {"h": 4, "w": 8, "x": 0, "y": 0},
-            unit="Bps",
+            "Ingress Success Rate (5m)",
+            TRAEFIK_SLI_5M,
+            {"h": 4, "w": 6, "x": 0, "y": 0},
+            unit="percentunit",
+            decimals=2,
+            thresholds={
+                "mode": "absolute",
+                "steps": [
+                    {"color": "red", "value": None},
+                    {"color": "orange", "value": 0.995},
+                    {"color": "yellow", "value": 0.999},
+                    {"color": "green", "value": 0.9995},
+                ],
+            },
         )
     )
     panels.append(
         stat_panel(
             2,
-            "Egress Traffic",
-            NET_EGRESS_EXPR,
-            {"h": 4, "w": 8, "x": 8, "y": 0},
-            unit="Bps",
+            "Error Budget Burn (1h)",
+            traefik_burn("1h"),
+            {"h": 4, "w": 6, "x": 6, "y": 0},
+            thresholds={
+                "mode": "absolute",
+                "steps": [
+                    {"color": "green", "value": None},
+                    {"color": "yellow", "value": 1},
+                    {"color": "orange", "value": 2},
+                    {"color": "red", "value": 4},
+                ],
+            },
+            decimals=2,
         )
     )
     panels.append(
         stat_panel(
             3,
-            "Intra-Cluster Traffic",
-            NET_INTERNAL_EXPR,
-            {"h": 4, "w": 8, "x": 16, "y": 0},
-            unit="Bps",
+            "Error Budget Burn (6h)",
+            traefik_burn("6h"),
+            {"h": 4, "w": 6, "x": 12, "y": 0},
+            thresholds={
+                "mode": "absolute",
+                "steps": [
+                    {"color": "green", "value": None},
+                    {"color": "yellow", "value": 1},
+                    {"color": "orange", "value": 2},
+                    {"color": "red", "value": 4},
+                ],
+            },
+            decimals=2,
         )
     )
     panels.append(
         stat_panel(
             4,
-            "Top Router req/s",
-            f"topk(1, {TRAEFIK_ROUTER_EXPR})",
+            "Edge P99 Latency (ms)",
+            TRAEFIK_P99_LATENCY_MS,
+            {"h": 4, "w": 6, "x": 18, "y": 0},
+            unit="ms",
+            thresholds={
+                "mode": "absolute",
+                "steps": [
+                    {"color": "green", "value": None},
+                    {"color": "yellow", "value": 200},
+                    {"color": "orange", "value": 350},
+                    {"color": "red", "value": 500},
+                ],
+            },
+            decimals=1,
+        )
+    )
+    panels.append(
+        stat_panel(
+            5,
+            "Ingress Traffic",
+            NET_INGRESS_EXPR,
             {"h": 4, "w": 8, "x": 0, "y": 4},
-            unit="req/s",
-            legend="{{router}}",
+            unit="Bps",
+        )
+    )
+    panels.append(
+        stat_panel(
+            6,
+            "Egress Traffic",
+            NET_EGRESS_EXPR,
+            {"h": 4, "w": 8, "x": 8, "y": 4},
+            unit="Bps",
+        )
+    )
+    panels.append(
+        stat_panel(
+            7,
+            "Intra-Cluster Traffic",
+            NET_INTERNAL_EXPR,
+            {"h": 4, "w": 8, "x": 16, "y": 4},
+            unit="Bps",
         )
     )
     panels.append(
         timeseries_panel(
-            5,
+            8,
             "Per-Node Throughput",
             f'avg by (node) (({NET_NODE_TX_PHYS} + {NET_NODE_RX_PHYS}) * on(instance) group_left(node) {NODE_INFO})',
             {"h": 8, "w": 24, "x": 0, "y": 8},
@@ -1252,7 +1641,7 @@ def build_network_dashboard():
     )
     panels.append(
         table_panel(
-            6,
+            9,
             "Top Namespaces",
             'topk(10, sum(rate(container_network_transmit_bytes_total{namespace!=""}[5m]) '
             '+ rate(container_network_receive_bytes_total{namespace!=""}[5m])) by (namespace))',
@@ -1263,7 +1652,7 @@ def build_network_dashboard():
     )
     panels.append(
         table_panel(
-            7,
+            10,
             "Top Pods",
             'topk(10, sum(rate(container_network_transmit_bytes_total{pod!=""}[5m]) '
             '+ rate(container_network_receive_bytes_total{pod!=""}[5m])) by (namespace,pod))',
@@ -1274,7 +1663,7 @@ def build_network_dashboard():
     )
     panels.append(
         timeseries_panel(
-            8,
+            11,
             "Traefik Routers (req/s)",
             f"topk(10, {TRAEFIK_ROUTER_EXPR})",
             {"h": 9, "w": 12, "x": 0, "y": 25},
@@ -1286,7 +1675,7 @@ def build_network_dashboard():
     )
     panels.append(
         timeseries_panel(
-            9,
+            12,
             "Traefik Entrypoints (req/s)",
             'sum by (entrypoint) (rate(traefik_entrypoint_requests_total[5m]))',
             {"h": 9, "w": 12, "x": 12, "y": 25},

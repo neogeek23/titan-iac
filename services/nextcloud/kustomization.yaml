@@ -1,0 +1,25 @@
+# services/nextcloud/kustomization.yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: nextcloud
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - pvc.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+  - cronjob.yaml
+  - mail-sync-cronjob.yaml
+  - maintenance-cronjob.yaml
+configMapGenerator:
+  - name: nextcloud-maintenance-script
+    files:
+      - maintenance.sh=../../scripts/nextcloud-maintenance.sh
+    options:
+      disableNameSuffixHash: true
+  - name: nextcloud-mail-sync-script
+    files:
+      - sync.sh=../../scripts/nextcloud-mail-sync.sh
+    options:
+      disableNameSuffixHash: true
