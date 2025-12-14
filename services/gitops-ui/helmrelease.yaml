@@ -8,12 +8,12 @@ spec:
   interval: 30m
   chart:
     spec:
-      chart: weave-gitops
-      version: 4.0.36
+      chart: ./charts/gitops-server
       sourceRef:
-        kind: HelmRepository
-        name: weave-gitops
+        kind: GitRepository
+        name: weave-gitops-upstream
         namespace: flux-system
+      # track upstream tag; see source object for version pin
   install:
     remediation:
       retries: 3
