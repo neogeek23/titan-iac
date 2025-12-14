@@ -8,6 +8,6 @@ spec:
   secretName: gitops-ui-tls
   issuerRef:
     kind: ClusterIssuer
-    name: letsencrypt-prod
+    name: letsencrypt
   dnsNames:
     - cd.bstein.dev
