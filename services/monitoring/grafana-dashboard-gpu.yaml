@@ -49,9 +49,7 @@ data:
               "placement": "right"
             },
             "pieType": "pie",
-            "displayLabels": [
-              "percent"
-            ],
+            "displayLabels": [],
             "tooltip": {
               "mode": "single"
             },
@@ -162,12 +160,16 @@ data:
           ],
           "fieldConfig": {
             "defaults": {
-              "unit": "percent"
+              "unit": "percent",
+              "custom": {
+                "filterable": true
+              }
             },
             "overrides": []
           },
           "options": {
-            "showHeader": true
+            "showHeader": true,
+            "columnFilters": false
           },
           "transformations": [
             {

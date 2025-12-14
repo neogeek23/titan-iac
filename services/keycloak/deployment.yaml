@@ -48,6 +48,20 @@ spec:
         runAsGroup: 0
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
+      imagePullSecrets:
+        - name: zot-regcred
+      initContainers:
+        - name: mailu-http-listener
+          image: registry.bstein.dev/sso/mailu-http-listener:0.1.0
+          imagePullPolicy: IfNotPresent
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              cp /plugin/mailu-http-listener-0.1.0.jar /providers/
+              cp -r /plugin/src /providers/src
+          volumeMounts:
+            - name: providers
+              mountPath: /providers
       containers:
         - name: keycloak
           image: quay.io/keycloak/keycloak:26.0.7
@@ -104,6 +118,10 @@ spec:
                 secretKeyRef:
                   name: keycloak-admin
                   key: password
+            - name: KC_EVENTS_LISTENERS
+              value: jboss-logging,mailu-http
+            - name: KC_SPI_EVENTS_LISTENER_MAILU-HTTP_ENDPOINT
+              value: http://mailu-sync-listener.mailu-mailserver.svc.cluster.local:8080/events
           ports:
             - containerPort: 8080
               name: http
@@ -126,7 +144,11 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /opt/keycloak/data
+            - name: providers
+              mountPath: /opt/keycloak/providers
       volumes:
         - name: data
           persistentVolumeClaim:
             claimName: keycloak-data
+        - name: providers
+          emptyDir: {}
