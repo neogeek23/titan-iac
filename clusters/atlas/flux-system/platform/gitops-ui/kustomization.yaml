@@ -6,6 +6,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 10m
+  timeout: 10m
   path: ./services/gitops-ui
   prune: true
   sourceRef:
