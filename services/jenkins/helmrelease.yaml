@@ -44,7 +44,7 @@ spec:
         - oic-auth
       containerEnv:
         - name: ENABLE_OIDC
-          value: "false"
+          value: "true"
         - name: OIDC_ISSUER
           value: "https://sso.bstein.dev/realms/atlas"
         - name: OIDC_CLIENT_ID
@@ -85,50 +85,45 @@ spec:
               optional: true
       initScripts:
         oidc.groovy: |
+          import hudson.util.Secret
+          import jenkins.model.IdStrategy
           import jenkins.model.Jenkins
           import org.jenkinsci.plugins.oic.OicSecurityRealm
+          import org.jenkinsci.plugins.oic.OicServerWellKnownConfiguration
           def env = System.getenv()
-          def enable = (env['ENABLE_OIDC'] ?: 'false').toBoolean()
-          if (!enable) {
+          if (!(env['ENABLE_OIDC'] ?: 'false').toBoolean()) {
             println("OIDC disabled (ENABLE_OIDC=false); keeping default security realm")
             return
           }
-          def required = ['OIDC_CLIENT_ID','OIDC_CLIENT_SECRET','OIDC_AUTH_URL','OIDC_TOKEN_URL','OIDC_USERINFO_URL']
+          def required = ['OIDC_CLIENT_ID','OIDC_CLIENT_SECRET','OIDC_ISSUER']
           if (!required.every { env[it] }) {
             println("OIDC enabled but missing vars: ${required.findAll { !env[it] }}")
             return
           }
           try {
+            def wellKnown = "${env['OIDC_ISSUER']}/.well-known/openid-configuration"
+            def serverCfg = new OicServerWellKnownConfiguration(wellKnown)
+            serverCfg.setScopesOverride('openid profile email')
             def realm = new OicSecurityRealm(
               env['OIDC_CLIENT_ID'],
-              env['OIDC_CLIENT_SECRET'],
-              env['OIDC_TOKEN_URL'],
-              env['OIDC_AUTH_URL'],
-              env['OIDC_USERINFO_URL'],
-              true, // logout from provider
-              env['OIDC_LOGOUT_URL'] ?: "",
-              "", // postLogoutRedirectUrl
-              "openid email profile",
-              "", // prompt
-              "preferred_username",
-              "name",
-              "email",
-              false, // disableSslVerification
-              true,  // escapeHatchEnabled
-              "admin",
-              "",    // escapeHatchSecret
-              "",    // escapeHatchGroup
-              true,  // loadUserInfo
-              true,  // validateScopes
-              false, // allowUnsignedIdTokens
-              false, // enforceValidIssuers
-              env['OIDC_ISSUER'] ?: "",
-              false  // disableUserInfoFetch
+              Secret.fromString(env['OIDC_CLIENT_SECRET']),
+              serverCfg,
+              false,
+              IdStrategy.CASE_INSENSITIVE,
+              IdStrategy.CASE_INSENSITIVE
             )
+            realm.setLogoutFromOpenidProvider(true)
+            realm.setPostLogoutRedirectUrl('https://ci.bstein.dev')
+            realm.setUserNameField('preferred_username')
+            realm.setFullNameFieldName('name')
+            realm.setEmailFieldName('email')
+            realm.setGroupsFieldName('groups')
+            realm.setRootURLFromRequest(true)
+            realm.setSendScopesInTokenRequest(true)
             def j = Jenkins.get()
             j.setSecurityRealm(realm)
             j.save()
-            println("Configured OIDC realm from init script")
+            println("Configured OIDC realm from init script (well-known)")
           } catch (Exception e) {
             println("Failed to configure OIDC realm: ${e}")
           }

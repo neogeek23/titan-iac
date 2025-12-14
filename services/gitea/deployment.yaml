@@ -55,6 +55,12 @@ spec:
               value: "master"
             - name: ROOT_URL
               value: "https://scm.bstein.dev"
+            - name: GITEA__service__ENABLE_OPENID_SIGNIN
+              value: "true"
+            - name: GITEA__service__ALLOW_ONLY_EXTERNAL_REGISTRATION
+              value: "true"
+            - name: GITEA__service__DISABLE_REGISTRATION
+              value: "false"
             - name: DB_TYPE
               value: "postgres"
             - name: DB_HOST
