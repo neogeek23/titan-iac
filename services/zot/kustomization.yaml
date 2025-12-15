@@ -11,4 +11,3 @@ resources:
   - oauth2-proxy-service.yaml
   - ingress.yaml
   - middleware.yaml
-  - middleware-ui.yaml
