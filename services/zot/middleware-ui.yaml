@@ -1,0 +1,10 @@
+# services/zot/middleware-ui.yaml
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: zot-ui-auth-header
+  namespace: zot
+spec:
+  headers:
+    customRequestHeaders:
+      Authorization: "Basic em90LXVpLXByb3h5OlRlbXBTc29VaVBhc3MhMjAyNQ=="
