@@ -26,14 +26,14 @@ data:
           "repositories": {
             "**": {
               "policies": [
-                { "users": ["bstein"], "actions": ["read", "create", "update", "delete"] }
+                { "users": ["bstein", "zot-ui-proxy"], "actions": ["read", "create", "update", "delete"] }
               ],
               "defaultPolicy": [],
               "anonymousPolicy": []
             }
           },
           "adminPolicy": {
-            "users": ["bstein"],
+            "users": ["bstein", "zot-ui-proxy"],
             "actions": ["read", "create", "update", "delete"]
           }
         }

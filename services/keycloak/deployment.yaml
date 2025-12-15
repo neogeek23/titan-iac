@@ -52,7 +52,7 @@ spec:
         - name: zot-regcred
       initContainers:
         - name: mailu-http-listener
-          image: registry.bstein.dev/sso/mailu-http-listener:0.1.0
+          image: cli.registry.bstein.dev/sso/mailu-http-listener:0.1.0
           imagePullPolicy: IfNotPresent
           command: ["/bin/sh", "-c"]
           args:

@@ -2,7 +2,7 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: zot
+  name: zot-cli
   namespace: zot
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt
@@ -12,10 +12,10 @@ metadata:
 spec:
   ingressClassName: traefik
   tls:
-    - hosts: [ "registry.bstein.dev" ]
-      secretName: registry-bstein-dev-tls
+    - hosts: [ "cli.registry.bstein.dev" ]
+      secretName: cli-registry-bstein-dev-tls
   rules:
-    - host: registry.bstein.dev
+    - host: cli.registry.bstein.dev
       http:
         paths:
           - path: /
@@ -25,3 +25,30 @@ spec:
                 name: zot
                 port:
                   number: 5000
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: zot-ui
+  namespace: zot
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    traefik.ingress.kubernetes.io/router.middlewares: zot-zot-ui-auth-header@kubernetescrd, zot-zot-resp-headers@kubernetescrd
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts: [ "web.registry.bstein.dev" ]
+      secretName: web-registry-bstein-dev-tls
+  rules:
+    - host: web.registry.bstein.dev
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: zot-oauth2-proxy
+                port:
+                  number: 80

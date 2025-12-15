@@ -39,7 +39,7 @@ spec:
         - operator: Exists
       containers:
         - name: dcgm-exporter
-          image: registry.bstein.dev/monitoring/dcgm-exporter:4.4.2-4.7.0-ubuntu22.04
+          image: cli.registry.bstein.dev/monitoring/dcgm-exporter:4.4.2-4.7.0-ubuntu22.04
           imagePullPolicy: Always
           ports:
             - name: metrics

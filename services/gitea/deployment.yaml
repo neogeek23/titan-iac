@@ -63,7 +63,7 @@ spec:
                   --key "$CLIENT_ID" \
                   --secret "$CLIENT_SECRET" \
                   --auto-discover-url "$DISCOVERY_URL" \
-                  --scopes "openid profile email" \
+                  --scopes "openid profile email groups" \
                   --required-claim-name "" \
                   --required-claim-value "" \
                   --group-claim-name groups \
@@ -77,7 +77,7 @@ spec:
                   --key "$CLIENT_ID" \
                   --secret "$CLIENT_SECRET" \
                   --auto-discover-url "$DISCOVERY_URL" \
-                  --scopes "openid profile email" \
+                  --scopes "openid profile email groups" \
                   --required-claim-name "" \
                   --required-claim-value "" \
                   --group-claim-name groups \
