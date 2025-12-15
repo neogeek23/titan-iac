@@ -112,6 +112,7 @@ spec:
               IdStrategy.CASE_INSENSITIVE,
               IdStrategy.CASE_INSENSITIVE
             )
+            realm.createProxyAwareResourceRetriver()
             realm.setLogoutFromOpenidProvider(true)
             realm.setPostLogoutRedirectUrl('https://ci.bstein.dev')
             realm.setUserNameField('preferred_username')
