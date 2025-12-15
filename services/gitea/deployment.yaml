@@ -62,7 +62,7 @@ spec:
             - name: GITEA__service__DISABLE_REGISTRATION
               value: "false"
             - name: GITEA__log__LEVEL
-              value: "debug"
+              value: "trace"
             - name: GITEA__service__REQUIRE_SIGNIN_VIEW
               value: "false"
             - name: DB_TYPE
