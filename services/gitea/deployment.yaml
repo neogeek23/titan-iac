@@ -131,16 +131,6 @@ spec:
               value: "trace"
             - name: GITEA__service__REQUIRE_SIGNIN_VIEW
               value: "false"
-            - name: GITEA__security__SECRET_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: gitea-secret
-                  key: SECRET_KEY
-            - name: GITEA__security__INTERNAL_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: gitea-secret
-                  key: INTERNAL_TOKEN
             - name: DB_TYPE
               value: "postgres"
             - name: DB_HOST
