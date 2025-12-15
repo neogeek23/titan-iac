@@ -5,6 +5,15 @@ metadata:
   name: gitea-oidc-bootstrap
   namespace: gitea
 spec:
+  # clean and recreate when the manifest changes to avoid immutable pod fields
+  template: {}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: gitea-oidc-bootstrap
+  namespace: gitea
+spec:
   ttlSecondsAfterFinished: 1800
   backoffLimit: 1
   template:
