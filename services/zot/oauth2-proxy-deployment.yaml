@@ -38,8 +38,9 @@ spec:
             - --cookie-name=_zot_ui_oauth
             - --set-xauthrequest=true
             - --set-authorization-header=false
-            - --pass-authorization-header=false
+            - --pass-authorization-header=true
             - --pass-access-token=false
+            - --pass-basic-auth=false
             - --cookie-secure=true
             - --cookie-samesite=lax
             - --cookie-refresh=20m
