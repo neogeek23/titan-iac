@@ -71,7 +71,9 @@ spec:
                   --secret "$CLIENT_SECRET" \
                   --auto-discover-url "$DISCOVERY_URL" \
                   --scopes "openid profile email" \
-                  --group-claim-name groups
+                  --group-claim-name groups \
+                  --admin-group admin \
+                  --skip-local-2fa
               else
                 echo "Creating keycloak auth source"
                 $BIN -c "$APPINI" admin auth add-oauth \
@@ -81,5 +83,7 @@ spec:
                   --secret "$CLIENT_SECRET" \
                   --auto-discover-url "$DISCOVERY_URL" \
                   --scopes "openid profile email" \
-                  --group-claim-name groups
+                  --group-claim-name groups \
+                  --admin-group admin \
+                  --skip-local-2fa
               fi

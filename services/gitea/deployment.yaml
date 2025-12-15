@@ -63,6 +63,8 @@ spec:
               value: "false"
             - name: GITEA__log__LEVEL
               value: "debug"
+            - name: GITEA__service__REQUIRE_SIGNIN_VIEW
+              value: "false"
             - name: DB_TYPE
               value: "postgres"
             - name: DB_HOST
