@@ -61,6 +61,8 @@ spec:
               value: "true"
             - name: GITEA__service__DISABLE_REGISTRATION
               value: "false"
+            - name: GITEA__log__LEVEL
+              value: "debug"
             - name: DB_TYPE
               value: "postgres"
             - name: DB_HOST
