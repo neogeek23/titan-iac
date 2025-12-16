@@ -32,7 +32,7 @@ spec:
                   values: ["rpi4"]
       containers:
         - name: monero-p2pool
-          image: registry.bstein.dev/infra/monero-p2pool:4.9
+          image: registry.bstein.dev/crypto/monero-p2pool:4.9
           imagePullPolicy: Always
           command: ["p2pool"]
           args:
