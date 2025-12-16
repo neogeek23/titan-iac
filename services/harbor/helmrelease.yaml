@@ -66,6 +66,11 @@ spec:
     cache:
       enabled: false
     existingSecretAdminPassword: harbor-core
-    existingSecretAdminPasswordKey: HARBOR_ADMIN_PASSWORD
+    existingSecretAdminPasswordKey: harbor_admin_password
+    existingSecretSecretKey: harbor-core
+    core:
+      existingSecret: harbor-core
+      existingXsrfSecret: harbor-core
+      existingXsrfSecretKey: CSRF_KEY
     updateStrategy:
       type: Recreate
