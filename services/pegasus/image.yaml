@@ -5,10 +5,8 @@ metadata:
   name: pegasus
   namespace: jellyfin
 spec:
-  image: cli.registry.bstein.dev/pegasus
+  image: registry.bstein.dev/pegasus
   interval: 1m0s
-  secretRef:
-    name: zot-regcred
 
 ---
 
