@@ -42,6 +42,7 @@ spec:
         - git
         - configuration-as-code
         - oic-auth
+        - job-dsl
       containerEnv:
         - name: ENABLE_OIDC
           value: "true"
