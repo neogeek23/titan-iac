@@ -43,6 +43,7 @@ spec:
         - configuration-as-code
         - oic-auth
         - job-dsl
+        - configuration-as-code-support
       containerEnv:
         - name: ENABLE_OIDC
           value: "true"
