@@ -1,5 +1,0 @@
-# services/zot/namespace.yaml
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: zot
