@@ -17,9 +17,8 @@ spec:
   imageRepositoryRef:
     name: ci-demo
   filterTags:
-    pattern: '^v(?P<version>0\\.0\\.0-\\d+)$'
+    pattern: '^v(?P<version>0\.0\.0-\d+)$'
     extract: '$version'
   policy:
     semver:
       range: ">=0.0.0-0"
-
