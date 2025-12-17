@@ -20,8 +20,6 @@ spec:
       messageTemplate: "chore(harbor): update images to {{range .Updated.Images}}{{.}}{{end}}"
     push:
       branch: feature/ci-gitops
-      secretRef:
-        name: flux-system-gitea
   update:
     strategy: Setters
     path: ./services/harbor
