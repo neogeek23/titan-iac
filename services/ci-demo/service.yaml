@@ -1,0 +1,14 @@
+# services/ci-demo/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: ci-demo
+  namespace: ci-demo
+spec:
+  selector:
+    app.kubernetes.io/name: ci-demo
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+
