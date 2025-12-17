@@ -142,3 +142,51 @@ spec:
   policy:
     semver:
       range: ">=2.14.0-0 <2.15.0-0"
+---
+apiVersion: image.toolkit.fluxcd.io/v1beta2
+kind: ImageRepository
+metadata:
+  name: harbor-nginx
+  namespace: harbor
+spec:
+  image: registry.bstein.dev/infra/harbor-nginx
+  interval: 5m0s
+---
+apiVersion: image.toolkit.fluxcd.io/v1beta2
+kind: ImagePolicy
+metadata:
+  name: harbor-nginx
+  namespace: harbor
+spec:
+  imageRepositoryRef:
+    name: harbor-nginx
+  filterTags:
+    pattern: '^v(?P<version>\\d+\\.\\d+\\.\\d+-arm64(\\.\\d+)?)$'
+    extract: '$version'
+  policy:
+    semver:
+      range: ">=2.14.0-0 <2.15.0-0"
+---
+apiVersion: image.toolkit.fluxcd.io/v1beta2
+kind: ImageRepository
+metadata:
+  name: harbor-prepare
+  namespace: harbor
+spec:
+  image: registry.bstein.dev/infra/harbor-prepare
+  interval: 5m0s
+---
+apiVersion: image.toolkit.fluxcd.io/v1beta2
+kind: ImagePolicy
+metadata:
+  name: harbor-prepare
+  namespace: harbor
+spec:
+  imageRepositoryRef:
+    name: harbor-prepare
+  filterTags:
+    pattern: '^v(?P<version>\\d+\\.\\d+\\.\\d+-arm64(\\.\\d+)?)$'
+    extract: '$version'
+  policy:
+    semver:
+      range: ">=2.14.0-0 <2.15.0-0"

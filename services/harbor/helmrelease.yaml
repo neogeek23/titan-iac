@@ -227,7 +227,7 @@ spec:
     nginx:
       image:
         repository: registry.bstein.dev/infra/harbor-nginx
-        tag: v2.14.1-arm64
+        tag: v2.14.1-arm64 # {"$imagepolicy": "harbor:harbor-nginx"}
       nodeSelector:
         kubernetes.io/hostname: titan-05
       affinity:
@@ -254,6 +254,6 @@ spec:
     prepare:
       image:
         repository: registry.bstein.dev/infra/harbor-prepare
-        tag: v2.14.1-arm64
+        tag: v2.14.1-arm64 # {"$imagepolicy": "harbor:harbor-prepare"}
     updateStrategy:
       type: Recreate
