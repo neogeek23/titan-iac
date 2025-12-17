@@ -1,0 +1,19 @@
+# clusters/atlas/flux-system/applications/ci-demo/kustomization.yaml
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: ci-demo
+  namespace: flux-system
+spec:
+  interval: 10m
+  path: ./services/ci-demo
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: ci-demo
+  dependsOn:
+    - name: core
+  wait: false
+
