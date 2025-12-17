@@ -28,6 +28,8 @@ spec:
     timeout: 15m
   values:
     controller:
+      nodeSelector:
+        hardware: rpi4
       jenkinsUrl: https://ci.bstein.dev
       ingress:
         enabled: true
