@@ -16,3 +16,8 @@ spec:
     - name: helm
     - name: traefik
   wait: true
+  healthChecks:
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: jenkins
+      namespace: jenkins
