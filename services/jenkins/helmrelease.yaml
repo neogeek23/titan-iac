@@ -170,9 +170,6 @@ spec:
                         }
                       }
                     }
-                    triggers {
-                      scm('H/5 * * * *')
-                    }
                   }
     persistence:
       enabled: true
