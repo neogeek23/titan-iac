@@ -17,7 +17,7 @@ spec:
   imageRepositoryRef:
     name: harbor-core
   filterTags:
-    pattern: '^v(?P<version>\\d+\\.\\d+\\.\\d+-arm64(\\.\\d+)?)$'
+    pattern: '^v(?P<version>\d+\.\d+\.\d+-arm64(\.\d+)?)$'
     extract: '$version'
   policy:
     semver:
@@ -41,7 +41,7 @@ spec:
   imageRepositoryRef:
     name: harbor-jobservice
   filterTags:
-    pattern: '^v(?P<version>\\d+\\.\\d+\\.\\d+-arm64(\\.\\d+)?)$'
+    pattern: '^v(?P<version>\d+\.\d+\.\d+-arm64(\.\d+)?)$'
     extract: '$version'
   policy:
     semver:
@@ -65,7 +65,7 @@ spec:
   imageRepositoryRef:
     name: harbor-portal
   filterTags:
-    pattern: '^v(?P<version>\\d+\\.\\d+\\.\\d+-arm64(\\.\\d+)?)$'
+    pattern: '^v(?P<version>\d+\.\d+\.\d+-arm64(\.\d+)?)$'
     extract: '$version'
   policy:
     semver:
@@ -89,7 +89,7 @@ spec:
   imageRepositoryRef:
     name: harbor-registry
   filterTags:
-    pattern: '^v(?P<version>\\d+\\.\\d+\\.\\d+-arm64(\\.\\d+)?)$'
+    pattern: '^v(?P<version>\d+\.\d+\.\d+-arm64(\.\d+)?)$'
     extract: '$version'
   policy:
     semver:
@@ -113,7 +113,7 @@ spec:
   imageRepositoryRef:
     name: harbor-registryctl
   filterTags:
-    pattern: '^v(?P<version>\\d+\\.\\d+\\.\\d+-arm64(\\.\\d+)?)$'
+    pattern: '^v(?P<version>\d+\.\d+\.\d+-arm64(\.\d+)?)$'
     extract: '$version'
   policy:
     semver:
@@ -137,7 +137,7 @@ spec:
   imageRepositoryRef:
     name: harbor-redis
   filterTags:
-    pattern: '^v(?P<version>\\d+\\.\\d+\\.\\d+-arm64(\\.\\d+)?)$'
+    pattern: '^v(?P<version>\d+\.\d+\.\d+-arm64(\.\d+)?)$'
     extract: '$version'
   policy:
     semver:
@@ -161,7 +161,7 @@ spec:
   imageRepositoryRef:
     name: harbor-nginx
   filterTags:
-    pattern: '^v(?P<version>\\d+\\.\\d+\\.\\d+-arm64(\\.\\d+)?)$'
+    pattern: '^v(?P<version>\d+\.\d+\.\d+-arm64(\.\d+)?)$'
     extract: '$version'
   policy:
     semver:
@@ -185,7 +185,7 @@ spec:
   imageRepositoryRef:
     name: harbor-prepare
   filterTags:
-    pattern: '^v(?P<version>\\d+\\.\\d+\\.\\d+-arm64(\\.\\d+)?)$'
+    pattern: '^v(?P<version>\d+\.\d+\.\d+-arm64(\.\d+)?)$'
     extract: '$version'
   policy:
     semver:
