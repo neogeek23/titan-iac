@@ -75,7 +75,7 @@ spec:
       internal:
         image:
           repository: registry.bstein.dev/infra/harbor-redis
-          tag: v2.14.1-arm64 # {"$imagepolicy": "harbor:harbor-redis:tag"}
+          tag: v2.14.1-arm64.14 # {"$imagepolicy": "harbor:harbor-redis:tag"}
         nodeSelector:
           kubernetes.io/hostname: titan-05
         affinity:
@@ -85,20 +85,20 @@ spec:
                 - matchExpressions:
                     - key: kubernetes.io/arch
                       operator: In
-                      values: [ "arm64" ]
+                      values: ["arm64"]
             preferredDuringSchedulingIgnoredDuringExecution:
               - weight: 90
                 preference:
                   matchExpressions:
                     - key: hardware
                       operator: In
-                      values: [ "rpi5" ]
+                      values: ["rpi5"]
               - weight: 50
                 preference:
                   matchExpressions:
                     - key: hardware
                       operator: In
-                      values: [ "rpi4" ]
+                      values: ["rpi4"]
     trivy:
       enabled: false
     metrics:
@@ -111,7 +111,7 @@ spec:
     core:
       image:
         repository: registry.bstein.dev/infra/harbor-core
-        tag: v2.14.1-arm64 # {"$imagepolicy": "harbor:harbor-core:tag"}
+        tag: v2.14.1-arm64.14 # {"$imagepolicy": "harbor:harbor-core:tag"}
       nodeSelector:
         kubernetes.io/hostname: titan-05
       existingSecret: harbor-core
@@ -124,24 +124,24 @@ spec:
               - matchExpressions:
                   - key: kubernetes.io/arch
                     operator: In
-                    values: [ "arm64" ]
+                    values: ["arm64"]
           preferredDuringSchedulingIgnoredDuringExecution:
             - weight: 90
               preference:
                 matchExpressions:
                   - key: hardware
                     operator: In
-                    values: [ "rpi5" ]
+                    values: ["rpi5"]
             - weight: 50
               preference:
                 matchExpressions:
                   - key: hardware
                     operator: In
-                    values: [ "rpi4" ]
+                    values: ["rpi4"]
     jobservice:
       image:
         repository: registry.bstein.dev/infra/harbor-jobservice
-        tag: v2.14.1-arm64 # {"$imagepolicy": "harbor:harbor-jobservice:tag"}
+        tag: v2.14.1-arm64.14 # {"$imagepolicy": "harbor:harbor-jobservice:tag"}
       nodeSelector:
         kubernetes.io/hostname: titan-05
       affinity:
@@ -151,24 +151,24 @@ spec:
               - matchExpressions:
                   - key: kubernetes.io/arch
                     operator: In
-                    values: [ "arm64" ]
+                    values: ["arm64"]
           preferredDuringSchedulingIgnoredDuringExecution:
             - weight: 90
               preference:
                 matchExpressions:
                   - key: hardware
                     operator: In
-                    values: [ "rpi5" ]
+                    values: ["rpi5"]
             - weight: 50
               preference:
                 matchExpressions:
                   - key: hardware
                     operator: In
-                    values: [ "rpi4" ]
+                    values: ["rpi4"]
     portal:
       image:
         repository: registry.bstein.dev/infra/harbor-portal
-        tag: v2.14.1-arm64 # {"$imagepolicy": "harbor:harbor-portal:tag"}
+        tag: v2.14.1-arm64.14 # {"$imagepolicy": "harbor:harbor-portal:tag"}
       nodeSelector:
         kubernetes.io/hostname: titan-05
       affinity:
@@ -178,29 +178,29 @@ spec:
               - matchExpressions:
                   - key: kubernetes.io/arch
                     operator: In
-                    values: [ "arm64" ]
+                    values: ["arm64"]
           preferredDuringSchedulingIgnoredDuringExecution:
             - weight: 90
               preference:
                 matchExpressions:
                   - key: hardware
                     operator: In
-                    values: [ "rpi5" ]
+                    values: ["rpi5"]
             - weight: 50
               preference:
                 matchExpressions:
                   - key: hardware
                     operator: In
-                    values: [ "rpi4" ]
+                    values: ["rpi4"]
     registry:
       registry:
         image:
           repository: registry.bstein.dev/infra/harbor-registry
-          tag: v2.14.1-arm64 # {"$imagepolicy": "harbor:harbor-registry:tag"}
+          tag: v2.14.1-arm64.14 # {"$imagepolicy": "harbor:harbor-registry:tag"}
       controller:
         image:
           repository: registry.bstein.dev/infra/harbor-registryctl
-          tag: v2.14.1-arm64 # {"$imagepolicy": "harbor:harbor-registryctl:tag"}
+          tag: v2.14.1-arm64.14 # {"$imagepolicy": "harbor:harbor-registryctl:tag"}
       nodeSelector:
         kubernetes.io/hostname: titan-05
       affinity:
@@ -210,24 +210,24 @@ spec:
               - matchExpressions:
                   - key: kubernetes.io/arch
                     operator: In
-                    values: [ "arm64" ]
+                    values: ["arm64"]
           preferredDuringSchedulingIgnoredDuringExecution:
             - weight: 90
               preference:
                 matchExpressions:
                   - key: hardware
                     operator: In
-                    values: [ "rpi5" ]
+                    values: ["rpi5"]
             - weight: 50
               preference:
                 matchExpressions:
                   - key: hardware
                     operator: In
-                    values: [ "rpi4" ]
+                    values: ["rpi4"]
     nginx:
       image:
         repository: registry.bstein.dev/infra/harbor-nginx
-        tag: v2.14.1-arm64 # {"$imagepolicy": "harbor:harbor-nginx:tag"}
+        tag: v2.14.1-arm64.14 # {"$imagepolicy": "harbor:harbor-nginx:tag"}
       nodeSelector:
         kubernetes.io/hostname: titan-05
       affinity:
@@ -237,23 +237,23 @@ spec:
               - matchExpressions:
                   - key: kubernetes.io/arch
                     operator: In
-                    values: [ "arm64" ]
+                    values: ["arm64"]
           preferredDuringSchedulingIgnoredDuringExecution:
             - weight: 90
               preference:
                 matchExpressions:
                   - key: hardware
                     operator: In
-                    values: [ "rpi5" ]
+                    values: ["rpi5"]
             - weight: 50
               preference:
                 matchExpressions:
                   - key: hardware
                     operator: In
-                    values: [ "rpi4" ]
+                    values: ["rpi4"]
     prepare:
       image:
         repository: registry.bstein.dev/infra/harbor-prepare
-        tag: v2.14.1-arm64 # {"$imagepolicy": "harbor:harbor-prepare:tag"}
+        tag: v2.14.1-arm64.14 # {"$imagepolicy": "harbor:harbor-prepare:tag"}
     updateStrategy:
       type: Recreate
