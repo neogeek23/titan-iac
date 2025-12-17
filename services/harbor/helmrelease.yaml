@@ -75,7 +75,7 @@ spec:
       internal:
         image:
           repository: registry.bstein.dev/infra/harbor-redis
-          tag: v2.14.1-arm64.14 # {"$imagepolicy": "harbor:harbor-redis:tag"}
+          tag: v2.14.1-arm64 # {"$imagepolicy": "harbor:harbor-redis:tag"}
         nodeSelector:
           kubernetes.io/hostname: titan-05
         affinity:

@@ -5,6 +5,7 @@ metadata:
   name: harbor
   namespace: harbor
 spec:
+  suspend: true
   interval: 5m0s
   sourceRef:
     kind: GitRepository
