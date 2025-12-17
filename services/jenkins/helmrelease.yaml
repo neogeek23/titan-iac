@@ -90,7 +90,8 @@ spec:
               set -euo pipefail
               rm -f /var/jenkins_home/casc_configs/*.yaml || true
           securityContext:
-            runAsUser: 0
+            runAsUser: 1000
+            runAsGroup: 1000
           volumeMounts:
             - name: jenkins-home
               mountPath: /var/jenkins_home
