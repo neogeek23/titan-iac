@@ -7,3 +7,4 @@ resources:
   - pvc.yaml
   - certificate.yaml
   - helmrelease.yaml
+  - image.yaml
