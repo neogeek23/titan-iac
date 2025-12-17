@@ -161,6 +161,8 @@ spec:
           }
       JCasC:
         defaultConfig: false
+        securityRealm: ""
+        authorizationStrategy: ""
         configScripts:
           base.yaml: |
             jenkins:
