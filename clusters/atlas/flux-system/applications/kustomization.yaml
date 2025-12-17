@@ -10,6 +10,7 @@ resources:
   - pegasus/kustomization.yaml
   - pegasus/image-automation.yaml
   - harbor/kustomization.yaml
+  - harbor/image-automation.yaml
   - jellyfin/kustomization.yaml
   - xmr-miner/kustomization.yaml
   - sui-metrics/kustomization.yaml
