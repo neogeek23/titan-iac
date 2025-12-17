@@ -176,6 +176,9 @@ spec:
             jobs:
               - script: |
                   pipelineJob('harbor-arm-build') {
+                    triggers {
+                      scm('H/5 * * * *')
+                    }
                     definition {
                       cpsScm {
                         scm {
