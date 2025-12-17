@@ -75,7 +75,7 @@ spec:
       internal:
         image:
           repository: registry.bstein.dev/infra/harbor-redis
-          tag: v2.14.1-arm64 # {"$imagepolicy": "harbor:harbor-redis"}
+          tag: v2.14.1-arm64 # {"$imagepolicy": "harbor:harbor-redis:tag"}
         nodeSelector:
           kubernetes.io/hostname: titan-05
         affinity:
@@ -111,7 +111,7 @@ spec:
     core:
       image:
         repository: registry.bstein.dev/infra/harbor-core
-        tag: v2.14.1-arm64 # {"$imagepolicy": "harbor:harbor-core"}
+        tag: v2.14.1-arm64 # {"$imagepolicy": "harbor:harbor-core:tag"}
       nodeSelector:
         kubernetes.io/hostname: titan-05
       existingSecret: harbor-core
@@ -141,7 +141,7 @@ spec:
     jobservice:
       image:
         repository: registry.bstein.dev/infra/harbor-jobservice
-        tag: v2.14.1-arm64 # {"$imagepolicy": "harbor:harbor-jobservice"}
+        tag: v2.14.1-arm64 # {"$imagepolicy": "harbor:harbor-jobservice:tag"}
       nodeSelector:
         kubernetes.io/hostname: titan-05
       affinity:
@@ -168,7 +168,7 @@ spec:
     portal:
       image:
         repository: registry.bstein.dev/infra/harbor-portal
-        tag: v2.14.1-arm64 # {"$imagepolicy": "harbor:harbor-portal"}
+        tag: v2.14.1-arm64 # {"$imagepolicy": "harbor:harbor-portal:tag"}
       nodeSelector:
         kubernetes.io/hostname: titan-05
       affinity:
@@ -196,11 +196,11 @@ spec:
       registry:
         image:
           repository: registry.bstein.dev/infra/harbor-registry
-          tag: v2.14.1-arm64 # {"$imagepolicy": "harbor:harbor-registry"}
+          tag: v2.14.1-arm64 # {"$imagepolicy": "harbor:harbor-registry:tag"}
       controller:
         image:
           repository: registry.bstein.dev/infra/harbor-registryctl
-          tag: v2.14.1-arm64 # {"$imagepolicy": "harbor:harbor-registryctl"}
+          tag: v2.14.1-arm64 # {"$imagepolicy": "harbor:harbor-registryctl:tag"}
       nodeSelector:
         kubernetes.io/hostname: titan-05
       affinity:
@@ -227,7 +227,7 @@ spec:
     nginx:
       image:
         repository: registry.bstein.dev/infra/harbor-nginx
-        tag: v2.14.1-arm64 # {"$imagepolicy": "harbor:harbor-nginx"}
+        tag: v2.14.1-arm64 # {"$imagepolicy": "harbor:harbor-nginx:tag"}
       nodeSelector:
         kubernetes.io/hostname: titan-05
       affinity:
@@ -254,6 +254,6 @@ spec:
     prepare:
       image:
         repository: registry.bstein.dev/infra/harbor-prepare
-        tag: v2.14.1-arm64 # {"$imagepolicy": "harbor:harbor-prepare"}
+        tag: v2.14.1-arm64 # {"$imagepolicy": "harbor:harbor-prepare:tag"}
     updateStrategy:
       type: Recreate
