@@ -83,6 +83,7 @@ spec:
         - kubernetes
         - workflow-aggregator
         - git
+        - pipeline-utility-steps
         - configuration-as-code
         - oic-auth
         - job-dsl
