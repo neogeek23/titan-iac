@@ -12,8 +12,6 @@ spec:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
-  targetNamespace: ci-demo
   dependsOn:
     - name: core
   wait: false
-
