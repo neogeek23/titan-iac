@@ -5,3 +5,6 @@ namespace: flux-system
 resources:
   - source.yaml
   - helmrelease.yaml
+  - certificate.yaml
+  - networkpolicy-acme.yaml
+  - rbac.yaml

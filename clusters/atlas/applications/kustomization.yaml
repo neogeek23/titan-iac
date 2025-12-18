@@ -9,4 +9,3 @@ resources:
   - ../../services/monitoring
   - ../../services/pegasus
   - ../../services/vault
-  - ../../services/zot
