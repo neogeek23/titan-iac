@@ -5,6 +5,8 @@ resources:
   - grafana.yaml
   - hashicorp.yaml
   - jetstack.yaml
+  - jenkins.yaml
   - mailu.yaml
+  - harbor.yaml
   - prometheus.yaml
   - victoria-metrics.yaml

@@ -17,8 +17,6 @@ spec:
     spec:
       nodeSelector:
         kubernetes.io/arch: amd64
-      imagePullSecrets:
-        - name: zot-regcred
       securityContext:
         runAsNonRoot: true
         runAsUser: 65532
@@ -58,7 +56,7 @@ spec:
 
       containers:
         - name: pegasus
-          image: registry.bstein.dev/pegasus:1.2.32 # {"$imagepolicy": "jellyfin:pegasus"}
+          image: registry.bstein.dev/streaming/pegasus:1.2.32 # {"$imagepolicy": "jellyfin:pegasus"}
           imagePullPolicy: Always
           command: ["/pegasus"]
           env:
