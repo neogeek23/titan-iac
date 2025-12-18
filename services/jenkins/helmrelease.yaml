@@ -237,6 +237,9 @@ spec:
                 tokenGenerationOnCreationEnabled: false
                 usageStatisticsEnabled: true
             unclassified:
+              simple-theme-plugin:
+                elements:
+                  - cssUrl: "https://jenkins-contrib-themes.github.io/jenkins-material-theme/dist/material-ocean.css"
           creds.yaml: |
             credentials:
               system:
@@ -307,11 +310,6 @@ spec:
                       }
                     }
                   }
-          theme: |
-            unclassified:
-              simple-theme-plugin:
-                elements:
-                  - cssUrl: "https://jenkins-contrib-themes.github.io/jenkins-material-theme/dist/material-ocean.css"
     persistence:
       enabled: true
       storageClass: astreae
