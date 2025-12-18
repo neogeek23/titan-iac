@@ -288,11 +288,6 @@ spec:
                       }
                     }
                   }
-          theme.yaml: |
-            unclassified:
-              simple-theme-plugin:
-                elements:
-                  - cssUrl: "https://jenkins-contrib-themes.github.io/jenkins-material-theme/dist/material-ocean.css"
                   pipelineJob('bstein-dev-home') {
                     triggers {
                       scm('H/2 * * * *')
@@ -312,6 +307,11 @@ spec:
                       }
                     }
                   }
+          theme: |
+            unclassified:
+              simple-theme-plugin:
+                elements:
+                  - cssUrl: "https://jenkins-contrib-themes.github.io/jenkins-material-theme/dist/material-ocean.css"
     persistence:
       enabled: true
       storageClass: astreae
