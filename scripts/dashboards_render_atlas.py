@@ -241,9 +241,10 @@ UPTIME_PERCENT_THRESHOLDS = {
     "mode": "absolute",
     "steps": [
         {"color": "red", "value": None},
-        {"color": "orange", "value": 0.999},
-        {"color": "yellow", "value": 0.9999},
-        {"color": "green", "value": 0.99999},
+        {"color": "orange", "value": 0.99},
+        {"color": "yellow", "value": 0.999},
+        {"color": "green", "value": 0.9999},
+        {"color": "blue", "value": 0.99999},
     ],
 }
 PROBLEM_TABLE_EXPR = (

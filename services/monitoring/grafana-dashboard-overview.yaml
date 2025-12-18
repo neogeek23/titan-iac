@@ -254,14 +254,18 @@ data:
                   },
                   {
                     "color": "orange",
-                    "value": 0.999
+                    "value": 0.99
                   },
                   {
                     "color": "yellow",
-                    "value": 0.9999
+                    "value": 0.999
                   },
                   {
                     "color": "green",
+                    "value": 0.9999
+                  },
+                  {
+                    "color": "blue",
                     "value": 0.99999
                   }
                 ]
