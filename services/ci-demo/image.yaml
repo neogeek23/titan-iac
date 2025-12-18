@@ -1,18 +1,18 @@
 # services/ci-demo/image.yaml
-apiVersion: image.toolkit.fluxcd.io/v1beta2
+apiVersion: image.toolkit.fluxcd.io/v1
 kind: ImageRepository
 metadata:
   name: ci-demo
-  namespace: ci-demo
+  namespace: flux-system
 spec:
   image: registry.bstein.dev/infra/ci-demo
   interval: 1m0s
 ---
-apiVersion: image.toolkit.fluxcd.io/v1beta2
+apiVersion: image.toolkit.fluxcd.io/v1
 kind: ImagePolicy
 metadata:
   name: ci-demo
-  namespace: ci-demo
+  namespace: flux-system
 spec:
   imageRepositoryRef:
     name: ci-demo
