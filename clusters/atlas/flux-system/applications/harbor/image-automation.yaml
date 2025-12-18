@@ -19,7 +19,7 @@ spec:
       author:
         email: ops@bstein.dev
         name: flux-bot
-      messageTemplate: "chore(harbor): update images to {{range .Changed.Images}}{{.}}{{end}}"
+      messageTemplate: "chore(harbor): apply image updates"
     push:
       branch: feature/ci-gitops
   update:
