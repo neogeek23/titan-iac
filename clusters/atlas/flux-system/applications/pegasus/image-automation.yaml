@@ -18,7 +18,7 @@ spec:
       author:
         email: ops@bstein.dev
         name: flux-bot
-      messageTemplate: "chore(pegasus): update image to {{range .Updated.Images}}{{.}}{{end}}"
+      messageTemplate: "chore(pegasus): update image to {{range .Changed.Images}}{{.}}{{end}}"
     push:
       branch: feature/ci-gitops
   update:
