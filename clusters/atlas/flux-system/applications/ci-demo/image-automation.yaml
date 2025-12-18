@@ -23,5 +23,4 @@ spec:
       branch: feature/ci-gitops
   update:
     strategy: Setters
-    path: ./services/ci-demo
-
+    path: services/ci-demo
