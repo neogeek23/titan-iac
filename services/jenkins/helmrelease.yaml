@@ -79,6 +79,10 @@ spec:
           - secretName: jenkins-tls
             hosts:
               - ci.bstein.dev
+      hostAliases:
+        - ip: 38.28.125.112
+          hostnames:
+            - sso.bstein.dev
       installPlugins:
         - kubernetes
         - workflow-aggregator
