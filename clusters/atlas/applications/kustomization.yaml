@@ -9,3 +9,4 @@ resources:
   - ../../services/monitoring
   - ../../services/pegasus
   - ../../services/vault
+  - ../../services/bstein-dev-home
