@@ -39,7 +39,7 @@ SITES=(
   "Jellyfin|https://stream.bstein.dev"
   "Gitea|https://scm.bstein.dev"
   "Jenkins|https://ci.bstein.dev"
-  "Zot|https://registry.bstein.dev"
+  "Harbor|https://registry.bstein.dev"
   "Vault|https://secret.bstein.dev"
   "Jitsi|https://meet.bstein.dev"
   "Grafana|https://metrics.bstein.dev"

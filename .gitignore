@@ -1,5 +1,2 @@
-# Ignore markdown by default, but keep top-level docs
 *.md
 !README.md
-!AGENTS.md
-!**/NOTES.md

@@ -48,8 +48,6 @@ spec:
         runAsGroup: 0
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
-      imagePullSecrets:
-        - name: zot-regcred
       initContainers:
         - name: mailu-http-listener
           image: registry.bstein.dev/sso/mailu-http-listener:0.1.0

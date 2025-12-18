@@ -23,18 +23,15 @@ spec:
       remediateLastFailure: true
     cleanupOnFail: true
   values:
+    additionalArgs:
+      - --auth-methods=oidc
     adminUser:
-      create: true
-      createClusterRole: true
-      createSecret: true
-      username: admin
-      # bcrypt hash for temporary password "G1tOps!2025" (rotate after login)
-      passwordHash: "$2y$12$wDEOzR1Gc2dbvNSJ3ZXNdOBVFEjC6YASIxnZmHIbO.W1m0fie/QVi"
+      create: false
     ingress:
       enabled: true
       className: traefik
       annotations:
-        cert-manager.io/cluster-issuer: letsencrypt-prod
+        cert-manager.io/cluster-issuer: letsencrypt
         traefik.ingress.kubernetes.io/router.entrypoints: websecure
       hosts:
         - host: cd.bstein.dev
@@ -45,5 +42,7 @@ spec:
         - secretName: gitops-ui-tls
           hosts:
             - cd.bstein.dev
+    oidcSecret:
+      create: false
     metrics:
       enabled: true
