@@ -33,8 +33,8 @@ spec:
         dkim:
           enabled: true
     externalRelay:
-      host: "[email-smtp.us-east-2.amazonaws.com]:587"
-      existingSecret: mailu-ses-relay
+      host: "[smtp.postmarkapp.com]:587"
+      existingSecret: mailu-postmark-relay
       usernameKey: relay-username
       passwordKey: relay-password
     timezone: Etc/UTC
