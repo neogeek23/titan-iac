@@ -8,6 +8,7 @@ data:
   local.hcl: |
     ui = true
     cluster_name = "vault-k8s"
+    disable_mlock = true
 
     listener "tcp" {
       address         = "0.0.0.0:8200"
