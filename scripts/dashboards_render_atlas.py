@@ -742,7 +742,7 @@ def build_overview():
             "kind": "stat",
             "thresholds": UPTIME_PERCENT_THRESHOLDS,
             "unit": "percentunit",
-            "decimals": 3,
+            "decimals": 4,
             "text_mode": "value",
         },
         {
