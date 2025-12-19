@@ -265,7 +265,7 @@
           "custom": {
             "displayMode": "auto"
           },
-          "decimals": 3
+          "decimals": 4
         },
         "overrides": []
       },
