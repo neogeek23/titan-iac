@@ -59,6 +59,14 @@ spec:
           cpu: 1500m
           memory: 3Gi
       javaOpts: "-Xms512m -Xmx2048m"
+      startupProbe:
+        httpGet:
+          path: /login
+          port: http
+        initialDelaySeconds: 30
+        periodSeconds: 10
+        timeoutSeconds: 5
+        failureThreshold: 20
       jenkinsUrl: https://ci.bstein.dev
       ingress:
         enabled: true
@@ -71,14 +79,20 @@ spec:
           - secretName: jenkins-tls
             hosts:
               - ci.bstein.dev
+      hostAliases:
+        - ip: 38.28.125.112
+          hostnames:
+            - sso.bstein.dev
       installPlugins:
         - kubernetes
         - workflow-aggregator
         - git
+        - pipeline-utility-steps
         - configuration-as-code
         - oic-auth
         - job-dsl
         - configuration-as-code-support
+        - simple-theme-plugin
       containerEnv:
         - name: ENABLE_OIDC
           value: "true"
@@ -190,6 +204,23 @@ spec:
             println("Failed to configure OIDC realm: ${e}")
             throw e
           }
+        theme.groovy: |
+          import jenkins.model.Jenkins
+          import org.codefirst.SimpleThemeDecorator
+
+          def instance = Jenkins.get()
+          def decorators = instance.getExtensionList(SimpleThemeDecorator.class)
+
+          if (decorators?.size() > 0) {
+            def theme = decorators[0]
+            theme.setCssUrl("https://jenkins-contrib-themes.github.io/jenkins-material-theme/dist/material-ocean.css")
+            theme.setJsUrl("")
+            theme.setTheme("")
+            instance.save()
+            println("Applied simple-theme-plugin dark theme")
+          } else {
+            println("simple-theme-plugin not installed; skipping theme configuration")
+          }
       JCasC:
         defaultConfig: false
         securityRealm: ""
@@ -264,7 +295,6 @@ spec:
                 creationOfLegacyTokenEnabled: false
                 tokenGenerationOnCreationEnabled: false
                 usageStatisticsEnabled: true
-            unclassified:
           creds.yaml: |
             credentials:
               system:
