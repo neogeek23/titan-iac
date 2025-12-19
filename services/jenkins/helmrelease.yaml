@@ -128,6 +128,16 @@ spec:
             secretKeyRef:
               name: jenkins-oidc
               key: logoutUrl
+        - name: HARBOR_ROBOT_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: harbor-robot-creds
+              key: username
+        - name: HARBOR_ROBOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: harbor-robot-creds
+              key: password
         - name: GITEA_PAT_USERNAME
           valueFrom:
             secretKeyRef:
@@ -275,6 +285,12 @@ spec:
                       username: "${GITEA_PAT_USERNAME}"
                       password: "${GITEA_PAT_TOKEN}"
                       description: "Gitea PAT for pipelines"
+                  - usernamePassword:
+                      scope: GLOBAL
+                      id: harbor-robot
+                      username: "${HARBOR_ROBOT_USERNAME}"
+                      password: "${HARBOR_ROBOT_PASSWORD}"
+                      description: "Harbor robot for pipelines"
           jobs.yaml: |
             jobs:
               - script: |
