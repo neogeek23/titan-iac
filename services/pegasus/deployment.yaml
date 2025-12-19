@@ -16,7 +16,8 @@ spec:
     metadata: { labels: { app: pegasus } }
     spec:
       nodeSelector:
-        kubernetes.io/arch: amd64
+        kubernetes.io/arch: arm64
+        node-role.kubernetes.io/worker: "true"
       securityContext:
         runAsNonRoot: true
         runAsUser: 65532

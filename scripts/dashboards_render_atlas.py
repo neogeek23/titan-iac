@@ -204,7 +204,9 @@ STUCK_TERMINATING_EXPR = (
     ')) '
     "or on() vector(0)"
 )
-UPTIME_WINDOW = "30d"
+UPTIME_WINDOW = "365d"
+# Keep the subquery step coarse so we don't request an excessive number of points.
+UPTIME_STEP = "1h"
 TRAEFIK_READY_EXPR = (
     "("
     'sum(kube_deployment_status_replicas_available{namespace=~"traefik|kube-system",deployment="traefik"})'
@@ -225,7 +227,7 @@ NODE_TIEBREAKER = " + ".join(
     f"({node_filter(node)}) * 1e-6 * {idx}"
     for idx, node in enumerate(CONTROL_ALL + WORKER_NODES, start=1)
 )
-UPTIME_AVG_EXPR = f"avg_over_time(({UPTIME_AVAIL_EXPR})[{UPTIME_WINDOW}:5m])"
+UPTIME_AVG_EXPR = f"avg_over_time(({UPTIME_AVAIL_EXPR})[{UPTIME_WINDOW}:{UPTIME_STEP}])"
 UPTIME_PERCENT_EXPR = UPTIME_AVG_EXPR
 UPTIME_NINES_EXPR = f"-log10(1 - clamp_max({UPTIME_AVG_EXPR}, 0.999999999))"
 UPTIME_THRESHOLDS = {
@@ -735,12 +737,12 @@ def build_overview():
         },
         {
             "id": 27,
-            "title": "Atlas Availability (30d)",
+            "title": "Atlas Availability",
             "expr": UPTIME_PERCENT_EXPR,
             "kind": "stat",
             "thresholds": UPTIME_PERCENT_THRESHOLDS,
             "unit": "percentunit",
-            "decimals": 3,
+            "decimals": 4,
             "text_mode": "value",
         },
         {
