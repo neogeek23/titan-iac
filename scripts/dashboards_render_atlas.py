@@ -204,7 +204,7 @@ STUCK_TERMINATING_EXPR = (
     ')) '
     "or on() vector(0)"
 )
-UPTIME_WINDOW = "30d"
+UPTIME_WINDOW = "365d"
 TRAEFIK_READY_EXPR = (
     "("
     'sum(kube_deployment_status_replicas_available{namespace=~"traefik|kube-system",deployment="traefik"})'
@@ -735,7 +735,7 @@ def build_overview():
         },
         {
             "id": 27,
-            "title": "Atlas Availability (30d)",
+            "title": "Atlas Availability",
             "expr": UPTIME_PERCENT_EXPR,
             "kind": "stat",
             "thresholds": UPTIME_PERCENT_THRESHOLDS,
