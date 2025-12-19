@@ -193,7 +193,7 @@ spec:
               wellKnown:
                 wellKnownOpenIDConfigurationUrl: "${OIDC_ISSUER}/.well-known/openid-configuration"
                 scopesOverride: "openid profile email"
-          logoutFromOpenIdProvider: true
+            logoutFromOpenIdProvider: true
             postLogoutRedirectUrl: "https://ci.bstein.dev"
             sendScopesInTokenRequest: true
             rootURLFromRequest: true
