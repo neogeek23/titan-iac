@@ -4,4 +4,10 @@ kind: Kustomization
 namespace: jenkins
 resources:
   - namespace.yaml
-  - helmrelease.yaml
+  - pvc.yaml
+  - configmap-jcasc.yaml
+  - configmap-init-scripts.yaml
+  - configmap-plugins.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
