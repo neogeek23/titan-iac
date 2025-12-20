@@ -9,7 +9,7 @@ metadata:
     traefik.ingress.kubernetes.io/router.entrypoints: websecure
     traefik.ingress.kubernetes.io/router.tls: "true"
     cert-manager.io/cluster-issuer: letsencrypt
-  spec:
+spec:
   tls:
     - hosts: [ "bstein.dev", "chat.ai.bstein.dev" ]
       secretName: bstein-dev-home-tls
