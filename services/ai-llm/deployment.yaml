@@ -35,7 +35,7 @@ spec:
             - name: OLLAMA_MODELS
               value: /root/.ollama
             - name: OLLAMA_MODEL
-              value: phi3:mini-4k-instruct-q4_0
+              value: phi3:mini
           command:
             - /bin/sh
             - -c
