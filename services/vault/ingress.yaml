@@ -7,7 +7,6 @@ metadata:
   annotations:
     kubernetes.io/ingress.class: traefik
     traefik.ingress.kubernetes.io/router.entrypoints: websecure
-    traefik.ingress.kubernetes.io/service.serversTransport: vault-to-https@kubernetescrd
 spec:
   ingressClassName: traefik
   tls:
