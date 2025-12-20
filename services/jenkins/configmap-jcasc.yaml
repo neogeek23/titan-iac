@@ -66,6 +66,22 @@ data:
               }
             }
           }
+          pipelineJob('jellyfin-oidc-plugin') {
+            definition {
+              cpsScm {
+                scm {
+                  git {
+                    remote {
+                      url('https://scm.bstein.dev/bstein/titan-iac.git')
+                      credentials('gitea-pat')
+                    }
+                    branches('*/main')
+                  }
+                }
+                scriptPath('services/jellyfin/oidc/Jenkinsfile')
+              }
+            }
+          }
           pipelineJob('ci-demo') {
             triggers {
               scm('H/1 * * * *')
