@@ -29,6 +29,44 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
         runAsGroup: 65532
       initContainers:
+        - name: fetch-oidc-plugin
+          image: alpine:3.20
+          securityContext:
+            runAsUser: 0
+          env:
+            - name: OIDC_PLUGIN_REPO
+              value: "registry.bstein.dev/streaming/oidc-plugin"
+            - name: OIDC_PLUGIN_TAG
+              value: "10.11.5"
+            - name: ORAS_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: harbor-robot
+                  key: username
+                  optional: true
+            - name: ORAS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: harbor-robot
+                  key: password
+                  optional: true
+          volumeMounts:
+            - name: oidc-plugin
+              mountPath: /plugin-src
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -euo pipefail
+              apk add --no-cache curl tar
+              ORAS_VERSION=1.2.0
+              curl -sSL "https://github.com/oras-project/oras/releases/download/v${ORAS_VERSION}/oras_${ORAS_VERSION}_linux_amd64.tar.gz" | tar -xz -C /usr/local/bin oras
+              ref="${OIDC_PLUGIN_REPO}:${OIDC_PLUGIN_TAG}"
+              cd /plugin-src
+              if [ -n "${ORAS_USERNAME:-}" ] && [ -n "${ORAS_PASSWORD:-}" ]; then
+                oras login "$(echo "${OIDC_PLUGIN_REPO}" | cut -d/ -f1)" -u "${ORAS_USERNAME}" -p "${ORAS_PASSWORD}"
+              fi
+              oras pull --allow-path-traversal "${ref}"
+              ls -lh /plugin-src
         - name: install-oidc-plugin
           image: alpine:3.20
           securityContext:
@@ -36,8 +74,6 @@ spec:
           env:
             - name: OIDC_PLUGIN_VERSION
               value: "1.0.2.0"
-            - name: OIDC_PLUGIN_URL
-              value: "https://raw.githubusercontent.com/lolerskatez/JellyfinOIDCPlugin/master/OIDC_Authentication_1.0.2.0.zip"
             - name: OIDC_ISSUER
               value: "https://sso.bstein.dev/realms/atlas"
             - name: OIDC_REDIRECT_URI
@@ -45,7 +81,7 @@ spec:
             - name: OIDC_LOGOUT_URI
               value: "https://sso.bstein.dev/realms/atlas/protocol/openid-connect/logout?redirect_uri=https://stream.bstein.dev/"
             - name: OIDC_SCOPES
-              value: "openid,profile,email,groups"
+              value: "openid,profile,email"
             - name: OIDC_ROLE_CLAIM
               value: "groups"
             - name: OIDC_CLIENT_ID
@@ -61,6 +97,8 @@ spec:
           volumeMounts:
             - name: config
               mountPath: /config
+            - name: oidc-plugin
+              mountPath: /plugin-src
           command: ["/bin/sh", "-c"]
           args:
             - |
@@ -70,16 +108,20 @@ spec:
                 exit 1
               fi
               rm -rf "/config/plugins/LDAP Authentication_20.0.0.0"
-              apk add --no-cache wget unzip
+              apk add --no-cache unzip
               plugin_dir="/config/plugins/OIDC Authentication_${OIDC_PLUGIN_VERSION}"
               config_dir="/config/plugins/configurations"
-              tmp_zip="$(mktemp)"
-              echo "Downloading OIDC plugin ${OIDC_PLUGIN_VERSION} from ${OIDC_PLUGIN_URL}"
-              wget -O "${tmp_zip}" "${OIDC_PLUGIN_URL}"
+              plugin_zip="/plugin-src/OIDC_Authentication_${OIDC_PLUGIN_VERSION}-net9.zip"
+              if [ ! -s "${plugin_zip}" ]; then
+                echo "Plugin zip missing at ${plugin_zip}" >&2
+                echo "Contents of /plugin-src:" >&2
+                ls -lah /plugin-src >&2 || true
+                exit 1
+              fi
               rm -rf "${plugin_dir}"
               mkdir -p "${plugin_dir}" "${config_dir}"
-              unzip -o "${tmp_zip}" -d "${plugin_dir}"
-              rm -f "${tmp_zip}"
+              unzip -o "${plugin_zip}" -d "${plugin_dir}"
+              rm -f "${plugin_dir}"/Microsoft.Extensions.*.dll
               cat >"${plugin_dir}/meta.json" <<'EOF'
               {
                 "category": "Authentication",
@@ -89,7 +131,7 @@ spec:
                 "name": "OIDC Authentication",
                 "overview": "Enable Single Sign-On (SSO) for Jellyfin using an OpenID Connect provider.",
                 "owner": "lolerskatez",
-                "targetAbi": "10.11.3.0",
+                "targetAbi": "10.11.5.0",
                 "timestamp": "2025-12-17T04:00:00Z",
                 "version": "1.0.2.0",
                 "status": "Active",
@@ -104,7 +146,8 @@ spec:
                 [ -z "${trimmed}" ] && continue
                 scope_lines="${scope_lines}    <string>${trimmed}</string>\n"
               done
-              cat >"${config_dir}/OIDC Authentication.xml" <<EOF
+              config_file="${config_dir}/JellyfinOIDCPlugin.v2.xml"
+              cat >"${config_file}" <<EOF
               <?xml version="1.0" encoding="utf-8"?>
               <PluginConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
                 <OidEndpoint>${OIDC_ISSUER}</OidEndpoint>
@@ -120,7 +163,7 @@ spec:
                 <AllowRememberMe>false</AllowRememberMe>
               </PluginConfiguration>
               EOF
-              chown -R 1000:65532 "${plugin_dir}" "${config_dir}/OIDC Authentication.xml"
+              chown -R 1000:65532 "${plugin_dir}" "${config_file}"
       runtimeClassName: nvidia
       containers:
         - name: jellyfin
@@ -140,6 +183,22 @@ spec:
               value: "65532"
             - name: UMASK
               value: "002"
+          lifecycle:
+            postStart:
+              exec:
+                command:
+                  - /bin/sh
+                  - -c
+                  - |
+                    set -e
+                    target="/jellyfin/jellyfin-web/index.html"
+                    marker='api/oidc/inject'
+                    if grep -q "${marker}" "${target}"; then
+                      exit 0
+                    fi
+                    tmp="$(mktemp)"
+                    awk -v marker="${marker}" 'BEGIN{inserted=0} /<\/head>/ && !inserted {print "  <script src=\"/api/oidc/inject\"></script>"; inserted=1} {print}' "${target}" > "${tmp}"
+                    cp "${tmp}" "${target}"
           resources:
             limits:
               nvidia.com/gpu: 1
@@ -157,6 +216,8 @@ spec:
             - name: media
               mountPath: /media
           securityContext:
+            runAsUser: 0
+            runAsGroup: 0
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: false
       volumes:
@@ -169,3 +230,5 @@ spec:
         - name: media
           persistentVolumeClaim:
             claimName: jellyfin-media-asteria-new
+        - name: oidc-plugin
+          emptyDir: {}
