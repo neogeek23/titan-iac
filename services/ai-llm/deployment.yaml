@@ -77,8 +77,6 @@ spec:
             requests:
               cpu: "2"
               memory: 8Gi
-              nvidia.com/gpu: 1
             limits:
               cpu: "4"
               memory: 12Gi
-              nvidia.com/gpu: 1
