@@ -22,3 +22,4 @@ resources:
   - jenkins/kustomization.yaml
   - ci-demo/kustomization.yaml
   - ci-demo/image-automation.yaml
+  - ai-llm/kustomization.yaml
