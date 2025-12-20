@@ -24,6 +24,13 @@ spec:
         - name: backend
           image: registry.bstein.dev/bstein/bstein-dev-home-backend:latest
           imagePullPolicy: Always
+          env:
+            - name: AI_CHAT_API
+              value: http://ollama.ai.svc.cluster.local:11434
+            - name: AI_CHAT_MODEL
+              value: phi3:mini-4k-instruct-q4_0
+            - name: AI_CHAT_TIMEOUT_SEC
+              value: "20"
           ports:
             - name: http
               containerPort: 8080
