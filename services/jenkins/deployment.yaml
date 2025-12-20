@@ -18,7 +18,7 @@ spec:
       labels:
         app: jenkins
     spec:
-      serviceAccountName: default
+      serviceAccountName: jenkins
       nodeSelector:
         kubernetes.io/arch: arm64
         node-role.kubernetes.io/worker: "true"
