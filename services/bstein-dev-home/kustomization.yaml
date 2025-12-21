@@ -10,8 +10,3 @@ resources:
   - backend-deployment.yaml
   - backend-service.yaml
   - ingress.yaml
-images:
-  - name: registry.bstein.dev/bstein/bstein-dev-home-frontend
-    newTag: registry.bstein.dev/bstein/bstein-dev-home-frontend:0.1.1-18 # {"$imagepolicy": "bstein-dev-home:bstein-dev-home-frontend"}
-  - name: registry.bstein.dev/bstein/bstein-dev-home-backend
-    newTag: registry.bstein.dev/bstein/bstein-dev-home-backend:0.1.1-18 # {"$imagepolicy": "bstein-dev-home:bstein-dev-home-backend"}
