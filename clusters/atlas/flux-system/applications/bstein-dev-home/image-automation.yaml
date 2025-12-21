@@ -22,5 +22,6 @@ spec:
     push:
       branch: feature/sso-hardening
   update:
-    strategy: Setters
     path: services/bstein-dev-home
+    policyNamespace: bstein-dev-home
+    strategy: Setters
