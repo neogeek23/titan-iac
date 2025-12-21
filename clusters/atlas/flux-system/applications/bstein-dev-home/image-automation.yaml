@@ -3,7 +3,7 @@ apiVersion: image.toolkit.fluxcd.io/v1
 kind: ImageUpdateAutomation
 metadata:
   name: bstein-dev-home
-  namespace: flux-system
+  namespace: bstein-dev-home
 spec:
   interval: 1m0s
   sourceRef:
@@ -22,6 +22,5 @@ spec:
     push:
       branch: feature/sso-hardening
   update:
-    path: services/bstein-dev-home
-    policyNamespace: bstein-dev-home
     strategy: Setters
+    path: services/bstein-dev-home
