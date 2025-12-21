@@ -5,6 +5,7 @@ namespace: bstein-dev-home
 resources:
   - namespace.yaml
   - image.yaml
+  - rbac.yaml
   - frontend-deployment.yaml
   - frontend-service.yaml
   - backend-deployment.yaml
