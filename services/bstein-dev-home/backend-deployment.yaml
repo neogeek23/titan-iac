@@ -15,6 +15,7 @@ spec:
       labels:
         app: bstein-dev-home-backend
     spec:
+      automountServiceAccountToken: true
       serviceAccountName: bstein-dev-home
       nodeSelector:
         kubernetes.io/arch: arm64
