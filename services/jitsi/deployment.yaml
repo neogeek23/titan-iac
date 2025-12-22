@@ -125,7 +125,7 @@ spec:
             - { name: JVB_ENABLE_APIS, value: "rest,colibri" }
             - { name: JVB_WS_DOMAIN, value: "meet.bstein.dev" }
             - { name: JVB_WS_TLS,    value: "true" }         # advertise wss:// for bridge channel
-            - { name: JVB_ADVERTISE_IPS, value: "38.28.125.112" }
+            - { name: JVB_ADVERTISE_IPS, value: "38.28.125.112,192.168.22.22" }
             - { name: JVB_TCP_HARVESTER_DISABLED, value: "false" }
             - { name: JVB_TCP_PORT, value: "4443" }
           volumeMounts:
