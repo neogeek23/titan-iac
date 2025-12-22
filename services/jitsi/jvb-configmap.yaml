@@ -1,0 +1,17 @@
+# services/jitsi/jvb-configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: jitsi-jvb-custom-config
+  namespace: jitsi
+data:
+  custom-jvb.conf: |
+    videobridge {
+      ice {
+        tcp {
+          enabled = true
+          port = 4443
+          mapped-port = 4443
+        }
+      }
+    }
