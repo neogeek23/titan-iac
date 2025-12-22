@@ -108,6 +108,7 @@ spec:
             - |
               set -euo pipefail
               cp /custom-config/custom-jvb.conf /config/custom-jvb.conf
+              cp /custom-config/sip-communicator.properties /config/sip-communicator.properties
           volumeMounts:
             - { name: cfg, mountPath: /config }
             - { name: jvb-custom, mountPath: /custom-config }
