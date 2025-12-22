@@ -130,9 +130,13 @@ spec:
             - { name: JVB_TCP_PORT, value: "4443" }
           volumeMounts:
             - { name: cfg, mountPath: /config }
+            - { name: jvb-custom, mountPath: /config/custom-jvb.conf, subPath: custom-jvb.conf }
       volumes:
         - name: cfg
           persistentVolumeClaim: { claimName: jitsi-jvb-config }
+        - name: jvb-custom
+          configMap:
+            name: jitsi-jvb-custom-config
 
 ---
 

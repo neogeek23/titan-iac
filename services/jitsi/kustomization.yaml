@@ -8,3 +8,4 @@ resources:
   - pvc.yaml
   - ingress.yaml
   - secret.yaml
+  - jvb-configmap.yaml
