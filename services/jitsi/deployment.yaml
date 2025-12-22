@@ -91,6 +91,8 @@ metadata:
   namespace: jitsi
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels: { app: jitsi-jvb }
   template:
