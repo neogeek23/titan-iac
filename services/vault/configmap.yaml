@@ -9,9 +9,6 @@ data:
     ui = true
     cluster_name = "vault-k8s"
     disable_mlock = true
-    ui {
-      default_auth_method = "oidc"
-    }
 
     listener "tcp" {
       address         = "0.0.0.0:8200"
