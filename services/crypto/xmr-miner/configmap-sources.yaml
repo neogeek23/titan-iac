@@ -6,7 +6,7 @@ metadata:
   namespace: crypto
 data:
   # REQUIRED: set to the official p2pool ARM64 tarball URL
-  P2POOL_URL: "https://downloads.sourceforge.net/project/p2pool-xmr/Release/p2pool-v4.8.1-linux-aarch64.tar.gz"
+  P2POOL_URL: "https://github.com/SChernykh/p2pool/releases/download/v4.9/p2pool-v4.9-linux-aarch64.tar.gz"
   # OPTIONAL: p2pool SHA256 (exact 64-hex chars). Leave blank to skip verification.
   P2POOL_SHA256: ""
 
