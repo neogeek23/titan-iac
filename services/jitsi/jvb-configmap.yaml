@@ -15,3 +15,7 @@ data:
         }
       }
     }
+  sip-communicator.properties: |
+    org.ice4j.ice.harvest.DISABLE_TCP_HARVESTER=false
+    org.jitsi.videobridge.TCP_HARVESTER_PORT=4443
+    org.jitsi.videobridge.TCP_HARVESTER_MAPPED_PORT=4443
