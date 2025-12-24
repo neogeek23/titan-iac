@@ -145,7 +145,6 @@ spec:
               value: "-Dorg.ice4j.ice.harvest.DISABLE_TCP_HARVESTER=false -Dorg.jitsi.videobridge.TCP_HARVESTER_PORT=4443 -Dorg.jitsi.videobridge.TCP_HARVESTER_MAPPED_PORT=4443"
           volumeMounts:
             - { name: cfg, mountPath: /config }
-            - { name: jvb-custom, mountPath: /config/custom-jvb.conf, subPath: custom-jvb.conf }
       volumes:
         - name: cfg
           persistentVolumeClaim: { claimName: jitsi-jvb-config }
