@@ -15,6 +15,21 @@ spec:
       nodeSelector:
         kubernetes.io/hostname: titan-22
         kubernetes.io/arch: amd64
+      initContainers:
+        - name: prosody-bootstrap-auth
+          image: jitsi/prosody:stable
+          command: ["/bin/sh","-c"]
+          args:
+            - |
+              set -euo pipefail
+              prosodyctl --config /config/prosody.cfg.lua register "${JITSI_AUTH_USER}" meet.jitsi "${JITSI_AUTH_PASSWORD}" || true
+          env:
+            - name: JITSI_AUTH_USER
+              valueFrom: { secretKeyRef: { name: jitsi-auth-user, key: username } }
+            - name: JITSI_AUTH_PASSWORD
+              valueFrom: { secretKeyRef: { name: jitsi-auth-user, key: password } }
+          volumeMounts:
+            - { name: cfg, mountPath: /config }
       containers:
         - name: prosody
           image: jitsi/prosody:stable
@@ -27,8 +42,10 @@ spec:
             - { name: XMPP_AUTH_DOMAIN, value: "auth.meet.jitsi" }
             - { name: XMPP_MUC_DOMAIN, value: "muc.meet.jitsi" }
             - { name: XMPP_INTERNAL_MUC_DOMAIN, value: "internal-muc.meet.jitsi" }
-            - { name: ENABLE_AUTH, value: "0" }     # open instance, no auth (fastest path)
+            - { name: ENABLE_AUTH, value: "1" }
             - { name: ENABLE_GUESTS, value: "1" }
+            - { name: AUTH_TYPE, value: "internal" }
+            - { name: XMPP_GUEST_DOMAIN, value: "guest.meet.jitsi" }
             - { name: JICOFO_AUTH_USER, value: "focus" }
             - { name: JVB_AUTH_USER, value: "jvb" }
             - name: JICOFO_AUTH_PASSWORD
@@ -181,6 +198,7 @@ spec:
             - { name: XMPP_AUTH_DOMAIN, value: "auth.meet.jitsi" }
             - { name: XMPP_MUC_DOMAIN, value: "muc.meet.jitsi" }
             - { name: XMPP_INTERNAL_MUC_DOMAIN, value: "internal-muc.meet.jitsi" }
+            - { name: XMPP_GUEST_DOMAIN, value: "guest.meet.jitsi" }
             - { name: XMPP_BOSH_URL_BASE, value: "https://meet.bstein.dev" }
             - { name: ENABLE_XMPP_WEBSOCKET, value: "1" }
             - { name: ENABLE_COLIBRI_WEBSOCKET, value: "1" }
