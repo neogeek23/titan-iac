@@ -13,6 +13,8 @@ data:
       - uid: overview
         title: Overview
         permissions:
+          - role: Anonymous
+            permission: View
           - role: Viewer
             permission: View
           - role: Editor
