@@ -8,4 +8,4 @@ resources:
   - service.yaml
 images:
   - name: registry.bstein.dev/infra/ci-demo
-    newTag: registry.bstein.dev/infra/ci-demo:v0.0.0-3 # {"$imagepolicy": "flux-system:ci-demo"}
+    newTag: v0.0.0-3 # {"$imagepolicy": "flux-system:ci-demo"}
