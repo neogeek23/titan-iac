@@ -10,3 +10,4 @@ resources:
   - harbor.yaml
   - prometheus.yaml
   - victoria-metrics.yaml
+  - secrets-store-csi.yaml

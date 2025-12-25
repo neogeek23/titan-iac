@@ -1,0 +1,17 @@
+# infrastructure/vault-csi/vault-csi-provider.yaml
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: vault-csi-provider
+  namespace: kube-system
+spec:
+  interval: 15m
+  chart:
+    spec:
+      chart: vault-csi-provider
+      version: "~1.1.0"
+      sourceRef:
+        kind: HelmRepository
+        name: hashicorp
+        namespace: flux-system
+  values: {}

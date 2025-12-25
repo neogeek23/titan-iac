@@ -1,0 +1,7 @@
+# infrastructure/vault-csi/kustomization.yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: kube-system
+resources:
+  - secrets-store-csi-driver.yaml
+  - vault-csi-provider.yaml
