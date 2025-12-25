@@ -17,6 +17,7 @@ spec:
       labels:
         app: vault
     spec:
+      serviceAccountName: vault
       nodeSelector:
         node-role.kubernetes.io/worker: "true"
         kubernetes.io/arch: arm64
