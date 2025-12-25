@@ -86,6 +86,10 @@ spec:
             - { name: XMPP_AUTH_DOMAIN, value: "auth.meet.jitsi" }
             - { name: XMPP_MUC_DOMAIN, value: "muc.meet.jitsi" }
             - { name: XMPP_INTERNAL_MUC_DOMAIN, value: "internal-muc.meet.jitsi" }
+            - { name: XMPP_GUEST_DOMAIN, value: "guest.meet.jitsi" }
+            - { name: ENABLE_AUTH, value: "1" }
+            - { name: ENABLE_GUESTS, value: "1" }
+            - { name: AUTH_TYPE, value: "internal" }
             - { name: XMPP_SERVER, value: "jitsi-prosody.jitsi.svc.cluster.local" }
             - { name: JICOFO_AUTH_USER, value: "focus" }
             - name: JICOFO_AUTH_PASSWORD
@@ -144,6 +148,7 @@ spec:
             - { name: XMPP_AUTH_DOMAIN, value: "auth.meet.jitsi" }
             - { name: XMPP_MUC_DOMAIN, value: "muc.meet.jitsi" }
             - { name: XMPP_INTERNAL_MUC_DOMAIN, value: "internal-muc.meet.jitsi" }
+            - { name: XMPP_GUEST_DOMAIN, value: "guest.meet.jitsi" }
             - { name: XMPP_SERVER, value: "jitsi-prosody.jitsi.svc.cluster.local" }
             - { name: JVB_AUTH_USER, value: "jvb" }
             - name: JVB_AUTH_PASSWORD
@@ -199,6 +204,9 @@ spec:
             - { name: XMPP_MUC_DOMAIN, value: "muc.meet.jitsi" }
             - { name: XMPP_INTERNAL_MUC_DOMAIN, value: "internal-muc.meet.jitsi" }
             - { name: XMPP_GUEST_DOMAIN, value: "guest.meet.jitsi" }
+            - { name: ENABLE_AUTH, value: "1" }
+            - { name: ENABLE_GUESTS, value: "1" }
+            - { name: AUTH_TYPE, value: "internal" }
             - { name: XMPP_BOSH_URL_BASE, value: "https://meet.bstein.dev" }
             - { name: ENABLE_XMPP_WEBSOCKET, value: "1" }
             - { name: ENABLE_COLIBRI_WEBSOCKET, value: "1" }
