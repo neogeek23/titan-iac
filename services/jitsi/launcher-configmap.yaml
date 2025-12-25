@@ -116,3 +116,8 @@ data:
     @app.get("/")
     async def root():
         return RedirectResponse("/launch")
+
+
+    @app.get("/health")
+    async def health():
+        return {"status": "ok"}
