@@ -35,7 +35,7 @@ spec:
             - { name: jwt, mountPath: /var/lib/jitsi-jwt, readOnly: true }
           readinessProbe:
             httpGet:
-              path: /launch
+              path: /health
               port: 80
             initialDelaySeconds: 5
             periodSeconds: 10
