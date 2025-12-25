@@ -4,6 +4,8 @@ kind: Kustomization
 namespace: vault
 resources:
   - namespace.yaml
+  - serviceaccount.yaml
+  - rbac.yaml
   - configmap.yaml
   - statefulset.yaml
   - service.yaml
