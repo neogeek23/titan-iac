@@ -53,7 +53,7 @@ spec:
           persistentVolumeClaim: { claimName: jitsi-prosody-config }
         - name: jwt
           csi:
-            driver: secrets-store.csi.x-k8s.io
+            driver: secrets-store.csi.k8s.io
             readOnly: true
             volumeAttributes:
               secretProviderClass: jitsi-jwt
@@ -225,7 +225,7 @@ spec:
           persistentVolumeClaim: { claimName: jitsi-web-config }
         - name: jwt
           csi:
-            driver: secrets-store.csi.x-k8s.io
+            driver: secrets-store.csi.k8s.io
             readOnly: true
             volumeAttributes:
               secretProviderClass: jitsi-jwt
