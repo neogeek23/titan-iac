@@ -6,6 +6,10 @@ resources:
   - serviceaccount.yaml
   - secretproviderclass.yaml
   - deployment.yaml
+  - launcher-configmap.yaml
+  - launcher-deployment.yaml
+  - launcher-service.yaml
+  - launcher-ingress.yaml
   - service.yaml
   - pvc.yaml
   - ingress.yaml
