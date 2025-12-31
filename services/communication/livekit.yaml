@@ -12,6 +12,8 @@ spec:
       app: livekit
   template:
     metadata:
+      annotations:
+        checksum/config: livekit-config-v2
       labels:
         app: livekit
     spec:
