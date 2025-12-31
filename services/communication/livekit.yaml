@@ -13,7 +13,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: livekit-config-v2
+        checksum/config: livekit-config-v3
       labels:
         app: livekit
     spec:
@@ -73,6 +73,9 @@ spec:
             - containerPort: 7882
               name: rtc-udp
               protocol: UDP
+            - containerPort: 7883
+              name: rtc-udp2
+              protocol: UDP
           volumeMounts:
             - name: config
               mountPath: /etc/livekit
@@ -116,7 +119,11 @@ spec:
       port: 7881
       targetPort: 7881
       protocol: TCP
-    - name: rtc-udp
+    - name: rtc-udp-7882
       port: 7882
       targetPort: 7882
+      protocol: UDP
+    - name: rtc-udp-7883
+      port: 7883
+      targetPort: 7883
       protocol: UDP
