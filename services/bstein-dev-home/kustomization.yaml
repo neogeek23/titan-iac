@@ -6,6 +6,9 @@ resources:
   - namespace.yaml
   - image.yaml
   - rbac.yaml
+  - chat-ai-gateway-configmap.yaml
+  - chat-ai-gateway-deployment.yaml
+  - chat-ai-gateway-service.yaml
   - frontend-deployment.yaml
   - frontend-service.yaml
   - backend-deployment.yaml
