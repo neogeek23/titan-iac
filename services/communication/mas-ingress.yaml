@@ -46,7 +46,7 @@ spec:
       http:
         paths:
           - path: /_matrix/client/v3/login
-            pathType: Exact
+            pathType: Prefix
             backend:
               service:
                 name: matrix-authentication-service
