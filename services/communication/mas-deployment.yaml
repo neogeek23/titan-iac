@@ -1,0 +1,108 @@
+# services/communication/mas-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: matrix-authentication-service
+  namespace: communication
+  labels:
+    app: matrix-authentication-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: matrix-authentication-service
+  template:
+    metadata:
+      labels:
+        app: matrix-authentication-service
+    spec:
+      enableServiceLinks: false
+      nodeSelector:
+        hardware: rpi5
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 50
+              preference:
+                matchExpressions:
+                  - key: hardware
+                    operator: In
+                    values: ["rpi5","rpi4"]
+      containers:
+        - name: mas
+          image: ghcr.io/element-hq/matrix-authentication-service:0.20.0
+          command: ["/bin/sh","-c"]
+          args:
+            - |
+              set -euo pipefail
+              umask 077
+
+              DB_PASS_ESCAPED="$(printf '%s' "${MAS_DB_PASSWORD}" | sed 's/[\\/&]/\\&/g')"
+              sed "s/@@MAS_DB_PASSWORD@@/${DB_PASS_ESCAPED}/g" /etc/mas/config.yaml > /var/run/mas-config.yaml
+
+              exec mas-cli server --config /var/run/mas-config.yaml
+          env:
+            - name: MAS_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mas-db
+                  key: password
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          volumeMounts:
+            - name: config
+              mountPath: /etc/mas/config.yaml
+              subPath: config.yaml
+              readOnly: true
+            - name: secrets
+              mountPath: /etc/mas/secrets
+              readOnly: true
+            - name: keys
+              mountPath: /etc/mas/keys
+              readOnly: true
+          resources:
+            requests:
+              cpu: 200m
+              memory: 256Mi
+            limits:
+              cpu: "2"
+              memory: 1Gi
+      volumes:
+        - name: config
+          configMap:
+            name: matrix-authentication-service-config
+            items:
+              - key: config.yaml
+                path: config.yaml
+        - name: secrets
+          secret:
+            secretName: mas-secrets-runtime
+            items:
+              - key: encryption
+                path: encryption
+              - key: matrix_shared_secret
+                path: matrix_shared_secret
+              - key: keycloak_client_secret
+                path: keycloak_client_secret
+        - name: keys
+          secret:
+            secretName: mas-secrets-runtime
+            items:
+              - key: rsa_key
+                path: rsa_key
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: matrix-authentication-service
+  namespace: communication
+spec:
+  selector:
+    app: matrix-authentication-service
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      protocol: TCP
