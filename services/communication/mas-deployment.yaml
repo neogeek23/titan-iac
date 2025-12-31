@@ -13,6 +13,8 @@ spec:
       app: matrix-authentication-service
   template:
     metadata:
+      annotations:
+        checksum/config: v4-bind-1
       labels:
         app: matrix-authentication-service
     spec:
