@@ -9,6 +9,7 @@ resources:
   - mas-deployment.yaml
   - mas-ingress.yaml
   - mas-syn2mas-check-job.yaml
+  - mas-syn2mas-migrate-job.yaml
   - element-rendered.yaml
   - livekit-config.yaml
   - livekit.yaml
