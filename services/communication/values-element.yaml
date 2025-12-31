@@ -1,0 +1,59 @@
+# services/communication/values-element.yaml
+replicaCount: 1
+
+defaultServer:
+  url: https://matrix.live.bstein.dev
+  name: live.bstein.dev
+
+config:
+  default_theme: dark
+  brand: Othrys
+  disable_custom_urls: true
+  disable_login_language_selector: true
+  disable_guests: false
+  show_labs_settings: true
+  features:
+    feature_group_calls: true
+    feature_video_rooms: true
+    feature_element_call_video_rooms: true
+  room_directory:
+    servers:
+      - live.bstein.dev
+  jitsi: {}
+  element_call:
+    url: https://call.live.bstein.dev
+    participant_limit: 16
+    brand: Othrys Call
+
+ingress:
+  enabled: true
+  className: traefik
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+  hosts:
+    - live.bstein.dev
+  tls:
+    - secretName: live-othrys-tls
+      hosts: [live.bstein.dev]
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+nodeSelector:
+  hardware: rpi5
+
+affinity:
+  nodeAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 50
+        preference:
+          matchExpressions:
+            - key: hardware
+              operator: In
+              values: ["rpi5","rpi4"]

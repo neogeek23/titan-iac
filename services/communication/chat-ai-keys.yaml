@@ -1,0 +1,9 @@
+# services/communication/chat-ai-keys.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: chat-ai-keys
+  namespace: communication
+type: Opaque
+stringData:
+  matrix: "3d9b1e5e80f146f2b3f6a9fbe01b7b77"

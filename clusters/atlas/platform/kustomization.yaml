@@ -5,3 +5,4 @@ resources:
   - ../../../infrastructure/modules/base
   - ../../../infrastructure/modules/profiles/atlas-ha
   - ../../../infrastructure/sources/cert-manager/letsencrypt.yaml
+  - ../../../infrastructure/metallb

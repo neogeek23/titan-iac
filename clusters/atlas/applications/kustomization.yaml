@@ -5,7 +5,7 @@ resources:
   - ../../services/crypto
   - ../../services/gitea
   - ../../services/jellyfin
-  - ../../services/jitsi
+  - ../../services/communication
   - ../../services/monitoring
   - ../../services/pegasus
   - ../../services/vault
