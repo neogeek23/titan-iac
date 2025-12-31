@@ -37,6 +37,9 @@ data:
 
     passwords:
       enabled: true
+      schemes:
+        - version: 1
+          algorithm: bcrypt
 
     matrix:
       kind: synapse

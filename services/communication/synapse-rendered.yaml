@@ -331,7 +331,7 @@ data:
 
     ## Extra config ##
     
-    allow_guest_access: true
+    allow_guest_access: false
     allow_public_rooms_without_auth: true
     auto_join_rooms:
       - "#othrys:live.bstein.dev"
