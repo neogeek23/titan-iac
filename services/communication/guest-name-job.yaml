@@ -9,9 +9,10 @@ spec:
   suspend: true
   jobTemplate:
     spec:
+      backoffLimit: 0
       template:
         spec:
-          restartPolicy: OnFailure
+          restartPolicy: Never
           containers:
             - name: rename
               image: python:3.11-slim
