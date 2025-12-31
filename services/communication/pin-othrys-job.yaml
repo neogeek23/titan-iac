@@ -20,7 +20,7 @@ spec:
             - name: SEEDER_PASS
               valueFrom:
                 secretKeyRef:
-                  name: atlasbot-credentials
+                  name: atlasbot-credentials-runtime
                   key: seeder-password
           command:
             - /bin/sh
