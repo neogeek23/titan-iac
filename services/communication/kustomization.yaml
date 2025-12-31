@@ -22,3 +22,5 @@ resources:
   - atlasbot-deployment.yaml
   - seed-othrys-room.yaml
   - wellknown.yaml
+  - synapse-federation-service.yaml
+  - guest-helper.yaml
