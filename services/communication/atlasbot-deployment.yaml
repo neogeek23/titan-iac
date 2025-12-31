@@ -38,7 +38,7 @@ spec:
             - name: CHAT_API_KEY
               valueFrom:
                 secretKeyRef:
-                  name: chat-ai-keys
+                  name: chat-ai-keys-runtime
                   key: matrix
             - name: OLLAMA_URL
               value: https://chat.ai.bstein.dev/

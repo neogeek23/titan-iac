@@ -32,15 +32,9 @@ spec:
     - host: chat.ai.bstein.dev
       http:
         paths:
-          - path: /api
-            pathType: Prefix
-            backend:
-              service:
-                name: bstein-dev-home-backend
-                port: { number: 80 }
           - path: /
             pathType: Prefix
             backend:
               service:
-                name: bstein-dev-home-frontend
+                name: chat-ai-gateway
                 port: { number: 80 }

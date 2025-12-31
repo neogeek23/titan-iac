@@ -16,7 +16,6 @@ resources:
   - element-call-deployment.yaml
   - pin-othrys-job.yaml
   - guest-name-job.yaml
-  - chat-ai-keys.yaml
   - atlasbot-credentials.yaml
   - atlasbot-configmap.yaml
   - atlasbot-deployment.yaml
