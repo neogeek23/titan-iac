@@ -13,6 +13,7 @@ resources:
   - mailu-sync-job.yaml
   - mailu-sync-cronjob.yaml
   - mailu-sync-listener.yaml
+  - front-lb.yaml
 
 configMapGenerator:
   - name: mailu-sync-script

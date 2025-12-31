@@ -1,19 +1,17 @@
-# clusters/atlas/flux-system/applications/jitsi/kustomization.yaml
+# clusters/atlas/flux-system/applications/communication/kustomization.yaml
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: jitsi
+  name: communication
   namespace: flux-system
 spec:
   interval: 10m
-  path: ./services/jitsi
-  targetNamespace: jitsi
   prune: true
   sourceRef:
     kind: GitRepository
     name: flux-system
-    namespace: flux-system
+  path: ./services/communication
+  targetNamespace: communication
+  timeout: 2m
   dependsOn:
-    - name: core
-  wait: true
-  timeout: 5m
+    - name: traefik

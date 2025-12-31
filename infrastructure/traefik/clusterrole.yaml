@@ -71,9 +71,10 @@ rules:
   - tlsoptions
   - tlsstores
   - serverstransports
+  - serverstransporttcps
   - traefikservices
+  - middlewaretcps
   verbs: 
   - get
   - list
   - watch
-
