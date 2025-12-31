@@ -21,3 +21,6 @@ resources:
   - atlasbot-deployment.yaml
   - seed-othrys-room.yaml
   - wellknown.yaml
+
+patchesStrategicMerge:
+  - synapse-deployment-strategy-patch.yaml
