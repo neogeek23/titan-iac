@@ -27,8 +27,6 @@ stringData:
   config.yaml: |
     ## Registration ##
 
-    registration_shared_secret: "PlxXRFAiRfLDp8RbAS6aHN7b"
-
     ## API Configuration ##
 
     ## Database configuration ##

@@ -33,7 +33,7 @@ spec:
             - name: BOT_PASS
               valueFrom:
                 secretKeyRef:
-                  name: atlasbot-credentials
+                  name: atlasbot-credentials-runtime
                   key: bot-password
             - name: CHAT_API_KEY
               valueFrom:
