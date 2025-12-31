@@ -394,6 +394,11 @@ data:
           display_name_template: '{{ user.name }}'
           localpart_template: '{{ user.preferred_username }}'
       userinfo_endpoint: https://sso.bstein.dev/realms/atlas/protocol/openid-connect/userinfo
+
+    matrix_authentication_service:
+      enabled: true
+      endpoint: http://matrix-authentication-service:8080/
+      secret: "@@MAS_SHARED_SECRET@@"
 ---
 # Source: matrix-synapse/templates/pvc.yaml
 kind: PersistentVolumeClaim
@@ -711,6 +716,7 @@ spec:
               export REDIS_PASSWORD=$(echo "${REDIS_PASSWORD:-}" | sed 's/\//\\\//g' | sed 's/\&/\\\&/g') && \
               export OIDC_CLIENT_SECRET_ESCAPED=$(echo "${OIDC_CLIENT_SECRET:-}" | sed 's/[\\/&]/\\&/g') && \
               export TURN_SECRET_ESCAPED=$(echo "${TURN_SECRET:-}" | sed 's/[\\/&]/\\&/g') && \
+              export MAS_SHARED_SECRET_ESCAPED=$(echo "${MAS_SHARED_SECRET:-}" | sed 's/[\\/&]/\\&/g') && \
               cat /synapse/secrets/*.yaml | \
                 sed -e "s/@@POSTGRES_PASSWORD@@/${POSTGRES_PASSWORD:-}/" \
                     -e "s/@@REDIS_PASSWORD@@/${REDIS_PASSWORD:-}/" \
@@ -722,6 +728,9 @@ spec:
               fi; \
               if [ -n "${TURN_SECRET_ESCAPED}" ]; then \
                 sed -i "s/@@TURN_SECRET@@/${TURN_SECRET_ESCAPED}/g" /synapse/runtime-config/homeserver.yaml; \
+              fi; \
+              if [ -n "${MAS_SHARED_SECRET_ESCAPED}" ]; then \
+                sed -i "s/@@MAS_SHARED_SECRET@@/${MAS_SHARED_SECRET_ESCAPED}/g" /synapse/runtime-config/homeserver.yaml; \
               fi
               exec python -B -m synapse.app.homeserver \
                           -c /synapse/runtime-config/homeserver.yaml \
@@ -747,6 +756,11 @@ spec:
                 secretKeyRef:
                   name: turn-shared-secret
                   key: TURN_STATIC_AUTH_SECRET
+            - name: MAS_SHARED_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: mas-secrets-runtime
+                  key: matrix_shared_secret
           image: "ghcr.io/element-hq/synapse:v1.144.0"
           imagePullPolicy: IfNotPresent
           securityContext:
