@@ -8,6 +8,7 @@ resources:
   - mas-configmap.yaml
   - mas-deployment.yaml
   - mas-ingress.yaml
+  - mas-syn2mas-check-job.yaml
   - element-rendered.yaml
   - livekit-config.yaml
   - livekit.yaml
