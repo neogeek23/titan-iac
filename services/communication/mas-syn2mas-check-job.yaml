@@ -2,14 +2,14 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: mas-syn2mas-check
+  name: mas-syn2mas-check-v2
   namespace: communication
 spec:
   backoffLimit: 0
   template:
     metadata:
       labels:
-        app: mas-syn2mas-check
+        app: mas-syn2mas-check-v2
     spec:
       enableServiceLinks: false
       restartPolicy: Never
@@ -76,6 +76,8 @@ spec:
             - /rendered/config.yaml
             - --synapse-config
             - /synapse-config/homeserver.yaml
+            - --synapse-config
+            - /synapse-secret/config.yaml
             - --synapse-database-uri
             - "postgresql:"
           env:
@@ -101,6 +103,9 @@ spec:
             - name: synapse-config
               mountPath: /synapse-config
               readOnly: true
+            - name: synapse-secret
+              mountPath: /synapse-secret
+              readOnly: true
       volumes:
         - name: mas-config
           configMap:
@@ -116,3 +121,9 @@ spec:
             items:
               - key: homeserver.yaml
                 path: homeserver.yaml
+        - name: synapse-secret
+          secret:
+            secretName: othrys-synapse-matrix-synapse
+            items:
+              - key: config.yaml
+                path: config.yaml
