@@ -18,4 +18,4 @@ data:
           port: 3478
           protocol: udp
     room:
-      auto_create: true
+      auto_create: false
