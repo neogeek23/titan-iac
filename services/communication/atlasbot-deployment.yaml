@@ -28,13 +28,15 @@ spec:
           env:
             - name: MATRIX_BASE
               value: http://othrys-synapse-matrix-synapse:8008
+            - name: AUTH_BASE
+              value: http://matrix-authentication-service:8080
             - name: BOT_USER
-              value: atlasbot
+              value: atlas
             - name: BOT_PASS
               valueFrom:
                 secretKeyRef:
-                  name: atlasbot-credentials-runtime
-                  key: bot-password
+                  name: atlasbot-mas-credentials-runtime
+                  key: password
             - name: CHAT_API_KEY
               valueFrom:
                 secretKeyRef:
