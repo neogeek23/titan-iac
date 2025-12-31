@@ -108,6 +108,7 @@ spec:
   type: LoadBalancer
   loadBalancerClass: metallb
   loadBalancerIP: 192.168.22.6
+  externalTrafficPolicy: Local
   selector:
     app: livekit
   ports:
