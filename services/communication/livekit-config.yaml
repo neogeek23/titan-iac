@@ -7,8 +7,8 @@ data:
   livekit.yaml: |
     port: 7880
     rtc:
-      udp_port: 7882
-      tcp_port: 7881
+      udp_port: 443
+      tcp_port: 0
       use_external_ip: true
       turn_servers:
         - host: turn.live.bstein.dev
