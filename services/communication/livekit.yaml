@@ -65,10 +65,7 @@ spec:
             - containerPort: 7880
               name: http
               protocol: TCP
-            - containerPort: 7881
-              name: tcp-media
-              protocol: TCP
-            - containerPort: 7882
+            - containerPort: 443
               name: udp-media
               protocol: UDP
           volumeMounts:
@@ -110,11 +107,7 @@ spec:
       port: 7880
       targetPort: 7880
       protocol: TCP
-    - name: tcp-media
-      port: 7881
-      targetPort: 7881
-      protocol: TCP
     - name: udp-media
-      port: 7882
-      targetPort: 7882
+      port: 443
+      targetPort: 443
       protocol: UDP

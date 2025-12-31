@@ -37,6 +37,9 @@ spec:
                 --no-cli \
                 --fingerprint \
                 --lt-cred-mech \
+                --listening-ip=0.0.0.0 \
+                --relay-ip="${POD_IP}" \
+                --external-ip="${TURN_PUBLIC_IP}/${POD_IP}" \
                 --user=livekit:"${TURN_STATIC_AUTH_SECRET}" \
                 --realm=live.bstein.dev \
                 --listening-port=3478 \
@@ -48,6 +51,12 @@ spec:
                 --log-file=stdout \
                 --no-software-attribute
           env:
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: TURN_PUBLIC_IP
+              value: "38.28.125.112"
             - name: TURN_STATIC_AUTH_SECRET
               valueFrom:
                 secretKeyRef:
