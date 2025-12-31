@@ -77,7 +77,7 @@ spec:
             - --synapse-config
             - /synapse-config/homeserver.yaml
             - --synapse-database-uri
-            - postgresql:
+            - "postgresql:"
           env:
             - name: PGHOST
               value: postgres-service.postgres.svc.cluster.local
