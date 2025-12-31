@@ -2,14 +2,14 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: mas-syn2mas-migrate-v2
+  name: mas-syn2mas-migrate-v3
   namespace: communication
 spec:
   backoffLimit: 0
   template:
     metadata:
       labels:
-        app: mas-syn2mas-migrate-v2
+        app: mas-syn2mas-migrate-v3
     spec:
       enableServiceLinks: false
       restartPolicy: Never
