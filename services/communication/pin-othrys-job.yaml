@@ -6,6 +6,7 @@ metadata:
   namespace: communication
 spec:
   schedule: "*/30 * * * *"
+  suspend: true
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 1
   failedJobsHistoryLimit: 1
