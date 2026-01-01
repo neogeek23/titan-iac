@@ -39,7 +39,7 @@ spec:
                   fieldPath: spec.nodeName
             - name: AI_NODE_GPU_MAP
               value: |
-                {"titan-24": "RTX 3080 8GB (local GPU)", "titan-22": "RTX 3050 8GB (local GPU)"}
+                {"titan-20": "Jetson Xavier (edge GPU)", "titan-21": "Jetson Xavier (edge GPU)", "titan-22": "RTX 3050 8GB (local GPU)", "titan-24": "RTX 3080 8GB (local GPU)"}
           ports:
             - name: http
               containerPort: 8080
