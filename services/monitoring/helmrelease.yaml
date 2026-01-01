@@ -251,6 +251,7 @@ spec:
       GF_AUTH_GENERIC_OAUTH_CLIENT_ID: "grafana"
       GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET: ""
       GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_NAME: "Overview"
       GF_AUTH_ANONYMOUS_ORG_ROLE: "Viewer"
       GF_SECURITY_ALLOW_EMBEDDING: "true"
       GF_AUTH_GENERIC_OAUTH_ENABLED: "true"
@@ -298,12 +299,22 @@ spec:
             jsonData:
               timeInterval: "15s"
             uid: atlas-vm
+            orgId: 1
+          - name: VictoriaMetrics
+            type: prometheus
+            access: proxy
+            url: http://victoria-metrics-single-server:8428
+            isDefault: true
+            jsonData:
+              timeInterval: "15s"
+            uid: atlas-vm
+            orgId: 2
     dashboardProviders:
       dashboardproviders.yaml:
         apiVersion: 1
         providers:
           - name: overview
-            orgId: 1
+            orgId: 2
             folder: Overview
             type: file
             disableDeletion: false

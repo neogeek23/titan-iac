@@ -14,3 +14,4 @@ resources:
   - dcgm-exporter.yaml
   - grafana-folders.yaml
   - helmrelease.yaml
+  - grafana-org-bootstrap.yaml
