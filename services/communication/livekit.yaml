@@ -13,7 +13,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: livekit-config-v3
+        checksum/config: livekit-config-v4
       labels:
         app: livekit
     spec:
@@ -59,6 +59,13 @@ spec:
             - name: LIVEKIT_RTC__TURN_SERVERS_1__USERNAME
               value: livekit
             - name: LIVEKIT_RTC__TURN_SERVERS_1__CREDENTIAL
+              valueFrom:
+                secretKeyRef:
+                  name: turn-shared-secret
+                  key: TURN_STATIC_AUTH_SECRET
+            - name: LIVEKIT_RTC__TURN_SERVERS_2__USERNAME
+              value: livekit
+            - name: LIVEKIT_RTC__TURN_SERVERS_2__CREDENTIAL
               valueFrom:
                 secretKeyRef:
                   name: turn-shared-secret

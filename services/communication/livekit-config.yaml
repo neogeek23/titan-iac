@@ -16,6 +16,9 @@ data:
           protocol: tls
         - host: turn.live.bstein.dev
           port: 3478
+          protocol: tcp
+        - host: turn.live.bstein.dev
+          port: 3478
           protocol: udp
     room:
       auto_create: false
