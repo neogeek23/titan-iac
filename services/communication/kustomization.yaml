@@ -18,6 +18,7 @@ resources:
   - element-call-config.yaml
   - element-call-deployment.yaml
   - reset-othrys-room-job.yaml
+  - bstein-force-leave-job.yaml
   - pin-othrys-job.yaml
   - guest-name-job.yaml
   - atlasbot-configmap.yaml
