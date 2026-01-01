@@ -187,7 +187,7 @@ def namespace_gpu_share_expr():
     total = f"(sum({NAMESPACE_GPU_USAGE_INSTANT}) or on() vector(0))"
     share = f"100 * ({NAMESPACE_GPU_USAGE_INSTANT}) / clamp_min({total}, 1)"
     idle = 'label_replace(vector(100), "namespace", "idle", "", "") and on() (' + total + " == 0)"
-    return f"({share}) or {idle}"
+    return f"({share}) or ({idle})"
 
 
 PROBLEM_PODS_EXPR = (
