@@ -4,6 +4,7 @@ kind: Kustomization
 namespace: comms
 resources:
   - synapse-rendered.yaml
+  - synapse-signingkey-ensure-job.yaml
   - mas-configmap.yaml
   - mas-deployment.yaml
   - mas-ingress.yaml
