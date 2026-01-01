@@ -20,6 +20,8 @@ spec:
               env:
                 - name: SYNAPSE_BASE
                   value: http://othrys-synapse-matrix-synapse:8008
+                - name: AUTH_BASE
+                  value: http://matrix-authentication-service:8080
                 - name: SEEDER_USER
                   value: othrys-seeder
                 - name: SEEDER_PASS
@@ -44,9 +46,10 @@ spec:
                   import os, requests, urllib.parse
 
                   BASE = os.environ["SYNAPSE_BASE"]
+                  AUTH_BASE = os.environ.get("AUTH_BASE", BASE)
 
                   def login(user, password):
-                      r = requests.post(f"{BASE}/_matrix/client/v3/login", json={
+                      r = requests.post(f"{AUTH_BASE}/_matrix/client/v3/login", json={
                           "type": "m.login.password",
                           "identifier": {"type": "m.id.user", "user": user},
                           "password": password,
