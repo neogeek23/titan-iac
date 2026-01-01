@@ -11,7 +11,7 @@ spec:
     kind: GitRepository
     name: flux-system
   path: ./services/communication
-  targetNamespace: communication
+  targetNamespace: comms
   timeout: 2m
   dependsOn:
     - name: traefik

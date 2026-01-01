@@ -1,6 +1,27 @@
 # services/communication/kustomization.yaml
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-namespace: communication
+namespace: comms
 resources:
-  - namespace.yaml
+  - synapse-rendered.yaml
+  - mas-configmap.yaml
+  - mas-deployment.yaml
+  - mas-ingress.yaml
+  - element-rendered.yaml
+  - livekit-config.yaml
+  - livekit.yaml
+  - coturn.yaml
+  - livekit-token-deployment.yaml
+  - livekit-ingress.yaml
+  - livekit-middlewares.yaml
+  - element-call-config.yaml
+  - element-call-deployment.yaml
+  - pin-othrys-job.yaml
+  - guest-name-job.yaml
+  - atlasbot-configmap.yaml
+  - atlasbot-deployment.yaml
+  - seed-othrys-room.yaml
+  - wellknown.yaml
+
+patchesStrategicMerge:
+  - synapse-deployment-strategy-patch.yaml

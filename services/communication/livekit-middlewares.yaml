@@ -28,7 +28,7 @@ metadata:
     kubernetes.io/ingress.class: traefik
     traefik.ingress.kubernetes.io/router.entrypoints: websecure
     traefik.ingress.kubernetes.io/router.tls: "true"
-    traefik.ingress.kubernetes.io/router.middlewares: communication-livekit-jwt-strip@kubernetescrd
+    traefik.ingress.kubernetes.io/router.middlewares: comms-livekit-jwt-strip@kubernetescrd
     cert-manager.io/cluster-issuer: letsencrypt
 spec:
   tls:
