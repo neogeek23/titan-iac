@@ -677,7 +677,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: manual-rtc-enable-4
+        checksum/config: manual-rtc-enable-5
         checksum/secrets: ec9f3b254a562a0f0709461eb74a8cc91b8c1a2fb06be2594a131776c2541773
       labels:
         app.kubernetes.io/name: matrix-synapse
