@@ -11,5 +11,5 @@ spec:
         - name: speaker
           args:
             - --port=7472
-            - --log-level=debug
+            - --log-level=info
             - --lb-class=metallb
