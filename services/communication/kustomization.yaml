@@ -6,7 +6,6 @@ resources:
   - synapse-rendered.yaml
   - synapse-signingkey-ensure-job.yaml
   - mas-configmap.yaml
-  - mas-admin-client-secret.yaml
   - mas-admin-client-secret-ensure-job.yaml
   - mas-deployment.yaml
   - mas-ingress.yaml
