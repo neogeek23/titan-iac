@@ -3,7 +3,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: atlasbot
-  namespace: communication
+  namespace: comms
   labels:
     app: atlasbot
 spec:
@@ -15,6 +15,8 @@ spec:
     metadata:
       labels:
         app: atlasbot
+      annotations:
+        checksum/atlasbot-configmap: cb29da6de63e087511e1936d41a6d12eff7f43c55cf266d1e71c3c2e14661c7b
     spec:
       nodeSelector:
         hardware: rpi5
