@@ -98,7 +98,7 @@ spec:
   type: LoadBalancer
   loadBalancerClass: metallb
   loadBalancerIP: 192.168.22.5
-  externalTrafficPolicy: Cluster
+  externalTrafficPolicy: Local
   selector:
     app: coturn
   ports:
