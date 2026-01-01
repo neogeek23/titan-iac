@@ -22,12 +22,17 @@ data:
         - name: internal
           resources:
             - name: health
+            - name: adminapi
           binds:
-            - host: localhost
-              port: 8081
+            - address: "0.0.0.0:8081"
 
     database:
       uri: "postgresql://mas:@@MAS_DB_PASSWORD@@@postgres-service.postgres.svc.cluster.local:5432/mas?sslmode=prefer"
+
+    clients:
+      - client_id: 01KDXMVQBQ5JNY6SEJPZW6Z8BM
+        client_auth_method: client_secret_basic
+        client_secret_file: /etc/mas/admin-client/client_secret
 
     secrets:
       encryption_file: /etc/mas/secrets/encryption
@@ -72,6 +77,8 @@ data:
 
     policy:
       data:
+        admin_clients:
+          - 01KDXMVQBQ5JNY6SEJPZW6Z8BM
         client_registration:
           allow_insecure_uris: true
           allow_host_mismatch: true

@@ -14,7 +14,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: v4-bind-1
+        checksum/config: v5-adminapi-1
       labels:
         app: matrix-authentication-service
     spec:
@@ -80,12 +80,18 @@ spec:
             - name: http
               containerPort: 8080
               protocol: TCP
+            - name: internal
+              containerPort: 8081
+              protocol: TCP
           volumeMounts:
             - name: rendered
               mountPath: /rendered
               readOnly: true
             - name: secrets
               mountPath: /etc/mas/secrets
+              readOnly: true
+            - name: admin-client
+              mountPath: /etc/mas/admin-client
               readOnly: true
             - name: keys
               mountPath: /etc/mas/keys
@@ -122,6 +128,12 @@ spec:
             items:
               - key: rsa_key
                 path: rsa_key
+        - name: admin-client
+          secret:
+            secretName: mas-admin-client-runtime
+            items:
+              - key: client_secret
+                path: client_secret
 ---
 apiVersion: v1
 kind: Service
@@ -135,4 +147,8 @@ spec:
     - name: http
       port: 8080
       targetPort: http
+      protocol: TCP
+    - name: internal
+      port: 8081
+      targetPort: internal
       protocol: TCP
