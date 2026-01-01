@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: othrys-synapse-signingkey-ensure
+  name: othrys-synapse-signingkey-ensure-2
   namespace: comms
 spec:
   backoffLimit: 2
@@ -26,7 +26,7 @@ spec:
               mountPath: /work
       containers:
         - name: patch
-          image: bitnami/kubectl:1.30.4
+          image: bitnami/kubectl:latest
           command: ["/bin/sh", "-c"]
           args:
             - |
