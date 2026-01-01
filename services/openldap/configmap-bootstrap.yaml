@@ -1,0 +1,15 @@
+# services/openldap/configmap-bootstrap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: openldap-bootstrap
+  namespace: sso
+data:
+  00-organizational-units.ldif: |
+    dn: ou=users,dc=bstein,dc=dev
+    objectClass: organizationalUnit
+    ou: users
+
+    dn: ou=groups,dc=bstein,dc=dev
+    objectClass: organizationalUnit
+    ou: groups
