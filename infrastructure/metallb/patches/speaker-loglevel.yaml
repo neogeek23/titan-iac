@@ -12,3 +12,4 @@ spec:
           args:
             - --port=7472
             - --log-level=debug
+            - --lb-class=metallb
