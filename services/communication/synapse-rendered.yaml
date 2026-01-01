@@ -1049,7 +1049,7 @@ roleRef:
 subjects:
   - kind: ServiceAccount
     name: othrys-synapse-signingkey-job
-    namespace: communication
+    namespace: comms
 ---
 # Source: matrix-synapse/templates/tests/test-connection.yaml
 apiVersion: v1
