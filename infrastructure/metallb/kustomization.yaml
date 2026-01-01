@@ -7,3 +7,4 @@ resources:
   - ippool.yaml
 patchesStrategicMerge:
   - patches/node-placement.yaml
+  - patches/speaker-loglevel.yaml
