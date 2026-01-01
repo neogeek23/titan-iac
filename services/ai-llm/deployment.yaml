@@ -16,10 +16,20 @@ spec:
         app: ollama
       annotations:
         ai.bstein.dev/model: qwen2.5-coder:7b-instruct-q4_0
-        ai.bstein.dev/gpu: RTX 3080 8GB (titan-24)
+        ai.bstein.dev/gpu: GPU pool (titan-20/21/22/24)
     spec:
-      nodeSelector:
-        kubernetes.io/hostname: titan-24
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                      - titan-20
+                      - titan-21
+                      - titan-22
+                      - titan-24
       runtimeClassName: nvidia
       volumes:
         - name: models
@@ -55,9 +65,9 @@ spec:
             requests:
               cpu: 250m
               memory: 1Gi
-              nvidia.com/gpu: 1
+              nvidia.com/gpu.shared: 1
             limits:
-              nvidia.com/gpu: 1
+              nvidia.com/gpu.shared: 1
       containers:
         - name: ollama
           image: ollama/ollama:latest
@@ -83,8 +93,8 @@ spec:
             requests:
               cpu: "2"
               memory: 8Gi
-              nvidia.com/gpu: 1
+              nvidia.com/gpu.shared: 1
             limits:
               cpu: "4"
               memory: 12Gi
-              nvidia.com/gpu: 1
+              nvidia.com/gpu.shared: 1

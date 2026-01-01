@@ -68,8 +68,18 @@ spec:
           volumeMounts:
             - name: config
               mountPath: /config
-      nodeSelector:
-        jellyfin: "true"
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                      - titan-20
+                      - titan-21
+                      - titan-22
+                      - titan-24
       securityContext:
         runAsUser: 1000 
         fsGroup: 65532
@@ -96,11 +106,11 @@ spec:
               value: "002"
           resources:
             limits:
-              nvidia.com/gpu: 1
+              nvidia.com/gpu.shared: 1
             #   cpu: "4"
             #   memory: 8Gi
             requests:
-              nvidia.com/gpu: 1
+              nvidia.com/gpu.shared: 1
               cpu: "500m"
               memory: 1Gi
           volumeMounts:
