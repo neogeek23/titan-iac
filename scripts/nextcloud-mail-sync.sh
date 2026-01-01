@@ -15,7 +15,7 @@ account_exists() {
   local email="${2}"
 
   # Nextcloud Mail does not provide a list command; export is safe (does not print passwords).
-  php occ mail:account:export "${user_id}" 2>/dev/null | grep -Fq -- "- E-Mail: ${email}"
+  /usr/sbin/runuser -u www-data -- php occ mail:account:export "${user_id}" 2>/dev/null | grep -Fq -- "- E-Mail: ${email}"
 }
 
 token=$(
@@ -46,7 +46,7 @@ echo "${users}" | jq -c '.[]' | while read -r user; do
     continue
   fi
   echo "Syncing ${email}"
-  php occ mail:account:create \
+  /usr/sbin/runuser -u www-data -- php occ mail:account:create \
     "${username}" "${username}" "${email}" \
     mail.bstein.dev 993 ssl "${email}" "${app_pw}" \
     mail.bstein.dev 587 tls "${email}" "${app_pw}" || true
