@@ -3,7 +3,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: pin-othrys-invite
-  namespace: communication
+  namespace: comms
 spec:
   schedule: "*/30 * * * *"
   suspend: true

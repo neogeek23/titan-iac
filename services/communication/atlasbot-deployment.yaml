@@ -33,7 +33,9 @@ spec:
             - name: AUTH_BASE
               value: http://matrix-authentication-service:8080
             - name: BOT_USER
-              value: atlasbot
+              value: atlas
+            - name: BOT_MENTIONS
+              value: atlas
             - name: BOT_PASS
               valueFrom:
                 secretKeyRef:
