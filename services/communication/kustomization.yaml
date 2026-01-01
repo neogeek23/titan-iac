@@ -4,6 +4,7 @@ kind: Kustomization
 namespace: communication
 resources:
   - namespace.yaml
+  - namespace-comms.yaml
   - synapse-rendered.yaml
   - mas-configmap.yaml
   - mas-deployment.yaml
