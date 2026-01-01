@@ -3,7 +3,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: guest-name-randomizer
-  namespace: communication
+  namespace: comms
 spec:
   schedule: "*/1 * * * *"
   suspend: true
@@ -42,7 +42,7 @@ spec:
 
                   BASE = os.environ["SYNAPSE_BASE"]
                   AUTH_BASE = os.environ.get("AUTH_BASE", BASE)
-                  OTHRYS = "!orejZnVfvbAmwQDYba:live.bstein.dev"
+                  ROOM_ALIAS = "#othrys:live.bstein.dev"
 
                   def login(user, password):
                       r = requests.post(f"{AUTH_BASE}/_matrix/client/v3/login", json={
@@ -52,6 +52,13 @@ spec:
                       })
                       r.raise_for_status()
                       return r.json()["access_token"]
+
+                  def resolve_alias(token, alias):
+                      headers = {"Authorization": f"Bearer {token}"}
+                      enc = urllib.parse.quote(alias)
+                      r = requests.get(f"{BASE}/_matrix/client/v3/directory/room/{enc}", headers=headers)
+                      r.raise_for_status()
+                      return r.json()["room_id"]
 
                   def list_guests(token):
                       headers = {"Authorization": f"Bearer {token}"}
@@ -73,22 +80,23 @@ spec:
                               break
                       return users
 
-                  def set_displayname(token, user_id, name):
+                  def set_displayname(token, room_id, user_id, name):
                       headers = {"Authorization": f"Bearer {token}"}
                       payload = {"displayname": name}
                       # Update global profile
                       r = requests.put(f"{BASE}/_matrix/client/v3/profile/{urllib.parse.quote(user_id)}/displayname", headers=headers, json=payload)
                       r.raise_for_status()
                       # Update Othrys member event so clients see the change quickly
-                      state_url = f"{BASE}/_matrix/client/v3/rooms/{urllib.parse.quote(OTHRYS)}/state/m.room.member/{urllib.parse.quote(user_id)}"
+                      state_url = f"{BASE}/_matrix/client/v3/rooms/{urllib.parse.quote(room_id)}/state/m.room.member/{urllib.parse.quote(user_id)}"
                       r2 = requests.get(state_url, headers=headers)
                       content = r2.json() if r2.status_code == 200 else {"membership": "join"}
                       content["displayname"] = name
                       requests.put(state_url, headers=headers, json=content)
 
                   token = login(os.environ["SEEDER_USER"], os.environ["SEEDER_PASS"])
+                  room_id = resolve_alias(token, ROOM_ALIAS)
                   guests = list_guests(token)
                   for g in guests:
                       new = f"{random.choice(ADJ)}-{random.choice(NOUN)}"
-                      set_displayname(token, g, new)
+                      set_displayname(token, room_id, g, new)
                   PY
