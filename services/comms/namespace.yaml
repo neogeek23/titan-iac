@@ -1,4 +1,4 @@
-# services/communication/namespace-comms.yaml
+# services/comms/namespace.yaml
 apiVersion: v1
 kind: Namespace
 metadata:
