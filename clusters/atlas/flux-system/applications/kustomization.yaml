@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   - gitea/kustomization.yaml
   - vault/kustomization.yaml
+  - vaultwarden/kustomization.yaml
   - comms/kustomization.yaml
   - communication/kustomization.yaml
   - crypto/kustomization.yaml
