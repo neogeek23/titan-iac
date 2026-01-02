@@ -22,7 +22,7 @@ spec:
         - name: harbor-bstein-robot
       containers:
         - name: frontend
-          image: registry.bstein.dev/bstein/bstein-dev-home-frontend:0.1.1-36 # {"$imagepolicy": "bstein-dev-home:bstein-dev-home-frontend"}
+          image: registry.bstein.dev/bstein/bstein-dev-home-frontend:0.1.1-37 # {"$imagepolicy": "bstein-dev-home:bstein-dev-home-frontend"}
           imagePullPolicy: Always
           ports:
             - name: http
