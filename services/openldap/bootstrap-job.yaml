@@ -27,7 +27,7 @@ spec:
           command: ["/bin/sh", "-c"]
           args:
             - |
-              set -euo pipefail
+              set -eu
 
               base_dn="dc=bstein,dc=dev"
               admin_dn="cn=admin,${base_dn}"
@@ -49,8 +49,8 @@ spec:
               fi
 
               ensure_ou() {
-                local ou_name="${1}"
-                local ou_dn="ou=${ou_name},${base_dn}"
+                ou_name="${1}"
+                ou_dn="ou=${ou_name},${base_dn}"
 
                 if ldapsearch -x -H "${ldap_uri}" -D "${admin_dn}" -w "${LDAP_ADMIN_PASSWORD}" -b "${ou_dn}" -s base '(objectClass=organizationalUnit)' dn >/dev/null 2>&1; then
                   echo "OU ${ou_name} exists"
