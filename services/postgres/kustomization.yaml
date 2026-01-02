@@ -1,0 +1,8 @@
+# services/postgres/kustomization.yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: postgres
+resources:
+  - namespace.yaml
+  - service.yaml
+  - statefulset.yaml
