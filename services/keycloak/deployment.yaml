@@ -102,6 +102,8 @@ spec:
               value: "9000"
             - name: KC_HTTP_MANAGEMENT_BIND_ADDRESS
               value: 0.0.0.0
+            - name: KC_LOG_LEVEL
+              value: DEBUG
             - name: KC_HEALTH_ENABLED
               value: "true"
             - name: KC_METRICS_ENABLED
