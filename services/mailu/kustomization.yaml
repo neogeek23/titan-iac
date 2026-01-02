@@ -22,3 +22,7 @@ configMapGenerator:
       - sync.py=../../scripts/mailu_sync.py
     options:
       disableNameSuffixHash: true
+  - name: mailu-sync-listener
+    namespace: mailu-mailserver
+    files:
+      - listener.py=../../scripts/mailu_sync_listener.py
