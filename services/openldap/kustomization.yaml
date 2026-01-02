@@ -5,4 +5,3 @@ namespace: sso
 resources:
   - service.yaml
   - statefulset.yaml
-  - bootstrap-job.yaml
