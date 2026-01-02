@@ -6,5 +6,6 @@ resources:
   - namespace.yaml
   - pvc.yaml
   - deployment.yaml
+  - realm-settings-job.yaml
   - service.yaml
   - ingress.yaml
