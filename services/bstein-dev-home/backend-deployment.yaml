@@ -63,6 +63,13 @@ spec:
                 secretKeyRef:
                   name: bstein-dev-home-keycloak-admin
                   key: client_secret
+            - name: ACCOUNT_ALLOWED_GROUPS
+              value: ""
+            - name: PORTAL_DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: atlas-portal-db
+                  key: PORTAL_DATABASE_URL
           ports:
             - name: http
               containerPort: 8080
