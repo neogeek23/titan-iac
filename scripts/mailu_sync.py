@@ -181,7 +181,7 @@ def main():
 
         if not app_pw:
             app_pw = random_password()
-            attrs["mailu_app_password"] = app_pw
+            attrs["mailu_app_password"] = [app_pw]
             kc_update_attributes(token, user, attrs)
             log(f"Set mailu_app_password for {email}")
 

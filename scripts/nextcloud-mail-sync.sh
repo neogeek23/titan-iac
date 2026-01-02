@@ -46,7 +46,7 @@ users=$(curl -s -H "Authorization: Bearer ${token}" \
 echo "${users}" | jq -c '.[]' | while read -r user; do
   username=$(echo "${user}" | jq -r '.username')
   email=$(echo "${user}" | jq -r '.email // empty')
-  app_pw=$(echo "${user}" | jq -r '.attributes.mailu_app_password[0] // empty')
+  app_pw=$(echo "${user}" | jq -r '(.attributes.mailu_app_password[0] // .attributes.mailu_app_password // empty)')
   [[ -z "${email}" || -z "${app_pw}" ]] && continue
   if account_exists "${username}" "${email}"; then
     echo "Skipping ${email}, already exists"
