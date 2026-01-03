@@ -9,6 +9,7 @@ resources:
   - realm-settings-job.yaml
   - portal-e2e-client-job.yaml
   - portal-e2e-target-client-job.yaml
+  - portal-e2e-token-exchange-permissions-job.yaml
   - ldap-federation-job.yaml
   - user-overrides-job.yaml
   - service.yaml
