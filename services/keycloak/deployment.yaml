@@ -104,7 +104,7 @@ spec:
             - name: KC_HTTP_ENABLED
               value: "true"
             - name: KC_FEATURES
-              value: token-exchange
+              value: token-exchange,admin-fine-grained-authz
             - name: KC_HTTP_MANAGEMENT_PORT
               value: "9000"
             - name: KC_HTTP_MANAGEMENT_BIND_ADDRESS
