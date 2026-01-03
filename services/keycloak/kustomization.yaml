@@ -8,5 +8,6 @@ resources:
   - deployment.yaml
   - realm-settings-job.yaml
   - ldap-federation-job.yaml
+  - user-overrides-job.yaml
   - service.yaml
   - ingress.yaml
