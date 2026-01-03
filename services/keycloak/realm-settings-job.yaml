@@ -147,6 +147,30 @@ spec:
 
                   required_attrs = [
                       {
+                          "name": "vaultwarden_email",
+                          "displayName": "Vaultwarden Email",
+                          "multivalued": False,
+                          "annotations": {"group": "user-metadata"},
+                          "permissions": {"view": ["admin"], "edit": ["admin"]},
+                          "validations": {"email": {}, "length": {"max": 255}},
+                      },
+                      {
+                          "name": "vaultwarden_status",
+                          "displayName": "Vaultwarden Status",
+                          "multivalued": False,
+                          "annotations": {"group": "user-metadata"},
+                          "permissions": {"view": ["admin"], "edit": ["admin"]},
+                          "validations": {"length": {"max": 64}},
+                      },
+                      {
+                          "name": "vaultwarden_synced_at",
+                          "displayName": "Vaultwarden Last Synced",
+                          "multivalued": False,
+                          "annotations": {"group": "user-metadata"},
+                          "permissions": {"view": ["admin"], "edit": ["admin"]},
+                          "validations": {"length": {"max": 64}},
+                      },
+                      {
                           "name": "mailu_email",
                           "displayName": "Atlas Mailbox",
                           "multivalued": False,
