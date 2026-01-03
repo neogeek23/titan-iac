@@ -19,6 +19,8 @@ spec:
           image: vaultwarden/server:1.33.2
           env:
             - name: SIGNUPS_ALLOWED
+              value: "false"
+            - name: INVITATIONS_ALLOWED
               value: "true"
             - name: DATABASE_URL
               valueFrom:
