@@ -35,6 +35,10 @@ spec:
               value: "25"
             - name: SMTP_SECURITY
               value: "starttls"
+            - name: SMTP_ACCEPT_INVALID_HOSTNAMES
+              value: "true"
+            - name: SMTP_ACCEPT_INVALID_CERTS
+              value: "true"
             - name: SMTP_FROM
               value: "postmaster@bstein.dev"
             - name: SMTP_FROM_NAME
