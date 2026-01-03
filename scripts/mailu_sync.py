@@ -110,13 +110,33 @@ def random_password():
     alphabet = string.ascii_letters + string.digits
     return "".join(secrets.choice(alphabet) for _ in range(24))
 
+def get_attribute_value(attributes, key):
+    raw = (attributes or {}).get(key)
+    if isinstance(raw, list):
+        return raw[0] if raw else None
+    if isinstance(raw, str):
+        return raw
+    return None
+
+
+def resolve_mailu_email(user, attributes):
+    explicit = get_attribute_value(attributes, "mailu_email")
+    if explicit:
+        return explicit
+
+    email = user.get("email") or ""
+    if "@" in email and email.lower().endswith(f"@{MAILU_DOMAIN.lower()}"):
+        return email
+
+    return f"{user['username']}@{MAILU_DOMAIN}"
+
 
 def ensure_mailu_user(cursor, email, password, display_name):
     localpart, domain = email.split("@", 1)
     if domain.lower() != MAILU_DOMAIN.lower():
         return
     hashed = bcrypt_sha256.hash(password)
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(datetime.timezone.utc)
     cursor.execute(
         """
         INSERT INTO "user" (
@@ -167,30 +187,29 @@ def main():
 
     for user in users:
         attrs = user.get("attributes", {}) or {}
-        app_pw_value = attrs.get("mailu_app_password")
-        if isinstance(app_pw_value, list):
-            app_pw = app_pw_value[0] if app_pw_value else None
-        elif isinstance(app_pw_value, str):
-            app_pw = app_pw_value
-        else:
-            app_pw = None
+        app_pw = get_attribute_value(attrs, "mailu_app_password")
+        mailu_email = resolve_mailu_email(user, attrs)
 
-        email = user.get("email")
-        if not email:
-            email = f"{user['username']}@{MAILU_DOMAIN}"
+        needs_update = False
+        if not get_attribute_value(attrs, "mailu_email"):
+            attrs["mailu_email"] = [mailu_email]
+            needs_update = True
 
         if not app_pw:
             app_pw = random_password()
             attrs["mailu_app_password"] = [app_pw]
+            needs_update = True
+
+        if needs_update:
             kc_update_attributes(token, user, attrs)
-            log(f"Set mailu_app_password for {email}")
+            log(f"Updated Mailu attributes for {mailu_email}")
 
         display_name = " ".join(
             part for part in [user.get("firstName"), user.get("lastName")] if part
         ).strip()
 
-        ensure_mailu_user(cursor, email, app_pw, display_name)
-        log(f"Synced mailbox for {email}")
+        ensure_mailu_user(cursor, mailu_email, app_pw, display_name)
+        log(f"Synced mailbox for {mailu_email}")
 
     cursor.close()
     conn.close()

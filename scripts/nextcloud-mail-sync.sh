@@ -5,6 +5,7 @@ KC_BASE="${KC_BASE:?}"
 KC_REALM="${KC_REALM:?}"
 KC_ADMIN_USER="${KC_ADMIN_USER:?}"
 KC_ADMIN_PASS="${KC_ADMIN_PASS:?}"
+MAILU_DOMAIN="${MAILU_DOMAIN:?}"
 
 if ! command -v jq >/dev/null 2>&1; then
   apt-get update && apt-get install -y jq curl >/dev/null
@@ -45,16 +46,26 @@ users=$(curl -s -H "Authorization: Bearer ${token}" \
 
 echo "${users}" | jq -c '.[]' | while read -r user; do
   username=$(echo "${user}" | jq -r '.username')
-  email=$(echo "${user}" | jq -r '.email // empty')
+  keycloak_email=$(echo "${user}" | jq -r '.email // empty')
+  mailu_email=$(echo "${user}" | jq -r '(.attributes.mailu_email[0] // .attributes.mailu_email // empty)')
   app_pw=$(echo "${user}" | jq -r '(.attributes.mailu_app_password[0] // .attributes.mailu_app_password // empty)')
-  [[ -z "${email}" || -z "${app_pw}" ]] && continue
-  if account_exists "${username}" "${email}"; then
-    echo "Skipping ${email}, already exists"
+
+  if [[ -z "${mailu_email}" ]]; then
+    if [[ -n "${keycloak_email}" && "${keycloak_email,,}" == *"@${MAILU_DOMAIN,,}" ]]; then
+      mailu_email="${keycloak_email}"
+    else
+      mailu_email="${username}@${MAILU_DOMAIN}"
+    fi
+  fi
+
+  [[ -z "${mailu_email}" || -z "${app_pw}" ]] && continue
+  if account_exists "${username}" "${mailu_email}"; then
+    echo "Skipping ${mailu_email}, already exists"
     continue
   fi
-  echo "Syncing ${email}"
+  echo "Syncing ${mailu_email}"
   /usr/sbin/runuser -u www-data -- php occ mail:account:create \
-    "${username}" "${username}" "${email}" \
-    mail.bstein.dev 993 ssl "${email}" "${app_pw}" \
-    mail.bstein.dev 587 tls "${email}" "${app_pw}" || true
+    "${username}" "${username}" "${mailu_email}" \
+    mail.bstein.dev 993 ssl "${mailu_email}" "${app_pw}" \
+    mail.bstein.dev 587 tls "${mailu_email}" "${app_pw}" || true
 done
