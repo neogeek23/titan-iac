@@ -8,6 +8,7 @@ resources:
   - deployment.yaml
   - realm-settings-job.yaml
   - portal-e2e-client-job.yaml
+  - portal-e2e-target-client-job.yaml
   - ldap-federation-job.yaml
   - user-overrides-job.yaml
   - service.yaml
