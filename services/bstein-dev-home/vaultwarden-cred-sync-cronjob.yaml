@@ -29,6 +29,8 @@ spec:
                 - python
                 - /scripts/vaultwarden_cred_sync.py
               env:
+                - name: PYTHONPATH
+                  value: /app
                 - name: KEYCLOAK_ENABLED
                   value: "true"
                 - name: KEYCLOAK_REALM
