@@ -4,6 +4,7 @@ kind: Kustomization
 namespace: nextcloud
 resources:
   - cronjob.yaml
+  - portal-rbac.yaml
 configMapGenerator:
   - name: nextcloud-mail-sync-script
     files:
