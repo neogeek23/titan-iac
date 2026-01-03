@@ -33,7 +33,7 @@ list_mail_accounts() {
       next;
     }
     id != "" && /@/ {
-      # Keep the regex simple (mawk doesn't support interval expressions like {2,}).
+      # Keep the regex simple (mawk does not support interval expressions like {2,}).
       if (match($0, /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/)) {
         printf("%s\t%s\n", id, substr($0, RSTART, RLENGTH));
         id="";
