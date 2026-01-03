@@ -13,4 +13,13 @@ resources:
   - frontend-service.yaml
   - backend-deployment.yaml
   - backend-service.yaml
+  - vaultwarden-cred-sync-cronjob.yaml
   - ingress.yaml
+
+configMapGenerator:
+  - name: vaultwarden-cred-sync-script
+    namespace: bstein-dev-home
+    files:
+      - vaultwarden_cred_sync.py=../../scripts/vaultwarden_cred_sync.py
+    options:
+      disableNameSuffixHash: true
