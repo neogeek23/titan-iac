@@ -27,6 +27,18 @@ spec:
               value: "false"
             - name: INVITATIONS_ALLOWED
               value: "true"
+            - name: DOMAIN
+              value: "https://vault.bstein.dev"
+            - name: SMTP_HOST
+              value: "mailu-front.mailu-mailserver.svc.cluster.local"
+            - name: SMTP_PORT
+              value: "25"
+            - name: SMTP_SECURITY
+              value: "starttls"
+            - name: SMTP_FROM
+              value: "postmaster@bstein.dev"
+            - name: SMTP_FROM_NAME
+              value: "Atlas Vaultwarden"
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
