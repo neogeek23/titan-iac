@@ -25,6 +25,8 @@ spec:
                   value: https://sso.bstein.dev
                 - name: KC_REALM
                   value: atlas
+                - name: MAILU_DOMAIN
+                  value: bstein.dev
                 - name: KC_ADMIN_USER
                   valueFrom:
                     secretKeyRef:
