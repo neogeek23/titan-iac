@@ -23,7 +23,7 @@ spec:
             - name: harbor-bstein-robot
           containers:
             - name: sync
-              image: registry.bstein.dev/bstein/bstein-dev-home-backend:0.1.1-75 # {"$imagepolicy": "bstein-dev-home:bstein-dev-home-backend"}
+              image: registry.bstein.dev/bstein/bstein-dev-home-backend:0.1.1-76 # {"$imagepolicy": "bstein-dev-home:bstein-dev-home-backend"}
               imagePullPolicy: Always
               command:
                 - python
