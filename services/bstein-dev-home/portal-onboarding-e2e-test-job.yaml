@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: portal-onboarding-e2e-test-4
+  name: portal-onboarding-e2e-test-5
   namespace: bstein-dev-home
 spec:
   backoffLimit: 0
@@ -33,6 +33,10 @@ spec:
                   key: client_secret
             - name: E2E_USERNAME_PREFIX
               value: e2e-portal
+            - name: E2E_CONTACT_EMAIL
+              value: robotuser@bstein.dev
+            - name: E2E_IMAP_KEYCLOAK_USERNAME
+              value: robotuser
             - name: E2E_DEADLINE_SECONDS
               value: "600"
             - name: E2E_POLL_SECONDS
