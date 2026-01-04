@@ -387,9 +387,13 @@ def main() -> int:
     if isinstance(required_actions, list):
         required = {a for a in required_actions if isinstance(a, str)}
 
-    missing = [name for name in ("UPDATE_PASSWORD", "VERIFY_EMAIL", "CONFIGURE_TOTP") if name not in required]
+    missing = [name for name in ("UPDATE_PASSWORD", "VERIFY_EMAIL") if name not in required]
     if missing:
         raise SystemExit(f"Keycloak user missing required actions {missing}: requiredActions={sorted(required)}")
+    if "CONFIGURE_TOTP" in required:
+        raise SystemExit(
+            f"Keycloak user should not require CONFIGURE_TOTP at first login: requiredActions={sorted(required)}"
+        )
 
     print(f"PASS: onboarding provisioning completed for {request_code} ({username})")
     return 0
