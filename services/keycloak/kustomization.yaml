@@ -11,6 +11,7 @@ resources:
   - portal-e2e-target-client-job.yaml
   - portal-e2e-token-exchange-permissions-job.yaml
   - portal-e2e-token-exchange-test-job.yaml
+  - portal-e2e-execute-actions-email-test-job.yaml
   - ldap-federation-job.yaml
   - user-overrides-job.yaml
   - service.yaml
@@ -21,3 +22,4 @@ configMapGenerator:
   - name: portal-e2e-tests
     files:
       - test_portal_token_exchange.py=../../scripts/tests/test_portal_token_exchange.py
+      - test_keycloak_execute_actions_email.py=../../scripts/tests/test_keycloak_execute_actions_email.py
