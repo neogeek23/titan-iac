@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: portal-onboarding-e2e-test-8
+  name: portal-onboarding-e2e-test-9
   namespace: bstein-dev-home
 spec:
   backoffLimit: 0
@@ -15,11 +15,6 @@ spec:
           env:
             - name: PORTAL_BASE_URL
               value: http://bstein-dev-home-backend.bstein-dev-home.svc.cluster.local
-            - name: PORTAL_DATABASE_URL
-              valueFrom:
-                secretKeyRef:
-                  name: atlas-portal-db
-                  key: PORTAL_DATABASE_URL
             - name: KEYCLOAK_ADMIN_URL
               value: http://keycloak.sso.svc.cluster.local
             - name: KEYCLOAK_REALM
@@ -31,6 +26,20 @@ spec:
                 secretKeyRef:
                   name: bstein-dev-home-keycloak-admin
                   key: client_secret
+            - name: PORTAL_E2E_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: portal-e2e-client
+                  key: client_id
+            - name: PORTAL_E2E_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: portal-e2e-client
+                  key: client_secret
+            - name: PORTAL_TARGET_CLIENT_ID
+              value: bstein-dev-home
+            - name: E2E_PORTAL_ADMIN_USERNAME
+              value: bstein
             - name: E2E_USERNAME_PREFIX
               value: e2e-portal
             - name: E2E_CONTACT_EMAIL
@@ -45,7 +54,6 @@ spec:
           args:
             - |
               set -euo pipefail
-              python -m pip install --no-cache-dir 'psycopg[binary]==3.2.5'
               python /scripts/test_portal_onboarding_flow.py
           volumeMounts:
             - name: tests
