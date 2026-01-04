@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: keycloak-portal-e2e-client-1
+  name: keycloak-portal-e2e-client-2
   namespace: sso
 spec:
   backoffLimit: 0
@@ -211,7 +211,7 @@ spec:
               if not rm_uuid:
                   raise SystemExit("realm-management client has no id")
 
-              wanted_roles = ("query-users", "view-users", "impersonation")
+              wanted_roles = ("query-users", "view-users", "manage-users", "impersonation")
               role_reps = []
               for role_name in wanted_roles:
                   status, role = http_json(
