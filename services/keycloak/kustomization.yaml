@@ -8,6 +8,8 @@ resources:
   - deployment.yaml
   - realm-settings-job.yaml
   - portal-e2e-client-job.yaml
+  - portal-e2e-client-secret-sync-rbac.yaml
+  - portal-e2e-client-secret-sync-cronjob.yaml
   - portal-e2e-target-client-job.yaml
   - portal-e2e-token-exchange-permissions-job.yaml
   - portal-e2e-token-exchange-test-job.yaml
@@ -23,3 +25,6 @@ configMapGenerator:
     files:
       - test_portal_token_exchange.py=../../scripts/tests/test_portal_token_exchange.py
       - test_keycloak_execute_actions_email.py=../../scripts/tests/test_keycloak_execute_actions_email.py
+  - name: portal-e2e-client-secret-sync-script
+    files:
+      - sso_portal_e2e_client_secret_sync.sh=../../scripts/sso_portal_e2e_client_secret_sync.sh

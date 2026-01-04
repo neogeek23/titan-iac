@@ -6,6 +6,7 @@ resources:
   - namespace.yaml
   - image.yaml
   - rbac.yaml
+  - portal-e2e-client-secret-sync-rbac.yaml
   - chat-ai-gateway-configmap.yaml
   - chat-ai-gateway-deployment.yaml
   - chat-ai-gateway-service.yaml
