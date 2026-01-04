@@ -197,7 +197,7 @@ def main() -> int:
     if isinstance(required_actions, list):
         required = {a for a in required_actions if isinstance(a, str)}
 
-    missing = [name for name in ("UPDATE_PASSWORD", "CONFIGURE_TOTP") if name not in required]
+    missing = [name for name in ("UPDATE_PASSWORD", "VERIFY_EMAIL", "CONFIGURE_TOTP") if name not in required]
     if missing:
         raise SystemExit(f"Keycloak user missing required actions {missing}: requiredActions={sorted(required)}")
 
