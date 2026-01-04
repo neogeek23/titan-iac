@@ -80,6 +80,8 @@ spec:
               value: "120"
             - name: ACCESS_REQUEST_STATUS_RATE_WINDOW_SEC
               value: "60"
+            - name: ACCESS_REQUEST_INTERNAL_EMAIL_ALLOWLIST
+              value: robotuser@bstein.dev
           ports:
             - name: http
               containerPort: 8080
