@@ -71,7 +71,7 @@
           "targetBlank": false
         }
       ],
-      "description": "Use panel links to switch namespace scope."
+      "description": "Values are normalized within the selected scope; use panel links to switch scope."
     },
     {
       "id": 2,
