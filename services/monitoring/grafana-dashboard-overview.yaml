@@ -1095,7 +1095,7 @@ data:
           },
           "targets": [
             {
-              "expr": "100 * ( sum(rate(container_cpu_usage_seconds_total{namespace!=\"\",pod!=\"\",container!=\"\",$namespace_scope_cpu}[5m])) by (namespace) ) / clamp_min(sum( sum(rate(container_cpu_usage_seconds_total{namespace!=\"\",pod!=\"\",container!=\"\",$namespace_scope_cpu}[5m])) by (namespace) ), 1)",
+              "expr": "100 * ( sum(rate(container_cpu_usage_seconds_total{namespace!=\"\",pod!=\"\",container!=\"\",container!=\"POD\",$namespace_scope_cpu}[1m])) by (namespace) ) / clamp_min(sum( sum(rate(container_cpu_usage_seconds_total{namespace!=\"\",pod!=\"\",container!=\"\",container!=\"POD\",$namespace_scope_cpu}[1m])) by (namespace) ), 1)",
               "refId": "A",
               "legendFormat": "{{namespace}}"
             }
@@ -1146,7 +1146,7 @@ data:
               "targetBlank": false
             }
           ],
-          "description": "Use panel links to switch namespace scope."
+          "description": "Values are normalized within the selected scope; use panel links to switch scope."
         },
         {
           "id": 12,
@@ -1215,7 +1215,7 @@ data:
               "targetBlank": false
             }
           ],
-          "description": "Use panel links to switch namespace scope."
+          "description": "Values are normalized within the selected scope; use panel links to switch scope."
         },
         {
           "id": 13,
@@ -1233,7 +1233,7 @@ data:
           },
           "targets": [
             {
-              "expr": "100 * ( sum(container_memory_working_set_bytes{namespace!=\"\",pod!=\"\",container!=\"\",$namespace_scope_ram}) by (namespace) ) / clamp_min(sum( sum(container_memory_working_set_bytes{namespace!=\"\",pod!=\"\",container!=\"\",$namespace_scope_ram}) by (namespace) ), 1)",
+              "expr": "100 * ( sum(container_memory_working_set_bytes{namespace!=\"\",pod!=\"\",container!=\"\",container!=\"POD\",$namespace_scope_ram}) by (namespace) ) / clamp_min(sum( sum(container_memory_working_set_bytes{namespace!=\"\",pod!=\"\",container!=\"\",container!=\"POD\",$namespace_scope_ram}) by (namespace) ), 1)",
               "refId": "A",
               "legendFormat": "{{namespace}}"
             }
@@ -1284,7 +1284,7 @@ data:
               "targetBlank": false
             }
           ],
-          "description": "Use panel links to switch namespace scope."
+          "description": "Values are normalized within the selected scope; use panel links to switch scope."
         },
         {
           "id": 14,

@@ -46,6 +46,8 @@ PERCENT_THRESHOLDS = {
     ],
 }
 
+NAMESPACE_CPU_WINDOW = "1m"
+
 # ---------------------------------------------------------------------------
 # Cluster metadata
 # ---------------------------------------------------------------------------
@@ -172,7 +174,7 @@ def node_io_expr(scope=""):
 
 
 def namespace_selector(scope_var):
-    return f'namespace!="",pod!="",container!="",{scope_var}'
+    return f'namespace!="",pod!="",container!="",container!="POD",{scope_var}'
 
 
 def namespace_gpu_selector(scope_var):
@@ -180,7 +182,10 @@ def namespace_gpu_selector(scope_var):
 
 
 def namespace_cpu_raw(scope_var):
-    return f"sum(rate(container_cpu_usage_seconds_total{{{namespace_selector(scope_var)}}}[5m])) by (namespace)"
+    return (
+        "sum(rate(container_cpu_usage_seconds_total"
+        f"{{{namespace_selector(scope_var)}}}[{NAMESPACE_CPU_WINDOW}])) by (namespace)"
+    )
 
 
 def namespace_ram_raw(scope_var):
@@ -942,7 +947,7 @@ def build_overview():
             namespace_cpu_share_expr(cpu_scope),
             {"h": 9, "w": 8, "x": 0, "y": 16},
             links=namespace_scope_links("namespace_scope_cpu"),
-            description="Use panel links to switch namespace scope.",
+            description="Values are normalized within the selected scope; use panel links to switch scope.",
         )
     )
     panels.append(
@@ -952,7 +957,7 @@ def build_overview():
             namespace_gpu_share_expr(gpu_scope),
             {"h": 9, "w": 8, "x": 8, "y": 16},
             links=namespace_scope_links("namespace_scope_gpu"),
-            description="Use panel links to switch namespace scope.",
+            description="Values are normalized within the selected scope; use panel links to switch scope.",
         )
     )
     panels.append(
@@ -962,7 +967,7 @@ def build_overview():
             namespace_ram_share_expr(ram_scope),
             {"h": 9, "w": 8, "x": 16, "y": 16},
             links=namespace_scope_links("namespace_scope_ram"),
-            description="Use panel links to switch namespace scope.",
+            description="Values are normalized within the selected scope; use panel links to switch scope.",
         )
     )
 
@@ -1783,7 +1788,7 @@ def build_gpu_dashboard():
             namespace_gpu_share_expr(gpu_scope),
             {"h": 8, "w": 12, "x": 0, "y": 0},
             links=namespace_scope_links("namespace_scope_gpu"),
-            description="Use panel links to switch namespace scope.",
+            description="Values are normalized within the selected scope; use panel links to switch scope.",
         )
     )
     panels.append(
