@@ -55,8 +55,7 @@ spec:
           args:
             - |
               if [ ! -s /var/www/html/config/config.php ]; then
-                runuser -u www-data -- \
-                  php /var/www/html/occ maintenance:install \
+                php /var/www/html/occ maintenance:install \
                   --database pgsql \
                   --database-host "${POSTGRES_HOST}" \
                   --database-name "${POSTGRES_DB}" \
@@ -65,6 +64,7 @@ spec:
                   --admin-user "${NEXTCLOUD_ADMIN_USER}" \
                   --admin-pass "${NEXTCLOUD_ADMIN_PASSWORD}" \
                   --data-dir "/var/www/html/data"
+                chown -R 33:33 /var/www/html/config /var/www/html/data || true
               fi
           env:
             - name: POSTGRES_HOST
