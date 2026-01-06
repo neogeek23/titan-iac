@@ -16,6 +16,7 @@ class Window:
 
 
 WINDOWS = [
+    Window("today", 0),
     Window("1d", 1),
     Window("7d", 7),
 ]
@@ -117,4 +118,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

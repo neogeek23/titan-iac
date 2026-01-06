@@ -23,6 +23,7 @@ data:
 
 
     WINDOWS = [
+        Window("today", 0),
         Window("1d", 1),
         Window("7d", 7),
     ]
@@ -124,4 +125,3 @@ data:
 
     if __name__ == "__main__":
         main()
-
