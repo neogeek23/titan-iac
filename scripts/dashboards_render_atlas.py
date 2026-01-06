@@ -935,6 +935,15 @@ def build_overview():
             {"color": "red", "value": 100},
         ],
     }
+    mail_limit_thresholds = {
+        "mode": "absolute",
+        "steps": [
+            {"color": "green", "value": None},
+            {"color": "yellow", "value": 70},
+            {"color": "orange", "value": 85},
+            {"color": "red", "value": 95},
+        ],
+    }
     mail_api_thresholds = {
         "mode": "absolute",
         "steps": [
@@ -946,28 +955,28 @@ def build_overview():
         (
             30,
             "Mail Bounce Rate (1d)",
-            'postmark_outbound_bounce_rate{window="1d"}',
+            'max(postmark_outbound_bounce_rate{window="1d"})',
             "percent",
             mail_bounce_rate_thresholds,
         ),
         (
             31,
             "Mail Bounced (1d)",
-            'postmark_outbound_bounced{window="1d"}',
+            'max(postmark_outbound_bounced{window="1d"})',
             "none",
             mail_bounce_count_thresholds,
         ),
         (
             32,
-            "Mail Sent (1d)",
-            'postmark_outbound_sent{window="1d"}',
-            "none",
-            None,
+            "Mail Limit Used (30d)",
+            "max(postmark_sending_limit_used_percent)",
+            "percent",
+            mail_limit_thresholds,
         ),
         (
             33,
             "Postmark API Up",
-            "postmark_api_up",
+            "max(postmark_api_up)",
             "none",
             mail_api_thresholds,
         ),
@@ -1875,33 +1884,42 @@ def build_mail_dashboard():
             {"color": "green", "value": 1},
         ],
     }
+    limit_thresholds = {
+        "mode": "absolute",
+        "steps": [
+            {"color": "green", "value": None},
+            {"color": "yellow", "value": 70},
+            {"color": "orange", "value": 85},
+            {"color": "red", "value": 95},
+        ],
+    }
 
     current_stats = [
         (
             1,
             "Bounce Rate (1d)",
-            'postmark_outbound_bounce_rate{window="1d"}',
+            'max(postmark_outbound_bounce_rate{window="1d"})',
             "percent",
             bounce_rate_thresholds,
         ),
         (
             2,
             "Bounce Rate (7d)",
-            'postmark_outbound_bounce_rate{window="7d"}',
+            'max(postmark_outbound_bounce_rate{window="7d"})',
             "percent",
             bounce_rate_thresholds,
         ),
         (
             3,
             "Bounced (1d)",
-            'postmark_outbound_bounced{window="1d"}',
+            'max(postmark_outbound_bounced{window="1d"})',
             "none",
             bounce_count_thresholds,
         ),
         (
             4,
             "Bounced (7d)",
-            'postmark_outbound_bounced{window="7d"}',
+            'max(postmark_outbound_bounced{window="7d"})',
             "none",
             bounce_count_thresholds,
         ),
@@ -1923,7 +1941,7 @@ def build_mail_dashboard():
         stat_panel(
             5,
             "Sent (1d)",
-            'postmark_outbound_sent{window="1d"}',
+            'max(postmark_outbound_sent{window="1d"})',
             {"h": 4, "w": 6, "x": 0, "y": 4},
             decimals=0,
         )
@@ -1932,7 +1950,7 @@ def build_mail_dashboard():
         stat_panel(
             6,
             "Sent (7d)",
-            'postmark_outbound_sent{window="7d"}',
+            'max(postmark_outbound_sent{window="7d"})',
             {"h": 4, "w": 6, "x": 6, "y": 4},
             decimals=0,
         )
@@ -1940,30 +1958,69 @@ def build_mail_dashboard():
     panels.append(
         stat_panel(
             7,
-            "Postmark API Up",
-            "postmark_api_up",
+            "Limit Used (30d)",
+            "max(postmark_sending_limit_used_percent)",
             {"h": 4, "w": 6, "x": 12, "y": 4},
+            thresholds=limit_thresholds,
+            unit="percent",
+            decimals=1,
+        )
+    )
+    panels.append(
+        stat_panel(
+            8,
+            "Send Limit (30d)",
+            "max(postmark_sending_limit)",
+            {"h": 4, "w": 6, "x": 18, "y": 4},
+            decimals=0,
+        )
+    )
+
+    panels.append(
+        stat_panel(
+            9,
+            "Postmark API Up",
+            "max(postmark_api_up)",
+            {"h": 4, "w": 6, "x": 0, "y": 8},
             thresholds=api_thresholds,
             decimals=0,
         )
     )
     panels.append(
         stat_panel(
-            8,
+            10,
             "Last Success",
-            "postmark_last_success_timestamp_seconds",
-            {"h": 4, "w": 6, "x": 18, "y": 4},
+            "max(postmark_last_success_timestamp_seconds)",
+            {"h": 4, "w": 6, "x": 6, "y": 8},
             unit="dateTimeAsIso",
+            decimals=0,
+        )
+    )
+    panels.append(
+        stat_panel(
+            11,
+            "Exporter Errors",
+            "sum(postmark_request_errors_total)",
+            {"h": 4, "w": 6, "x": 12, "y": 8},
+            decimals=0,
+        )
+    )
+    panels.append(
+        stat_panel(
+            12,
+            "Limit Used (30d)",
+            "max(postmark_sending_limit_used)",
+            {"h": 4, "w": 6, "x": 18, "y": 8},
             decimals=0,
         )
     )
 
     panels.append(
         timeseries_panel(
-            9,
+            13,
             "Bounce Rate (1d vs 7d)",
-            "postmark_outbound_bounce_rate",
-            {"h": 8, "w": 12, "x": 0, "y": 8},
+            "max by (window) (postmark_outbound_bounce_rate)",
+            {"h": 8, "w": 12, "x": 0, "y": 12},
             unit="percent",
             legend="{{window}}",
             legend_display="table",
@@ -1972,10 +2029,10 @@ def build_mail_dashboard():
     )
     panels.append(
         timeseries_panel(
-            10,
+            14,
             "Bounced (1d vs 7d)",
-            "postmark_outbound_bounced",
-            {"h": 8, "w": 12, "x": 12, "y": 8},
+            "max by (window) (postmark_outbound_bounced)",
+            {"h": 8, "w": 12, "x": 12, "y": 12},
             unit="none",
             legend="{{window}}",
             legend_display="table",
@@ -1984,10 +2041,10 @@ def build_mail_dashboard():
     )
     panels.append(
         timeseries_panel(
-            11,
+            15,
             "Sent (1d vs 7d)",
-            "postmark_outbound_sent",
-            {"h": 8, "w": 12, "x": 0, "y": 16},
+            "max by (window) (postmark_outbound_sent)",
+            {"h": 8, "w": 12, "x": 0, "y": 20},
             unit="none",
             legend="{{window}}",
             legend_display="table",
@@ -1996,10 +2053,10 @@ def build_mail_dashboard():
     )
     panels.append(
         timeseries_panel(
-            12,
+            16,
             "Exporter Errors",
-            "postmark_request_errors_total",
-            {"h": 8, "w": 12, "x": 12, "y": 16},
+            "sum(postmark_request_errors_total)",
+            {"h": 8, "w": 12, "x": 12, "y": 20},
             unit="none",
         )
     )

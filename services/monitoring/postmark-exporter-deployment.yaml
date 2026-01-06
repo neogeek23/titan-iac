@@ -39,6 +39,14 @@ spec:
                 secretKeyRef:
                   name: postmark-exporter
                   key: relay-password
+            - name: POSTMARK_SENDING_LIMIT
+              valueFrom:
+                secretKeyRef:
+                  name: postmark-exporter
+                  key: sending-limit
+                  optional: true
+            - name: POSTMARK_SENDING_LIMIT_WINDOW
+              value: "30d"
             - name: POLL_INTERVAL_SECONDS
               value: "60"
             - name: LISTEN_PORT
