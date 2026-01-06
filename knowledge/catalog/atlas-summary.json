@@ -1,0 +1,8 @@
+{
+  "counts": {
+    "helmrelease_host_hints": 7,
+    "http_endpoints": 32,
+    "services": 42,
+    "workloads": 47
+  }
+}

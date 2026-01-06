@@ -3,6 +3,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: comms
 resources:
+  - atlasbot-rbac.yaml
   - synapse-rendered.yaml
   - synapse-signingkey-ensure-job.yaml
   - mas-configmap.yaml
@@ -29,3 +30,12 @@ resources:
 
 patchesStrategicMerge:
   - synapse-deployment-strategy-patch.yaml
+
+configMapGenerator:
+  - name: atlas-kb
+    files:
+      - INDEX.md=../../knowledge/INDEX.md
+      - atlas.json=../../knowledge/catalog/atlas.json
+      - atlas-summary.json=../../knowledge/catalog/atlas-summary.json
+      - runbooks.json=../../knowledge/catalog/runbooks.json
+      - atlas-http.mmd=../../knowledge/diagrams/atlas-http.mmd
