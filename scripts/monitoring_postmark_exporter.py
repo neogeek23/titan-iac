@@ -19,6 +19,7 @@ WINDOWS = [
     Window("today", 0),
     Window("1d", 1),
     Window("7d", 7),
+    Window("30d", 30),
 ]
 
 API_BASE = os.environ.get("POSTMARK_API_BASE", "https://api.postmarkapp.com").rstrip("/")
@@ -28,6 +29,12 @@ LISTEN_PORT = int(os.environ.get("LISTEN_PORT", "8000"))
 
 PRIMARY_TOKEN = os.environ.get("POSTMARK_SERVER_TOKEN", "").strip()
 FALLBACK_TOKEN = os.environ.get("POSTMARK_SERVER_TOKEN_FALLBACK", "").strip()
+LIMIT_WINDOW = os.environ.get("POSTMARK_SENDING_LIMIT_WINDOW", "30d").strip()
+LIMIT_RAW = os.environ.get("POSTMARK_SENDING_LIMIT", "").strip()
+try:
+    SENDING_LIMIT = float(LIMIT_RAW) if LIMIT_RAW else 0.0
+except ValueError:
+    SENDING_LIMIT = 0.0
 
 EXPORTER_INFO = Info("postmark_exporter", "Exporter build info")
 EXPORTER_INFO.info(
@@ -62,6 +69,18 @@ POSTMARK_OUTBOUND_BOUNCE_RATE = Gauge(
     "Outbound bounce rate percentage within the selected window",
     labelnames=("window",),
 )
+POSTMARK_SENDING_LIMIT_GAUGE = Gauge(
+    "postmark_sending_limit",
+    "Configured Postmark sending limit for the active account",
+)
+POSTMARK_SENDING_LIMIT_USED = Gauge(
+    "postmark_sending_limit_used",
+    "Messages sent within the configured send limit window",
+)
+POSTMARK_SENDING_LIMIT_USED_PERCENT = Gauge(
+    "postmark_sending_limit_used_percent",
+    "Percent of the configured send limit used within the limit window",
+)
 
 
 def fetch_outbound_stats(token: str, window: Window) -> dict:
@@ -83,14 +102,24 @@ def fetch_outbound_stats(token: str, window: Window) -> dict:
 
 
 def update_metrics(token: str) -> None:
+    sent_by_window = {}
     for window in WINDOWS:
         data = fetch_outbound_stats(token, window)
         sent = int(data.get("Sent", 0) or 0)
         bounced = int(data.get("Bounced", 0) or 0)
         rate = (bounced / sent * 100.0) if sent else 0.0
+        sent_by_window[window.label] = sent
         POSTMARK_OUTBOUND_SENT.labels(window=window.label).set(sent)
         POSTMARK_OUTBOUND_BOUNCED.labels(window=window.label).set(bounced)
         POSTMARK_OUTBOUND_BOUNCE_RATE.labels(window=window.label).set(rate)
+
+    POSTMARK_SENDING_LIMIT_GAUGE.set(SENDING_LIMIT)
+    limit_window_sent = sent_by_window.get(LIMIT_WINDOW, 0)
+    POSTMARK_SENDING_LIMIT_USED.set(limit_window_sent)
+    if SENDING_LIMIT:
+        POSTMARK_SENDING_LIMIT_USED_PERCENT.set(limit_window_sent / SENDING_LIMIT * 100.0)
+    else:
+        POSTMARK_SENDING_LIMIT_USED_PERCENT.set(0.0)
 
 
 def main() -> None:

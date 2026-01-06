@@ -811,7 +811,7 @@ data:
           },
           "targets": [
             {
-              "expr": "postmark_outbound_bounce_rate{window=\"1d\"}",
+              "expr": "max(postmark_outbound_bounce_rate{window=\"1d\"})",
               "refId": "A"
             }
           ],
@@ -887,7 +887,7 @@ data:
           },
           "targets": [
             {
-              "expr": "postmark_outbound_bounced{window=\"1d\"}",
+              "expr": "max(postmark_outbound_bounced{window=\"1d\"})",
               "refId": "A"
             }
           ],
@@ -950,7 +950,7 @@ data:
         {
           "id": 32,
           "type": "stat",
-          "title": "Mail Sent (1d)",
+          "title": "Mail Limit Used (30d)",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -963,7 +963,7 @@ data:
           },
           "targets": [
             {
-              "expr": "postmark_outbound_sent{window=\"1d\"}",
+              "expr": "max(postmark_sending_limit_used_percent)",
               "refId": "A"
             }
           ],
@@ -977,20 +977,28 @@ data:
                 "mode": "absolute",
                 "steps": [
                   {
-                    "color": "rgba(115, 115, 115, 1)",
+                    "color": "green",
                     "value": null
                   },
                   {
-                    "color": "green",
-                    "value": 1
+                    "color": "yellow",
+                    "value": 70
+                  },
+                  {
+                    "color": "orange",
+                    "value": 85
+                  },
+                  {
+                    "color": "red",
+                    "value": 95
                   }
                 ]
               },
-              "unit": "none",
+              "unit": "percent",
               "custom": {
                 "displayMode": "auto"
               },
-              "decimals": 0
+              "decimals": 1
             },
             "overrides": []
           },
@@ -1031,7 +1039,7 @@ data:
           },
           "targets": [
             {
-              "expr": "postmark_api_up",
+              "expr": "max(postmark_api_up)",
               "refId": "A"
             }
           ],
