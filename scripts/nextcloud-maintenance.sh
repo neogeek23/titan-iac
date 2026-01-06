@@ -24,9 +24,10 @@ if [[ ! -d /var/www/html/lib && -d /usr/src/nextcloud/lib ]]; then
 fi
 
 log "Ensuring Nextcloud permissions"
+mkdir -p /var/www/html/data
 chown 33:33 /var/www/html || true
 chmod 775 /var/www/html || true
-chown -R 33:33 /var/www/html/apps /var/www/html/custom_apps 2>/dev/null || true
+chown -R 33:33 /var/www/html/apps /var/www/html/custom_apps /var/www/html/data /var/www/html/config 2>/dev/null || true
 
 log "Applying Atlas theming"
 run_occ config:app:set theming name --value "Atlas Cloud"

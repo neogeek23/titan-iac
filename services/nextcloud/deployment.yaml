@@ -31,6 +31,7 @@ spec:
               if [ ! -s /var/www/html/config/config.php ]; then
                 rm -f /var/www/html/config/config.php || true
               fi
+              mkdir -p /var/www/html/data || true
               chown 33:33 /var/www/html || true
               chmod 775 /var/www/html || true
               chown -R 33:33 /var/www/html/config || true
