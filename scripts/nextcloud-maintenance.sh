@@ -10,7 +10,7 @@ apt-get update -qq
 apt-get install -y -qq curl jq >/dev/null
 
 run_occ() {
-  runuser -u www-data -- php occ "$@"
+  runuser -u www-data -- php /var/www/html/occ "$@"
 }
 
 log() { echo "[$(date -Is)] $*"; }
