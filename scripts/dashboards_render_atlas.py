@@ -53,7 +53,7 @@ NAMESPACE_CPU_WINDOW = "1m"
 # ---------------------------------------------------------------------------
 
 CONTROL_PLANE_NODES = ["titan-0a", "titan-0b", "titan-0c"]
-CONTROL_DEPENDENCIES = ["titan-db"]
+CONTROL_DEPENDENCIES = ["titan-db", "titan-jh"]
 CONTROL_ALL = CONTROL_PLANE_NODES + CONTROL_DEPENDENCIES
 WORKER_NODES = [
     "titan-04",
