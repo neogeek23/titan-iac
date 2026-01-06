@@ -195,6 +195,15 @@ spec:
                   target_label: instance
                   replacement: titan-db
 
+            # --- titan-jh node_exporter (external control-plane host) ---
+            - job_name: "titan-jh"
+              static_configs:
+                - targets: ["192.168.22.8:9100"]
+              relabel_configs:
+                - source_labels: [__address__]
+                  target_label: instance
+                  replacement: titan-jh
+
             # --- cert-manager (pods expose on 9402) ---
             - job_name: "cert-manager"
               kubernetes_sd_configs: [{ role: pod }]
