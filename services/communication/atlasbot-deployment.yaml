@@ -16,8 +16,9 @@ spec:
       labels:
         app: atlasbot
       annotations:
-        checksum/atlasbot-configmap: c57538d33dc02db7aaf7b2f4681f50620c2cbcde8ddc1c51ccb5fa693247b00a
+        checksum/atlasbot-configmap: b9796738bbbc50fd5c70db0bd4fbffe986fd2728a7487186e39ff7ecabefbd1e
     spec:
+      serviceAccountName: atlasbot
       nodeSelector:
         hardware: rpi5
       containers:
@@ -32,6 +33,10 @@ spec:
               value: http://othrys-synapse-matrix-synapse:8008
             - name: AUTH_BASE
               value: http://matrix-authentication-service:8080
+            - name: KB_DIR
+              value: /kb
+            - name: VM_URL
+              value: http://victoria-metrics-single-server.monitoring.svc.cluster.local:8428
             - name: BOT_USER
               value: atlasbot
             - name: BOT_PASS
@@ -59,7 +64,24 @@ spec:
             - name: code
               mountPath: /app/bot.py
               subPath: bot.py
+            - name: kb
+              mountPath: /kb
+              readOnly: true
       volumes:
         - name: code
           configMap:
             name: atlasbot
+        - name: kb
+          configMap:
+            name: atlas-kb
+            items:
+              - key: INDEX.md
+                path: INDEX.md
+              - key: atlas.json
+                path: catalog/atlas.json
+              - key: atlas-summary.json
+                path: catalog/atlas-summary.json
+              - key: runbooks.json
+                path: catalog/runbooks.json
+              - key: atlas-http.mmd
+                path: diagrams/atlas-http.mmd
