@@ -926,15 +926,6 @@ def build_overview():
             {"color": "red", "value": 10},
         ],
     }
-    mail_bounce_count_thresholds = {
-        "mode": "absolute",
-        "steps": [
-            {"color": "green", "value": None},
-            {"color": "yellow", "value": 1},
-            {"color": "orange", "value": 10},
-            {"color": "red", "value": 100},
-        ],
-    }
     mail_limit_thresholds = {
         "mode": "absolute",
         "steps": [
@@ -944,56 +935,96 @@ def build_overview():
             {"color": "red", "value": 95},
         ],
     }
-    mail_api_thresholds = {
+    mail_success_thresholds = {
         "mode": "absolute",
         "steps": [
             {"color": "red", "value": None},
-            {"color": "green", "value": 1},
+            {"color": "orange", "value": 90},
+            {"color": "yellow", "value": 95},
+            {"color": "green", "value": 98},
         ],
     }
-    mail_overview_panels = [
-        (
+    panels.append(
+        stat_panel(
             30,
-            "Mail Bounce Rate (1d)",
-            'max(postmark_outbound_bounce_rate{window="1d"})',
-            "percent",
-            mail_bounce_rate_thresholds,
-        ),
-        (
-            31,
-            "Mail Bounced (1d)",
-            'max(postmark_outbound_bounced{window="1d"})',
-            "none",
-            mail_bounce_count_thresholds,
-        ),
-        (
+            "Mail Sent (1d)",
+            'max(postmark_outbound_sent{window="1d"})',
+            {"h": 2, "w": 6, "x": 0, "y": 8},
+            unit="none",
+            links=link_to("atlas-mail"),
+        )
+    )
+    panels.append(
+        {
+            "id": 31,
+            "type": "stat",
+            "title": "Mail Bounces (1d)",
+            "datasource": PROM_DS,
+            "gridPos": {"h": 2, "w": 6, "x": 6, "y": 8},
+            "targets": [
+                {
+                    "expr": 'max(postmark_outbound_bounce_rate{window="1d"})',
+                    "refId": "A",
+                    "legendFormat": "Rate",
+                },
+                {
+                    "expr": 'max(postmark_outbound_bounced{window="1d"})',
+                    "refId": "B",
+                    "legendFormat": "Count",
+                },
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "color": {"mode": "thresholds"},
+                    "custom": {"displayMode": "auto"},
+                    "thresholds": mail_bounce_rate_thresholds,
+                    "unit": "none",
+                },
+                "overrides": [
+                    {
+                        "matcher": {"id": "byName", "options": "Rate"},
+                        "properties": [{"id": "unit", "value": "percent"}],
+                    },
+                    {
+                        "matcher": {"id": "byName", "options": "Count"},
+                        "properties": [{"id": "unit", "value": "none"}],
+                    },
+                ],
+            },
+            "options": {
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "center",
+                "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
+                "textMode": "name_and_value",
+            },
+            "links": link_to("atlas-mail"),
+        }
+    )
+    panels.append(
+        stat_panel(
             32,
+            "Mail Success Rate (1d)",
+            'clamp_min(100 - max(postmark_outbound_bounce_rate{window="1d"}), 0)',
+            {"h": 2, "w": 6, "x": 12, "y": 8},
+            unit="percent",
+            thresholds=mail_success_thresholds,
+            decimals=1,
+            links=link_to("atlas-mail"),
+        )
+    )
+    panels.append(
+        stat_panel(
+            33,
             "Mail Limit Used (30d)",
             "max(postmark_sending_limit_used_percent)",
-            "percent",
-            mail_limit_thresholds,
-        ),
-        (
-            33,
-            "Postmark API Up",
-            "max(postmark_api_up)",
-            "none",
-            mail_api_thresholds,
-        ),
-    ]
-    for idx, (panel_id, title, expr, unit, thresholds) in enumerate(mail_overview_panels):
-        panels.append(
-            stat_panel(
-                panel_id,
-                title,
-                expr,
-                {"h": 2, "w": 6, "x": 6 * idx, "y": 8},
-                unit=unit,
-                thresholds=thresholds,
-                decimals=1 if unit == "percent" else 0,
-                links=link_to("atlas-mail"),
-            )
+            {"h": 2, "w": 6, "x": 18, "y": 8},
+            unit="percent",
+            thresholds=mail_limit_thresholds,
+            decimals=1,
+            links=link_to("atlas-mail"),
         )
+    )
 
     storage_panels = [
         (23, "Astreae Usage", astreae_usage_expr("/mnt/astreae"), "percent"),
