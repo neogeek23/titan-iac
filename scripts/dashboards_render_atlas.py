@@ -917,6 +917,75 @@ def build_overview():
             )
         )
 
+    mail_bounce_rate_thresholds = {
+        "mode": "absolute",
+        "steps": [
+            {"color": "green", "value": None},
+            {"color": "yellow", "value": 5},
+            {"color": "orange", "value": 8},
+            {"color": "red", "value": 10},
+        ],
+    }
+    mail_bounce_count_thresholds = {
+        "mode": "absolute",
+        "steps": [
+            {"color": "green", "value": None},
+            {"color": "yellow", "value": 1},
+            {"color": "orange", "value": 10},
+            {"color": "red", "value": 100},
+        ],
+    }
+    mail_api_thresholds = {
+        "mode": "absolute",
+        "steps": [
+            {"color": "red", "value": None},
+            {"color": "green", "value": 1},
+        ],
+    }
+    mail_overview_panels = [
+        (
+            30,
+            "Mail Bounce Rate (1d)",
+            'postmark_outbound_bounce_rate{window="1d"}',
+            "percent",
+            mail_bounce_rate_thresholds,
+        ),
+        (
+            31,
+            "Mail Bounced (1d)",
+            'postmark_outbound_bounced{window="1d"}',
+            "none",
+            mail_bounce_count_thresholds,
+        ),
+        (
+            32,
+            "Mail Sent (1d)",
+            'postmark_outbound_sent{window="1d"}',
+            "none",
+            None,
+        ),
+        (
+            33,
+            "Postmark API Up",
+            "postmark_api_up",
+            "none",
+            mail_api_thresholds,
+        ),
+    ]
+    for idx, (panel_id, title, expr, unit, thresholds) in enumerate(mail_overview_panels):
+        panels.append(
+            stat_panel(
+                panel_id,
+                title,
+                expr,
+                {"h": 2, "w": 6, "x": 6 * idx, "y": 8},
+                unit=unit,
+                thresholds=thresholds,
+                decimals=1 if unit == "percent" else 0,
+                links=link_to("atlas-mail"),
+            )
+        )
+
     storage_panels = [
         (23, "Astreae Usage", astreae_usage_expr("/mnt/astreae"), "percent"),
         (24, "Asteria Usage", astreae_usage_expr("/mnt/asteria"), "percent"),
@@ -1778,6 +1847,177 @@ def build_network_dashboard():
     }
 
 
+def build_mail_dashboard():
+    panels = []
+
+    bounce_rate_thresholds = {
+        "mode": "absolute",
+        "steps": [
+            {"color": "green", "value": None},
+            {"color": "yellow", "value": 5},
+            {"color": "orange", "value": 8},
+            {"color": "red", "value": 10},
+        ],
+    }
+    bounce_count_thresholds = {
+        "mode": "absolute",
+        "steps": [
+            {"color": "green", "value": None},
+            {"color": "yellow", "value": 1},
+            {"color": "orange", "value": 10},
+            {"color": "red", "value": 100},
+        ],
+    }
+    api_thresholds = {
+        "mode": "absolute",
+        "steps": [
+            {"color": "red", "value": None},
+            {"color": "green", "value": 1},
+        ],
+    }
+
+    current_stats = [
+        (
+            1,
+            "Bounce Rate (1d)",
+            'postmark_outbound_bounce_rate{window="1d"}',
+            "percent",
+            bounce_rate_thresholds,
+        ),
+        (
+            2,
+            "Bounce Rate (7d)",
+            'postmark_outbound_bounce_rate{window="7d"}',
+            "percent",
+            bounce_rate_thresholds,
+        ),
+        (
+            3,
+            "Bounced (1d)",
+            'postmark_outbound_bounced{window="1d"}',
+            "none",
+            bounce_count_thresholds,
+        ),
+        (
+            4,
+            "Bounced (7d)",
+            'postmark_outbound_bounced{window="7d"}',
+            "none",
+            bounce_count_thresholds,
+        ),
+    ]
+    for idx, (panel_id, title, expr, unit, thresholds) in enumerate(current_stats):
+        panels.append(
+            stat_panel(
+                panel_id,
+                title,
+                expr,
+                {"h": 4, "w": 6, "x": 6 * idx, "y": 0},
+                unit=unit,
+                thresholds=thresholds,
+                decimals=1 if unit == "percent" else 0,
+            )
+        )
+
+    panels.append(
+        stat_panel(
+            5,
+            "Sent (1d)",
+            'postmark_outbound_sent{window="1d"}',
+            {"h": 4, "w": 6, "x": 0, "y": 4},
+            decimals=0,
+        )
+    )
+    panels.append(
+        stat_panel(
+            6,
+            "Sent (7d)",
+            'postmark_outbound_sent{window="7d"}',
+            {"h": 4, "w": 6, "x": 6, "y": 4},
+            decimals=0,
+        )
+    )
+    panels.append(
+        stat_panel(
+            7,
+            "Postmark API Up",
+            "postmark_api_up",
+            {"h": 4, "w": 6, "x": 12, "y": 4},
+            thresholds=api_thresholds,
+            decimals=0,
+        )
+    )
+    panels.append(
+        stat_panel(
+            8,
+            "Last Success",
+            "postmark_last_success_timestamp_seconds",
+            {"h": 4, "w": 6, "x": 18, "y": 4},
+            unit="dateTimeAsIso",
+            decimals=0,
+        )
+    )
+
+    panels.append(
+        timeseries_panel(
+            9,
+            "Bounce Rate (1d vs 7d)",
+            "postmark_outbound_bounce_rate",
+            {"h": 8, "w": 12, "x": 0, "y": 8},
+            unit="percent",
+            legend="{{window}}",
+            legend_display="table",
+            legend_placement="right",
+        )
+    )
+    panels.append(
+        timeseries_panel(
+            10,
+            "Bounced (1d vs 7d)",
+            "postmark_outbound_bounced",
+            {"h": 8, "w": 12, "x": 12, "y": 8},
+            unit="none",
+            legend="{{window}}",
+            legend_display="table",
+            legend_placement="right",
+        )
+    )
+    panels.append(
+        timeseries_panel(
+            11,
+            "Sent (1d vs 7d)",
+            "postmark_outbound_sent",
+            {"h": 8, "w": 12, "x": 0, "y": 16},
+            unit="none",
+            legend="{{window}}",
+            legend_display="table",
+            legend_placement="right",
+        )
+    )
+    panels.append(
+        timeseries_panel(
+            12,
+            "Exporter Errors",
+            "postmark_request_errors_total",
+            {"h": 8, "w": 12, "x": 12, "y": 16},
+            unit="none",
+        )
+    )
+
+    return {
+        "uid": "atlas-mail",
+        "title": "Atlas Mail",
+        "folderUid": PRIVATE_FOLDER,
+        "editable": True,
+        "panels": panels,
+        "time": {"from": "now-30d", "to": "now"},
+        "annotations": {"list": []},
+        "schemaVersion": 39,
+        "style": "dark",
+        "tags": ["atlas", "mail"],
+    }
+
+
 def build_gpu_dashboard():
     panels = []
     gpu_scope = "$namespace_scope_gpu"
@@ -1866,6 +2106,10 @@ DASHBOARDS = {
     "atlas-network": {
         "builder": build_network_dashboard,
         "configmap": ROOT / "services" / "monitoring" / "grafana-dashboard-network.yaml",
+    },
+    "atlas-mail": {
+        "builder": build_mail_dashboard,
+        "configmap": ROOT / "services" / "monitoring" / "grafana-dashboard-mail.yaml",
     },
     "atlas-gpu": {
         "builder": build_gpu_dashboard,
