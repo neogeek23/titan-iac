@@ -22,6 +22,35 @@ run_occ theming:config url "https://cloud.bstein.dev"
 run_occ theming:config color "#0f172a"
 run_occ theming:config disable-user-theming yes
 
+log "Applying Atlas Mail styling defaults"
+run_occ app:install customcss >/dev/null 2>&1 || true
+run_occ app:enable customcss >/dev/null 2>&1 || true
+MAIL_CSS=$(cat <<'CSS'
+.mail-message-body, .mail-message-body pre, .mail-message-body code, .mail-message-body table {
+  font-family: "Inter", "Source Sans 3", "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-main-text);
+}
+.mail-message-body pre {
+  background: rgba(15, 23, 42, 0.06);
+  padding: 12px;
+  border-radius: 8px;
+}
+.mail-message-body blockquote {
+  border-left: 3px solid var(--color-border);
+  padding-left: 12px;
+  margin: 8px 0;
+  color: var(--color-text-lighter);
+}
+.mail-message-body img {
+  max-width: 100%;
+  border-radius: 6px;
+}
+CSS
+)
+run_occ config:app:set customcss css --value "${MAIL_CSS}" >/dev/null
+
 log "Setting default quota to 200 GB"
 run_occ config:app:set files default_quota --value "200 GB"
 
