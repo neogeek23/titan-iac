@@ -5,6 +5,7 @@ namespace: monitoring
 resources:
   - namespace.yaml
   - rbac.yaml
+  - postmark-exporter-script.yaml
   - grafana-dashboard-overview.yaml
   - grafana-dashboard-pods.yaml
   - grafana-dashboard-nodes.yaml
@@ -12,6 +13,8 @@ resources:
   - grafana-dashboard-network.yaml
   - grafana-dashboard-gpu.yaml
   - dcgm-exporter.yaml
+  - postmark-exporter-service.yaml
+  - postmark-exporter-deployment.yaml
   - grafana-folders.yaml
   - helmrelease.yaml
   - grafana-org-bootstrap.yaml
