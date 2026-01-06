@@ -1899,22 +1899,6 @@ def build_mail_dashboard():
             {"color": "red", "value": 10},
         ],
     }
-    bounce_count_thresholds = {
-        "mode": "absolute",
-        "steps": [
-            {"color": "green", "value": None},
-            {"color": "yellow", "value": 1},
-            {"color": "orange", "value": 10},
-            {"color": "red", "value": 100},
-        ],
-    }
-    api_thresholds = {
-        "mode": "absolute",
-        "steps": [
-            {"color": "red", "value": None},
-            {"color": "green", "value": 1},
-        ],
-    }
     limit_thresholds = {
         "mode": "absolute",
         "steps": [
@@ -1924,74 +1908,98 @@ def build_mail_dashboard():
             {"color": "red", "value": 95},
         ],
     }
+    success_thresholds = {
+        "mode": "absolute",
+        "steps": [
+            {"color": "red", "value": None},
+            {"color": "orange", "value": 90},
+            {"color": "yellow", "value": 95},
+            {"color": "green", "value": 98},
+        ],
+    }
 
-    current_stats = [
-        (
+    panels.append(
+        stat_panel(
             1,
-            "Bounce Rate (1d)",
-            'max(postmark_outbound_bounce_rate{window="1d"})',
-            "percent",
-            bounce_rate_thresholds,
-        ),
-        (
-            2,
-            "Bounce Rate (7d)",
-            'max(postmark_outbound_bounce_rate{window="7d"})',
-            "percent",
-            bounce_rate_thresholds,
-        ),
-        (
-            3,
-            "Bounced (1d)",
-            'max(postmark_outbound_bounced{window="1d"})',
-            "none",
-            bounce_count_thresholds,
-        ),
-        (
-            4,
-            "Bounced (7d)",
-            'max(postmark_outbound_bounced{window="7d"})',
-            "none",
-            bounce_count_thresholds,
-        ),
-    ]
-    for idx, (panel_id, title, expr, unit, thresholds) in enumerate(current_stats):
-        panels.append(
-            stat_panel(
-                panel_id,
-                title,
-                expr,
-                {"h": 4, "w": 6, "x": 6 * idx, "y": 0},
-                unit=unit,
-                thresholds=thresholds,
-                decimals=1 if unit == "percent" else 0,
-            )
+            "Sent (1d)",
+            'max(postmark_outbound_sent{window="1d"})',
+            {"h": 4, "w": 6, "x": 0, "y": 0},
+            decimals=0,
         )
+    )
+    panels.append(
+        stat_panel(
+            2,
+            "Sent (7d)",
+            'max(postmark_outbound_sent{window="7d"})',
+            {"h": 4, "w": 6, "x": 6, "y": 0},
+            decimals=0,
+        )
+    )
+    panels.append(
+        {
+            "id": 3,
+            "type": "stat",
+            "title": "Mail Bounces (1d)",
+            "datasource": PROM_DS,
+            "gridPos": {"h": 4, "w": 6, "x": 12, "y": 0},
+            "targets": [
+                {
+                    "expr": 'max(postmark_outbound_bounce_rate{window="1d"})',
+                    "refId": "A",
+                    "legendFormat": "Rate",
+                },
+                {
+                    "expr": 'max(postmark_outbound_bounced{window="1d"})',
+                    "refId": "B",
+                    "legendFormat": "Count",
+                },
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "color": {"mode": "thresholds"},
+                    "custom": {"displayMode": "auto"},
+                    "thresholds": bounce_rate_thresholds,
+                    "unit": "none",
+                },
+                "overrides": [
+                    {
+                        "matcher": {"id": "byName", "options": "Rate"},
+                        "properties": [{"id": "unit", "value": "percent"}],
+                    },
+                    {
+                        "matcher": {"id": "byName", "options": "Count"},
+                        "properties": [{"id": "unit", "value": "none"}],
+                    },
+                ],
+            },
+            "options": {
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "center",
+                "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
+                "textMode": "name_and_value",
+            },
+        }
+    )
+    panels.append(
+        stat_panel(
+            4,
+            "Success Rate (1d)",
+            'clamp_min(100 - max(postmark_outbound_bounce_rate{window="1d"}), 0)',
+            {"h": 4, "w": 6, "x": 18, "y": 0},
+            unit="percent",
+            thresholds=success_thresholds,
+            decimals=1,
+        )
+    )
 
     panels.append(
         stat_panel(
             5,
-            "Sent (1d)",
-            'max(postmark_outbound_sent{window="1d"})',
-            {"h": 4, "w": 6, "x": 0, "y": 4},
-            decimals=0,
-        )
-    )
-    panels.append(
-        stat_panel(
-            6,
-            "Sent (7d)",
-            'max(postmark_outbound_sent{window="7d"})',
-            {"h": 4, "w": 6, "x": 6, "y": 4},
-            decimals=0,
-        )
-    )
-    panels.append(
-        stat_panel(
-            7,
             "Limit Used (30d)",
             "max(postmark_sending_limit_used_percent)",
-            {"h": 4, "w": 6, "x": 12, "y": 4},
+            {"h": 4, "w": 6, "x": 0, "y": 4},
             thresholds=limit_thresholds,
             unit="percent",
             decimals=1,
@@ -1999,49 +2007,29 @@ def build_mail_dashboard():
     )
     panels.append(
         stat_panel(
-            8,
+            6,
             "Send Limit (30d)",
             "max(postmark_sending_limit)",
-            {"h": 4, "w": 6, "x": 18, "y": 4},
-            decimals=0,
-        )
-    )
-
-    panels.append(
-        stat_panel(
-            9,
-            "Postmark API Up",
-            "max(postmark_api_up)",
-            {"h": 4, "w": 6, "x": 0, "y": 8},
-            thresholds=api_thresholds,
+            {"h": 4, "w": 6, "x": 6, "y": 4},
             decimals=0,
         )
     )
     panels.append(
         stat_panel(
-            10,
+            7,
             "Last Success",
             "max(postmark_last_success_timestamp_seconds)",
-            {"h": 4, "w": 6, "x": 6, "y": 8},
+            {"h": 4, "w": 6, "x": 12, "y": 4},
             unit="dateTimeAsIso",
             decimals=0,
         )
     )
     panels.append(
         stat_panel(
-            11,
+            8,
             "Exporter Errors",
             "sum(postmark_request_errors_total)",
-            {"h": 4, "w": 6, "x": 12, "y": 8},
-            decimals=0,
-        )
-    )
-    panels.append(
-        stat_panel(
-            12,
-            "Limit Used (30d)",
-            "max(postmark_sending_limit_used)",
-            {"h": 4, "w": 6, "x": 18, "y": 8},
+            {"h": 4, "w": 6, "x": 18, "y": 4},
             decimals=0,
         )
     )

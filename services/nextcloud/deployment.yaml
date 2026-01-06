@@ -28,8 +28,11 @@ spec:
           command: ["/bin/sh", "-c"]
           args:
             - |
+              chown 33:33 /var/www/html || true
+              chmod 775 /var/www/html || true
               chown -R 33:33 /var/www/html/config || true
               chown -R 33:33 /var/www/html/data || true
+              chown -R 33:33 /var/www/html/apps /var/www/html/custom_apps || true
           securityContext:
             runAsUser: 0
             runAsGroup: 0

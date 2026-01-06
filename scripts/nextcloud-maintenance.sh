@@ -23,6 +23,11 @@ if [[ ! -d /var/www/html/lib && -d /usr/src/nextcloud/lib ]]; then
     /usr/src/nextcloud/ /var/www/html/
 fi
 
+log "Ensuring Nextcloud permissions"
+chown 33:33 /var/www/html || true
+chmod 775 /var/www/html || true
+chown -R 33:33 /var/www/html/apps /var/www/html/custom_apps 2>/dev/null || true
+
 log "Applying Atlas theming"
 run_occ config:app:set theming name --value "Atlas Cloud"
 run_occ config:app:set theming slogan --value "Unified access to Atlas services"
@@ -59,8 +64,8 @@ CSS
 )
 run_occ config:app:set customcss css --value "${MAIL_CSS}" >/dev/null
 
-log "Setting default quota to 200 GB"
-run_occ config:app:set files default_quota --value "200 GB"
+log "Setting default quota to 250 GB"
+run_occ config:app:set files default_quota --value "250 GB"
 
 API_BASE="${NC_URL}/ocs/v2.php/apps/external/api/v1"
 AUTH=(-u "${ADMIN_USER}:${ADMIN_PASS}" -H "OCS-APIRequest: true")
