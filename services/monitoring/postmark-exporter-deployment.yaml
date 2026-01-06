@@ -33,12 +33,12 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: postmark-exporter
-                  key: relay-username
+                  key: server-token
             - name: POSTMARK_SERVER_TOKEN_FALLBACK
               valueFrom:
                 secretKeyRef:
                   name: postmark-exporter
-                  key: relay-password
+                  key: server-token-fallback
             - name: POSTMARK_SENDING_LIMIT
               valueFrom:
                 secretKeyRef:
