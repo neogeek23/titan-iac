@@ -34,8 +34,10 @@ spec:
                       name: nextcloud-admin
                       key: admin-password
               volumeMounts:
-                - name: nextcloud-data
+                - name: nextcloud-app
                   mountPath: /var/www/html
+                - name: nextcloud-user-data
+                  mountPath: /var/www/html/data
                 - name: maintenance-script
                   mountPath: /maintenance/maintenance.sh
                   subPath: maintenance.sh
@@ -47,9 +49,12 @@ spec:
                   cpu: 500m
                   memory: 512Mi
           volumes:
-            - name: nextcloud-data
+            - name: nextcloud-app
               persistentVolumeClaim:
-                claimName: nextcloud-data
+                claimName: nextcloud-app
+            - name: nextcloud-user-data
+              persistentVolumeClaim:
+                claimName: nextcloud-user-data
             - name: maintenance-script
               configMap:
                 name: nextcloud-maintenance-script

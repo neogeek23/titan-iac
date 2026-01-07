@@ -42,8 +42,10 @@ spec:
             runAsUser: 0
             runAsGroup: 0
           volumeMounts:
-            - name: nextcloud-data
+            - name: nextcloud-app
               mountPath: /var/www/html
+            - name: nextcloud-user-data
+              mountPath: /var/www/html/data
             - name: nextcloud-config
               mountPath: /var/www/html/config/extra.config.php
               subPath: extra.config.php
@@ -141,8 +143,10 @@ spec:
                   name: nextcloud-oidc
                   key: client-secret
           volumeMounts:
-            - name: nextcloud-data
+            - name: nextcloud-app
               mountPath: /var/www/html
+            - name: nextcloud-user-data
+              mountPath: /var/www/html/data
             - name: nextcloud-config
               mountPath: /var/www/html/config/extra.config.php
               subPath: extra.config.php
@@ -228,8 +232,10 @@ spec:
             - containerPort: 80
               name: http
           volumeMounts:
-            - name: nextcloud-data
+            - name: nextcloud-app
               mountPath: /var/www/html
+            - name: nextcloud-user-data
+              mountPath: /var/www/html/data
             - name: nextcloud-config
               mountPath: /var/www/html/config/extra.config.php
               subPath: extra.config.php
@@ -241,9 +247,12 @@ spec:
               cpu: 1
               memory: 3Gi
       volumes:
-        - name: nextcloud-data
+        - name: nextcloud-app
           persistentVolumeClaim:
-            claimName: nextcloud-data
+            claimName: nextcloud-app
+        - name: nextcloud-user-data
+          persistentVolumeClaim:
+            claimName: nextcloud-user-data
         - name: nextcloud-config
           configMap:
             name: nextcloud-config
