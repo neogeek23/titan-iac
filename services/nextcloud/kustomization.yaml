@@ -6,11 +6,12 @@ resources:
   - namespace.yaml
   - configmap.yaml
   - pvc.yaml
+  - db-reset-job.yaml
   - deployment.yaml
-  - service.yaml
-  - ingress.yaml
   - cronjob.yaml
   - maintenance-cronjob.yaml
+  - service.yaml
+  - ingress.yaml
 configMapGenerator:
   - name: nextcloud-maintenance-script
     files:
