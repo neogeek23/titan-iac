@@ -6,6 +6,7 @@ resources:
   - atlasbot-rbac.yaml
   - synapse-rendered.yaml
   - synapse-signingkey-ensure-job.yaml
+  - synapse-seeder-admin-ensure-job.yaml
   - mas-configmap.yaml
   - mas-admin-client-secret-ensure-job.yaml
   - mas-deployment.yaml
