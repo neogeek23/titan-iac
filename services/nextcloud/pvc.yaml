@@ -2,16 +2,28 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: nextcloud-app
+  name: nextcloud-config
   namespace: nextcloud
 spec:
   accessModes:
     - ReadWriteMany
   resources:
     requests:
-      storage: 20Gi
+      storage: 5Gi
   storageClassName: astreae
-  volumeName: pvc-9cf910d9-ae30-48e6-8d90-a6cbbf3cd2cf
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: nextcloud-custom-apps
+  namespace: nextcloud
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 5Gi
+  storageClassName: astreae
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -26,17 +38,3 @@ spec:
       storage: 2Ti
   storageClassName: asteria
   volumeName: pvc-d918158d-422f-4928-beaa-27862611fbe5
----
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: nextcloud-data
-  namespace: nextcloud
-spec:
-  accessModes:
-    - ReadWriteMany
-  resources:
-    requests:
-      storage: 200Gi
-  storageClassName: astreae
-  volumeName: pvc-061a70fd-1dc5-4c37-8f3e-2c7156c26ae6
