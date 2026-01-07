@@ -63,8 +63,7 @@ data:
         def __init__(self, config, api):
             shared_secret = config["shared_secret"]
             header_name = config.get("header_name", "x-guest-register-secret")
-            path = config.get("path", "/_matrix/client/v3/_guest_register")
+            path = config.get("path", "/_matrix/_guest_register")
 
             hs = api._hs  # noqa: SLF001
             api.register_web_resource(path, GuestRegisterResource(hs, shared_secret, header_name))
-

@@ -318,7 +318,7 @@ data:
         config:
           shared_secret: "@@GUEST_REGISTER_SECRET@@"
           header_name: x-guest-register-secret
-          path: /_matrix/client/v3/_guest_register
+          path: /_matrix/_guest_register
 
     ## Metrics ###
 
