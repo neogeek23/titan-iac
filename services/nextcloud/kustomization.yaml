@@ -6,7 +6,6 @@ resources:
   - namespace.yaml
   - configmap.yaml
   - pvc.yaml
-  - db-reset-job.yaml
   - deployment.yaml
   - cronjob.yaml
   - maintenance-cronjob.yaml
