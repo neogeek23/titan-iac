@@ -13,7 +13,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: guest-register-proxy-1
+        checksum/config: guest-register-proxy-2
       labels:
         app.kubernetes.io/name: matrix-guest-register
     spec:
