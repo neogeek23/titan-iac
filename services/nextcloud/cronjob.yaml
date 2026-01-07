@@ -24,6 +24,8 @@ spec:
               args:
                 - "cd /var/www/html && php -f cron.php"
               volumeMounts:
+                - name: nextcloud-web
+                  mountPath: /var/www/html
                 - name: nextcloud-config-pvc
                   mountPath: /var/www/html/config
                 - name: nextcloud-custom-apps
@@ -40,3 +42,6 @@ spec:
             - name: nextcloud-user-data
               persistentVolumeClaim:
                 claimName: nextcloud-user-data
+            - name: nextcloud-web
+              persistentVolumeClaim:
+                claimName: nextcloud-web
