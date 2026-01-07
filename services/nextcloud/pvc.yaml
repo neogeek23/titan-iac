@@ -2,7 +2,7 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: nextcloud-config
+  name: nextcloud-config-v2
   namespace: nextcloud
 spec:
   accessModes:
@@ -15,7 +15,7 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: nextcloud-custom-apps
+  name: nextcloud-custom-apps-v2
   namespace: nextcloud
 spec:
   accessModes:
@@ -28,7 +28,7 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: nextcloud-web
+  name: nextcloud-web-v2
   namespace: nextcloud
 spec:
   accessModes:
@@ -41,7 +41,7 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: nextcloud-user-data
+  name: nextcloud-user-data-v2
   namespace: nextcloud
 spec:
   accessModes:
@@ -50,4 +50,3 @@ spec:
     requests:
       storage: 2Ti
   storageClassName: asteria
-  volumeName: pvc-d918158d-422f-4928-beaa-27862611fbe5
