@@ -69,7 +69,7 @@ spec:
                 - name: nextcloud-app
                   mountPath: /var/www/html
                 - name: nextcloud-user-data
-                  mountPath: /data/userdata
+                  mountPath: /var/www/html/data
                 - name: sync-script
                   mountPath: /sync/sync.sh
                   subPath: sync.sh
