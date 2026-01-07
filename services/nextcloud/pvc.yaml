@@ -25,7 +25,7 @@ spec:
     requests:
       storage: 2Ti
   storageClassName: asteria
-  volumeName: pvc-ee0fac85-d81b-48ad-aa0e-837a4be409b7
+  volumeName: pvc-d918158d-422f-4928-beaa-27862611fbe5
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
