@@ -56,7 +56,7 @@ data:
       'oidc_login_scope' => 'openid profile email',
       'oidc_login_unique_id' => 'preferred_username',
       'oidc_login_use_pkce' => true,
-      'oidc_login_disable_registration' => true,
+      'oidc_login_disable_registration' => false,
       'oidc_login_create_groups' => false,
       # External storage for user data should be configured to Asteria via the External Storage app (admin UI),
       # keeping the astreae PVC for app internals only.
