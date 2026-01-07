@@ -313,8 +313,6 @@ data:
     ## Registration ##
 
     enable_registration: false
-    app_service_config_files:
-      - /synapse/appservices/guest-register.yaml
 
     ## Metrics ###
 
@@ -795,9 +793,6 @@ spec:
               mountPath: /synapse/secrets
             - name: signingkey
               mountPath: /synapse/keys
-            - name: appservices
-              mountPath: /synapse/appservices
-              readOnly: true
             - name: media
               mountPath: /synapse/data
             - name: tmpdir
@@ -822,12 +817,6 @@ spec:
             items:
               - key: "signing.key"
                 path: signing.key
-        - name: appservices
-          secret:
-            secretName: synapse-guest-appservice-runtime
-            items:
-              - key: registration.yaml
-                path: guest-register.yaml
         - name: tmpconf
           emptyDir: {}
         - name: tmpdir

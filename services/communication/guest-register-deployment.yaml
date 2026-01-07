@@ -35,20 +35,14 @@ spec:
               value: "1"
             - name: PORT
               value: "8080"
-            - name: MATRIX_BASE
-              value: http://othrys-synapse-matrix-synapse:8008
+            - name: MAS_BASE
+              value: http://matrix-authentication-service:8080
+            - name: MAS_ADMIN_CLIENT_ID
+              value: 01KDXMVQBQ5JNY6SEJPZW6Z8BM
+            - name: MAS_ADMIN_CLIENT_SECRET_FILE
+              value: /etc/mas/admin-client/client_secret
             - name: MATRIX_SERVER_NAME
               value: live.bstein.dev
-            - name: AS_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: synapse-guest-appservice-runtime
-                  key: as_token
-            - name: HS_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: synapse-guest-appservice-runtime
-                  key: hs_token
             - name: RATE_WINDOW_SEC
               value: "60"
             - name: RATE_MAX
@@ -83,6 +77,9 @@ spec:
               mountPath: /app/server.py
               subPath: server.py
               readOnly: true
+            - name: mas-admin-client
+              mountPath: /etc/mas/admin-client
+              readOnly: true
           command:
             - python
             - /app/server.py
@@ -93,3 +90,9 @@ spec:
             items:
               - key: server.py
                 path: server.py
+        - name: mas-admin-client
+          secret:
+            secretName: mas-admin-client-runtime
+            items:
+              - key: client_secret
+                path: client_secret
