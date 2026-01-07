@@ -23,6 +23,26 @@ spec:
         runAsUser: 33
         runAsGroup: 33
       initContainers:
+        - name: seed-nextcloud-web
+          image: nextcloud:29-apache
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              if [ ! -f /var/www/html/version.php ]; then
+                echo "Seeding Nextcloud webroot..."
+                tar -C /usr/src/nextcloud -cf - \
+                  --exclude=./config \
+                  --exclude=./data \
+                  --exclude=./custom_apps \
+                  . | tar -C /var/www/html -xf -
+                chown -R 33:33 /var/www/html || true
+              fi
+          securityContext:
+            runAsUser: 0
+            runAsGroup: 0
+          volumeMounts:
+            - name: nextcloud-web
+              mountPath: /var/www/html
         - name: fix-perms
           image: alpine:3.20
           command: ["/bin/sh", "-c"]
@@ -166,6 +186,8 @@ spec:
                   name: nextcloud-oidc
                   key: client-secret
           volumeMounts:
+            - name: nextcloud-web
+              mountPath: /var/www/html
             - name: nextcloud-config-pvc
               mountPath: /var/www/html/config
             - name: nextcloud-custom-apps
@@ -257,6 +279,8 @@ spec:
             - containerPort: 80
               name: http
           volumeMounts:
+            - name: nextcloud-web
+              mountPath: /var/www/html
             - name: nextcloud-config-pvc
               mountPath: /var/www/html/config
             - name: nextcloud-custom-apps
@@ -274,6 +298,9 @@ spec:
               cpu: 1
               memory: 3Gi
       volumes:
+        - name: nextcloud-web
+          persistentVolumeClaim:
+            claimName: nextcloud-web
         - name: nextcloud-config-pvc
           persistentVolumeClaim:
             claimName: nextcloud-config
