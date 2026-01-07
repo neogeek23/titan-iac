@@ -313,6 +313,12 @@ data:
     ## Registration ##
 
     enable_registration: false
+    modules:
+      - module: guest_register.GuestRegisterModule
+        config:
+          shared_secret: "@@GUEST_REGISTER_SECRET@@"
+          header_name: x-guest-register-secret
+          path: /_matrix/client/v3/_guest_register
 
     ## Metrics ###
 
@@ -702,6 +708,7 @@ spec:
               export OIDC_CLIENT_SECRET_ESCAPED=$(echo "${OIDC_CLIENT_SECRET:-}" | sed 's/[\\/&]/\\&/g') && \
               export TURN_SECRET_ESCAPED=$(echo "${TURN_SECRET:-}" | sed 's/[\\/&]/\\&/g') && \
               export MAS_SHARED_SECRET_ESCAPED=$(echo "${MAS_SHARED_SECRET:-}" | sed 's/[\\/&]/\\&/g') && \
+              export GUEST_REGISTER_SECRET_ESCAPED=$(echo "${GUEST_REGISTER_SECRET:-}" | sed 's/[\\/&]/\\&/g') && \
               export MACAROON_SECRET_KEY_ESCAPED=$(echo "${MACAROON_SECRET_KEY:-}" | sed 's/[\\/&]/\\&/g') && \
               cat /synapse/secrets/*.yaml | \
                 sed -e "s/@@POSTGRES_PASSWORD@@/${POSTGRES_PASSWORD:-}/" \
@@ -717,6 +724,9 @@ spec:
               fi; \
               if [ -n "${MAS_SHARED_SECRET_ESCAPED}" ]; then \
                 sed -i "s/@@MAS_SHARED_SECRET@@/${MAS_SHARED_SECRET_ESCAPED}/g" /synapse/runtime-config/homeserver.yaml; \
+              fi; \
+              if [ -n "${GUEST_REGISTER_SECRET_ESCAPED}" ]; then \
+                sed -i "s/@@GUEST_REGISTER_SECRET@@/${GUEST_REGISTER_SECRET_ESCAPED}/g" /synapse/runtime-config/homeserver.yaml; \
               fi; \
               if [ -n "${MACAROON_SECRET_KEY_ESCAPED}" ]; then \
                 sed -i "s/@@MACAROON_SECRET_KEY@@/${MACAROON_SECRET_KEY_ESCAPED}/g" /synapse/runtime-config/homeserver.yaml; \
@@ -750,11 +760,18 @@ spec:
                 secretKeyRef:
                   name: mas-secrets-runtime
                   key: matrix_shared_secret
+            - name: GUEST_REGISTER_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: guest-register-shared-secret-runtime
+                  key: secret
             - name: MACAROON_SECRET_KEY
               valueFrom:
                 secretKeyRef:
                   name: synapse-macaroon
                   key: macaroon_secret_key
+            - name: PYTHONPATH
+              value: /synapse/modules
           image: "ghcr.io/element-hq/synapse:v1.144.0"
           imagePullPolicy: IfNotPresent
           securityContext:
@@ -791,6 +808,9 @@ spec:
               mountPath: /synapse/config/conf.d
             - name: secrets
               mountPath: /synapse/secrets
+            - name: modules
+              mountPath: /synapse/modules
+              readOnly: true
             - name: signingkey
               mountPath: /synapse/keys
             - name: media
@@ -811,6 +831,12 @@ spec:
         - name: secrets
           secret:
             secretName: othrys-synapse-matrix-synapse
+        - name: modules
+          configMap:
+            name: synapse-guest-register-module
+            items:
+              - key: guest_register.py
+                path: guest_register.py
         - name: signingkey
           secret:
             secretName: "othrys-synapse-signingkey"
