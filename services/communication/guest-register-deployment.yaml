@@ -12,6 +12,8 @@ spec:
       app.kubernetes.io/name: matrix-guest-register
   template:
     metadata:
+      annotations:
+        checksum/config: guest-register-proxy-1
       labels:
         app.kubernetes.io/name: matrix-guest-register
     spec:
