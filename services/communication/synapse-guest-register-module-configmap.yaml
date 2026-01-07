@@ -6,11 +6,13 @@ metadata:
 data:
   guest_register.py: |
     import secrets
+    import random
 
     import synapse.api.auth
     from synapse.api.errors import Codes, SynapseError
     from synapse.http.server import DirectServeJsonResource
     from synapse.http.servlet import parse_json_object_from_request
+    from synapse.types import UserID, create_requester
 
 
     class GuestRegisterResource(DirectServeJsonResource):
@@ -19,6 +21,9 @@ data:
             self._hs = hs
             self._shared_secret = shared_secret
             self._header_name = header_name
+
+            self._adj = ["brisk", "calm", "eager", "gentle", "merry", "nifty", "rapid", "sunny", "witty", "zesty"]
+            self._noun = ["otter", "falcon", "comet", "ember", "grove", "harbor", "meadow", "raven", "river", "summit"]
 
         async def _async_render_POST(self, request):  # noqa: N802
             provided = request.requestHeaders.getRawHeaders(self._header_name)
@@ -42,6 +47,21 @@ data:
                 initial_device_display_name,
                 is_guest=True,
             )
+
+            displayname = body.get("displayname")
+            if not isinstance(displayname, str) or not displayname.strip():
+                displayname = f"{random.choice(self._adj)}-{random.choice(self._noun)}"
+
+            try:
+                requester = create_requester(user_id, is_guest=True, device_id=device_id)
+                await self._hs.get_profile_handler().set_displayname(
+                    UserID.from_string(user_id),
+                    requester,
+                    displayname,
+                    propagate=False,
+                )
+            except Exception:
+                pass
 
             result = {
                 "user_id": user_id,
