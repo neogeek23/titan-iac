@@ -7,7 +7,7 @@ metadata:
 data:
   extra.config.php: |
     <?php
-    $CONFIG = array (
+    $CONFIG = array_merge($CONFIG ?? array(), array (
       'trusted_domains' =>
       array (
         0 => 'cloud.bstein.dev',
@@ -61,4 +61,4 @@ data:
       'oidc_login_create_groups' => false,
       # External storage for user data should be configured to Asteria via the External Storage app (admin UI),
       # keeping the astreae PVC for app internals only.
-    );
+    ));
