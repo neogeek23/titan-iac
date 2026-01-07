@@ -55,11 +55,11 @@ spec:
           command: ["/bin/sh", "-c"]
           args:
             - |
-              installed="$(su -s /bin/sh www-data -c \"php /var/www/html/occ status\" 2>/dev/null | awk '/installed:/{print $3}' || true)"
-              if [ ! -s /var/www/html/config/config.php ] || [ \"${installed}\" != \"true\" ]; then
+              installed="$(su -s /bin/sh www-data -c "php /var/www/html/occ status" 2>/dev/null | awk '/installed:/{print $3}' || true)"
+              if [ ! -s /var/www/html/config/config.php ] || [ "${installed}" != "true" ]; then
                 rm -f /var/www/html/config/config.php || true
                 rm -rf /var/www/html/data/* || true
-                su -s /bin/sh www-data -c \"php /var/www/html/occ maintenance:install --database pgsql --database-host \\\"${POSTGRES_HOST}\\\" --database-name \\\"${POSTGRES_DB}\\\" --database-user \\\"${POSTGRES_USER}\\\" --database-pass \\\"${POSTGRES_PASSWORD}\\\" --admin-user \\\"${NEXTCLOUD_ADMIN_USER}\\\" --admin-pass \\\"${NEXTCLOUD_ADMIN_PASSWORD}\\\" --data-dir /var/www/html/data\"
+                su -s /bin/sh www-data -c "php /var/www/html/occ maintenance:install --database pgsql --database-host \"${POSTGRES_HOST}\" --database-name \"${POSTGRES_DB}\" --database-user \"${POSTGRES_USER}\" --database-pass \"${POSTGRES_PASSWORD}\" --admin-user \"${NEXTCLOUD_ADMIN_USER}\" --admin-pass \"${NEXTCLOUD_ADMIN_PASSWORD}\" --data-dir /var/www/html/data"
                 chown 33:33 /var/www/html/config/config.php || true
                 chown -R 33:33 /var/www/html/data || true
               fi
