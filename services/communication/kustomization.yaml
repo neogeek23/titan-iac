@@ -23,6 +23,10 @@ resources:
   - bstein-force-leave-job.yaml
   - pin-othrys-job.yaml
   - guest-name-job.yaml
+  - guest-register-configmap.yaml
+  - guest-register-deployment.yaml
+  - guest-register-service.yaml
+  - guest-register-ingress.yaml
   - atlasbot-configmap.yaml
   - atlasbot-deployment.yaml
   - seed-othrys-room.yaml
