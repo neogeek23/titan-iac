@@ -76,7 +76,7 @@ data:
             if parsed.path in ("/healthz", "/"):
                 return self._send_json(200, {"ok": True})
             if parsed.path in ("/_matrix/client/v3/register", "/_matrix/client/r0/register"):
-                return self._send_json(405, {"errcode": "M_UNRECOGNIZED", "error": "Unrecognized request"})
+                return self._send_json(200, {"flows": [{"stages": []}]})
             return self._send_json(404, {"errcode": "M_NOT_FOUND", "error": "not_found"})
 
         def do_POST(self):  # noqa: N802
