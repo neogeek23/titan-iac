@@ -13,7 +13,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: guest-register-proxy-4
+        checksum/config: guest-register-proxy-5
       labels:
         app.kubernetes.io/name: matrix-guest-register
     spec:
@@ -43,6 +43,12 @@ spec:
               value: 01KDXMVQBQ5JNY6SEJPZW6Z8BM
             - name: MAS_ADMIN_CLIENT_SECRET_FILE
               value: /etc/mas/admin-client/client_secret
+            - name: MAS_ADMIN_API_BASE
+              value: http://matrix-authentication-service:8081/api/admin/v1
+            - name: SYNAPSE_BASE
+              value: http://othrys-synapse-matrix-synapse:8008
+            - name: SESSION_TTL_SEC
+              value: "43200"
             - name: MATRIX_SERVER_NAME
               value: live.bstein.dev
             - name: RATE_WINDOW_SEC
