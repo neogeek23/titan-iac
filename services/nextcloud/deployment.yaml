@@ -32,11 +32,7 @@ spec:
               mkdir -p /var/www/html/config
               if [ ! -f /var/www/html/config/.db_initialized ]; then
                 rm -f /var/www/html/config/config.php || true
-                psql "host=${POSTGRES_HOST} user=${POSTGRES_USER} password=${POSTGRES_PASSWORD} dbname=${POSTGRES_DB}" -v ON_ERROR_STOP=1 <<'SQL'
-                DROP SCHEMA IF EXISTS public CASCADE;
-                CREATE SCHEMA public;
-                GRANT ALL ON SCHEMA public TO PUBLIC;
-SQL
+                psql "host=${POSTGRES_HOST} user=${POSTGRES_USER} password=${POSTGRES_PASSWORD} dbname=${POSTGRES_DB}" -v ON_ERROR_STOP=1 -c "DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public; GRANT ALL ON SCHEMA public TO PUBLIC;"
                 touch /var/www/html/config/.db_initialized
                 chown 33:33 /var/www/html/config/.db_initialized || true
               fi
