@@ -10,6 +10,7 @@ resources:
   - synapse-seeder-admin-ensure-job.yaml
   - mas-configmap.yaml
   - mas-admin-client-secret-ensure-job.yaml
+  - mas-secrets-ensure-rbac.yaml
   - mas-deployment.yaml
   - element-rendered.yaml
   - livekit-config.yaml
