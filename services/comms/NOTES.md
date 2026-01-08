@@ -7,7 +7,7 @@ Core flow
 - Synapse is the homeserver; MAS fronts login, Synapse serves client/server APIs.
 - Element Web provides the main UI; Element Call embeds LiveKit for group video.
 - LiveKit handles SFU media; Coturn provides TURN for NAT traversal.
-- matrix-guest-register provides guest accounts + guest sessions (no Keycloak).
+- matrix-guest-register provisions MAS guest accounts and performs MAS password login to mint device-bound guest tokens (no Keycloak).
 
 Operational jobs
 - mas-db-ensure-job: ensures MAS database role/database + secret in comms.
