@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: synapse-seeder-admin-ensure-1
+  name: synapse-seeder-admin-ensure-2
   namespace: comms
 spec:
   backoffLimit: 2
@@ -34,4 +34,3 @@ spec:
               psql -v ON_ERROR_STOP=1 <<'SQL'
               UPDATE users SET admin = 1 WHERE name = '@othrys-seeder:live.bstein.dev';
               SQL
-
