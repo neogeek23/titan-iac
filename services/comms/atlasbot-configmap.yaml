@@ -130,9 +130,10 @@ data:
             return json.loads(raw.decode()) if raw else {}
 
     def login() -> str:
+        login_user = normalize_user_id(USER)
         payload = {
             "type": "m.login.password",
-            "identifier": {"type": "m.id.user", "user": USER},
+            "identifier": {"type": "m.id.user", "user": login_user},
             "password": PASSWORD,
         }
         res = req("POST", "/_matrix/client/v3/login", body=payload, base=AUTH_BASE)
