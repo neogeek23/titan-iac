@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: mas-db-ensure-2
+  name: mas-db-ensure-3
   namespace: comms
 spec:
   backoffLimit: 2
