@@ -13,7 +13,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: v5-adminapi-3
+        checksum/config: v5-adminapi-4
       labels:
         app: matrix-authentication-service
     spec:
