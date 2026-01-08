@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: mas-db-ensure-9
+  name: mas-db-ensure-10
   namespace: comms
 spec:
   backoffLimit: 1
@@ -20,11 +20,14 @@ spec:
               set -eu
               trap 'echo "mas-db-ensure failed"; sleep 300' ERR
               umask 077
-              if kubectl -n comms get secret mas-db >/dev/null 2>&1; then
-                MAS_PASS="$(kubectl -n comms get secret mas-db -o jsonpath='{.data.password}' | base64 -d)"
+              EXISTING_B64="$(kubectl -n comms get secret mas-db -o jsonpath='{.data.password}' 2>/dev/null || true)"
+              if [ -n "${EXISTING_B64}" ]; then
+                MAS_PASS="$(printf '%s' "${EXISTING_B64}" | base64 -d)"
               else
                 MAS_PASS="$(head -c 32 /dev/urandom | base64 | tr -d '\n')"
-                kubectl -n comms create secret generic mas-db --from-literal=password="${MAS_PASS}" >/dev/null
+                MAS_B64="$(printf '%s' "${MAS_PASS}" | base64 | tr -d '\n')"
+                payload="$(printf '{"data":{"password":"%s"}}' "${MAS_B64}")"
+                kubectl -n comms patch secret mas-db --type=merge -p "${payload}" >/dev/null
               fi
 
               POD_NAME="$(kubectl -n postgres get pods -l app=postgres -o jsonpath='{.items[0].metadata.name}')"

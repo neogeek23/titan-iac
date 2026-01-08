@@ -13,7 +13,7 @@ rules:
   - apiGroups: [""]
     resources: ["secrets"]
     resourceNames: ["mas-db"]
-    verbs: ["get", "create", "patch", "update"]
+    verbs: ["get", "patch", "update"]
   - apiGroups: [""]
     resources: ["pods"]
     verbs: ["get", "list"]
