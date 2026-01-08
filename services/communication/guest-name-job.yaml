@@ -170,7 +170,7 @@ spec:
                       for g in guests:
                           new = None
                           for _ in range(30):
-                              candidate = f\"{random.choice(ADJ)}-{random.choice(NOUN)}\"
+                              candidate = f"{random.choice(ADJ)}-{random.choice(NOUN)}"
                               if candidate not in existing:
                                   new = candidate
                                   existing.add(candidate)
