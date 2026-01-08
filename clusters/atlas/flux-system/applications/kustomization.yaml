@@ -5,7 +5,7 @@ resources:
   - gitea/kustomization.yaml
   - vault/kustomization.yaml
   - vaultwarden/kustomization.yaml
-  - communication/kustomization.yaml
+  - comms/kustomization.yaml
   - crypto/kustomization.yaml
   - monerod/kustomization.yaml
   - pegasus/kustomization.yaml

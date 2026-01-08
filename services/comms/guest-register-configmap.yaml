@@ -27,8 +27,16 @@ data:
     RATE_MAX = int(os.environ.get("RATE_MAX", "30"))
     _rate = {}  # ip -> [window_start, count]
 
-    ADJ = ["brisk", "calm", "eager", "gentle", "merry", "nifty", "rapid", "sunny", "witty", "zesty"]
-    NOUN = ["otter", "falcon", "comet", "ember", "grove", "harbor", "meadow", "raven", "river", "summit"]
+    ADJ = [
+        "brisk","calm","eager","gentle","merry","nifty","rapid","sunny","witty","zesty",
+        "amber","bold","bright","crisp","daring","frosty","glad","jolly","lively","mellow",
+        "quiet","ripe","serene","spry","tidy","vivid","warm","wild","clever","kind",
+    ]
+    NOUN = [
+        "otter","falcon","comet","ember","grove","harbor","meadow","raven","river","summit",
+        "breeze","cedar","cinder","cove","delta","forest","glade","lark","marsh","peak",
+        "pine","quartz","reef","ridge","sable","sage","shore","thunder","vale","zephyr",
+    ]
 
     def _json(method, url, *, headers=None, body=None, timeout=20):
         hdrs = {"Content-Type": "application/json"}
