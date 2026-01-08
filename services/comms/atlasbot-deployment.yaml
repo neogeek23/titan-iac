@@ -16,7 +16,7 @@ spec:
       labels:
         app: atlasbot
       annotations:
-        checksum/atlasbot-configmap: 80fa4d62ccafbfbcdeb63f0976cbea36aada12649f15f8570932296db5d48949
+        checksum/atlasbot-configmap: manual-atlasbot-2
     spec:
       serviceAccountName: atlasbot
       nodeSelector:

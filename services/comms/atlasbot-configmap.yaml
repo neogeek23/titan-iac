@@ -604,9 +604,19 @@ data:
                     reply = ollama_reply(hist_key, body, context=context)
                     send_msg(token, rid, reply)
 
+    def login_with_retry():
+        last_err = None
+        for attempt in range(10):
+            try:
+                return login()
+            except Exception as exc:  # noqa: BLE001
+                last_err = exc
+                time.sleep(min(30, 2 ** attempt))
+        raise last_err
+
     def main():
         load_kb()
-        token = login()
+        token = login_with_retry()
         try:
             room_id = resolve_alias(token, ROOM_ALIAS)
             join_room(token, room_id)
