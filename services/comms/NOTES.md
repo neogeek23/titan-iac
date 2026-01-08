@@ -17,13 +17,12 @@ Operational jobs
 - synapse-user-seed-job: seeds atlasbot + othrys-seeder users/passwords.
 - mas-local-users-ensure-job: ensures MAS local users exist (seeder/bot).
 - seed-othrys-room: (suspended) creates Othrys + joins locals.
-- reset-othrys-room: one-off room reset + pin invite.
+- reset-othrys-room: suspended CronJob for a manual room reset + pin invite.
 - pin-othrys-invite: (suspended) pin invite message if missing.
 - guest-name-randomizer: renames numeric/guest users to adj-noun names.
 - bstein-force-leave: one-off room leave cleanup.
 
 Manual re-runs
-- Bump the job name suffix (e.g., reset-othrys-room-9) to re-run a one-off job.
 - Unsuspend a CronJob only when needed; re-suspend after completion.
 
 Ports
