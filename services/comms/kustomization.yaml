@@ -11,8 +11,10 @@ resources:
   - mas-configmap.yaml
   - mas-admin-client-secret-ensure-job.yaml
   - mas-secrets-ensure-rbac.yaml
+  - comms-secrets-ensure-rbac.yaml
   - mas-db-ensure-rbac.yaml
   - mas-db-ensure-job.yaml
+  - comms-secrets-ensure-job.yaml
   - mas-deployment.yaml
   - element-rendered.yaml
   - livekit-config.yaml

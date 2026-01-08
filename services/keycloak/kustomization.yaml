@@ -17,6 +17,7 @@ resources:
   - ldap-federation-job.yaml
   - user-overrides-job.yaml
   - mas-secrets-ensure-job.yaml
+  - synapse-oidc-secret-ensure-job.yaml
   - service.yaml
   - ingress.yaml
 generatorOptions:
