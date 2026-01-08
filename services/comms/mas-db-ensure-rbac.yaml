@@ -14,6 +14,10 @@ rules:
     resources: ["secrets"]
     resourceNames: ["postgres-auth", "mas-db"]
     verbs: ["get", "create", "patch", "update"]
+  - apiGroups: ["apps"]
+    resources: ["statefulsets"]
+    resourceNames: ["postgres"]
+    verbs: ["get"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
