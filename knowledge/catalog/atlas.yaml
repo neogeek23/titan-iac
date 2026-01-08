@@ -10,11 +10,8 @@ sources:
 - name: ci-demo
   path: services/ci-demo
   targetNamespace: null
-- name: comms
-  path: services/comms
-  targetNamespace: comms
 - name: communication
-  path: services/communication
+  path: services/comms
   targetNamespace: comms
 - name: core
   path: infrastructure/core
@@ -207,6 +204,15 @@ workloads:
     hardware: rpi5
   images:
   - ghcr.io/element-hq/matrix-authentication-service:1.8.0
+- kind: Deployment
+  namespace: comms
+  name: matrix-guest-register
+  labels:
+    app.kubernetes.io/name: matrix-guest-register
+  serviceAccountName: null
+  nodeSelector: {}
+  images:
+  - python:3.11-slim
 - kind: Deployment
   namespace: comms
   name: matrix-wellknown
@@ -526,6 +532,16 @@ workloads:
   nodeSelector: {}
   images:
   - python:3.12-alpine
+- kind: Deployment
+  namespace: nextcloud
+  name: collabora
+  labels:
+    app: collabora
+  serviceAccountName: null
+  nodeSelector:
+    hardware: rpi5
+  images:
+  - collabora/code:latest
 - kind: Deployment
   namespace: nextcloud
   name: nextcloud
@@ -936,6 +952,16 @@ services:
     targetPort: internal
     protocol: TCP
 - namespace: comms
+  name: matrix-guest-register
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: matrix-guest-register
+  ports:
+  - name: http
+    port: 8080
+    targetPort: http
+    protocol: TCP
+- namespace: comms
   name: matrix-wellknown
   type: ClusterIP
   selector:
@@ -1215,6 +1241,16 @@ services:
     targetPort: http
     protocol: TCP
 - namespace: nextcloud
+  name: collabora
+  type: ClusterIP
+  selector:
+    app: collabora
+  ports:
+  - name: http
+    port: 9980
+    targetPort: http
+    protocol: TCP
+- namespace: nextcloud
   name: nextcloud
   type: ClusterIP
   selector:
@@ -1344,17 +1380,28 @@ http_endpoints:
     name: bstein-dev-home
     source: bstein-dev-home
 - host: bstein.dev
-  path: /.well-known/matrix
+  path: /.well-known/matrix/client
   backend:
     namespace: comms
-    service: othrys-synapse-matrix-synapse
-    port: 8008
+    service: matrix-wellknown
+    port: 80
     workloads: &id001
     - kind: Deployment
-      name: othrys-synapse-matrix-synapse
+      name: matrix-wellknown
   via:
     kind: Ingress
-    name: othrys-synapse-matrix-synapse
+    name: matrix-wellknown-bstein-dev
+    source: communication
+- host: bstein.dev
+  path: /.well-known/matrix/server
+  backend:
+    namespace: comms
+    service: matrix-wellknown
+    port: 80
+    workloads: *id001
+  via:
+    kind: Ingress
+    name: matrix-wellknown-bstein-dev
     source: communication
 - host: bstein.dev
   path: /api
@@ -1461,25 +1508,12 @@ http_endpoints:
     name: othrys-element-element-web
     source: communication
 - host: live.bstein.dev
-  path: /.well-known/matrix
-  backend:
-    namespace: comms
-    service: othrys-synapse-matrix-synapse
-    port: 8008
-    workloads: *id001
-  via:
-    kind: Ingress
-    name: othrys-synapse-matrix-synapse
-    source: communication
-- host: live.bstein.dev
   path: /.well-known/matrix/client
   backend:
     namespace: comms
     service: matrix-wellknown
     port: 80
-    workloads: &id002
-    - kind: Deployment
-      name: matrix-wellknown
+    workloads: *id001
   via:
     kind: Ingress
     name: matrix-wellknown
@@ -1490,7 +1524,7 @@ http_endpoints:
     namespace: comms
     service: matrix-wellknown
     port: 80
-    workloads: *id002
+    workloads: *id001
   via:
     kind: Ingress
     name: matrix-wellknown
@@ -1501,10 +1535,12 @@ http_endpoints:
     namespace: comms
     service: othrys-synapse-matrix-synapse
     port: 8008
-    workloads: *id001
+    workloads: &id002
+    - kind: Deployment
+      name: othrys-synapse-matrix-synapse
   via:
     kind: Ingress
-    name: othrys-synapse-matrix-synapse
+    name: matrix-routing
     source: communication
 - host: longhorn.bstein.dev
   path: /
@@ -1541,7 +1577,7 @@ http_endpoints:
       name: matrix-authentication-service
   via:
     kind: Ingress
-    name: matrix-authentication-service
+    name: matrix-routing
     source: communication
 - host: matrix.live.bstein.dev
   path: /.well-known/matrix/client
@@ -1549,7 +1585,7 @@ http_endpoints:
     namespace: comms
     service: matrix-wellknown
     port: 80
-    workloads: *id002
+    workloads: *id001
   via:
     kind: Ingress
     name: matrix-wellknown-matrix-live
@@ -1560,7 +1596,7 @@ http_endpoints:
     namespace: comms
     service: matrix-wellknown
     port: 80
-    workloads: *id002
+    workloads: *id001
   via:
     kind: Ingress
     name: matrix-wellknown-matrix-live
@@ -1571,10 +1607,23 @@ http_endpoints:
     namespace: comms
     service: othrys-synapse-matrix-synapse
     port: 8008
-    workloads: *id001
+    workloads: *id002
   via:
     kind: Ingress
-    name: othrys-synapse-matrix-synapse
+    name: matrix-routing
+    source: communication
+- host: matrix.live.bstein.dev
+  path: /_matrix/client/r0/register
+  backend:
+    namespace: comms
+    service: matrix-guest-register
+    port: 8080
+    workloads: &id004
+    - kind: Deployment
+      name: matrix-guest-register
+  via:
+    kind: Ingress
+    name: matrix-routing
     source: communication
 - host: matrix.live.bstein.dev
   path: /_matrix/client/v3/login
@@ -1585,7 +1634,7 @@ http_endpoints:
     workloads: *id003
   via:
     kind: Ingress
-    name: matrix-authentication-service-compat
+    name: matrix-routing
     source: communication
 - host: matrix.live.bstein.dev
   path: /_matrix/client/v3/logout
@@ -1596,7 +1645,7 @@ http_endpoints:
     workloads: *id003
   via:
     kind: Ingress
-    name: matrix-authentication-service-compat
+    name: matrix-routing
     source: communication
 - host: matrix.live.bstein.dev
   path: /_matrix/client/v3/refresh
@@ -1607,7 +1656,18 @@ http_endpoints:
     workloads: *id003
   via:
     kind: Ingress
-    name: matrix-authentication-service-compat
+    name: matrix-routing
+    source: communication
+- host: matrix.live.bstein.dev
+  path: /_matrix/client/v3/register
+  backend:
+    namespace: comms
+    service: matrix-guest-register
+    port: 8080
+    workloads: *id004
+  via:
+    kind: Ingress
+    name: matrix-routing
     source: communication
 - host: matrix.live.bstein.dev
   path: /_synapse
@@ -1615,10 +1675,10 @@ http_endpoints:
     namespace: comms
     service: othrys-synapse-matrix-synapse
     port: 8008
-    workloads: *id001
+    workloads: *id002
   via:
     kind: Ingress
-    name: othrys-synapse-matrix-synapse
+    name: matrix-routing
     source: communication
 - host: monero.bstein.dev
   path: /
@@ -1633,6 +1693,19 @@ http_endpoints:
     kind: Ingress
     name: monerod
     source: monerod
+- host: office.bstein.dev
+  path: /
+  backend:
+    namespace: nextcloud
+    service: collabora
+    port: 9980
+    workloads:
+    - kind: Deployment
+      name: collabora
+  via:
+    kind: Ingress
+    name: collabora
+    source: nextcloud
 - host: pegasus.bstein.dev
   path: /
   backend:
