@@ -15,6 +15,7 @@ resources:
   - mas-db-ensure-rbac.yaml
   - mas-db-ensure-job.yaml
   - comms-secrets-ensure-job.yaml
+  - synapse-user-seed-job.yaml
   - mas-deployment.yaml
   - element-rendered.yaml
   - livekit-config.yaml
