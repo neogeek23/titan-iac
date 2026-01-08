@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: othrys-room-reset-2
+  name: othrys-room-reset-3
   namespace: comms
 spec:
   backoffLimit: 0
