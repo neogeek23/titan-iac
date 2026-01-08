@@ -16,6 +16,7 @@ resources:
   - portal-e2e-execute-actions-email-test-job.yaml
   - ldap-federation-job.yaml
   - user-overrides-job.yaml
+  - mas-secrets-ensure-job.yaml
   - service.yaml
   - ingress.yaml
 generatorOptions:
