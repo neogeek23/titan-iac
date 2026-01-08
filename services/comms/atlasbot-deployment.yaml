@@ -32,7 +32,7 @@ spec:
             - name: MATRIX_BASE
               value: http://othrys-synapse-matrix-synapse:8008
             - name: AUTH_BASE
-              value: http://othrys-synapse-matrix-synapse:8008
+              value: http://matrix-authentication-service:8080
             - name: KB_DIR
               value: /kb
             - name: VM_URL
