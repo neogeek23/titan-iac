@@ -33,6 +33,7 @@ resources:
   - coturn.yaml
   - seed-othrys-room.yaml
   - guest-name-job.yaml
+  - othrys-kick-numeric-job.yaml
   - pin-othrys-job.yaml
   - reset-othrys-room-job.yaml
   - bstein-force-leave-job.yaml
