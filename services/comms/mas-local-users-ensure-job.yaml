@@ -65,6 +65,7 @@ spec:
               MAS_TOKEN_URL = os.environ["MAS_TOKEN_URL"]
               MAS_ADMIN_API_BASE = os.environ["MAS_ADMIN_API_BASE"].rstrip("/")
               AUTH_BASE = "http://matrix-authentication-service:8080"
+              SERVER_NAME = "live.bstein.dev"
 
               def admin_token():
                   with open(MAS_ADMIN_CLIENT_SECRET_FILE, "r", encoding="utf-8") as f:
@@ -140,11 +141,14 @@ spec:
                   if user is None:
                       raise RuntimeError(f"failed to ensure user {username}")
                   update_password(token, user["id"], password)
+                  login_name = username
+                  if not login_name.startswith("@"):
+                      login_name = f"@{login_name}:{SERVER_NAME}"
                   r = requests.post(
                       f"{AUTH_BASE}/_matrix/client/v3/login",
                       json={
                           "type": "m.login.password",
-                          "identifier": {"type": "m.id.user", "user": username},
+                          "identifier": {"type": "m.id.user", "user": login_name},
                           "password": password,
                       },
                       timeout=30,

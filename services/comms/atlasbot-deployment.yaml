@@ -16,7 +16,7 @@ spec:
       labels:
         app: atlasbot
       annotations:
-        checksum/atlasbot-configmap: manual-atlasbot-2
+        checksum/atlasbot-configmap: manual-atlasbot-3
     spec:
       serviceAccountName: atlasbot
       nodeSelector:

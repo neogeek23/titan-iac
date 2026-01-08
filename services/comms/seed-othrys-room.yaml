@@ -48,10 +48,19 @@ spec:
                   BASE = os.environ["SYNAPSE_BASE"]
                   AUTH_BASE = os.environ.get("AUTH_BASE", BASE)
 
+                  def canon_user(user):
+                      u = (user or "").strip()
+                      if u.startswith("@") and ":" in u:
+                          return u
+                      u = u.lstrip("@")
+                      if ":" in u:
+                          return f"@{u}"
+                      return f"@{u}:live.bstein.dev"
+
                   def login(user, password):
                       r = requests.post(f"{AUTH_BASE}/_matrix/client/v3/login", json={
                           "type": "m.login.password",
-                          "identifier": {"type": "m.id.user", "user": user},
+                          "identifier": {"type": "m.id.user", "user": canon_user(user)},
                           "password": password,
                       })
                       if r.status_code != 200:
