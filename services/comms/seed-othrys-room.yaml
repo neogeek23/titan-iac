@@ -20,8 +20,8 @@ spec:
               env:
                 - name: SYNAPSE_BASE
                   value: http://othrys-synapse-matrix-synapse:8008
-                - name: AUTH_BASE
-                  value: http://matrix-authentication-service:8080
+            - name: AUTH_BASE
+              value: http://othrys-synapse-matrix-synapse:8008
                 - name: SEEDER_USER
                   value: othrys-seeder
                 - name: SEEDER_PASS
