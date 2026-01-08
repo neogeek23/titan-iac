@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: mas-db-ensure-15
+  name: mas-db-ensure-16
   namespace: comms
 spec:
   backoffLimit: 1
@@ -35,9 +35,7 @@ spec:
                 fi
               else
                 MAS_PASS="$(safe_pass)"
-                MAS_B64="$(printf '%s' "${MAS_PASS}" | base64 | tr -d '\n')"
-                payload="$(printf '{"data":{"password":"%s"}}' "${MAS_B64}")"
-                kubectl -n comms patch secret mas-db --type=merge -p "${payload}" >/dev/null
+                kubectl -n comms create secret generic mas-db --from-literal=password="${MAS_PASS}" >/dev/null
               fi
 
               POD_NAME="$(kubectl -n postgres get pods -l app=postgres -o jsonpath='{.items[0].metadata.name}')"
