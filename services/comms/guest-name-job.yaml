@@ -7,6 +7,8 @@ metadata:
 spec:
   schedule: "*/1 * * * *"
   suspend: false
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
   jobTemplate:
     spec:
       backoffLimit: 0
@@ -30,6 +32,8 @@ spec:
               env:
                 - name: SYNAPSE_BASE
                   value: http://othrys-synapse-matrix-synapse:8008
+                - name: AUTH_BASE
+                  value: http://matrix-authentication-service:8080
                 - name: MAS_ADMIN_CLIENT_ID
                   value: 01KDXMVQBQ5JNY6SEJPZW6Z8BM
                 - name: MAS_ADMIN_CLIENT_SECRET_FILE
@@ -40,6 +44,11 @@ spec:
                   value: http://matrix-authentication-service:8080/oauth2/token
                 - name: SEEDER_USER
                   value: othrys-seeder
+                - name: SEEDER_PASS
+                  valueFrom:
+                    secretKeyRef:
+                      name: atlasbot-credentials-runtime
+                      key: seeder-password
               command:
                 - /bin/sh
                 - -c
@@ -66,11 +75,13 @@ spec:
                   ]
 
                   BASE = os.environ["SYNAPSE_BASE"]
+                  AUTH_BASE = os.environ.get("AUTH_BASE", BASE)
                   MAS_ADMIN_CLIENT_ID = os.environ["MAS_ADMIN_CLIENT_ID"]
                   MAS_ADMIN_CLIENT_SECRET_FILE = os.environ["MAS_ADMIN_CLIENT_SECRET_FILE"]
                   MAS_ADMIN_API_BASE = os.environ["MAS_ADMIN_API_BASE"].rstrip("/")
                   MAS_TOKEN_URL = os.environ["MAS_TOKEN_URL"]
                   SEEDER_USER = os.environ["SEEDER_USER"]
+                  SEEDER_PASS = os.environ["SEEDER_PASS"]
                   ROOM_ALIAS = "#othrys:live.bstein.dev"
 
                   def mas_admin_token():
@@ -126,6 +137,19 @@ spec:
                           timeout=30,
                       )
 
+                  def login(user, password):
+                      r = requests.post(
+                          f"{AUTH_BASE}/_matrix/client/v3/login",
+                          json={
+                              "type": "m.login.password",
+                              "identifier": {"type": "m.id.user", "user": user},
+                              "password": password,
+                          },
+                          timeout=30,
+                      )
+                      r.raise_for_status()
+                      return r.json()["access_token"]
+
                   def resolve_alias(token, alias):
                       headers = {"Authorization": f"Bearer {token}"}
                       enc = urllib.parse.quote(alias)
@@ -167,12 +191,41 @@ spec:
                               break
                       return users
 
+                  def synapse_list_users(token):
+                      headers = {"Authorization": f"Bearer {token}"}
+                      users = []
+                      from_token = None
+                      while True:
+                          url = f"{BASE}/_synapse/admin/v2/users?local=true&deactivated=false&limit=100"
+                          if from_token:
+                              url += f"&from={urllib.parse.quote(from_token)}"
+                          r = requests.get(url, headers=headers, timeout=30)
+                          r.raise_for_status()
+                          payload = r.json()
+                          users.extend(payload.get("users", []))
+                          from_token = payload.get("next_token")
+                          if not from_token:
+                              break
+                      return users
+
                   def user_id_for_username(username):
                       return f"@{username}:live.bstein.dev"
 
                   def get_displayname(token, user_id):
                       headers = {"Authorization": f"Bearer {token}"}
                       r = requests.get(f"{BASE}/_matrix/client/v3/profile/{urllib.parse.quote(user_id)}", headers=headers)
+                      r.raise_for_status()
+                      return r.json().get("displayname")
+
+                  def get_displayname_admin(token, user_id):
+                      headers = {"Authorization": f"Bearer {token}"}
+                      r = requests.get(
+                          f"{BASE}/_synapse/admin/v2/users/{urllib.parse.quote(user_id)}",
+                          headers=headers,
+                          timeout=30,
+                      )
+                      if r.status_code == 404:
+                          return None
                       r.raise_for_status()
                       return r.json().get("displayname")
 
@@ -191,6 +244,25 @@ spec:
                       content = {"membership": "join", "displayname": name}
                       requests.put(state_url, headers=headers, json=content, timeout=30)
 
+                  def set_displayname_admin(token, user_id, name):
+                      headers = {"Authorization": f"Bearer {token}"}
+                      payload = {"displayname": name}
+                      r = requests.put(
+                          f"{BASE}/_synapse/admin/v2/users/{urllib.parse.quote(user_id)}",
+                          headers=headers,
+                          json=payload,
+                          timeout=30,
+                      )
+                      if r.status_code in (200, 201, 204):
+                          return True
+                      return False
+
+                  def needs_rename_username(username):
+                      return username.isdigit() or username.startswith("guest-")
+
+                  def needs_rename_display(display):
+                      return not display or display.isdigit() or display.startswith("guest-")
+
                   admin_token = mas_admin_token()
                   seeder_id = mas_user_id(admin_token, SEEDER_USER)
                   seeder_token, seeder_session = mas_personal_session(admin_token, seeder_id)
@@ -201,19 +273,22 @@ spec:
                       mas_revoke_session(admin_token, seeder_session)
 
                   users = mas_list_users(admin_token)
+                  mas_usernames = set()
                   for user in users:
                       attrs = user.get("attributes") or {}
                       username = attrs.get("username") or ""
+                      if username:
+                          mas_usernames.add(username)
                       legacy_guest = attrs.get("legacy_guest")
                       if not username:
                           continue
-                      if not (legacy_guest or username.isdigit() or username.startswith("guest-")):
+                      if not (legacy_guest or needs_rename_username(username)):
                           continue
                       user_id = user_id_for_username(username)
                       access_token, session_id = mas_personal_session(admin_token, user["id"])
                       try:
                           display = get_displayname(access_token, user_id)
-                          if display and (not display.isdigit()) and (not display.startswith("guest-")):
+                          if display and not needs_rename_display(display):
                               continue
                           new = None
                           for _ in range(30):
@@ -227,4 +302,30 @@ spec:
                           set_displayname(access_token, room_id, user_id, new, user_id in members)
                       finally:
                           mas_revoke_session(admin_token, session_id)
+
+                  seeder_token = login(SEEDER_USER, SEEDER_PASS)
+                  for entry in synapse_list_users(seeder_token):
+                      user_id = entry.get("name") or ""
+                      if not user_id.startswith("@"):
+                          continue
+                      localpart = user_id.split(":", 1)[0].lstrip("@")
+                      if localpart in mas_usernames:
+                          continue
+                      is_guest = entry.get("is_guest")
+                      if not (is_guest or needs_rename_username(localpart)):
+                          continue
+                      display = get_displayname_admin(seeder_token, user_id)
+                      if display and not needs_rename_display(display):
+                          continue
+                      new = None
+                      for _ in range(30):
+                          candidate = f"{random.choice(ADJ)}-{random.choice(NOUN)}"
+                          if candidate not in existing:
+                              new = candidate
+                              existing.add(candidate)
+                              break
+                      if not new:
+                          continue
+                      if not set_displayname_admin(seeder_token, user_id, new):
+                          continue
                   PY

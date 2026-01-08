@@ -4,41 +4,41 @@ kind: Kustomization
 namespace: comms
 resources:
   - namespace.yaml
-  - atlasbot-rbac.yaml
-  - synapse-rendered.yaml
-  - synapse-signingkey-ensure-job.yaml
-  - synapse-seeder-admin-ensure-job.yaml
   - mas-configmap.yaml
-  - mas-admin-client-secret-ensure-job.yaml
-  - mas-secrets-ensure-rbac.yaml
-  - comms-secrets-ensure-rbac.yaml
-  - mas-db-ensure-rbac.yaml
-  - mas-db-ensure-job.yaml
-  - comms-secrets-ensure-job.yaml
-  - synapse-user-seed-job.yaml
-  - mas-local-users-ensure-job.yaml
-  - mas-deployment.yaml
   - element-rendered.yaml
   - livekit-config.yaml
-  - livekit.yaml
-  - coturn.yaml
-  - livekit-token-deployment.yaml
-  - livekit-ingress.yaml
-  - livekit-middlewares.yaml
   - element-call-config.yaml
   - element-call-deployment.yaml
-  - reset-othrys-room-job.yaml
-  - bstein-force-leave-job.yaml
-  - pin-othrys-job.yaml
-  - guest-name-job.yaml
   - guest-register-configmap.yaml
   - guest-register-deployment.yaml
   - guest-register-service.yaml
-  - matrix-ingress.yaml
   - atlasbot-configmap.yaml
   - atlasbot-deployment.yaml
-  - seed-othrys-room.yaml
   - wellknown.yaml
+  - atlasbot-rbac.yaml
+  - mas-secrets-ensure-rbac.yaml
+  - comms-secrets-ensure-rbac.yaml
+  - mas-db-ensure-rbac.yaml
+  - mas-admin-client-secret-ensure-job.yaml
+  - mas-db-ensure-job.yaml
+  - comms-secrets-ensure-job.yaml
+  - synapse-signingkey-ensure-job.yaml
+  - synapse-seeder-admin-ensure-job.yaml
+  - synapse-user-seed-job.yaml
+  - mas-local-users-ensure-job.yaml
+  - synapse-rendered.yaml
+  - mas-deployment.yaml
+  - livekit-token-deployment.yaml
+  - livekit.yaml
+  - coturn.yaml
+  - seed-othrys-room.yaml
+  - guest-name-job.yaml
+  - pin-othrys-job.yaml
+  - reset-othrys-room-job.yaml
+  - bstein-force-leave-job.yaml
+  - livekit-ingress.yaml
+  - livekit-middlewares.yaml
+  - matrix-ingress.yaml
 
 patches:
   - path: synapse-deployment-strategy-patch.yaml
