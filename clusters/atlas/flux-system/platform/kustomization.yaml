@@ -8,5 +8,6 @@ resources:
   - traefik/kustomization.yaml
   - gitops-ui/kustomization.yaml
   - monitoring/kustomization.yaml
+  - logging/kustomization.yaml
   - longhorn-ui/kustomization.yaml
   - ../platform/vault-csi/kustomization.yaml
