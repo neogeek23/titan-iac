@@ -85,15 +85,15 @@ spec:
             Match kube.*
             Host loki.logging.svc.cluster.local
             Port 3100
-            Labels {job="fluent-bit", namespace="$kubernetes['namespace_name']", pod="$kubernetes['pod_name']", container="$kubernetes['container_name']"}
-            LabelKeys stream
-            Line_Format json
+            labels {job="fluent-bit", namespace="$kubernetes['namespace_name']", pod="$kubernetes['pod_name']", container="$kubernetes['container_name']"}
+            label_keys stream
+            line_format json
 
         [OUTPUT]
             Name loki
             Match journald.*
             Host loki.logging.svc.cluster.local
             Port 3100
-            Labels {job="systemd"}
-            LabelKeys _SYSTEMD_UNIT,_HOSTNAME,SYSLOG_IDENTIFIER
-            Line_Format json
+            labels {job="systemd"}
+            label_keys _SYSTEMD_UNIT,_HOSTNAME,SYSLOG_IDENTIFIER
+            line_format json
