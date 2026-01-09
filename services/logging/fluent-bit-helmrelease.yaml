@@ -84,17 +84,21 @@ spec:
             K8S-Logging.Exclude On
       outputs: |
         [OUTPUT]
-            Name loki
+            Name es
             Match kube.*
-            Host loki.logging.svc.cluster.local
-            Port 3100
-            labels job=fluent-bit,namespace=$kubernetes['namespace_name'],pod=$kubernetes['pod_name'],container=$kubernetes['container_name']
-            line_format json
+            Host opensearch-master.logging.svc.cluster.local
+            Port 9200
+            Logstash_Format On
+            Logstash_Prefix kube
+            Replace_Dots On
+            Suppress_Type_Name On
 
         [OUTPUT]
-            Name loki
+            Name es
             Match journald.*
-            Host loki.logging.svc.cluster.local
-            Port 3100
-            labels job=systemd
-            line_format json
+            Host opensearch-master.logging.svc.cluster.local
+            Port 9200
+            Logstash_Format On
+            Logstash_Prefix journald
+            Replace_Dots On
+            Suppress_Type_Name On

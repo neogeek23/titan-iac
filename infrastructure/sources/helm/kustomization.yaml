@@ -8,6 +8,7 @@ resources:
   - jetstack.yaml
   - jenkins.yaml
   - mailu.yaml
+  - opensearch.yaml
   - harbor.yaml
   - prometheus.yaml
   - victoria-metrics.yaml

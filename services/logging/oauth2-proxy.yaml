@@ -2,36 +2,36 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: oauth2-proxy-loki
+  name: oauth2-proxy-logs
   namespace: logging
   labels:
-    app: oauth2-proxy-loki
+    app: oauth2-proxy-logs
 spec:
   ports:
     - name: http
       port: 80
       targetPort: 4180
   selector:
-    app: oauth2-proxy-loki
+    app: oauth2-proxy-logs
 
 ---
 
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: oauth2-proxy-loki
+  name: oauth2-proxy-logs
   namespace: logging
   labels:
-    app: oauth2-proxy-loki
+    app: oauth2-proxy-logs
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: oauth2-proxy-loki
+      app: oauth2-proxy-logs
   template:
     metadata:
       labels:
-        app: oauth2-proxy-loki
+        app: oauth2-proxy-logs
     spec:
       nodeSelector:
         node-role.kubernetes.io/worker: "true"
@@ -63,7 +63,7 @@ spec:
             - --cookie-refresh=20m
             - --cookie-expire=168h
             - --insecure-oidc-allow-unverified-email=true
-            - --upstream=http://loki-gateway.logging.svc.cluster.local
+            - --upstream=http://opensearch-dashboards.logging.svc.cluster.local:5601
             - --http-address=0.0.0.0:4180
             - --skip-provider-button=true
             - --skip-jwt-bearer-tokens=true
@@ -72,17 +72,17 @@ spec:
             - name: OAUTH2_PROXY_CLIENT_ID
               valueFrom:
                 secretKeyRef:
-                  name: oauth2-proxy-loki-oidc
+                  name: oauth2-proxy-logs-oidc
                   key: client_id
             - name: OAUTH2_PROXY_CLIENT_SECRET
               valueFrom:
                 secretKeyRef:
-                  name: oauth2-proxy-loki-oidc
+                  name: oauth2-proxy-logs-oidc
                   key: client_secret
             - name: OAUTH2_PROXY_COOKIE_SECRET
               valueFrom:
                 secretKeyRef:
-                  name: oauth2-proxy-loki-oidc
+                  name: oauth2-proxy-logs-oidc
                   key: cookie_secret
           ports:
             - containerPort: 4180
