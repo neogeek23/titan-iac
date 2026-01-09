@@ -40,9 +40,7 @@ spec:
               period: 24h
       compactor:
         working_directory: /var/loki/compactor
-        shared_store: filesystem
         retention_enabled: true
-        delete_request_store: filesystem
       limits_config:
         retention_period: 4320h
         reject_old_samples: true
