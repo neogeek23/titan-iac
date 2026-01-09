@@ -103,17 +103,9 @@ spec:
                     values:
                       - rpi5
                       - rpi4
-    canary:
-      affinity:
-        nodeAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            nodeSelectorTerms:
-              - matchExpressions:
-                  - key: hardware
-                    operator: In
-                    values:
-                      - rpi5
-                      - rpi4
+    lokiCanary:
+      nodeSelector:
+        hardware: rpi5
     service:
       type: ClusterIP
     ingress:
