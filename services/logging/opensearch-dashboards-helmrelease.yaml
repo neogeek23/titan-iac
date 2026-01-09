@@ -35,6 +35,7 @@ spec:
         memory: "512Mi"
     nodeSelector:
       node-role.kubernetes.io/worker: "true"
+      hardware: rpi5
     affinity:
       nodeAffinity:
         requiredDuringSchedulingIgnoredDuringExecution:
@@ -44,4 +45,3 @@ spec:
                   operator: In
                   values:
                     - rpi5
-                    - rpi4
