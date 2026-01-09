@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: opensearch-ism-setup-2
+  name: opensearch-ism-setup-3
   namespace: logging
 spec:
   backoffLimit: 3
@@ -12,6 +12,7 @@ spec:
       restartPolicy: OnFailure
       nodeSelector:
         node-role.kubernetes.io/worker: "true"
+        hardware: rpi5
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -19,9 +20,8 @@ spec:
               - matchExpressions:
                   - key: hardware
                     operator: In
-                    values:
-                      - rpi5
-                      - rpi4
+                  values:
+                    - rpi5
       containers:
         - name: apply
           image: alpine:3.20
