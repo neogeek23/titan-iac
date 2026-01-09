@@ -86,7 +86,6 @@ spec:
             Host loki.logging.svc.cluster.local
             Port 3100
             labels {job="fluent-bit", namespace="$kubernetes['namespace_name']", pod="$kubernetes['pod_name']", container="$kubernetes['container_name']"}
-            label_keys stream
             line_format json
 
         [OUTPUT]
@@ -95,5 +94,4 @@ spec:
             Host loki.logging.svc.cluster.local
             Port 3100
             labels {job="systemd"}
-            label_keys _SYSTEMD_UNIT,_HOSTNAME,SYSLOG_IDENTIFIER
             line_format json
