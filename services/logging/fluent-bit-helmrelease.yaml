@@ -33,6 +33,10 @@ spec:
       - name: varlogjournal
         hostPath:
           path: /var/log/journal
+      - name: fluentbit-state
+        hostPath:
+          path: /var/lib/fluent-bit
+          type: DirectoryOrCreate
     extraVolumeMounts:
       - name: runlogjournal
         mountPath: /run/log/journal
@@ -40,6 +44,8 @@ spec:
       - name: varlogjournal
         mountPath: /var/log/journal
         readOnly: true
+      - name: fluentbit-state
+        mountPath: /var/lib/fluent-bit
     config:
       service: |
         [SERVICE]
@@ -51,6 +57,10 @@ spec:
             HTTP_Server On
             HTTP_Listen 0.0.0.0
             HTTP_Port 2020
+            storage.path /var/lib/fluent-bit/storage
+            storage.sync normal
+            storage.checksum on
+            storage.backlog.mem_limit 50M
       inputs: |
         [INPUT]
             Name tail
@@ -63,14 +73,17 @@ spec:
             Refresh_Interval 10
             Rotate_Wait 30
             Inotify_Watcher false
-            storage.type memory
+            Read_from_Head On
+            DB /var/lib/fluent-bit/kube.db
+            storage.type filesystem
 
         [INPUT]
             Name systemd
             Tag journald.*
             Path /var/log/journal
-            Read_From_Tail On
-            storage.type memory
+            Read_From_Tail Off
+            DB /var/lib/fluent-bit/systemd.db
+            storage.type filesystem
       filters: |
         [FILTER]
             Name kubernetes

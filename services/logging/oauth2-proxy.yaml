@@ -55,6 +55,7 @@ spec:
             - --oidc-issuer-url=https://sso.bstein.dev/realms/atlas
             - --scope=openid profile email
             - --email-domain=*
+            - --code-challenge-method=S256
             - --set-xauthrequest=true
             - --pass-access-token=true
             - --set-authorization-header=true

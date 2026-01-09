@@ -32,7 +32,7 @@ spec:
     persistence:
       enabled: true
       storageClass: asteria
-      size: 500Gi
+      size: 1024Gi
     config:
       opensearch.yml: |
         cluster.name: opensearch
