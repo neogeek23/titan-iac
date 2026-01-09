@@ -87,7 +87,7 @@ spec:
             Match kube.*
             Host loki.logging.svc.cluster.local
             Port 3100
-            labels {job="fluent-bit", namespace="$kubernetes['namespace_name']", pod="$kubernetes['pod_name']", container="$kubernetes['container_name']"}
+            labels job=fluent-bit,namespace=$kubernetes['namespace_name'],pod=$kubernetes['pod_name'],container=$kubernetes['container_name']
             line_format json
 
         [OUTPUT]
@@ -95,5 +95,5 @@ spec:
             Match journald.*
             Host loki.logging.svc.cluster.local
             Port 3100
-            labels {job="systemd"}
+            labels job=systemd
             line_format json
