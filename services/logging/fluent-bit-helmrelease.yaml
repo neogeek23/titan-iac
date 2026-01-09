@@ -68,6 +68,7 @@ spec:
         [INPUT]
             Name systemd
             Tag journald.*
+            Path /run/log/journal
             Read_From_Tail On
             storage.type memory
       filters: |
