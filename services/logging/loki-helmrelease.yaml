@@ -106,6 +106,7 @@ spec:
     lokiCanary:
       nodeSelector:
         hardware: rpi5
+        node-role.kubernetes.io/worker: "true"
     service:
       type: ClusterIP
     ingress:
