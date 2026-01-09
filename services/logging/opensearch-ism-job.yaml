@@ -18,8 +18,8 @@ spec:
           requiredDuringSchedulingIgnoredDuringExecution:
             nodeSelectorTerms:
               - matchExpressions:
-                  - key: hardware
-                    operator: In
+                - key: hardware
+                  operator: In
                   values:
                     - rpi5
       containers:
