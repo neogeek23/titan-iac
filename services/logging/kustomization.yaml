@@ -6,7 +6,8 @@ resources:
   - opensearch-helmrelease.yaml
   - opensearch-dashboards-helmrelease.yaml
   - opensearch-ism-job.yaml
+  - opensearch-dashboards-setup-job.yaml
+  - opensearch-prune-cronjob.yaml
   - fluent-bit-helmrelease.yaml
-  - loki-helmrelease.yaml
   - oauth2-proxy.yaml
   - ingress.yaml
