@@ -101,17 +101,21 @@ spec:
             Match kube.*
             Host opensearch-master.logging.svc.cluster.local
             Port 9200
+            Workers 1
             Logstash_Format On
             Logstash_Prefix kube
             Replace_Dots On
             Suppress_Type_Name On
+            Retry_Limit False
 
         [OUTPUT]
             Name es
             Match journald.*
             Host opensearch-master.logging.svc.cluster.local
             Port 9200
+            Workers 1
             Logstash_Format On
             Logstash_Prefix journald
             Replace_Dots On
             Suppress_Type_Name On
+            Retry_Limit False
