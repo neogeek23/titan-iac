@@ -17,6 +17,9 @@ spec:
         namespace: flux-system
   values:
     fullnameOverride: otel-collector
+    image:
+      repository: otel/opentelemetry-collector
+      tag: "0.143.0"
     mode: deployment
     replicaCount: 1
     ports:
