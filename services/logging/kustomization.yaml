@@ -5,6 +5,8 @@ resources:
   - namespace.yaml
   - opensearch-dashboards-objects.yaml
   - opensearch-observability-objects.yaml
+  - node-log-rotation-serviceaccount.yaml
+  - node-log-rotation-script.yaml
   - opensearch-pvc.yaml
   - opensearch-helmrelease.yaml
   - opensearch-dashboards-helmrelease.yaml
@@ -15,5 +17,6 @@ resources:
   - opensearch-observability-setup-job.yaml
   - opensearch-prune-cronjob.yaml
   - fluent-bit-helmrelease.yaml
+  - node-log-rotation-daemonset.yaml
   - oauth2-proxy.yaml
   - ingress.yaml
