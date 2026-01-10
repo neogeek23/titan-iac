@@ -21,6 +21,8 @@ spec:
     image:
       repository: registry.bstein.dev/streaming/data-prepper
       tag: "2.8.0"
+    imagePullSecrets:
+      - name: harbor-robot-pipeline
     config:
       data-prepper-config.yaml: |
         ssl: false
