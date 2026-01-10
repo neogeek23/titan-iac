@@ -34,9 +34,9 @@ spec:
         hostPath:
           path: /var/log/journal
       - name: fluentbit-state
-        hostPath:
-          path: /var/lib/fluent-bit
-          type: DirectoryOrCreate
+        emptyDir:
+          medium: Memory
+          sizeLimit: 64Mi
     extraVolumeMounts:
       - name: runlogjournal
         mountPath: /run/log/journal
