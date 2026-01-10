@@ -24,6 +24,9 @@ spec:
         server.host: 0.0.0.0
         opensearch.hosts: ["http://opensearch-master.logging.svc.cluster.local:9200"]
         opensearch_security.enabled: false
+        uiSettings:
+          overrides:
+            "theme:darkMode": true
     extraEnvs:
       - name: NODE_OPTIONS
         value: "--max-old-space-size=512"
