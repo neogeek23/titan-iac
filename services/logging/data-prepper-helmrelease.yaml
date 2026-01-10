@@ -18,6 +18,9 @@ spec:
   values:
     fullnameOverride: data-prepper
     replicaCount: 1
+    image:
+      repository: registry.bstein.dev/monitoring/data-prepper
+      tag: "2.8.0"
     config:
       data-prepper-config.yaml: |
         ssl: false
