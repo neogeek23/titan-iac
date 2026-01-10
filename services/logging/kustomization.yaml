@@ -7,8 +7,10 @@ resources:
   - opensearch-helmrelease.yaml
   - opensearch-dashboards-helmrelease.yaml
   - opensearch-dashboards-objects.yaml
+  - opensearch-observability-objects.yaml
   - opensearch-ism-job.yaml
   - opensearch-dashboards-setup-job.yaml
+  - opensearch-observability-setup-job.yaml
   - opensearch-prune-cronjob.yaml
   - fluent-bit-helmrelease.yaml
   - oauth2-proxy.yaml

@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: opensearch-dashboards-setup-3
+  name: opensearch-dashboards-setup-4
   namespace: logging
 spec:
   backoffLimit: 3
