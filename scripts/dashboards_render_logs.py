@@ -35,11 +35,12 @@ data:
 
 DASHBOARD_VERSION = "7.10.0"
 GRID_COLUMNS = 48
-GRID_HALF = GRID_COLUMNS // 2
 H_CHART = 10
 H_ERRORS = 8
-H_TABLE = 12
-H_SEARCH = 14
+H_TABLE = 16
+H_SEARCH = 18
+TABLE_SIZE = 15
+TABLE_PER_PAGE = 15
 
 ERROR_TERMS = ("*error*", "*exception*", "*fail*")
 
@@ -131,11 +132,11 @@ def table_vis(object_id: str, title: str, field: str, query: str, index_id: str)
                 "enabled": True,
                 "type": "terms",
                 "schema": "bucket",
-                "params": {"field": field, "size": 10, "order": "desc", "orderBy": "1"},
+                "params": {"field": field, "size": TABLE_SIZE, "order": "desc", "orderBy": "1"},
             },
         ],
         "params": {
-            "perPage": 10,
+            "perPage": TABLE_PER_PAGE,
             "showPartialRows": False,
             "showMetricsAtAllLevels": False,
             "sort": {"columnIndex": 1, "direction": "desc"},
@@ -202,6 +203,15 @@ def panel(panel_id: str, panel_type: str, grid_data: dict, index: int) -> dict:
     }
 
 
+def full_width_panels(specs: list[tuple[str, str, int]]) -> list[dict]:
+    panels = []
+    y = 0
+    for index, (panel_id, panel_type, height) in enumerate(specs, start=1):
+        panels.append(panel(panel_id, panel_type, grid(0, y, GRID_COLUMNS, height, index), index))
+        y += height
+    return panels
+
+
 def dashboard_object(object_id: str, title: str, panels: list[dict]) -> dict:
     return {
         "type": "dashboard",
@@ -240,28 +250,15 @@ def app_dashboard_objects(app: AppSpec) -> list[dict]:
                 app.index_id,
             )
         )
-        panels = [
-            panel(f"{prefix}-volume", "visualization", grid(0, 0, GRID_COLUMNS, H_CHART, 1), 1),
-            panel(f"{prefix}-errors", "visualization", grid(0, H_CHART, GRID_COLUMNS, H_ERRORS, 2), 2),
-            panel(
-                f"{prefix}-top-units",
-                "visualization",
-                grid(0, H_CHART + H_ERRORS, GRID_HALF, H_TABLE, 3),
-                3,
-            ),
-            panel(
-                f"{prefix}-recent",
-                "search",
-                grid(GRID_HALF, H_CHART + H_ERRORS, GRID_HALF, H_TABLE, 4),
-                4,
-            ),
-            panel(
-                f"{prefix}-recent-errors",
-                "search",
-                grid(0, H_CHART + H_ERRORS + H_TABLE, GRID_COLUMNS, H_SEARCH, 5),
-                5,
-            ),
-        ]
+        panels = full_width_panels(
+            [
+                (f"{prefix}-volume", "visualization", H_CHART),
+                (f"{prefix}-errors", "visualization", H_ERRORS),
+                (f"{prefix}-top-units", "visualization", H_TABLE),
+                (f"{prefix}-recent", "search", H_SEARCH),
+                (f"{prefix}-recent-errors", "search", H_SEARCH),
+            ]
+        )
         objects.append(dashboard_object(prefix, f"{app.title} Logs", panels))
         return objects
 
@@ -282,34 +279,16 @@ def app_dashboard_objects(app: AppSpec) -> list[dict]:
             app.index_id,
         )
     )
-    panels = [
-        panel(f"{prefix}-volume", "visualization", grid(0, 0, GRID_COLUMNS, H_CHART, 1), 1),
-        panel(f"{prefix}-errors", "visualization", grid(0, H_CHART, GRID_COLUMNS, H_ERRORS, 2), 2),
-        panel(
-            f"{prefix}-top-pods",
-            "visualization",
-            grid(0, H_CHART + H_ERRORS, GRID_HALF, H_TABLE, 3),
-            3,
-        ),
-        panel(
-            f"{prefix}-top-containers",
-            "visualization",
-            grid(GRID_HALF, H_CHART + H_ERRORS, GRID_HALF, H_TABLE, 4),
-            4,
-        ),
-        panel(
-            f"{prefix}-recent",
-            "search",
-            grid(0, H_CHART + H_ERRORS + H_TABLE, GRID_HALF, H_SEARCH, 5),
-            5,
-        ),
-        panel(
-            f"{prefix}-recent-errors",
-            "search",
-            grid(GRID_HALF, H_CHART + H_ERRORS + H_TABLE, GRID_HALF, H_SEARCH, 6),
-            6,
-        ),
-    ]
+    panels = full_width_panels(
+        [
+            (f"{prefix}-volume", "visualization", H_CHART),
+            (f"{prefix}-errors", "visualization", H_ERRORS),
+            (f"{prefix}-top-pods", "visualization", H_TABLE),
+            (f"{prefix}-top-containers", "visualization", H_TABLE),
+            (f"{prefix}-recent", "search", H_SEARCH),
+            (f"{prefix}-recent-errors", "search", H_SEARCH),
+        ]
+    )
     objects.append(dashboard_object(prefix, f"{app.title} Logs", panels))
     return objects
 
@@ -355,40 +334,17 @@ def overview_objects() -> list[dict]:
             "kube-logs",
         )
     )
-    panels = [
-        panel("logs-overview-volume", "visualization", grid(0, 0, GRID_COLUMNS, H_CHART, 1), 1),
-        panel("logs-overview-errors", "visualization", grid(0, H_CHART, GRID_COLUMNS, H_ERRORS, 2), 2),
-        panel(
-            "logs-overview-top-ns",
-            "visualization",
-            grid(0, H_CHART + H_ERRORS, GRID_HALF, H_TABLE, 3),
-            3,
-        ),
-        panel(
-            "logs-overview-top-error-ns",
-            "visualization",
-            grid(GRID_HALF, H_CHART + H_ERRORS, GRID_HALF, H_TABLE, 4),
-            4,
-        ),
-        panel(
-            "logs-overview-top-pods",
-            "visualization",
-            grid(0, H_CHART + H_ERRORS + H_TABLE, GRID_HALF, H_TABLE, 5),
-            5,
-        ),
-        panel(
-            "logs-overview-top-nodes",
-            "visualization",
-            grid(GRID_HALF, H_CHART + H_ERRORS + H_TABLE, GRID_HALF, H_TABLE, 6),
-            6,
-        ),
-        panel(
-            "logs-overview-recent-errors",
-            "search",
-            grid(0, H_CHART + H_ERRORS + (H_TABLE * 2), GRID_COLUMNS, H_SEARCH, 7),
-            7,
-        ),
-    ]
+    panels = full_width_panels(
+        [
+            ("logs-overview-volume", "visualization", H_CHART),
+            ("logs-overview-errors", "visualization", H_ERRORS),
+            ("logs-overview-top-ns", "visualization", H_TABLE),
+            ("logs-overview-top-error-ns", "visualization", H_TABLE),
+            ("logs-overview-top-pods", "visualization", H_TABLE),
+            ("logs-overview-top-nodes", "visualization", H_TABLE),
+            ("logs-overview-recent-errors", "search", H_SEARCH),
+        ]
+    )
     objects.append(dashboard_object("logs-overview", "Atlas Logs Overview", panels))
     return objects
 
