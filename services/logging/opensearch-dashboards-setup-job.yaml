@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: opensearch-dashboards-setup-2
+  name: opensearch-dashboards-setup-3
   namespace: logging
 spec:
   backoffLimit: 3
@@ -50,14 +50,28 @@ spec:
                 exit 1
               fi
 
-              curl -sS -X POST "${OSD_URL}/api/saved_objects/_import?overwrite=true" \
+              import_code="$(curl -sS -o /tmp/import.json -w "%{http_code}" -X POST \
+                "${OSD_URL}/api/saved_objects/_import?overwrite=true" \
                 -H 'osd-xsrf: true' \
-                -F file=@/config/objects.ndjson >/dev/null
+                -F file=@/config/objects.ndjson)"
 
-              curl -sS -X POST "${OSD_URL}/api/opensearch-dashboards/settings" \
+              if [ "${import_code}" != "200" ]; then
+                echo "Saved object import failed with status ${import_code}:" >&2
+                cat /tmp/import.json >&2
+                exit 1
+              fi
+
+              settings_code="$(curl -sS -o /tmp/settings.json -w "%{http_code}" -X POST \
+                "${OSD_URL}/api/opensearch-dashboards/settings" \
                 -H 'Content-Type: application/json' \
                 -H 'osd-xsrf: true' \
-                -d '{"changes":{"defaultIndex":"kube-logs"}}' >/dev/null
+                -d '{"changes":{"defaultIndex":"kube-logs"}}')"
+
+              if [ "${settings_code}" != "200" ]; then
+                echo "Default index update failed with status ${settings_code}:" >&2
+                cat /tmp/settings.json >&2
+                exit 1
+              fi
           volumeMounts:
             - name: objects
               mountPath: /config
