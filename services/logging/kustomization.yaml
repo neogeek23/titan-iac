@@ -7,6 +7,10 @@ resources:
   - opensearch-observability-objects.yaml
   - node-log-rotation-serviceaccount.yaml
   - node-log-rotation-script.yaml
+  - node-image-gc-rpi4-serviceaccount.yaml
+  - node-image-gc-rpi4-script.yaml
+  - node-image-prune-rpi5-serviceaccount.yaml
+  - node-image-prune-rpi5-script.yaml
   - opensearch-pvc.yaml
   - opensearch-helmrelease.yaml
   - opensearch-dashboards-helmrelease.yaml
@@ -18,5 +22,7 @@ resources:
   - opensearch-prune-cronjob.yaml
   - fluent-bit-helmrelease.yaml
   - node-log-rotation-daemonset.yaml
+  - node-image-gc-rpi4-daemonset.yaml
+  - node-image-prune-rpi5-daemonset.yaml
   - oauth2-proxy.yaml
   - ingress.yaml
