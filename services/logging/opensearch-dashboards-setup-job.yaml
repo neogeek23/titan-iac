@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: opensearch-dashboards-setup-1
+  name: opensearch-dashboards-setup-2
   namespace: logging
 spec:
   backoffLimit: 3
@@ -45,19 +45,24 @@ spec:
                 exit 1
               fi
 
-              create_view() {
-                view_id="$1"
-                title="$2"
-                curl -sS -X POST "${OSD_URL}/api/saved_objects/index-pattern/${view_id}?overwrite=true" \
-                  -H 'Content-Type: application/json' \
-                  -H 'osd-xsrf: true' \
-                  -d "{\"attributes\":{\"title\":\"${title}\",\"timeFieldName\":\"@timestamp\"}}" >/dev/null
-              }
+              if [ ! -s /config/objects.ndjson ]; then
+                echo "Saved objects file not found at /config/objects.ndjson" >&2
+                exit 1
+              fi
 
-              create_view kube-logs "kube-*"
-              create_view journald-logs "journald-*"
+              curl -sS -X POST "${OSD_URL}/api/saved_objects/_import?overwrite=true" \
+                -H 'osd-xsrf: true' \
+                -F file=@/config/objects.ndjson >/dev/null
 
               curl -sS -X POST "${OSD_URL}/api/opensearch-dashboards/settings" \
                 -H 'Content-Type: application/json' \
                 -H 'osd-xsrf: true' \
                 -d '{"changes":{"defaultIndex":"kube-logs"}}' >/dev/null
+          volumeMounts:
+            - name: objects
+              mountPath: /config
+              readOnly: true
+      volumes:
+        - name: objects
+          configMap:
+            name: opensearch-dashboards-objects

@@ -6,6 +6,7 @@ resources:
   - opensearch-pvc.yaml
   - opensearch-helmrelease.yaml
   - opensearch-dashboards-helmrelease.yaml
+  - opensearch-dashboards-objects.yaml
   - opensearch-ism-job.yaml
   - opensearch-dashboards-setup-job.yaml
   - opensearch-prune-cronjob.yaml
