@@ -122,7 +122,7 @@ spec:
                 - name: LOG_LIMIT_BYTES
                   value: "1099511627776"
                 - name: LOG_INDEX_PATTERNS
-                  value: "kube-*,journald-*"
+                  value: "kube-*,journald-*,trace-analytics-*"
               volumeMounts:
                 - name: scripts
                   mountPath: /scripts

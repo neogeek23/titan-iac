@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: opensearch-ism-setup-4
+  name: opensearch-ism-setup-5
   namespace: logging
 spec:
   backoffLimit: 3
@@ -48,6 +48,11 @@ spec:
                 -H 'Content-Type: application/json' \
                 -d "${policy}" >/dev/null
 
+              trace_policy='{"policy":{"description":"Delete trace analytics after 30 days","schema_version":1,"default_state":"hot","states":[{"name":"hot","actions":[],"transitions":[{"state_name":"delete","conditions":{"min_index_age":"30d"}}]},{"name":"delete","actions":[{"delete":{}}],"transitions":[]}]}}'
+              curl -sS -X PUT "${OS_URL}/_plugins/_ism/policies/trace-analytics-30d" \
+                -H 'Content-Type: application/json' \
+                -d "${trace_policy}" >/dev/null
+
               kube_template='{"index_patterns":["kube-*"],"priority":200,"template":{"settings":{"index.number_of_shards":1,"index.number_of_replicas":0,"index.refresh_interval":"30s","plugins.index_state_management.policy_id":"logging-180d"},"mappings":{"properties":{"@timestamp":{"type":"date"}}}}}'
               curl -sS -X PUT "${OS_URL}/_index_template/kube-logs" \
                 -H 'Content-Type: application/json' \
@@ -57,6 +62,11 @@ spec:
               curl -sS -X PUT "${OS_URL}/_index_template/journald-logs" \
                 -H 'Content-Type: application/json' \
                 -d "${journal_template}" >/dev/null
+
+              trace_template='{"index_patterns":["trace-analytics-*"],"priority":200,"template":{"settings":{"index.number_of_shards":1,"index.number_of_replicas":0,"index.refresh_interval":"30s","plugins.index_state_management.policy_id":"trace-analytics-30d"}}}'
+              curl -sS -X PUT "${OS_URL}/_index_template/trace-analytics" \
+                -H 'Content-Type: application/json' \
+                -d "${trace_template}" >/dev/null
 
               curl -sS -X PUT "${OS_URL}/_all/_settings" \
                 -H 'Content-Type: application/json' \

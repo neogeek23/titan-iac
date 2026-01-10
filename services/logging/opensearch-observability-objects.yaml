@@ -13,133 +13,171 @@ data:
         "description": "",
         "baseQuery": "source = kube-* | where kubernetes.namespace_name = 'bstein-dev-home'",
         "servicesEntities": [],
-        "traceGroups": []
+        "traceGroups": [
+          "bstein-dev-home"
+        ]
       },
       {
         "name": "pegasus",
         "description": "",
         "baseQuery": "source = kube-* | where kubernetes.namespace_name = 'jellyfin' and kubernetes.labels.app = 'pegasus'",
         "servicesEntities": [],
-        "traceGroups": []
+        "traceGroups": [
+          "pegasus"
+        ]
       },
       {
         "name": "jellyfin",
         "description": "",
         "baseQuery": "source = kube-* | where kubernetes.namespace_name = 'jellyfin' and kubernetes.labels.app = 'jellyfin'",
         "servicesEntities": [],
-        "traceGroups": []
+        "traceGroups": [
+          "jellyfin"
+        ]
       },
       {
         "name": "vaultwarden",
         "description": "",
         "baseQuery": "source = kube-* | where kubernetes.namespace_name = 'vaultwarden'",
         "servicesEntities": [],
-        "traceGroups": []
+        "traceGroups": [
+          "vaultwarden"
+        ]
       },
       {
         "name": "mailu",
         "description": "",
         "baseQuery": "source = kube-* | where kubernetes.namespace_name = 'mailu-mailserver'",
         "servicesEntities": [],
-        "traceGroups": []
+        "traceGroups": [
+          "mailu"
+        ]
       },
       {
         "name": "nextcloud",
         "description": "",
         "baseQuery": "source = kube-* | where kubernetes.namespace_name = 'nextcloud'",
         "servicesEntities": [],
-        "traceGroups": []
+        "traceGroups": [
+          "nextcloud"
+        ]
       },
       {
         "name": "gitea",
         "description": "",
         "baseQuery": "source = kube-* | where kubernetes.namespace_name = 'gitea'",
         "servicesEntities": [],
-        "traceGroups": []
+        "traceGroups": [
+          "gitea"
+        ]
       },
       {
         "name": "jenkins",
         "description": "",
         "baseQuery": "source = kube-* | where kubernetes.namespace_name = 'jenkins'",
         "servicesEntities": [],
-        "traceGroups": []
+        "traceGroups": [
+          "jenkins"
+        ]
       },
       {
         "name": "harbor",
         "description": "",
         "baseQuery": "source = kube-* | where kubernetes.namespace_name = 'harbor'",
         "servicesEntities": [],
-        "traceGroups": []
+        "traceGroups": [
+          "harbor"
+        ]
       },
       {
         "name": "vault",
         "description": "",
         "baseQuery": "source = kube-* | where kubernetes.namespace_name = 'vault'",
         "servicesEntities": [],
-        "traceGroups": []
+        "traceGroups": [
+          "vault"
+        ]
       },
       {
         "name": "keycloak",
         "description": "",
         "baseQuery": "source = kube-* | where kubernetes.namespace_name = 'sso'",
         "servicesEntities": [],
-        "traceGroups": []
+        "traceGroups": [
+          "keycloak"
+        ]
       },
       {
         "name": "flux-system",
         "description": "",
         "baseQuery": "source = kube-* | where kubernetes.namespace_name = 'flux-system'",
         "servicesEntities": [],
-        "traceGroups": []
+        "traceGroups": [
+          "flux-system"
+        ]
       },
       {
         "name": "comms",
         "description": "",
         "baseQuery": "source = kube-* | where kubernetes.namespace_name = 'comms'",
         "servicesEntities": [],
-        "traceGroups": []
+        "traceGroups": [
+          "comms"
+        ]
       },
       {
         "name": "element-web",
         "description": "",
         "baseQuery": "source = kube-* | where kubernetes.namespace_name = 'comms' and kubernetes.container_name = 'element-web'",
         "servicesEntities": [],
-        "traceGroups": []
+        "traceGroups": [
+          "element-web"
+        ]
       },
       {
         "name": "element-call",
         "description": "",
         "baseQuery": "source = kube-* | where kubernetes.namespace_name = 'comms' and kubernetes.labels.app = 'element-call'",
         "servicesEntities": [],
-        "traceGroups": []
+        "traceGroups": [
+          "element-call"
+        ]
       },
       {
         "name": "matrix-synapse",
         "description": "",
         "baseQuery": "source = kube-* | where kubernetes.namespace_name = 'comms' and kubernetes.container_name = 'synapse'",
         "servicesEntities": [],
-        "traceGroups": []
+        "traceGroups": [
+          "matrix-synapse"
+        ]
       },
       {
         "name": "livekit",
         "description": "",
         "baseQuery": "source = kube-* | where kubernetes.namespace_name = 'comms' and kubernetes.labels.app = 'livekit'",
         "servicesEntities": [],
-        "traceGroups": []
+        "traceGroups": [
+          "livekit"
+        ]
       },
       {
         "name": "coturn",
         "description": "",
         "baseQuery": "source = kube-* | where kubernetes.namespace_name = 'comms' and kubernetes.labels.app = 'coturn'",
         "servicesEntities": [],
-        "traceGroups": []
+        "traceGroups": [
+          "coturn"
+        ]
       },
       {
         "name": "lesavka",
         "description": "",
         "baseQuery": "source = journald-* | where _HOSTNAME = 'titan-jh'",
         "servicesEntities": [],
-        "traceGroups": []
+        "traceGroups": [
+          "lesavka"
+        ]
       }
     ]
   saved_queries.json: |
