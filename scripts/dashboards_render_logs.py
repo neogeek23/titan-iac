@@ -34,6 +34,12 @@ data:
 )
 
 DASHBOARD_VERSION = "7.10.0"
+GRID_COLUMNS = 48
+GRID_HALF = GRID_COLUMNS // 2
+H_CHART = 10
+H_ERRORS = 8
+H_TABLE = 12
+H_SEARCH = 14
 
 ERROR_TERMS = ("*error*", "*exception*", "*fail*")
 
@@ -181,10 +187,14 @@ def search_object(object_id: str, title: str, columns: list[str], query: str, in
     }
 
 
-def panel(panel_id: str, panel_type: str, grid: dict, index: int) -> dict:
+def grid(x: int, y: int, w: int, h: int, i: int) -> dict:
+    return {"x": x, "y": y, "w": w, "h": h, "i": str(i)}
+
+
+def panel(panel_id: str, panel_type: str, grid_data: dict, index: int) -> dict:
     return {
         "panelIndex": str(index),
-        "gridData": grid,
+        "gridData": grid_data,
         "id": panel_id,
         "type": panel_type,
         "version": DASHBOARD_VERSION,
@@ -231,11 +241,26 @@ def app_dashboard_objects(app: AppSpec) -> list[dict]:
             )
         )
         panels = [
-            panel(f"{prefix}-volume", "visualization", {"x": 0, "y": 0, "w": 24, "h": 8, "i": "1"}, 1),
-            panel(f"{prefix}-errors", "visualization", {"x": 0, "y": 8, "w": 24, "h": 6, "i": "2"}, 2),
-            panel(f"{prefix}-top-units", "visualization", {"x": 0, "y": 14, "w": 12, "h": 8, "i": "3"}, 3),
-            panel(f"{prefix}-recent", "search", {"x": 12, "y": 14, "w": 12, "h": 8, "i": "4"}, 4),
-            panel(f"{prefix}-recent-errors", "search", {"x": 0, "y": 22, "w": 24, "h": 8, "i": "5"}, 5),
+            panel(f"{prefix}-volume", "visualization", grid(0, 0, GRID_COLUMNS, H_CHART, 1), 1),
+            panel(f"{prefix}-errors", "visualization", grid(0, H_CHART, GRID_COLUMNS, H_ERRORS, 2), 2),
+            panel(
+                f"{prefix}-top-units",
+                "visualization",
+                grid(0, H_CHART + H_ERRORS, GRID_HALF, H_TABLE, 3),
+                3,
+            ),
+            panel(
+                f"{prefix}-recent",
+                "search",
+                grid(GRID_HALF, H_CHART + H_ERRORS, GRID_HALF, H_TABLE, 4),
+                4,
+            ),
+            panel(
+                f"{prefix}-recent-errors",
+                "search",
+                grid(0, H_CHART + H_ERRORS + H_TABLE, GRID_COLUMNS, H_SEARCH, 5),
+                5,
+            ),
         ]
         objects.append(dashboard_object(prefix, f"{app.title} Logs", panels))
         return objects
@@ -258,17 +283,32 @@ def app_dashboard_objects(app: AppSpec) -> list[dict]:
         )
     )
     panels = [
-        panel(f"{prefix}-volume", "visualization", {"x": 0, "y": 0, "w": 24, "h": 8, "i": "1"}, 1),
-        panel(f"{prefix}-errors", "visualization", {"x": 0, "y": 8, "w": 24, "h": 6, "i": "2"}, 2),
-        panel(f"{prefix}-top-pods", "visualization", {"x": 0, "y": 14, "w": 12, "h": 8, "i": "3"}, 3),
+        panel(f"{prefix}-volume", "visualization", grid(0, 0, GRID_COLUMNS, H_CHART, 1), 1),
+        panel(f"{prefix}-errors", "visualization", grid(0, H_CHART, GRID_COLUMNS, H_ERRORS, 2), 2),
+        panel(
+            f"{prefix}-top-pods",
+            "visualization",
+            grid(0, H_CHART + H_ERRORS, GRID_HALF, H_TABLE, 3),
+            3,
+        ),
         panel(
             f"{prefix}-top-containers",
             "visualization",
-            {"x": 12, "y": 14, "w": 12, "h": 8, "i": "4"},
+            grid(GRID_HALF, H_CHART + H_ERRORS, GRID_HALF, H_TABLE, 4),
             4,
         ),
-        panel(f"{prefix}-recent", "search", {"x": 0, "y": 22, "w": 12, "h": 8, "i": "5"}, 5),
-        panel(f"{prefix}-recent-errors", "search", {"x": 12, "y": 22, "w": 12, "h": 8, "i": "6"}, 6),
+        panel(
+            f"{prefix}-recent",
+            "search",
+            grid(0, H_CHART + H_ERRORS + H_TABLE, GRID_HALF, H_SEARCH, 5),
+            5,
+        ),
+        panel(
+            f"{prefix}-recent-errors",
+            "search",
+            grid(GRID_HALF, H_CHART + H_ERRORS + H_TABLE, GRID_HALF, H_SEARCH, 6),
+            6,
+        ),
     ]
     objects.append(dashboard_object(prefix, f"{app.title} Logs", panels))
     return objects
@@ -287,7 +327,25 @@ def overview_objects() -> list[dict]:
             "kube-logs",
         )
     )
+    objects.append(
+        table_vis(
+            "logs-overview-top-error-ns",
+            "Top error namespaces",
+            "kubernetes.namespace_name.keyword",
+            error_query(),
+            "kube-logs",
+        )
+    )
     objects.append(table_vis("logs-overview-top-pods", "Top pods", "kubernetes.pod_name.keyword", "*", "kube-logs"))
+    objects.append(
+        table_vis(
+            "logs-overview-top-nodes",
+            "Top nodes",
+            "kubernetes.node_name.keyword",
+            "*",
+            "kube-logs",
+        )
+    )
     objects.append(
         search_object(
             "logs-overview-recent-errors",
@@ -298,11 +356,38 @@ def overview_objects() -> list[dict]:
         )
     )
     panels = [
-        panel("logs-overview-volume", "visualization", {"x": 0, "y": 0, "w": 24, "h": 8, "i": "1"}, 1),
-        panel("logs-overview-errors", "visualization", {"x": 0, "y": 8, "w": 24, "h": 6, "i": "2"}, 2),
-        panel("logs-overview-top-ns", "visualization", {"x": 0, "y": 14, "w": 12, "h": 8, "i": "3"}, 3),
-        panel("logs-overview-top-pods", "visualization", {"x": 12, "y": 14, "w": 12, "h": 8, "i": "4"}, 4),
-        panel("logs-overview-recent-errors", "search", {"x": 0, "y": 22, "w": 24, "h": 8, "i": "5"}, 5),
+        panel("logs-overview-volume", "visualization", grid(0, 0, GRID_COLUMNS, H_CHART, 1), 1),
+        panel("logs-overview-errors", "visualization", grid(0, H_CHART, GRID_COLUMNS, H_ERRORS, 2), 2),
+        panel(
+            "logs-overview-top-ns",
+            "visualization",
+            grid(0, H_CHART + H_ERRORS, GRID_HALF, H_TABLE, 3),
+            3,
+        ),
+        panel(
+            "logs-overview-top-error-ns",
+            "visualization",
+            grid(GRID_HALF, H_CHART + H_ERRORS, GRID_HALF, H_TABLE, 4),
+            4,
+        ),
+        panel(
+            "logs-overview-top-pods",
+            "visualization",
+            grid(0, H_CHART + H_ERRORS + H_TABLE, GRID_HALF, H_TABLE, 5),
+            5,
+        ),
+        panel(
+            "logs-overview-top-nodes",
+            "visualization",
+            grid(GRID_HALF, H_CHART + H_ERRORS + H_TABLE, GRID_HALF, H_TABLE, 6),
+            6,
+        ),
+        panel(
+            "logs-overview-recent-errors",
+            "search",
+            grid(0, H_CHART + H_ERRORS + (H_TABLE * 2), GRID_COLUMNS, H_SEARCH, 7),
+            7,
+        ),
     ]
     objects.append(dashboard_object("logs-overview", "Atlas Logs Overview", panels))
     return objects
@@ -323,6 +408,11 @@ def build_objects() -> list[dict]:
             "pegasus",
             'kubernetes.namespace_name: "jellyfin" and kubernetes.labels.app: "pegasus"',
         ),
+        AppSpec(
+            "jellyfin",
+            "jellyfin",
+            'kubernetes.namespace_name: "jellyfin" and kubernetes.labels.app: "jellyfin"',
+        ),
         AppSpec("vaultwarden", "vaultwarden", 'kubernetes.namespace_name: "vaultwarden"'),
         AppSpec("mailu", "mailu", 'kubernetes.namespace_name: "mailu-mailserver"'),
         AppSpec("nextcloud", "nextcloud", 'kubernetes.namespace_name: "nextcloud"'),
@@ -331,9 +421,33 @@ def build_objects() -> list[dict]:
         AppSpec("harbor", "harbor", 'kubernetes.namespace_name: "harbor"'),
         AppSpec("vault", "vault", 'kubernetes.namespace_name: "vault"'),
         AppSpec("keycloak", "keycloak", 'kubernetes.namespace_name: "sso"'),
-        AppSpec("jellyfin", "jellyfin", 'kubernetes.namespace_name: "jellyfin"'),
         AppSpec("flux-system", "flux-system", 'kubernetes.namespace_name: "flux-system"'),
         AppSpec("comms", "comms", 'kubernetes.namespace_name: "comms"'),
+        AppSpec(
+            "element-web",
+            "element-web",
+            'kubernetes.namespace_name: "comms" and kubernetes.container_name: "element-web"',
+        ),
+        AppSpec(
+            "element-call",
+            "element-call",
+            'kubernetes.namespace_name: "comms" and kubernetes.labels.app: "element-call"',
+        ),
+        AppSpec(
+            "matrix-synapse",
+            "matrix-synapse",
+            'kubernetes.namespace_name: "comms" and kubernetes.container_name: "synapse"',
+        ),
+        AppSpec(
+            "livekit",
+            "livekit",
+            'kubernetes.namespace_name: "comms" and kubernetes.labels.app: "livekit"',
+        ),
+        AppSpec(
+            "coturn",
+            "coturn",
+            'kubernetes.namespace_name: "comms" and kubernetes.labels.app: "coturn"',
+        ),
         AppSpec("lesavka", "lesavka", '_HOSTNAME: "titan-jh"', index_id="journald-logs", kind="journald"),
     ]
 
