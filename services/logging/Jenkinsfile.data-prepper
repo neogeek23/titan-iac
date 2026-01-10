@@ -31,9 +31,6 @@ spec:
 """
     }
   }
-  options {
-    timestamps()
-  }
   parameters {
     string(name: 'HARBOR_REPO', defaultValue: 'registry.bstein.dev/monitoring/data-prepper', description: 'Docker repository for Data Prepper')
     string(name: 'IMAGE_TAG', defaultValue: '2.8.0', description: 'Image tag to publish')
