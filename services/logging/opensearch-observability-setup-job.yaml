@@ -150,7 +150,7 @@ data:
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: opensearch-observability-setup-1
+  name: opensearch-observability-setup-2
   namespace: logging
 spec:
   backoffLimit: 3

@@ -180,7 +180,7 @@ def build_objects() -> tuple[list[dict], list[dict], list[dict]]:
             "description": app.description,
             "baseQuery": app.base_query,
             "servicesEntities": [],
-            "traceGroups": [],
+            "traceGroups": [app.name],
         }
         for app in apps
     ]
