@@ -120,6 +120,25 @@ data:
               }
             }
           }
+          pipelineJob('data-prepper') {
+            triggers {
+              scm('H/5 * * * *')
+            }
+            definition {
+              cpsScm {
+                scm {
+                  git {
+                    remote {
+                      url('https://scm.bstein.dev/bstein/titan-iac.git')
+                      credentials('gitea-pat')
+                    }
+                    branches('*/feature/sso-hardening')
+                  }
+                }
+                scriptPath('services/logging/Jenkinsfile.data-prepper')
+              }
+            }
+          }
   base.yaml: |
     jenkins:
       disableRememberMe: false
