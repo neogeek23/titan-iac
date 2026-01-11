@@ -23,4 +23,3 @@ data:
         receiver: email-admins
         group_by:
           - alertname
-        continue: true
