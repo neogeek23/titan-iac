@@ -78,6 +78,53 @@ data:
               summary: "{{ $labels.node }} rootfs >80% for 10m"
             labels:
               severity: warning
+          - uid: disk-growth-1h
+            title: "Node rootfs growing fast (>1Gi in 1h)"
+            condition: C
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 3600
+                  to: 0
+                datasourceUid: atlas-vm
+                model:
+                  intervalMs: 60000
+                  maxDataPoints: 43200
+                  expr: increase((node_filesystem_size_bytes{mountpoint="/",fstype!~"tmpfs|overlay"} - node_filesystem_free_bytes{mountpoint="/",fstype!~"tmpfs|overlay"})[1h]) / 1024 / 1024 / 1024
+                  legendFormat: '{{instance}}'
+                  datasource:
+                    type: prometheus
+                    uid: atlas-vm
+              - refId: B
+                datasourceUid: __expr__
+                model:
+                  expression: A
+                  intervalMs: 60000
+                  maxDataPoints: 43200
+                  reducer: last
+                  type: reduce
+              - refId: C
+                datasourceUid: __expr__
+                model:
+                  expression: B
+                  intervalMs: 60000
+                  maxDataPoints: 43200
+                  type: threshold
+                  conditions:
+                    - evaluator:
+                        params: [1]
+                        type: gt
+                      operator:
+                        type: and
+                      reducer:
+                        type: last
+                      type: query
+            noDataState: NoData
+            execErrState: Error
+            annotations:
+              summary: "{{ $labels.instance }} rootfs grew >1Gi in the last hour"
+            labels:
+              severity: warning
       - orgId: 1
         name: maintenance
         folder: Alerts
@@ -128,6 +175,53 @@ data:
             execErrState: Error
             annotations:
               summary: "node-image-sweeper not fully ready"
+            labels:
+              severity: warning
+          - uid: maint-cron-stale
+            title: "Maintenance CronJobs stale (>3h since success)"
+            condition: C
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 0
+                  to: 0
+                datasourceUid: atlas-vm
+                model:
+                  expr: time() - max by (cronjob) (kube_cronjob_status_last_successful_time{namespace="maintenance",cronjob=~"image-sweeper|grafana-smtp-sync"})
+                  intervalMs: 60000
+                  maxDataPoints: 43200
+                  legendFormat: '{{cronjob}}'
+                  datasource:
+                    type: prometheus
+                    uid: atlas-vm
+              - refId: B
+                datasourceUid: __expr__
+                model:
+                  expression: A
+                  intervalMs: 60000
+                  maxDataPoints: 43200
+                  reducer: last
+                  type: reduce
+              - refId: C
+                datasourceUid: __expr__
+                model:
+                  expression: B
+                  intervalMs: 60000
+                  maxDataPoints: 43200
+                  type: threshold
+                  conditions:
+                    - evaluator:
+                        params: [10800]
+                        type: gt
+                      operator:
+                        type: and
+                      reducer:
+                        type: last
+                      type: query
+            noDataState: NoData
+            execErrState: Error
+            annotations:
+              summary: "Maintenance cronjob stale >3h since last success"
             labels:
               severity: warning
       - orgId: 1
