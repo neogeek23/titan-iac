@@ -30,7 +30,7 @@ spec:
           imagePullPolicy: IfNotPresent
           args:
             - "--fail-on-init-error=false"
-            - "--device-list-strategy=envvar,cdi"
+            - "--device-list-strategy=envvar"
             - "--config-file=/config/config.yaml"
           securityContext:
             privileged: true
