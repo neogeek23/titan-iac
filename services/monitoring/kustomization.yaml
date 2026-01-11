@@ -16,6 +16,11 @@ resources:
   - dcgm-exporter.yaml
   - postmark-exporter-service.yaml
   - postmark-exporter-deployment.yaml
+  - grafana-alerting-config.yaml
+  - grafana-smtp-sync-serviceaccount.yaml
+  - grafana-smtp-sync-rbac.yaml
+  - grafana-smtp-sync-script.yaml
+  - grafana-smtp-sync-cronjob.yaml
   - grafana-folders.yaml
   - helmrelease.yaml
   - grafana-org-bootstrap.yaml

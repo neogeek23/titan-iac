@@ -1,0 +1,26 @@
+# services/monitoring/grafana-alerting-config.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-alerting
+  namespace: monitoring
+  labels:
+    grafana_alerting: "1"
+data:
+  alerting.yaml: |
+    apiVersion: 1
+    contactPoints:
+      - orgId: 1
+        name: email-admins
+        receivers:
+          - uid: email-admins
+            type: email
+            settings:
+              addresses: ${GRAFANA_ALERT_EMAILS}
+              singleEmail: true
+    policies:
+      - orgId: 1
+        receiver: email-admins
+        group_by:
+          - alertname
+        continue: true

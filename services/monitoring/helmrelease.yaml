@@ -264,6 +264,11 @@ spec:
       GF_AUTH_ANONYMOUS_ENABLED: "true"
       GF_AUTH_ANONYMOUS_ORG_NAME: "Overview"
       GF_AUTH_ANONYMOUS_ORG_ROLE: "Viewer"
+      GF_SMTP_ENABLED: "true"
+      GF_SMTP_HOST: "smtp.postmarkapp.com:587"
+      GF_SMTP_FROM: "alerts@bstein.dev"
+      GF_SMTP_FROM_NAME: "Atlas Alerts"
+      GRAFANA_ALERT_EMAILS: "alerts@bstein.dev"
       GF_SECURITY_ALLOW_EMBEDDING: "true"
       GF_AUTH_GENERIC_OAUTH_ENABLED: "true"
       GF_AUTH_GENERIC_OAUTH_NAME: "Keycloak"
@@ -286,6 +291,15 @@ spec:
         hide_version: true
       users:
         default_theme: dark
+    envValueFrom:
+      GF_SMTP_USER:
+        secretKeyRef:
+          name: grafana-smtp
+          key: username
+      GF_SMTP_PASSWORD:
+        secretKeyRef:
+          name: grafana-smtp
+          key: password
     ingress:
       enabled: true
       ingressClassName: traefik
@@ -401,6 +415,10 @@ spec:
       - name: grafana-folders
         mountPath: /etc/grafana/provisioning/folders
         configMap: grafana-folders
+        readOnly: true
+      - name: grafana-alerting
+        mountPath: /etc/grafana/provisioning/alerting
+        configMap: grafana-alerting
         readOnly: true
 
 ---
