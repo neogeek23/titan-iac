@@ -16,9 +16,15 @@ spec:
         app: node-image-sweeper
     spec:
       serviceAccountName: node-image-sweeper
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
+        - key: node-role.kubernetes.io/master
+          operator: Exists
+          effect: NoSchedule
       nodeSelector:
-        kubernetes.io/arch: arm64
-        node-role.kubernetes.io/worker: "true"
+        kubernetes.io/os: linux
       containers:
         - name: node-image-sweeper
           image: python:3.12.9-alpine3.20
