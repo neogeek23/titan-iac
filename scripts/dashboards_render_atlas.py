@@ -1232,6 +1232,50 @@ def build_overview():
             links=link_to("atlas-storage"),
         )
     )
+    panels.append(
+        stat_panel(
+            30,
+            "Maintenance Sweepers Ready",
+            'kube_daemonset_status_number_ready{namespace="maintenance",daemonset="node-image-sweeper"} / on(namespace,daemonset) kube_daemonset_status_desired_number_scheduled{namespace="maintenance",daemonset="node-image-sweeper"} * 100',
+            {"h": 6, "w": 8, "x": 0, "y": 80},
+            unit="percent",
+            thresholds=PERCENT_THRESHOLDS,
+        )
+    )
+    panels.append(
+        stat_panel(
+            31,
+            "Maintenance Cron Freshness (s)",
+            'time() - max by (cronjob) (kube_cronjob_status_last_successful_time{namespace="maintenance",cronjob=~"image-sweeper|grafana-smtp-sync"})',
+            {"h": 6, "w": 8, "x": 8, "y": 80},
+            unit="s",
+            thresholds={
+                "mode": "absolute",
+                "steps": [
+                    {"color": "green", "value": None},
+                    {"color": "yellow", "value": 3600},
+                    {"color": "red", "value": 10800},
+                ],
+            },
+        )
+    )
+    panels.append(
+        stat_panel(
+            32,
+            "Postmark Bounce Rate (1d)",
+            'POSTMARK_OUTBOUND_BOUNCE_RATE{window="1d"}',
+            {"h": 6, "w": 8, "x": 16, "y": 80},
+            unit="percent",
+            thresholds={
+                "mode": "absolute",
+                "steps": [
+                    {"color": "green", "value": None},
+                    {"color": "yellow", "value": 2},
+                    {"color": "red", "value": 5},
+                ],
+            },
+        )
+    )
 
     return {
         "uid": "atlas-overview",
