@@ -64,6 +64,8 @@ WORKER_NODES = [
     "titan-09",
     "titan-10",
     "titan-11",
+    "titan-20",
+    "titan-21",
     "titan-12",
     "titan-13",
     "titan-14",
