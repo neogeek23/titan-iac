@@ -20,8 +20,8 @@ data:
 
     kubectl -n "$SOURCE_NS" get secret "$SOURCE_SECRET" -o json > "$tmp"
 
-    user=$(jq -r '.data["relay-username"]' "$tmp")
     pass=$(jq -r '.data["relay-password"]' "$tmp")
+    user=$pass
 
     if [ -z "$user" ] || [ -z "$pass" ] || [ "$user" = "null" ] || [ "$pass" = "null" ]; then
       echo "missing credentials from $SOURCE_NS/$SOURCE_SECRET" >&2

@@ -35,7 +35,7 @@ spec:
     externalRelay:
       host: "[smtp.postmarkapp.com]:587"
       existingSecret: mailu-postmark-relay
-      usernameKey: relay-username
+      usernameKey: relay-password
       passwordKey: relay-password
     timezone: Etc/UTC
     subnet: 10.42.0.0/16
