@@ -91,6 +91,7 @@ INFRA_NAMESPACES = [
     "metallb-system",
     "monitoring",
     "logging",
+    "cert-manager",
     "flux-system",
     "traefik",
     "maintenance",
