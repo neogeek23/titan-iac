@@ -90,8 +90,11 @@ INFRA_NAMESPACES = [
     "longhorn-system",
     "metallb-system",
     "monitoring",
+    "logging",
     "flux-system",
     "traefik",
+    "maintenance",
+    "postgres",
 ]
 INFRA_REGEX = f"^({'|'.join(INFRA_NAMESPACES)})$"
 # Namespaces allowed on control plane without counting as workloads
