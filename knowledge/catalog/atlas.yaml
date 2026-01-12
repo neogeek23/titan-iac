@@ -7,9 +7,6 @@ sources:
 - name: bstein-dev-home
   path: services/bstein-dev-home
   targetNamespace: bstein-dev-home
-- name: ci-demo
-  path: services/ci-demo
-  targetNamespace: null
 - name: communication
   path: services/comms
   targetNamespace: comms
@@ -134,16 +131,6 @@ workloads:
     node-role.kubernetes.io/worker: 'true'
   images:
   - python:3.11-slim
-- kind: Deployment
-  namespace: ci-demo
-  name: ci-demo
-  labels:
-    app.kubernetes.io/name: ci-demo
-  serviceAccountName: null
-  nodeSelector:
-    hardware: rpi4
-  images:
-  - registry.bstein.dev/infra/ci-demo:v0.0.0-3
 - kind: Deployment
   namespace: comms
   name: atlasbot

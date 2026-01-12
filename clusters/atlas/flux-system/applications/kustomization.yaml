@@ -22,8 +22,6 @@ resources:
   - oauth2-proxy/kustomization.yaml
   - mailu/kustomization.yaml
   - jenkins/kustomization.yaml
-  - ci-demo/kustomization.yaml
-  - ci-demo/image-automation.yaml
   - ai-llm/kustomization.yaml
   - nextcloud/kustomization.yaml
   - nextcloud-mail-sync/kustomization.yaml
