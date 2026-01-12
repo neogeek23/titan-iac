@@ -84,7 +84,18 @@ CONTROL_TOTAL = len(CONTROL_PLANE_NODES)
 WORKER_TOTAL = len(WORKER_NODES)
 CONTROL_SUFFIX = f"/{CONTROL_TOTAL}"
 WORKER_SUFFIX = f"/{WORKER_TOTAL}"
-CP_ALLOWED_NS = "(^kube.*|.*-system$|^traefik$|^monitoring$)"
+# Namespaces considered infrastructure (excluded from workload counts)
+INFRA_NAMESPACES = [
+    "kube-system",
+    "longhorn-system",
+    "metallb-system",
+    "monitoring",
+    "flux-system",
+    "traefik",
+]
+INFRA_REGEX = f"^({'|'.join(INFRA_NAMESPACES)})$"
+# Namespaces allowed on control plane without counting as workloads
+CP_ALLOWED_NS = INFRA_REGEX
 LONGHORN_NODE_REGEX = "titan-1[2-9]|titan-2[24]"
 GAUGE_WIDTHS = [4, 3, 3, 4, 3, 3, 4]
 CONTROL_WORKLOADS_EXPR = (
@@ -300,9 +311,9 @@ STUCK_TABLE_EXPR = (
     ")"
 )
 
-NAMESPACE_SCOPE_WORKLOAD = 'namespace!~"(^kube.*|.*-system$|^traefik$|^monitoring$)"'
+NAMESPACE_SCOPE_WORKLOAD = f'namespace!~"{INFRA_REGEX}"'
 NAMESPACE_SCOPE_ALL = 'namespace=~".*"'
-NAMESPACE_SCOPE_INFRA = 'namespace=~"(^kube.*|.*-system$|^traefik$|^monitoring$)"'
+NAMESPACE_SCOPE_INFRA = f'namespace=~"{INFRA_REGEX}"'
 NAMESPACE_SCOPE_VARS = ["namespace_scope_cpu", "namespace_scope_gpu", "namespace_scope_ram"]
 GPU_NODES = ["titan-20", "titan-21", "titan-22", "titan-24"]
 GPU_NODE_REGEX = "|".join(GPU_NODES)
@@ -1232,51 +1243,6 @@ def build_overview():
             links=link_to("atlas-storage"),
         )
     )
-    panels.append(
-        stat_panel(
-            30,
-            "Maintenance Sweepers Ready",
-            'kube_daemonset_status_number_ready{namespace="maintenance",daemonset="node-image-sweeper"} / on(namespace,daemonset) kube_daemonset_status_desired_number_scheduled{namespace="maintenance",daemonset="node-image-sweeper"} * 100',
-            {"h": 6, "w": 8, "x": 0, "y": 80},
-            unit="percent",
-            thresholds=PERCENT_THRESHOLDS,
-        )
-    )
-    panels.append(
-        stat_panel(
-            31,
-            "Maintenance Cron Freshness (s)",
-            'time() - max by (cronjob) (kube_cronjob_status_last_successful_time{namespace="maintenance",cronjob=~"image-sweeper|grafana-smtp-sync"})',
-            {"h": 6, "w": 8, "x": 8, "y": 80},
-            unit="s",
-            thresholds={
-                "mode": "absolute",
-                "steps": [
-                    {"color": "green", "value": None},
-                    {"color": "yellow", "value": 3600},
-                    {"color": "red", "value": 10800},
-                ],
-            },
-        )
-    )
-    panels.append(
-        stat_panel(
-            32,
-            "Postmark Bounce Rate (1d)",
-            'POSTMARK_OUTBOUND_BOUNCE_RATE{window="1d"}',
-            {"h": 6, "w": 8, "x": 16, "y": 80},
-            unit="percent",
-            thresholds={
-                "mode": "absolute",
-                "steps": [
-                    {"color": "green", "value": None},
-                    {"color": "yellow", "value": 2},
-                    {"color": "red", "value": 5},
-                ],
-            },
-        )
-    )
-
     return {
         "uid": "atlas-overview",
         "title": "Atlas Overview",
@@ -1741,6 +1707,33 @@ def build_storage_dashboard():
             {"h": 9, "w": 12, "x": 12, "y": 14},
             unit="percent",
             time_from="90d",
+        )
+    )
+    panels.append(
+        stat_panel(
+            30,
+            "Maintenance Sweepers Ready",
+            'kube_daemonset_status_number_ready{namespace="maintenance",daemonset="node-image-sweeper"} / on(namespace,daemonset) kube_daemonset_status_desired_number_scheduled{namespace="maintenance",daemonset="node-image-sweeper"} * 100',
+            {"h": 4, "w": 12, "x": 0, "y": 44},
+            unit="percent",
+            thresholds=PERCENT_THRESHOLDS,
+        )
+    )
+    panels.append(
+        stat_panel(
+            31,
+            "Maintenance Cron Freshness (s)",
+            'time() - max by (cronjob) (kube_cronjob_status_last_successful_time{namespace="maintenance",cronjob=~"image-sweeper|grafana-smtp-sync"})',
+            {"h": 4, "w": 12, "x": 12, "y": 44},
+            unit="s",
+            thresholds={
+                "mode": "absolute",
+                "steps": [
+                    {"color": "green", "value": None},
+                    {"color": "yellow", "value": 3600},
+                    {"color": "red", "value": 10800},
+                ],
+            },
         )
     )
     return {

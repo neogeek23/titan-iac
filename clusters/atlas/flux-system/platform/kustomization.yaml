@@ -9,5 +9,6 @@ resources:
   - gitops-ui/kustomization.yaml
   - monitoring/kustomization.yaml
   - logging/kustomization.yaml
+  - maintenance/kustomization.yaml
   - longhorn-ui/kustomization.yaml
   - ../platform/vault-csi/kustomization.yaml

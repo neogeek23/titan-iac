@@ -14,6 +14,7 @@ resources:
   - grafana-dashboard-gpu.yaml
   - grafana-dashboard-mail.yaml
   - dcgm-exporter.yaml
+  - jetson-tegrastats-exporter.yaml
   - postmark-exporter-service.yaml
   - postmark-exporter-deployment.yaml
   - grafana-alerting-config.yaml
