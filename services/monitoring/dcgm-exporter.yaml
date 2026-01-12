@@ -28,13 +28,14 @@ spec:
           requiredDuringSchedulingIgnoredDuringExecution:
             nodeSelectorTerms:
               - matchExpressions:
-                  - key: kubernetes.io/hostname
+                  - key: kubernetes.io/arch
                     operator: In
                     values:
-                      - titan-20
-                      - titan-21
-                      - titan-22
-                      - titan-24
+                      - amd64
+                  - key: jetson
+                    operator: NotIn
+                    values:
+                      - "true"
       tolerations:
         - operator: Exists
       containers:

@@ -34,6 +34,7 @@ data:
           - uid: disk-pressure-root
             title: "Node rootfs high (>80%)"
             condition: C
+            for: "10m"
             data:
               - refId: A
                 relativeTimeRange:
@@ -81,6 +82,7 @@ data:
           - uid: disk-growth-1h
             title: "Node rootfs growing fast (>1Gi in 1h)"
             condition: C
+            for: "10m"
             data:
               - refId: A
                 relativeTimeRange:
@@ -133,6 +135,7 @@ data:
           - uid: cpu-high-10m
             title: "Node CPU high (>90% for 10m)"
             condition: C
+            for: 10m
             data:
               - refId: A
                 relativeTimeRange:
@@ -185,6 +188,7 @@ data:
           - uid: maint-sweeper
             title: "Maintenance sweeper not ready"
             condition: C
+            for: "5m"
             data:
               - refId: A
                 relativeTimeRange:
@@ -232,10 +236,11 @@ data:
           - uid: maint-cron-stale
             title: "Maintenance CronJobs stale (>3h since success)"
             condition: C
+            for: "5m"
             data:
               - refId: A
                 relativeTimeRange:
-                  from: 0
+                  from: 300
                   to: 0
                 datasourceUid: atlas-vm
                 model:
@@ -284,6 +289,7 @@ data:
           - uid: postmark-bounce
             title: "Postmark bounce rate high"
             condition: C
+            for: "10m"
             data:
               - refId: A
                 relativeTimeRange:
@@ -331,6 +337,7 @@ data:
           - uid: postmark-api-down
             title: "Postmark exporter down"
             condition: C
+            for: "5m"
             data:
               - refId: A
                 relativeTimeRange:
