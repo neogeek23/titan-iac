@@ -39,6 +39,9 @@ spec:
       initContainers:
         - name: init-user-data
           image: docker.io/alpine:3.20
+          securityContext:
+            runAsUser: 0
+            runAsGroup: 0
           command: ["/bin/sh", "-c"]
           args:
             - |
