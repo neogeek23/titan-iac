@@ -50,7 +50,7 @@ spec:
         mailu.bstein.dev/vip: "true"
       containers:
         - name: vip-controller
-          image: lachlanevenson/k8s-kubectl:latest
+          image: registry.bstein.dev/bstein/kubectl:1.35.0
           imagePullPolicy: IfNotPresent
           command:
             - /bin/sh

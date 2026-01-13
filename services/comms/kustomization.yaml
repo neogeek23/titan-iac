@@ -5,7 +5,7 @@ namespace: comms
 resources:
   - namespace.yaml
   - mas-configmap.yaml
-  - element-rendered.yaml
+  - helmrelease.yaml
   - livekit-config.yaml
   - element-call-config.yaml
   - element-call-deployment.yaml
@@ -24,7 +24,6 @@ resources:
   - synapse-seeder-admin-ensure-job.yaml
   - synapse-user-seed-job.yaml
   - mas-local-users-ensure-job.yaml
-  - synapse-rendered.yaml
   - mas-deployment.yaml
   - livekit-token-deployment.yaml
   - livekit.yaml
@@ -38,9 +37,6 @@ resources:
   - livekit-ingress.yaml
   - livekit-middlewares.yaml
   - matrix-ingress.yaml
-
-patches:
-  - path: synapse-deployment-strategy-patch.yaml
 
 configMapGenerator:
   - name: matrix-guest-register
