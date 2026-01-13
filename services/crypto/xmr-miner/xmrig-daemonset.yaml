@@ -1,3 +1,4 @@
+# services/crypto/xmr-miner/xmrig-daemonset.yaml
 apiVersion: apps/v1
 kind: DaemonSet
 metadata:
@@ -29,7 +30,7 @@ spec:
             secretName: monero-payout
       containers:
         - name: xmrig
-          image: ghcr.io/tari-project/xmrig:latest
+          image: ghcr.io/tari-project/xmrig@sha256:80defbfd0b640d604c91cb5101d3642db7928e1e68ee3c6b011289b3565a39d9
           imagePullPolicy: IfNotPresent
           env:
             - name: XMRIG_THREADS

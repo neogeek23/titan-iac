@@ -20,7 +20,7 @@ spec:
         hardware: rpi5
       containers:
         - name: collabora
-          image: collabora/code:latest
+          image: collabora/code@sha256:3c58d0e9bae75e4647467d0c7d91cb66f261d3e814709aed590b5c334a04db26
           imagePullPolicy: IfNotPresent
           env:
             - name: domain
