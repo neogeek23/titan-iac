@@ -25,5 +25,6 @@ resources:
   - ai-llm/kustomization.yaml
   - nextcloud/kustomization.yaml
   - nextcloud-mail-sync/kustomization.yaml
+  - postgres/kustomization.yaml
   - outline/kustomization.yaml
   - planka/kustomization.yaml

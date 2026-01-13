@@ -4,5 +4,7 @@ kind: Kustomization
 namespace: postgres
 resources:
   - namespace.yaml
+  - serviceaccount.yaml
+  - secretproviderclass.yaml
   - service.yaml
   - statefulset.yaml

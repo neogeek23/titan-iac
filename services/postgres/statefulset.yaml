@@ -22,6 +22,7 @@ spec:
       labels:
         app: postgres
     spec:
+      serviceAccountName: postgres-vault
       nodeSelector:
         node-role.kubernetes.io/worker: "true"
       affinity:
@@ -47,16 +48,23 @@ spec:
               value: /var/lib/postgresql/data/pgdata
             - name: POSTGRES_USER
               value: postgres
-            - name: POSTGRES_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: postgres-auth
-                  key: POSTGRES_PASSWORD
+            - name: POSTGRES_PASSWORD_FILE
+              value: /mnt/vault/postgres_password
             - name: POSTGRES_DB
               value: postgres
           volumeMounts:
             - name: postgres-data
               mountPath: /var/lib/postgresql/data
+            - name: vault-secrets
+              mountPath: /mnt/vault
+              readOnly: true
+      volumes:
+        - name: vault-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: postgres-vault
   volumeClaimTemplates:
     - metadata:
         name: postgres-data
