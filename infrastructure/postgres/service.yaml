@@ -1,4 +1,4 @@
-# services/postgres/service.yaml
+# infrastructure/postgres/service.yaml
 apiVersion: v1
 kind: Service
 metadata:

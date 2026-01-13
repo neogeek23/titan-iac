@@ -11,4 +11,5 @@ resources:
   - logging/kustomization.yaml
   - maintenance/kustomization.yaml
   - longhorn-ui/kustomization.yaml
+  - postgres/kustomization.yaml
   - ../platform/vault-csi/kustomization.yaml
