@@ -66,6 +66,12 @@ spec:
               value: https://tasks.bstein.dev
             - name: TRUST_PROXY
               value: "true"
+            - name: OIDC_IGNORE_ROLES
+              value: "false"
+            - name: OIDC_PROJECT_OWNER_ROLES
+              value: "*"
+            - name: OIDC_ROLES_ATTRIBUTE
+              value: groups
           envFrom:
             - secretRef:
                 name: planka-db
