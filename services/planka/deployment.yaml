@@ -36,6 +36,27 @@ spec:
         runAsGroup: 1000
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
+      initContainers:
+        - name: init-user-data
+          image: docker.io/alpine:3.20
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -e
+              mkdir -p /app/public/preloaded-favicons \
+                /app/public/favicons \
+                /app/public/user-avatars \
+                /app/public/background-images \
+                /app/private/attachments \
+                /app/.tmp
+              chown -R 1000:1000 /app/public /app/private /app/.tmp
+          volumeMounts:
+            - name: user-data
+              mountPath: /app/public
+            - name: user-data
+              mountPath: /app/private
+            - name: app-data
+              mountPath: /app/.tmp
       containers:
         - name: planka
           image: ghcr.io/plankanban/planka:2.0.0-rc.4

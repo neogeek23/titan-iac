@@ -46,6 +46,8 @@ spec:
               value: "3000"
             - name: REDIS_URL
               value: redis://outline-redis:6379
+            - name: PGSSLMODE
+              value: disable
             - name: FILE_STORAGE
               value: s3
             - name: AWS_REGION
