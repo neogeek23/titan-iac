@@ -163,12 +163,9 @@ spec:
 
     signingkey:
       job:
-        generateImage:
-          repository: matrixdotorg/synapse
-          tag: v1.144.0
-        publishImage:
-          repository: registry.bstein.dev/bstein/kubectl
-          tag: 1.35.0
+        enabled: false
+      existingSecret: othrys-synapse-signingkey
+      existingSecretKey: signing.key
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
