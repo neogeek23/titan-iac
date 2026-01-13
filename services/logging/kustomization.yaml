@@ -6,11 +6,8 @@ resources:
   - opensearch-dashboards-objects.yaml
   - opensearch-observability-objects.yaml
   - node-log-rotation-serviceaccount.yaml
-  - node-log-rotation-script.yaml
   - node-image-gc-rpi4-serviceaccount.yaml
-  - node-image-gc-rpi4-script.yaml
   - node-image-prune-rpi5-serviceaccount.yaml
-  - node-image-prune-rpi5-script.yaml
   - opensearch-pvc.yaml
   - opensearch-helmrelease.yaml
   - opensearch-dashboards-helmrelease.yaml
@@ -26,3 +23,35 @@ resources:
   - node-image-prune-rpi5-daemonset.yaml
   - oauth2-proxy.yaml
   - ingress.yaml
+
+configMapGenerator:
+  - name: node-log-rotation-script
+    namespace: logging
+    files:
+      - node_log_rotation.sh=scripts/node_log_rotation.sh
+    options:
+      disableNameSuffixHash: true
+  - name: node-image-gc-rpi4-script
+    namespace: logging
+    files:
+      - node_image_gc_rpi4.sh=scripts/node_image_gc_rpi4.sh
+    options:
+      disableNameSuffixHash: true
+  - name: node-image-prune-rpi5-script
+    namespace: logging
+    files:
+      - node_image_prune_rpi5.sh=scripts/node_image_prune_rpi5.sh
+    options:
+      disableNameSuffixHash: true
+  - name: opensearch-prune-script
+    namespace: logging
+    files:
+      - prune.py=scripts/opensearch_prune.py
+    options:
+      disableNameSuffixHash: true
+  - name: opensearch-observability-script
+    namespace: logging
+    files:
+      - seed.py=scripts/opensearch_observability_seed.py
+    options:
+      disableNameSuffixHash: true

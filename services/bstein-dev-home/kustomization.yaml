@@ -7,7 +7,6 @@ resources:
   - image.yaml
   - rbac.yaml
   - portal-e2e-client-secret-sync-rbac.yaml
-  - chat-ai-gateway-configmap.yaml
   - chat-ai-gateway-deployment.yaml
   - chat-ai-gateway-service.yaml
   - frontend-deployment.yaml
@@ -19,15 +18,21 @@ resources:
   - ingress.yaml
 
 configMapGenerator:
+  - name: chat-ai-gateway
+    namespace: bstein-dev-home
+    files:
+      - gateway.py=scripts/gateway.py
+    options:
+      disableNameSuffixHash: true
   - name: vaultwarden-cred-sync-script
     namespace: bstein-dev-home
     files:
-      - vaultwarden_cred_sync.py=../../scripts/vaultwarden_cred_sync.py
+      - vaultwarden_cred_sync.py=scripts/vaultwarden_cred_sync.py
     options:
       disableNameSuffixHash: true
   - name: portal-onboarding-e2e-tests
     namespace: bstein-dev-home
     files:
-      - test_portal_onboarding_flow.py=../../scripts/tests/test_portal_onboarding_flow.py
+      - test_portal_onboarding_flow.py=scripts/test_portal_onboarding_flow.py
     options:
       disableNameSuffixHash: true
