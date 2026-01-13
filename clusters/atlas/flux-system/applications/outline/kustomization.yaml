@@ -15,7 +15,6 @@ spec:
   dependsOn:
     - name: keycloak
     - name: mailu
-    - name: minio
     - name: traefik
   healthChecks:
     - apiVersion: apps/v1
