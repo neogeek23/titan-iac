@@ -15,6 +15,6 @@ resources:
 configMapGenerator:
   - name: nextcloud-maintenance-script
     files:
-      - maintenance.sh=../../scripts/nextcloud-maintenance.sh
+      - maintenance.sh=scripts/nextcloud-maintenance.sh
     options:
       disableNameSuffixHash: true

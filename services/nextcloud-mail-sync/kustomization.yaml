@@ -8,6 +8,6 @@ resources:
 configMapGenerator:
   - name: nextcloud-mail-sync-script
     files:
-      - sync.sh=../../scripts/nextcloud-mail-sync.sh
+      - sync.sh=scripts/nextcloud-mail-sync.sh
     options:
       disableNameSuffixHash: true
