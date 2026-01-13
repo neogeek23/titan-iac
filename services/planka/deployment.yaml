@@ -46,20 +46,15 @@ spec:
           args:
             - |
               set -e
-              mkdir -p /app/public/preloaded-favicons \
-                /app/public/favicons \
-                /app/public/user-avatars \
-                /app/public/background-images \
-                /app/private/attachments \
-                /app/.tmp
-              chown -R 1000:1000 /app/public /app/private /app/.tmp
+              mkdir -p /data/public/user-avatars \
+                /data/public/background-images \
+                /data/private/attachments
+              chown -R 1000:1000 /data /tmp-data
           volumeMounts:
             - name: user-data
-              mountPath: /app/public
-            - name: user-data
-              mountPath: /app/private
+              mountPath: /data
             - name: app-data
-              mountPath: /app/.tmp
+              mountPath: /tmp-data
       containers:
         - name: planka
           image: ghcr.io/plankanban/planka:2.0.0-rc.4
@@ -82,9 +77,14 @@ spec:
                 name: planka-smtp
           volumeMounts:
             - name: user-data
-              mountPath: /app/public
+              mountPath: /app/public/user-avatars
+              subPath: public/user-avatars
             - name: user-data
-              mountPath: /app/private
+              mountPath: /app/public/background-images
+              subPath: public/background-images
+            - name: user-data
+              mountPath: /app/private/attachments
+              subPath: private/attachments
             - name: app-data
               mountPath: /app/.tmp
           readinessProbe:
