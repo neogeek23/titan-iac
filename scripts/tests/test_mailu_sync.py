@@ -20,7 +20,13 @@ def load_sync_module(monkeypatch):
     }
     for k, v in env.items():
         monkeypatch.setenv(k, v)
-    module_path = pathlib.Path(__file__).resolve().parents[1] / "mailu_sync.py"
+    module_path = (
+        pathlib.Path(__file__).resolve().parents[2]
+        / "services"
+        / "mailu"
+        / "scripts"
+        / "mailu_sync.py"
+    )
     spec = importlib.util.spec_from_file_location("mailu_sync_testmod", module_path)
     module = importlib.util.module_from_spec(spec)
     assert spec.loader is not None
