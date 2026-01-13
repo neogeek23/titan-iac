@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: minio-bucket-bootstrap-1
+  name: minio-bucket-bootstrap-2
   namespace: minio
 spec:
   backoffLimit: 1
