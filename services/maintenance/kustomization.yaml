@@ -5,11 +5,28 @@ resources:
   - namespace.yaml
   - node-nofile-serviceaccount.yaml
   - pod-cleaner-rbac.yaml
-  - node-nofile-script.yaml
-  - pod-cleaner-script.yaml
   - node-nofile-daemonset.yaml
   - pod-cleaner-cronjob.yaml
   - node-image-sweeper-serviceaccount.yaml
-  - node-image-sweeper-script.yaml
   - node-image-sweeper-daemonset.yaml
   - image-sweeper-cronjob.yaml
+
+configMapGenerator:
+  - name: node-nofile-script
+    namespace: maintenance
+    files:
+      - node_nofile.sh=scripts/node_nofile.sh
+    options:
+      disableNameSuffixHash: true
+  - name: pod-cleaner-script
+    namespace: maintenance
+    files:
+      - pod_cleaner.sh=scripts/pod_cleaner.sh
+    options:
+      disableNameSuffixHash: true
+  - name: node-image-sweeper-script
+    namespace: maintenance
+    files:
+      - node_image_sweeper.sh=scripts/node_image_sweeper.sh
+    options:
+      disableNameSuffixHash: true

@@ -5,7 +5,6 @@ namespace: monitoring
 resources:
   - namespace.yaml
   - rbac.yaml
-  - postmark-exporter-script.yaml
   - grafana-dashboard-overview.yaml
   - grafana-dashboard-pods.yaml
   - grafana-dashboard-nodes.yaml
@@ -20,8 +19,27 @@ resources:
   - grafana-alerting-config.yaml
   - grafana-smtp-sync-serviceaccount.yaml
   - grafana-smtp-sync-rbac.yaml
-  - grafana-smtp-sync-script.yaml
   - grafana-smtp-sync-cronjob.yaml
   - grafana-folders.yaml
   - helmrelease.yaml
   - grafana-org-bootstrap.yaml
+
+configMapGenerator:
+  - name: postmark-exporter-script
+    namespace: monitoring
+    files:
+      - monitoring_postmark_exporter.py=scripts/postmark_exporter.py
+    options:
+      disableNameSuffixHash: true
+  - name: grafana-smtp-sync-script
+    namespace: monitoring
+    files:
+      - sync.sh=scripts/grafana_smtp_sync.sh
+    options:
+      disableNameSuffixHash: true
+  - name: jetson-tegrastats-exporter-script
+    namespace: monitoring
+    files:
+      - exporter.py=scripts/jetson_tegrastats_exporter.py
+    options:
+      disableNameSuffixHash: true
