@@ -68,8 +68,10 @@ spec:
               value: "true"
             - name: OIDC_IGNORE_ROLES
               value: "false"
+            - name: OIDC_ADMIN_ROLES
+              value: admin
             - name: OIDC_PROJECT_OWNER_ROLES
-              value: "*"
+              value: planka-users
             - name: OIDC_ROLES_ATTRIBUTE
               value: groups
           envFrom:
