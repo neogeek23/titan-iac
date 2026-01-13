@@ -7,19 +7,14 @@ resources:
   - configmap.yaml
   - pvc.yaml
   - deployment.yaml
+  - collabora.yaml
+  - cronjob.yaml
+  - maintenance-cronjob.yaml
   - service.yaml
   - ingress.yaml
-  - cronjob.yaml
-  - mail-sync-cronjob.yaml
-  - maintenance-cronjob.yaml
 configMapGenerator:
   - name: nextcloud-maintenance-script
     files:
-      - maintenance.sh=../../scripts/nextcloud-maintenance.sh
-    options:
-      disableNameSuffixHash: true
-  - name: nextcloud-mail-sync-script
-    files:
-      - sync.sh=../../scripts/nextcloud-mail-sync.sh
+      - maintenance.sh=scripts/nextcloud-maintenance.sh
     options:
       disableNameSuffixHash: true

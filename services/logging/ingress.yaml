@@ -1,0 +1,25 @@
+# services/logging/ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: logs
+  namespace: logging
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - logs.bstein.dev
+      secretName: logs-tls
+  rules:
+    - host: logs.bstein.dev
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: oauth2-proxy-logs
+                port:
+                  name: http

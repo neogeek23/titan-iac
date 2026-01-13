@@ -11,6 +11,35 @@ resources:
   - grafana-dashboard-storage.yaml
   - grafana-dashboard-network.yaml
   - grafana-dashboard-gpu.yaml
+  - grafana-dashboard-mail.yaml
   - dcgm-exporter.yaml
+  - jetson-tegrastats-exporter.yaml
+  - postmark-exporter-service.yaml
+  - postmark-exporter-deployment.yaml
+  - grafana-alerting-config.yaml
+  - grafana-smtp-sync-serviceaccount.yaml
+  - grafana-smtp-sync-rbac.yaml
+  - grafana-smtp-sync-cronjob.yaml
   - grafana-folders.yaml
   - helmrelease.yaml
+  - grafana-org-bootstrap.yaml
+
+configMapGenerator:
+  - name: postmark-exporter-script
+    namespace: monitoring
+    files:
+      - monitoring_postmark_exporter.py=scripts/postmark_exporter.py
+    options:
+      disableNameSuffixHash: true
+  - name: grafana-smtp-sync-script
+    namespace: monitoring
+    files:
+      - sync.sh=scripts/grafana_smtp_sync.sh
+    options:
+      disableNameSuffixHash: true
+  - name: jetson-tegrastats-exporter-script
+    namespace: monitoring
+    files:
+      - exporter.py=scripts/jetson_tegrastats_exporter.py
+    options:
+      disableNameSuffixHash: true

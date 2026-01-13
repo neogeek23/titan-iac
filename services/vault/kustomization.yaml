@@ -4,7 +4,11 @@ kind: Kustomization
 namespace: vault
 resources:
   - namespace.yaml
-  - helmrelease.yaml
-  - certificate.yaml
+  - serviceaccount.yaml
+  - rbac.yaml
+  - configmap.yaml
+  - statefulset.yaml
+  - service.yaml
   - ingress.yaml
+  - certificate.yaml
   - serverstransport.yaml

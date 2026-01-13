@@ -21,8 +21,65 @@ spec:
       labels:
         app: jellyfin
     spec:
-      nodeSelector:
-        jellyfin: "true"
+      # Clean up any lingering OIDC artifacts and strip the injected script tag
+      initContainers:
+        - name: strip-oidc
+          image: docker.io/jellyfin/jellyfin:10.11.5
+          securityContext:
+            runAsUser: 0
+            runAsGroup: 0
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -euxo pipefail
+              cp -a /jellyfin/jellyfin-web/. /web-root
+              # remove injected OIDC script tags everywhere just in case
+              for f in $(find /web-root -type f -name 'index.html'); do
+                sed -i '/oidc\/inject/d' "$f"
+                printf '%s\n' "$f"
+              done
+              # clean any lingering OIDC plugin artifacts on the config volume
+              rm -rf "/config/plugins/OIDC Authentication_"* /config/plugins/configurations/JellyfinOIDCPlugin.v2.xml || true
+          volumeMounts:
+            - name: web-root
+              mountPath: /web-root
+            - name: config
+              mountPath: /config
+        # Force all users to authenticate via the LDAP plugin provider by updating the DB on start.
+        # This keeps Flux enforcement for auth provider drift (e.g., after UI edits).
+        - name: set-ldap-auth-provider
+          image: docker.io/library/alpine:3.20
+          securityContext:
+            runAsUser: 0
+            runAsGroup: 0
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -euxo pipefail
+              apk add --no-cache sqlite
+              db="/config/data/jellyfin.db"
+              if [ -f "$db" ]; then
+                sqlite3 "$db" "UPDATE Users SET AuthenticationProviderId='Jellyfin.Plugin.LDAP_Auth.LdapAuthenticationProviderPlugin', Password=NULL, EnableLocalPassword=0 WHERE AuthenticationProviderId!='Jellyfin.Plugin.LDAP_Auth.LdapAuthenticationProviderPlugin';"
+              else
+                echo "db not found at $db, skipping"
+              fi
+          volumeMounts:
+            - name: config
+              mountPath: /config
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                      - titan-20
+                      - titan-21
+                      - titan-22
+                      - titan-24
       securityContext:
         runAsUser: 1000 
         fsGroup: 65532
@@ -31,7 +88,7 @@ spec:
       runtimeClassName: nvidia
       containers:
         - name: jellyfin
-          image: docker.io/jellyfin/jellyfin:10.10.7
+          image: docker.io/jellyfin/jellyfin:10.11.5
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -49,24 +106,45 @@ spec:
               value: "002"
           resources:
             limits:
-              nvidia.com/gpu: 1
+              nvidia.com/gpu.shared: 1
             #   cpu: "4"
             #   memory: 8Gi
             requests:
-              nvidia.com/gpu: 1
+              nvidia.com/gpu.shared: 1
               cpu: "500m"
               memory: 1Gi
           volumeMounts:
             - name: config
               mountPath: /config
+            # Override LDAP plugin configuration from a secret to avoid embedding credentials in the PVC.
+            - name: ldap-config
+              mountPath: /config/plugins/configurations/LDAP-Auth.xml
+              subPath: ldap-config.xml
             - name: cache
               mountPath: /cache
             - name: media
               mountPath: /media
+            - name: web-root
+              mountPath: /jellyfin/jellyfin-web
+          lifecycle:
+            postStart:
+              exec:
+                command:
+                  - /bin/sh
+                  - -c
+                  - |
+                    set -eux
+                    for f in $(find /jellyfin/jellyfin-web -type f -name 'index.html'); do
+                      sed -i '/oidc\/inject/d' "$f" || true
+                    done
           securityContext:
+            runAsUser: 0
+            runAsGroup: 0
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: false
       volumes:
+        - name: web-root
+          emptyDir: {}
         - name: config
           persistentVolumeClaim:
             claimName: jellyfin-config-astreae
@@ -76,3 +154,9 @@ spec:
         - name: media
           persistentVolumeClaim:
             claimName: jellyfin-media-asteria-new
+        - name: ldap-config
+          secret:
+            secretName: jellyfin-ldap-config
+            items:
+              - key: ldap-config.xml
+                path: ldap-config.xml
