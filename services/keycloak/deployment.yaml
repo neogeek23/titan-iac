@@ -8,6 +8,11 @@ metadata:
     app: keycloak
 spec:
   replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
   selector:
     matchLabels:
       app: keycloak
@@ -75,17 +80,17 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: keycloak-db
-                  key: database
+                  key: POSTGRES_DATABASE
             - name: KC_DB_USERNAME
               valueFrom:
                 secretKeyRef:
                   name: keycloak-db
-                  key: username
+                  key: POSTGRES_USER
             - name: KC_DB_PASSWORD
               valueFrom:
                 secretKeyRef:
                   name: keycloak-db
-                  key: password
+                  key: POSTGRES_PASSWORD
             - name: KC_DB_SCHEMA
               value: public
             - name: KC_HOSTNAME
@@ -98,10 +103,14 @@ spec:
               value: xforwarded
             - name: KC_HTTP_ENABLED
               value: "true"
+            - name: KC_FEATURES
+              value: token-exchange,admin-fine-grained-authz
             - name: KC_HTTP_MANAGEMENT_PORT
               value: "9000"
             - name: KC_HTTP_MANAGEMENT_BIND_ADDRESS
               value: 0.0.0.0
+            - name: KC_LOG_LEVEL
+              value: DEBUG
             - name: KC_HEALTH_ENABLED
               value: "true"
             - name: KC_METRICS_ENABLED

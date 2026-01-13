@@ -9,6 +9,7 @@ Usage:
 import argparse
 import json
 import textwrap
+import urllib.parse
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
@@ -45,12 +46,14 @@ PERCENT_THRESHOLDS = {
     ],
 }
 
+NAMESPACE_CPU_WINDOW = "1m"
+
 # ---------------------------------------------------------------------------
 # Cluster metadata
 # ---------------------------------------------------------------------------
 
 CONTROL_PLANE_NODES = ["titan-0a", "titan-0b", "titan-0c"]
-CONTROL_DEPENDENCIES = ["titan-db"]
+CONTROL_DEPENDENCIES = ["titan-db", "titan-jh"]
 CONTROL_ALL = CONTROL_PLANE_NODES + CONTROL_DEPENDENCIES
 WORKER_NODES = [
     "titan-04",
@@ -61,11 +64,12 @@ WORKER_NODES = [
     "titan-09",
     "titan-10",
     "titan-11",
+    "titan-20",
+    "titan-21",
     "titan-12",
     "titan-13",
     "titan-14",
     "titan-15",
-    "titan-16",
     "titan-17",
     "titan-18",
     "titan-19",
@@ -80,7 +84,22 @@ CONTROL_TOTAL = len(CONTROL_PLANE_NODES)
 WORKER_TOTAL = len(WORKER_NODES)
 CONTROL_SUFFIX = f"/{CONTROL_TOTAL}"
 WORKER_SUFFIX = f"/{WORKER_TOTAL}"
-CP_ALLOWED_NS = "kube-system|kube-public|kube-node-lease|longhorn-system|monitoring|flux-system"
+# Namespaces considered infrastructure (excluded from workload counts)
+INFRA_NAMESPACES = [
+    "kube-system",
+    "longhorn-system",
+    "metallb-system",
+    "monitoring",
+    "logging",
+    "cert-manager",
+    "flux-system",
+    "traefik",
+    "maintenance",
+    "postgres",
+]
+INFRA_REGEX = f"^({'|'.join(INFRA_NAMESPACES)})$"
+# Namespaces allowed on control plane without counting as workloads
+CP_ALLOWED_NS = INFRA_REGEX
 LONGHORN_NODE_REGEX = "titan-1[2-9]|titan-2[24]"
 GAUGE_WIDTHS = [4, 3, 3, 4, 3, 3, 4]
 CONTROL_WORKLOADS_EXPR = (
@@ -170,22 +189,48 @@ def node_io_expr(scope=""):
     return scoped_node_expr(base, scope)
 
 
+def namespace_selector(scope_var):
+    return f'namespace!="",pod!="",container!="",container!="POD",{scope_var}'
+
+
+def namespace_gpu_selector(scope_var):
+    return f'namespace!="",pod!="",{scope_var}'
+
+
+def namespace_cpu_raw(scope_var):
+    return (
+        "sum(rate(container_cpu_usage_seconds_total"
+        f"{{{namespace_selector(scope_var)}}}[{NAMESPACE_CPU_WINDOW}])) by (namespace)"
+    )
+
+
+def namespace_ram_raw(scope_var):
+    return f"sum(container_memory_working_set_bytes{{{namespace_selector(scope_var)}}}) by (namespace)"
+
+
+def namespace_gpu_usage_instant(scope_var):
+    return f"sum(DCGM_FI_DEV_GPU_UTIL{{{namespace_gpu_selector(scope_var)}}}) by (namespace)"
+
+
 def namespace_share_expr(resource_expr):
-    selected = f"( {resource_expr} ) and on(namespace) ( {NAMESPACE_TOP_FILTER} )"
-    total = f"clamp_min(sum( {selected} ), 1)"
-    return f"100 * ( {selected} ) / {total}"
+    total = f"clamp_min(sum( {resource_expr} ), 1)"
+    return f"100 * ( {resource_expr} ) / {total}"
 
 
-def namespace_cpu_share_expr():
-    return namespace_share_expr(NAMESPACE_CPU_RAW)
+def namespace_cpu_share_expr(scope_var):
+    return namespace_share_expr(namespace_cpu_raw(scope_var))
 
 
-def namespace_ram_share_expr():
-    return namespace_share_expr(NAMESPACE_RAM_RAW)
+def namespace_ram_share_expr(scope_var):
+    return namespace_share_expr(namespace_ram_raw(scope_var))
 
 
-def namespace_gpu_share_expr():
-    return namespace_share_expr(NAMESPACE_GPU_RAW)
+def namespace_gpu_share_expr(scope_var):
+    usage = namespace_gpu_usage_instant(scope_var)
+    total = f"(sum({usage}) or on() vector(0))"
+    share = f"100 * ({usage}) / clamp_min({total}, 1)"
+    idle = 'label_replace(vector(100), "namespace", "idle", "", "") and on() (' + total + " == 0)"
+    return f"({share}) or ({idle})"
 
 
 PROBLEM_PODS_EXPR = (
@@ -270,46 +315,12 @@ STUCK_TABLE_EXPR = (
     ")"
 )
 
-NAMESPACE_CPU_RAW = (
-    'sum(rate(container_cpu_usage_seconds_total{namespace!="",pod!="",container!=""}[5m])) by (namespace)'
-)
-NAMESPACE_RAM_RAW = (
-    'sum(container_memory_working_set_bytes{namespace!="",pod!="",container!=""}) by (namespace)'
-)
+NAMESPACE_SCOPE_WORKLOAD = f'namespace!~"{INFRA_REGEX}"'
+NAMESPACE_SCOPE_ALL = 'namespace=~".*"'
+NAMESPACE_SCOPE_INFRA = f'namespace=~"{INFRA_REGEX}"'
+NAMESPACE_SCOPE_VARS = ["namespace_scope_cpu", "namespace_scope_gpu", "namespace_scope_ram"]
 GPU_NODES = ["titan-20", "titan-21", "titan-22", "titan-24"]
 GPU_NODE_REGEX = "|".join(GPU_NODES)
-NAMESPACE_GPU_ALLOC = (
-    'sum((kube_pod_container_resource_requests{namespace!="",resource="nvidia.com/gpu"}'
-    ' or kube_pod_container_resource_limits{namespace!="",resource="nvidia.com/gpu"})) by (namespace)'
-)
-NAMESPACE_GPU_USAGE_SHARE = (
-    'sum by (namespace) (max_over_time(DCGM_FI_DEV_GPU_UTIL{namespace!=\"\",pod!=\"\"}[$__range]))'
-)
-NAMESPACE_GPU_USAGE_INSTANT = 'sum(DCGM_FI_DEV_GPU_UTIL{namespace!="",pod!=""}) by (namespace)'
-NAMESPACE_GPU_RAW = (
-    "("
-    + NAMESPACE_GPU_USAGE_SHARE
-    + ") or on(namespace) ("
-    + NAMESPACE_CPU_RAW
-    + " * 0)"
-)
-NAMESPACE_GPU_WEIGHT = (
-    "("
-    + NAMESPACE_GPU_ALLOC
-    + ") or on(namespace) ("
-    + NAMESPACE_CPU_RAW
-    + " * 0)"
-)
-NAMESPACE_ACTIVITY_SCORE = (
-    "( "
-    + NAMESPACE_CPU_RAW
-    + " ) + ("
-    + NAMESPACE_RAM_RAW
-    + " / 1e9) + ("
-    + NAMESPACE_GPU_WEIGHT
-    + " * 100)"
-)
-NAMESPACE_TOP_FILTER = "(topk(10, " + NAMESPACE_ACTIVITY_SCORE + ") >= bool 0)"
 TRAEFIK_ROUTER_EXPR = "sum by (router) (rate(traefik_router_requests_total[5m]))"
 TRAEFIK_NET_INGRESS = (
     'sum(rate(container_network_receive_bytes_total{namespace="traefik",pod=~"traefik-.*"}[5m]))'
@@ -560,9 +571,9 @@ def table_panel(
     return panel
 
 
-def pie_panel(panel_id, title, expr, grid):
+def pie_panel(panel_id, title, expr, grid, *, links=None, description=None):
     """Return a pie chart panel with readable namespace labels."""
-    return {
+    panel = {
         "id": panel_id,
         "type": "piechart",
         "title": title,
@@ -586,6 +597,71 @@ def pie_panel(panel_id, title, expr, grid):
             "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
         },
     }
+    if links:
+        panel["links"] = links
+    if description:
+        panel["description"] = description
+    return panel
+
+
+def namespace_scope_variable(var_name, label):
+    options = [
+        {
+            "text": "workload namespaces only",
+            "value": NAMESPACE_SCOPE_WORKLOAD,
+            "selected": True,
+        },
+        {"text": "all namespaces", "value": NAMESPACE_SCOPE_ALL, "selected": False},
+        {
+            "text": "infrastructure namespaces only",
+            "value": NAMESPACE_SCOPE_INFRA,
+            "selected": False,
+        },
+    ]
+    query = (
+        "workload namespaces only : "
+        + NAMESPACE_SCOPE_WORKLOAD
+        + ",all namespaces : "
+        + NAMESPACE_SCOPE_ALL
+        + ",infrastructure namespaces only : "
+        + NAMESPACE_SCOPE_INFRA
+    )
+    return {
+        "name": var_name,
+        "label": label,
+        "type": "custom",
+        "query": query,
+        "current": {"text": options[0]["text"], "value": options[0]["value"], "selected": True},
+        "options": options,
+        "hide": 2,
+        "multi": False,
+        "includeAll": False,
+        "refresh": 1,
+        "sort": 0,
+        "skipUrlSync": False,
+    }
+
+
+def namespace_scope_links(var_name):
+    def with_value(value):
+        encoded = urllib.parse.quote(value, safe="")
+        params = []
+        for other in NAMESPACE_SCOPE_VARS:
+            if other == var_name:
+                params.append(f"var-{other}={encoded}")
+            else:
+                params.append(f"var-{other}=${{{other}}}")
+        return "?" + "&".join(params)
+
+    return [
+        {"title": "Workload namespaces only", "url": with_value(NAMESPACE_SCOPE_WORKLOAD), "targetBlank": False},
+        {"title": "All namespaces", "url": with_value(NAMESPACE_SCOPE_ALL), "targetBlank": False},
+        {
+            "title": "Infrastructure namespaces only",
+            "url": with_value(NAMESPACE_SCOPE_INFRA),
+            "targetBlank": False,
+        },
+    ]
 
 
 def bargauge_panel(
@@ -857,6 +933,115 @@ def build_overview():
             )
         )
 
+    mail_bounce_rate_thresholds = {
+        "mode": "absolute",
+        "steps": [
+            {"color": "green", "value": None},
+            {"color": "yellow", "value": 5},
+            {"color": "orange", "value": 8},
+            {"color": "red", "value": 10},
+        ],
+    }
+    mail_limit_thresholds = {
+        "mode": "absolute",
+        "steps": [
+            {"color": "green", "value": None},
+            {"color": "yellow", "value": 70},
+            {"color": "orange", "value": 85},
+            {"color": "red", "value": 95},
+        ],
+    }
+    mail_success_thresholds = {
+        "mode": "absolute",
+        "steps": [
+            {"color": "red", "value": None},
+            {"color": "orange", "value": 90},
+            {"color": "yellow", "value": 95},
+            {"color": "green", "value": 98},
+        ],
+    }
+    panels.append(
+        stat_panel(
+            30,
+            "Mail Sent (1d)",
+            'max(postmark_outbound_sent{window="1d"})',
+            {"h": 2, "w": 6, "x": 0, "y": 8},
+            unit="none",
+            links=link_to("atlas-mail"),
+        )
+    )
+    panels.append(
+        {
+            "id": 31,
+            "type": "stat",
+            "title": "Mail Bounces (1d)",
+            "datasource": PROM_DS,
+            "gridPos": {"h": 2, "w": 6, "x": 12, "y": 8},
+            "targets": [
+                {
+                    "expr": 'max(postmark_outbound_bounce_rate{window="1d"})',
+                    "refId": "A",
+                    "legendFormat": "Rate",
+                },
+                {
+                    "expr": 'max(postmark_outbound_bounced{window="1d"})',
+                    "refId": "B",
+                    "legendFormat": "Count",
+                },
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "color": {"mode": "thresholds"},
+                    "custom": {"displayMode": "auto"},
+                    "thresholds": mail_bounce_rate_thresholds,
+                    "unit": "none",
+                },
+                "overrides": [
+                    {
+                        "matcher": {"id": "byName", "options": "Rate"},
+                        "properties": [{"id": "unit", "value": "percent"}],
+                    },
+                    {
+                        "matcher": {"id": "byName", "options": "Count"},
+                        "properties": [{"id": "unit", "value": "none"}],
+                    },
+                ],
+            },
+            "options": {
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "center",
+                "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
+                "textMode": "name_and_value",
+            },
+            "links": link_to("atlas-mail"),
+        }
+    )
+    panels.append(
+        stat_panel(
+            32,
+            "Mail Success Rate (1d)",
+            'clamp_min(100 - max(postmark_outbound_bounce_rate{window="1d"}), 0)',
+            {"h": 2, "w": 6, "x": 6, "y": 8},
+            unit="percent",
+            thresholds=mail_success_thresholds,
+            decimals=1,
+            links=link_to("atlas-mail"),
+        )
+    )
+    panels.append(
+        stat_panel(
+            33,
+            "Mail Limit Used (30d)",
+            "max(postmark_sending_limit_used_percent)",
+            {"h": 2, "w": 6, "x": 18, "y": 8},
+            unit="percent",
+            thresholds=mail_limit_thresholds,
+            decimals=1,
+            links=link_to("atlas-mail"),
+        )
+    )
+
     storage_panels = [
         (23, "Astreae Usage", astreae_usage_expr("/mnt/astreae"), "percent"),
         (24, "Asteria Usage", astreae_usage_expr("/mnt/asteria"), "percent"),
@@ -876,28 +1061,38 @@ def build_overview():
             )
         )
 
+    cpu_scope = "$namespace_scope_cpu"
+    gpu_scope = "$namespace_scope_gpu"
+    ram_scope = "$namespace_scope_ram"
+
     panels.append(
         pie_panel(
             11,
             "Namespace CPU Share",
-            namespace_cpu_share_expr(),
+            namespace_cpu_share_expr(cpu_scope),
             {"h": 9, "w": 8, "x": 0, "y": 16},
+            links=namespace_scope_links("namespace_scope_cpu"),
+            description="Values are normalized within the selected scope; use panel links to switch scope.",
         )
     )
     panels.append(
         pie_panel(
             12,
             "Namespace GPU Share",
-            namespace_gpu_share_expr(),
+            namespace_gpu_share_expr(gpu_scope),
             {"h": 9, "w": 8, "x": 8, "y": 16},
+            links=namespace_scope_links("namespace_scope_gpu"),
+            description="Values are normalized within the selected scope; use panel links to switch scope.",
         )
     )
     panels.append(
         pie_panel(
             13,
             "Namespace RAM Share",
-            namespace_ram_share_expr(),
+            namespace_ram_share_expr(ram_scope),
             {"h": 9, "w": 8, "x": 16, "y": 16},
+            links=namespace_scope_links("namespace_scope_ram"),
+            description="Values are normalized within the selected scope; use panel links to switch scope.",
         )
     )
 
@@ -1052,7 +1247,6 @@ def build_overview():
             links=link_to("atlas-storage"),
         )
     )
-
     return {
         "uid": "atlas-overview",
         "title": "Atlas Overview",
@@ -1063,7 +1257,13 @@ def build_overview():
         "schemaVersion": 39,
         "style": "dark",
         "tags": ["atlas", "overview"],
-        "templating": {"list": []},
+        "templating": {
+            "list": [
+                namespace_scope_variable("namespace_scope_cpu", "CPU namespace filter"),
+                namespace_scope_variable("namespace_scope_gpu", "GPU namespace filter"),
+                namespace_scope_variable("namespace_scope_ram", "RAM namespace filter"),
+            ]
+        },
         "time": {"from": "now-1h", "to": "now"},
         "refresh": "1m",
         "links": [],
@@ -1513,6 +1713,33 @@ def build_storage_dashboard():
             time_from="90d",
         )
     )
+    panels.append(
+        stat_panel(
+            30,
+            "Maintenance Sweepers Ready",
+            'kube_daemonset_status_number_ready{namespace="maintenance",daemonset="node-image-sweeper"} / on(namespace,daemonset) kube_daemonset_status_desired_number_scheduled{namespace="maintenance",daemonset="node-image-sweeper"} * 100',
+            {"h": 4, "w": 12, "x": 0, "y": 44},
+            unit="percent",
+            thresholds=PERCENT_THRESHOLDS,
+        )
+    )
+    panels.append(
+        stat_panel(
+            31,
+            "Maintenance Cron Freshness (s)",
+            'time() - max by (cronjob) (kube_cronjob_status_last_successful_time{namespace="maintenance",cronjob=~"image-sweeper|grafana-smtp-sync"})',
+            {"h": 4, "w": 12, "x": 12, "y": 44},
+            unit="s",
+            thresholds={
+                "mode": "absolute",
+                "steps": [
+                    {"color": "green", "value": None},
+                    {"color": "yellow", "value": 3600},
+                    {"color": "red", "value": 10800},
+                ],
+            },
+        )
+    )
     return {
         "uid": "atlas-storage",
         "title": "Atlas Storage",
@@ -1702,21 +1929,231 @@ def build_network_dashboard():
     }
 
 
+def build_mail_dashboard():
+    panels = []
+
+    bounce_rate_thresholds = {
+        "mode": "absolute",
+        "steps": [
+            {"color": "green", "value": None},
+            {"color": "yellow", "value": 5},
+            {"color": "orange", "value": 8},
+            {"color": "red", "value": 10},
+        ],
+    }
+    limit_thresholds = {
+        "mode": "absolute",
+        "steps": [
+            {"color": "green", "value": None},
+            {"color": "yellow", "value": 70},
+            {"color": "orange", "value": 85},
+            {"color": "red", "value": 95},
+        ],
+    }
+    success_thresholds = {
+        "mode": "absolute",
+        "steps": [
+            {"color": "red", "value": None},
+            {"color": "orange", "value": 90},
+            {"color": "yellow", "value": 95},
+            {"color": "green", "value": 98},
+        ],
+    }
+
+    panels.append(
+        stat_panel(
+            1,
+            "Sent (1d)",
+            'max(postmark_outbound_sent{window="1d"})',
+            {"h": 4, "w": 6, "x": 0, "y": 0},
+            decimals=0,
+        )
+    )
+    panels.append(
+        stat_panel(
+            2,
+            "Sent (7d)",
+            'max(postmark_outbound_sent{window="7d"})',
+            {"h": 4, "w": 6, "x": 6, "y": 0},
+            decimals=0,
+        )
+    )
+    panels.append(
+        {
+            "id": 3,
+            "type": "stat",
+            "title": "Mail Bounces (1d)",
+            "datasource": PROM_DS,
+            "gridPos": {"h": 4, "w": 6, "x": 12, "y": 0},
+            "targets": [
+                {
+                    "expr": 'max(postmark_outbound_bounce_rate{window="1d"})',
+                    "refId": "A",
+                    "legendFormat": "Rate",
+                },
+                {
+                    "expr": 'max(postmark_outbound_bounced{window="1d"})',
+                    "refId": "B",
+                    "legendFormat": "Count",
+                },
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "color": {"mode": "thresholds"},
+                    "custom": {"displayMode": "auto"},
+                    "thresholds": bounce_rate_thresholds,
+                    "unit": "none",
+                },
+                "overrides": [
+                    {
+                        "matcher": {"id": "byName", "options": "Rate"},
+                        "properties": [{"id": "unit", "value": "percent"}],
+                    },
+                    {
+                        "matcher": {"id": "byName", "options": "Count"},
+                        "properties": [{"id": "unit", "value": "none"}],
+                    },
+                ],
+            },
+            "options": {
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "center",
+                "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
+                "textMode": "name_and_value",
+            },
+        }
+    )
+    panels.append(
+        stat_panel(
+            4,
+            "Success Rate (1d)",
+            'clamp_min(100 - max(postmark_outbound_bounce_rate{window="1d"}), 0)',
+            {"h": 4, "w": 6, "x": 18, "y": 0},
+            unit="percent",
+            thresholds=success_thresholds,
+            decimals=1,
+        )
+    )
+
+    panels.append(
+        stat_panel(
+            5,
+            "Limit Used (30d)",
+            "max(postmark_sending_limit_used_percent)",
+            {"h": 4, "w": 6, "x": 0, "y": 4},
+            thresholds=limit_thresholds,
+            unit="percent",
+            decimals=1,
+        )
+    )
+    panels.append(
+        stat_panel(
+            6,
+            "Send Limit (30d)",
+            "max(postmark_sending_limit)",
+            {"h": 4, "w": 6, "x": 6, "y": 4},
+            decimals=0,
+        )
+    )
+    panels.append(
+        stat_panel(
+            7,
+            "Last Success",
+            "max(postmark_last_success_timestamp_seconds)",
+            {"h": 4, "w": 6, "x": 12, "y": 4},
+            unit="dateTimeAsIso",
+            decimals=0,
+        )
+    )
+    panels.append(
+        stat_panel(
+            8,
+            "Exporter Errors",
+            "sum(postmark_request_errors_total)",
+            {"h": 4, "w": 6, "x": 18, "y": 4},
+            decimals=0,
+        )
+    )
+
+    panels.append(
+        timeseries_panel(
+            13,
+            "Bounce Rate (1d vs 7d)",
+            "max by (window) (postmark_outbound_bounce_rate)",
+            {"h": 8, "w": 12, "x": 0, "y": 12},
+            unit="percent",
+            legend="{{window}}",
+            legend_display="table",
+            legend_placement="right",
+        )
+    )
+    panels.append(
+        timeseries_panel(
+            14,
+            "Bounced (1d vs 7d)",
+            "max by (window) (postmark_outbound_bounced)",
+            {"h": 8, "w": 12, "x": 12, "y": 12},
+            unit="none",
+            legend="{{window}}",
+            legend_display="table",
+            legend_placement="right",
+        )
+    )
+    panels.append(
+        timeseries_panel(
+            15,
+            "Sent (1d vs 7d)",
+            "max by (window) (postmark_outbound_sent)",
+            {"h": 8, "w": 12, "x": 0, "y": 20},
+            unit="none",
+            legend="{{window}}",
+            legend_display="table",
+            legend_placement="right",
+        )
+    )
+    panels.append(
+        timeseries_panel(
+            16,
+            "Exporter Errors",
+            "sum(postmark_request_errors_total)",
+            {"h": 8, "w": 12, "x": 12, "y": 20},
+            unit="none",
+        )
+    )
+
+    return {
+        "uid": "atlas-mail",
+        "title": "Atlas Mail",
+        "folderUid": PRIVATE_FOLDER,
+        "editable": True,
+        "panels": panels,
+        "time": {"from": "now-30d", "to": "now"},
+        "annotations": {"list": []},
+        "schemaVersion": 39,
+        "style": "dark",
+        "tags": ["atlas", "mail"],
+    }
+
+
 def build_gpu_dashboard():
     panels = []
+    gpu_scope = "$namespace_scope_gpu"
     panels.append(
         pie_panel(
             1,
             "Namespace GPU Share",
-            namespace_gpu_share_expr(),
+            namespace_gpu_share_expr(gpu_scope),
             {"h": 8, "w": 12, "x": 0, "y": 0},
+            links=namespace_scope_links("namespace_scope_gpu"),
+            description="Values are normalized within the selected scope; use panel links to switch scope.",
         )
     )
     panels.append(
         timeseries_panel(
             2,
             "GPU Util by Namespace",
-            NAMESPACE_GPU_USAGE_INSTANT,
+            namespace_gpu_usage_instant(gpu_scope),
             {"h": 8, "w": 12, "x": 12, "y": 0},
             unit="percent",
             legend="{{namespace}}",
@@ -1757,6 +2194,13 @@ def build_gpu_dashboard():
         "schemaVersion": 39,
         "style": "dark",
         "tags": ["atlas", "gpu"],
+        "templating": {
+            "list": [
+                namespace_scope_variable("namespace_scope_cpu", "CPU namespace filter"),
+                namespace_scope_variable("namespace_scope_gpu", "GPU namespace filter"),
+                namespace_scope_variable("namespace_scope_ram", "RAM namespace filter"),
+            ]
+        },
     }
 
 
@@ -1780,6 +2224,10 @@ DASHBOARDS = {
     "atlas-network": {
         "builder": build_network_dashboard,
         "configmap": ROOT / "services" / "monitoring" / "grafana-dashboard-network.yaml",
+    },
+    "atlas-mail": {
+        "builder": build_mail_dashboard,
+        "configmap": ROOT / "services" / "monitoring" / "grafana-dashboard-mail.yaml",
     },
     "atlas-gpu": {
         "builder": build_gpu_dashboard,

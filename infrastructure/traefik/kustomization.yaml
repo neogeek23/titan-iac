@@ -10,3 +10,4 @@ resources:
   - clusterrole.yaml
   - clusterrolebinding.yaml
   - service.yaml
+  - traefik-service-lb.yaml

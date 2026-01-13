@@ -1,0 +1,17 @@
+# services/jenkins/configmap-plugins.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: jenkins-plugins
+  namespace: jenkins
+data:
+  plugins.txt: |
+    kubernetes
+    workflow-aggregator
+    git
+    pipeline-utility-steps
+    configuration-as-code
+    configuration-as-code-support
+    oic-auth
+    job-dsl
+    simple-theme-plugin

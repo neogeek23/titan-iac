@@ -5,8 +5,9 @@ resources:
   - ../../services/crypto
   - ../../services/gitea
   - ../../services/jellyfin
-  - ../../services/jitsi
+  - ../../services/comms
   - ../../services/monitoring
+  - ../../services/logging
   - ../../services/pegasus
   - ../../services/vault
   - ../../services/bstein-dev-home

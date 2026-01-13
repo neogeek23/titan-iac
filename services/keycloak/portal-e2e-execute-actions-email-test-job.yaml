@@ -1,0 +1,51 @@
+# services/keycloak/portal-e2e-execute-actions-email-test-job.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: keycloak-portal-e2e-execute-actions-email-5
+  namespace: sso
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: test
+          image: python:3.11-alpine
+          env:
+            - name: KEYCLOAK_SERVER
+              value: http://keycloak.sso.svc.cluster.local
+            - name: KEYCLOAK_REALM
+              value: atlas
+            - name: PORTAL_E2E_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: portal-e2e-client
+                  key: client_id
+            - name: PORTAL_E2E_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: portal-e2e-client
+                  key: client_secret
+            - name: E2E_PROBE_USERNAME
+              value: e2e-smtp-probe
+            - name: E2E_PROBE_EMAIL
+              value: robot@bstein.dev
+            - name: EXECUTE_ACTIONS_CLIENT_ID
+              value: bstein-dev-home
+            - name: EXECUTE_ACTIONS_REDIRECT_URI
+              value: https://bstein.dev/
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -euo pipefail
+              python /scripts/test_keycloak_execute_actions_email.py
+          volumeMounts:
+            - name: tests
+              mountPath: /scripts
+              readOnly: true
+      volumes:
+        - name: tests
+          configMap:
+            name: portal-e2e-tests
+            defaultMode: 0555

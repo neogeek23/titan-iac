@@ -4,4 +4,18 @@ kind: Kustomization
 namespace: jenkins
 resources:
   - namespace.yaml
-  - helmrelease.yaml
+  - serviceaccount.yaml
+  - pvc.yaml
+  - configmap-jcasc.yaml
+  - configmap-plugins.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+
+configMapGenerator:
+  - name: jenkins-init-scripts
+    namespace: jenkins
+    files:
+      - theme.groovy=scripts/theme.groovy
+    options:
+      disableNameSuffixHash: true

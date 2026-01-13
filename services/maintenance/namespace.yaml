@@ -1,0 +1,5 @@
+# services/maintenance/namespace.yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: maintenance

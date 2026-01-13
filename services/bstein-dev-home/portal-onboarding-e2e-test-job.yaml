@@ -1,0 +1,66 @@
+# services/bstein-dev-home/portal-onboarding-e2e-test-job.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: portal-onboarding-e2e-test-11
+  namespace: bstein-dev-home
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: test
+          image: python:3.11-slim
+          env:
+            - name: PORTAL_BASE_URL
+              value: http://bstein-dev-home-backend.bstein-dev-home.svc.cluster.local
+            - name: KEYCLOAK_ADMIN_URL
+              value: https://sso.bstein.dev
+            - name: KEYCLOAK_REALM
+              value: atlas
+            - name: KEYCLOAK_ADMIN_CLIENT_ID
+              value: bstein-dev-home-admin
+            - name: KEYCLOAK_ADMIN_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: bstein-dev-home-keycloak-admin
+                  key: client_secret
+            - name: PORTAL_E2E_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: portal-e2e-client
+                  key: client_id
+            - name: PORTAL_E2E_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: portal-e2e-client
+                  key: client_secret
+            - name: PORTAL_TARGET_CLIENT_ID
+              value: bstein-dev-home
+            - name: E2E_PORTAL_ADMIN_USERNAME
+              value: bstein
+            - name: E2E_USERNAME_PREFIX
+              value: e2e-portal
+            - name: E2E_CONTACT_EMAIL
+              value: robotuser@bstein.dev
+            - name: E2E_IMAP_KEYCLOAK_USERNAME
+              value: robotuser
+            - name: E2E_DEADLINE_SECONDS
+              value: "600"
+            - name: E2E_POLL_SECONDS
+              value: "10"
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -euo pipefail
+              python /scripts/test_portal_onboarding_flow.py
+          volumeMounts:
+            - name: tests
+              mountPath: /scripts
+              readOnly: true
+      volumes:
+        - name: tests
+          configMap:
+            name: portal-onboarding-e2e-tests
+            defaultMode: 0555

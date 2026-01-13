@@ -13,11 +13,16 @@ resources:
   - mailu-sync-job.yaml
   - mailu-sync-cronjob.yaml
   - mailu-sync-listener.yaml
+  - front-lb.yaml
 
 configMapGenerator:
   - name: mailu-sync-script
     namespace: mailu-mailserver
     files:
-      - sync.py=../../scripts/mailu_sync.py
+      - sync.py=scripts/mailu_sync.py
     options:
       disableNameSuffixHash: true
+  - name: mailu-sync-listener
+    namespace: mailu-mailserver
+    files:
+      - listener.py=scripts/mailu_sync_listener.py
