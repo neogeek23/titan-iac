@@ -28,9 +28,6 @@ resources:
 generatorOptions:
   disableNameSuffixHash: true
 configMapGenerator:
-  - name: sso-vault-env
-    files:
-      - keycloak_vault_env.sh=scripts/keycloak_vault_env.sh
   - name: portal-e2e-tests
     files:
       - test_portal_token_exchange.py=scripts/tests/test_portal_token_exchange.py
