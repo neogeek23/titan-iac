@@ -5,6 +5,8 @@ namespace: monitoring
 resources:
   - namespace.yaml
   - rbac.yaml
+  - secretproviderclass.yaml
+  - vault-serviceaccount.yaml
   - grafana-dashboard-overview.yaml
   - grafana-dashboard-pods.yaml
   - grafana-dashboard-nodes.yaml
@@ -16,6 +18,7 @@ resources:
   - jetson-tegrastats-exporter.yaml
   - postmark-exporter-service.yaml
   - postmark-exporter-deployment.yaml
+  - vault-sync-deployment.yaml
   - grafana-alerting-config.yaml
   - grafana-smtp-sync-serviceaccount.yaml
   - grafana-smtp-sync-rbac.yaml

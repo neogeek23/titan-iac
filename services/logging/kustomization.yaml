@@ -8,6 +8,8 @@ resources:
   - node-log-rotation-serviceaccount.yaml
   - node-image-gc-rpi4-serviceaccount.yaml
   - node-image-prune-rpi5-serviceaccount.yaml
+  - vault-serviceaccount.yaml
+  - secretproviderclass.yaml
   - opensearch-pvc.yaml
   - opensearch-helmrelease.yaml
   - opensearch-dashboards-helmrelease.yaml
@@ -22,6 +24,7 @@ resources:
   - node-image-gc-rpi4-daemonset.yaml
   - node-image-prune-rpi5-daemonset.yaml
   - oauth2-proxy.yaml
+  - vault-sync-deployment.yaml
   - ingress.yaml
 
 configMapGenerator:
