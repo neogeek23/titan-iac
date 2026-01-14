@@ -22,6 +22,8 @@ spec:
         prometheus.io/port: "9400"
     spec:
       serviceAccountName: default
+      imagePullSecrets:
+        - name: harbor-regcred
       runtimeClassName: nvidia
       affinity:
         nodeAffinity:

@@ -19,6 +19,8 @@ spec:
       nodeSelector:
         kubernetes.io/arch: arm64
         node-role.kubernetes.io/worker: "true"
+      imagePullSecrets:
+        - name: harbor-regcred
       securityContext:
         runAsNonRoot: true
         runAsUser: 65532

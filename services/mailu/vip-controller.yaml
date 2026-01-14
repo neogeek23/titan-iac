@@ -5,6 +5,8 @@ kind: ServiceAccount
 metadata:
   name: vip-controller
   namespace: mailu-mailserver
+imagePullSecrets:
+  - name: harbor-regcred
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role

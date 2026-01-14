@@ -4,6 +4,8 @@ kind: ServiceAccount
 metadata:
   name: othrys-synapse-signingkey-job
   namespace: comms
+imagePullSecrets:
+  - name: harbor-regcred
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
