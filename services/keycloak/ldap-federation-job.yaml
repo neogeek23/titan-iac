@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: keycloak-ldap-federation-8
+  name: keycloak-ldap-federation-10
   namespace: sso
 spec:
   backoffLimit: 2

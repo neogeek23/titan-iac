@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: bstein-leave-rooms-8
+  name: bstein-leave-rooms-10
   namespace: comms
 spec:
   backoffLimit: 0

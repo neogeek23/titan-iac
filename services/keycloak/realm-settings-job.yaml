@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: keycloak-realm-settings-20
+  name: keycloak-realm-settings-21
   namespace: sso
 spec:
   backoffLimit: 0
