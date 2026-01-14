@@ -194,13 +194,13 @@ spec:
               value: https://cloud.bstein.dev
             # SMTP (external secret: nextcloud-smtp with keys username, password)
             - name: SMTP_HOST
-              value: mail.bstein.dev
+              value: smtp.postmarkapp.com
             - name: SMTP_PORT
               value: "587"
             - name: SMTP_SECURE
               value: tls
             - name: MAIL_FROM_ADDRESS
-              value: no-reply
+              value: no-reply-nextcloud
             - name: MAIL_DOMAIN
               value: bstein.dev
             # OIDC (external secret: nextcloud-oidc with keys client-id, client-secret)

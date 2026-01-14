@@ -71,7 +71,7 @@ spec:
             - name: SMTP_SECURE
               value: "false"
             - name: SMTP_PORT
-              value: "25"
+              value: "587"
           volumeMounts:
             - name: user-data
               mountPath: /var/lib/outline/data

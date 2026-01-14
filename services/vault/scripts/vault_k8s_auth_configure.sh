@@ -76,35 +76,35 @@ path \"kv/metadata/atlas/${path}\" {
 }
 
 write_policy_and_role "outline" "outline" "outline-vault" \
-  "outline/*" ""
+  "outline/* shared/postmark-relay" ""
 write_policy_and_role "planka" "planka" "planka-vault" \
-  "planka/*" ""
-write_policy_and_role "bstein-dev-home" "bstein-dev-home" "bstein-dev-home" \
-  "bstein-dev-home/* shared/chat-ai-keys-runtime shared/portal-e2e-client" ""
+  "planka/* shared/postmark-relay" ""
+write_policy_and_role "bstein-dev-home" "bstein-dev-home" "bstein-dev-home,bstein-dev-home-vault-sync" \
+  "portal/* shared/chat-ai-keys-runtime shared/portal-e2e-client harbor-pull/bstein-dev-home" ""
 write_policy_and_role "gitea" "gitea" "gitea-vault" \
   "gitea/*" ""
 write_policy_and_role "vaultwarden" "vaultwarden" "vaultwarden-vault" \
-  "vaultwarden/*" ""
-write_policy_and_role "sso" "sso" "sso-vault,mas-secrets-ensure" \
-  "sso/* shared/keycloak-admin shared/portal-e2e-client" ""
+  "vaultwarden/* shared/postmark-relay" ""
+write_policy_and_role "sso" "sso" "sso-vault,sso-vault-sync,mas-secrets-ensure" \
+  "sso/* shared/keycloak-admin shared/portal-e2e-client shared/postmark-relay harbor-pull/sso" ""
 write_policy_and_role "mailu-mailserver" "mailu-mailserver" "mailu-vault-sync" \
-  "mailu/* shared/postmark-relay" ""
+  "mailu/* shared/postmark-relay harbor-pull/mailu-mailserver" ""
 write_policy_and_role "harbor" "harbor" "harbor-vault-sync" \
-  "harbor/*" ""
+  "harbor/* harbor-pull/harbor" ""
 write_policy_and_role "nextcloud" "nextcloud" "nextcloud-vault" \
-  "nextcloud/* shared/keycloak-admin" ""
+  "nextcloud/* shared/keycloak-admin shared/postmark-relay" ""
 write_policy_and_role "comms" "comms" "comms-vault,atlasbot" \
-  "comms/* shared/chat-ai-keys-runtime" ""
+  "comms/* shared/chat-ai-keys-runtime harbor-pull/comms" ""
 write_policy_and_role "jenkins" "jenkins" "jenkins-vault-sync" \
   "jenkins/*" ""
 write_policy_and_role "monitoring" "monitoring" "monitoring-vault-sync" \
-  "monitoring/* shared/postmark-relay" ""
+  "monitoring/* shared/postmark-relay harbor-pull/monitoring" ""
 write_policy_and_role "logging" "logging" "logging-vault-sync" \
-  "logging/*" ""
+  "logging/* harbor-pull/logging" ""
 write_policy_and_role "pegasus" "jellyfin" "pegasus-vault-sync" \
-  "pegasus/*" ""
+  "pegasus/* harbor-pull/jellyfin" ""
 write_policy_and_role "crypto" "crypto" "crypto-vault-sync" \
-  "crypto/*" ""
+  "crypto/* harbor-pull/crypto" ""
 
 write_policy_and_role "sso-secrets" "sso" "mas-secrets-ensure" \
   "shared/keycloak-admin" \

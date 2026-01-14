@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: keycloak-realm-settings-17
+  name: keycloak-realm-settings-18
   namespace: sso
 spec:
   backoffLimit: 0
@@ -29,15 +29,15 @@ spec:
             - name: KEYCLOAK_REALM
               value: atlas
             - name: KEYCLOAK_SMTP_HOST
-              value: mailu-front.mailu-mailserver.svc.cluster.local
+              value: smtp.postmarkapp.com
             - name: KEYCLOAK_SMTP_PORT
-              value: "25"
+              value: "587"
             - name: KEYCLOAK_SMTP_FROM
-              value: no-reply@bstein.dev
+              value: no-reply-sso@bstein.dev
             - name: KEYCLOAK_SMTP_FROM_NAME
               value: Atlas SSO
             - name: KEYCLOAK_SMTP_REPLY_TO
-              value: no-reply@bstein.dev
+              value: no-reply-sso@bstein.dev
             - name: KEYCLOAK_SMTP_REPLY_TO_NAME
               value: Atlas SSO
           command: ["/bin/sh", "-c"]
@@ -118,8 +118,10 @@ spec:
                       "fromDisplayName": os.environ["KEYCLOAK_SMTP_FROM_NAME"],
                       "replyTo": os.environ["KEYCLOAK_SMTP_REPLY_TO"],
                       "replyToDisplayName": os.environ["KEYCLOAK_SMTP_REPLY_TO_NAME"],
-                      "auth": "false",
-                      "starttls": "false",
+                      "user": os.environ["KEYCLOAK_SMTP_USER"],
+                      "password": os.environ["KEYCLOAK_SMTP_PASSWORD"],
+                      "auth": "true",
+                      "starttls": "true",
                       "ssl": "false",
                   }
               )

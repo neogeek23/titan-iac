@@ -36,19 +36,19 @@ spec:
             - name: DOMAIN
               value: "https://vault.bstein.dev"
             - name: SMTP_HOST
-              value: "mailu-front.mailu-mailserver.svc.cluster.local"
+              value: "smtp.postmarkapp.com"
             - name: SMTP_PORT
-              value: "25"
+              value: "587"
             - name: SMTP_SECURITY
               value: "starttls"
             - name: SMTP_ACCEPT_INVALID_HOSTNAMES
-              value: "true"
+              value: "false"
             - name: SMTP_ACCEPT_INVALID_CERTS
-              value: "true"
+              value: "false"
             - name: SMTP_FROM
-              value: "postmaster@bstein.dev"
+              value: "no-reply-vaultwarden@bstein.dev"
             - name: SMTP_FROM_NAME
-              value: "Atlas Vaultwarden"
+              value: "Vaultwarden"
           ports:
             - name: http
               containerPort: 80

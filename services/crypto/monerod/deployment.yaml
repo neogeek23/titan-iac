@@ -18,6 +18,8 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       nodeSelector:
         node-role.kubernetes.io/worker: "true"
+      imagePullSecrets:
+        - name: harbor-regcred
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
