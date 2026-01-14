@@ -153,6 +153,8 @@ spec:
                 path: config.yaml
         - name: rendered
           emptyDir: {}
+        - name: vault-secrets
+          emptyDir: {}
         - name: vault-scripts
           configMap:
             name: comms-vault-env
