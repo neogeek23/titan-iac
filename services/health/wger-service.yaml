@@ -1,14 +1,12 @@
-# services/health/endurain-service.yaml
+# services/health/wger-service.yaml
 apiVersion: v1
 kind: Service
 metadata:
-  name: endurain
+  name: wger
   namespace: health
-  labels:
-    app: endurain
 spec:
   selector:
-    app: endurain
+    app: wger
   ports:
     - name: http
       port: 80

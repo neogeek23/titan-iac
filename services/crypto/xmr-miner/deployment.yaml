@@ -12,9 +12,18 @@ spec:
   template:
     metadata:
       labels: { app: monero-p2pool }
+      annotations:
+        vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/role: "crypto"
+        vault.hashicorp.com/agent-inject-secret-xmr-env: "kv/data/atlas/crypto/xmr-payout"
+        vault.hashicorp.com/agent-inject-template-xmr-env: |
+          {{- with secret "kv/data/atlas/crypto/xmr-payout" -}}
+          export XMR_ADDR="{{ .Data.data.address }}"
+          {{- end -}}
     spec:
       nodeSelector:
         node-role.kubernetes.io/worker: "true"
+      serviceAccountName: crypto-vault-sync
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -61,27 +70,17 @@ spec:
         - name: monero-p2pool
           image: debian:bookworm-slim
           imagePullPolicy: IfNotPresent
-          command: ["/opt/p2pool/p2pool"]
+          command: ["/bin/sh", "-c"]
           args:
-            - "--host"
-            - "monerod.crypto.svc.cluster.local"
-            - "--rpc-port"
-            - "18081"
-            - "--zmq-port"
-            - "18083"
-            - "--stratum"
-            - "0.0.0.0:3333"
-            - "--wallet"
-            - "$(XMR_ADDR)"
-            # - "--light-mode"
-            # - "--no-randomx"
-            # - "--no-cache"
-          env:
-            - name: XMR_ADDR
-              valueFrom:
-                secretKeyRef:
-                  name: xmr-payout
-                  key: address
+            - |
+              set -eu
+              . /vault/secrets/xmr-env
+              exec /opt/p2pool/p2pool \
+                --host monerod.crypto.svc.cluster.local \
+                --rpc-port 18081 \
+                --zmq-port 18083 \
+                --stratum 0.0.0.0:3333 \
+                --wallet "${XMR_ADDR}"
           ports:
             - { name: stratum, containerPort: 3333, protocol: TCP }
           readinessProbe:

@@ -20,14 +20,6 @@ spec:
   healthChecks:
     - apiVersion: apps/v1
       kind: Deployment
-      name: endurain
-      namespace: health
-    - apiVersion: apps/v1
-      kind: Deployment
-      name: sparkyfitness-server
-      namespace: health
-    - apiVersion: apps/v1
-      kind: Deployment
-      name: sparkyfitness-frontend
+      name: wger
       namespace: health
   wait: false

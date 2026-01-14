@@ -17,6 +17,27 @@ spec:
     metadata:
       labels:
         app: jenkins
+      annotations:
+        vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/role: "jenkins"
+        vault.hashicorp.com/agent-inject-secret-jenkins-env: "kv/data/atlas/jenkins/jenkins-oidc"
+        vault.hashicorp.com/agent-inject-template-jenkins-env: |
+          {{- with secret "kv/data/atlas/jenkins/jenkins-oidc" -}}
+          export OIDC_CLIENT_ID="{{ .Data.data.clientId }}"
+          export OIDC_CLIENT_SECRET="{{ .Data.data.clientSecret }}"
+          export OIDC_AUTH_URL="{{ .Data.data.authorizationUrl }}"
+          export OIDC_TOKEN_URL="{{ .Data.data.tokenUrl }}"
+          export OIDC_USERINFO_URL="{{ .Data.data.userInfoUrl }}"
+          export OIDC_LOGOUT_URL="{{ .Data.data.logoutUrl }}"
+          {{- end }}
+          {{- with secret "kv/data/atlas/jenkins/harbor-robot-creds" -}}
+          export HARBOR_ROBOT_USERNAME="{{ .Data.data.username }}"
+          export HARBOR_ROBOT_PASSWORD="{{ .Data.data.password }}"
+          {{- end }}
+          {{- with secret "kv/data/atlas/jenkins/gitea-pat" -}}
+          export GITEA_PAT_USERNAME="{{ .Data.data.username }}"
+          export GITEA_PAT_TOKEN="{{ .Data.data.token }}"
+          {{- end -}}
     spec:
       serviceAccountName: jenkins
       nodeSelector:
@@ -63,6 +84,13 @@ spec:
         - name: jenkins
           image: jenkins/jenkins:2.528.3-jdk21
           imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -eu
+              . /vault/secrets/jenkins-env
+              exec /usr/bin/tini -- /usr/local/bin/jenkins.sh
           ports:
             - name: http
               containerPort: 8080
@@ -81,56 +109,6 @@ spec:
               value: "true"
             - name: OIDC_ISSUER
               value: "https://sso.bstein.dev/realms/atlas"
-            - name: OIDC_CLIENT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: jenkins-oidc
-                  key: clientId
-            - name: OIDC_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: jenkins-oidc
-                  key: clientSecret
-            - name: OIDC_AUTH_URL
-              valueFrom:
-                secretKeyRef:
-                  name: jenkins-oidc
-                  key: authorizationUrl
-            - name: OIDC_TOKEN_URL
-              valueFrom:
-                secretKeyRef:
-                  name: jenkins-oidc
-                  key: tokenUrl
-            - name: OIDC_USERINFO_URL
-              valueFrom:
-                secretKeyRef:
-                  name: jenkins-oidc
-                  key: userInfoUrl
-            - name: OIDC_LOGOUT_URL
-              valueFrom:
-                secretKeyRef:
-                  name: jenkins-oidc
-                  key: logoutUrl
-            - name: HARBOR_ROBOT_USERNAME
-              valueFrom:
-                secretKeyRef:
-                  name: harbor-robot-creds
-                  key: username
-            - name: HARBOR_ROBOT_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: harbor-robot-creds
-                  key: password
-            - name: GITEA_PAT_USERNAME
-              valueFrom:
-                secretKeyRef:
-                  name: gitea-pat
-                  key: username
-            - name: GITEA_PAT_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: gitea-pat
-                  key: token
           resources:
             requests:
               cpu: 750m

@@ -5,26 +5,19 @@ namespace: health
 resources:
   - namespace.yaml
   - serviceaccount.yaml
-  - secretproviderclass.yaml
-  - vault-sync-deployment.yaml
-  - endurain-data-pvc.yaml
-  - sparkyfitness-data-pvc.yaml
-  - endurain-oidc-config-cronjob.yaml
-  - sparkyfitness-oidc-config-cronjob.yaml
-  - endurain-deployment.yaml
-  - endurain-service.yaml
-  - sparkyfitness-server-deployment.yaml
-  - sparkyfitness-server-service.yaml
-  - sparkyfitness-frontend-deployment.yaml
-  - sparkyfitness-frontend-service.yaml
-  - endurain-ingress.yaml
-  - sparkyfitness-ingress.yaml
+  - wger-media-pvc.yaml
+  - wger-static-pvc.yaml
+  - wger-admin-ensure-cronjob.yaml
+  - wger-user-sync-cronjob.yaml
+  - wger-deployment.yaml
+  - wger-service.yaml
+  - wger-ingress.yaml
 generatorOptions:
   disableNameSuffixHash: true
 configMapGenerator:
-  - name: endurain-oidc-config-script
+  - name: wger-nginx-config
     files:
-      - endurain_oidc_configure.sh=scripts/endurain_oidc_configure.sh
-  - name: sparkyfitness-oidc-config-script
+      - default.conf=config/nginx.conf
+  - name: wger-user-sync-script
     files:
-      - sparkyfitness_oidc_configure.sh=scripts/sparkyfitness_oidc_configure.sh
+      - wger_user_sync.py=scripts/wger_user_sync.py

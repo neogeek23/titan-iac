@@ -5,7 +5,7 @@ metadata:
   name: pegasus
   namespace: jellyfin
 spec:
-  image: registry.bstein.dev/streaming/pegasus
+  image: registry.bstein.dev/streaming/pegasus-vault
   interval: 1m0s
 
 ---
