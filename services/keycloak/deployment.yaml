@@ -51,17 +51,23 @@ spec:
     spec:
       serviceAccountName: sso-vault
       nodeSelector:
-        kubernetes.io/arch: amd64
-        node-role.kubernetes.io/accelerator: "true"
+        kubernetes.io/arch: arm64
+        node-role.kubernetes.io/worker: "true"
       affinity:
         nodeAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:
             - weight: 100
               preference:
                 matchExpressions:
-                  - key: kubernetes.io/hostname
+                  - key: hardware
                     operator: In
-                    values: ["titan-22"]
+                    values: ["rpi5"]
+            - weight: 70
+              preference:
+                matchExpressions:
+                  - key: hardware
+                    operator: In
+                    values: ["rpi4"]
       securityContext:
         runAsUser: 1000
         runAsGroup: 0
