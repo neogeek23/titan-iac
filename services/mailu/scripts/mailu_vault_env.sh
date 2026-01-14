@@ -4,7 +4,7 @@ set -eu
 vault_dir="/vault/secrets"
 
 read_secret() {
-  cat "${vault_dir}/$1"
+  tr -d '\r\n' < "${vault_dir}/$1"
 }
 
 export MAILU_DB_NAME="$(read_secret mailu-db-secret__database)"
