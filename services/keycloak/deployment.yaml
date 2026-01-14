@@ -25,58 +25,43 @@ spec:
         vault.hashicorp.com/role: "sso"
         vault.hashicorp.com/agent-inject-secret-keycloak-env.sh: "kv/data/atlas/shared/keycloak-admin"
         vault.hashicorp.com/agent-inject-template-keycloak-env.sh: |
-          {{- with secret "kv/data/atlas/shared/keycloak-admin" -}}
+          {{ with secret "kv/data/atlas/shared/keycloak-admin" }}
           export KEYCLOAK_ADMIN="{{ .Data.data.username }}"
           export KEYCLOAK_ADMIN_USER="{{ .Data.data.username }}"
           export KEYCLOAK_ADMIN_PASSWORD="{{ .Data.data.password }}"
-          {{- end }}
-          {{- with secret "kv/data/atlas/sso/keycloak-db" -}}
+          {{ end }}
+          {{ with secret "kv/data/atlas/sso/keycloak-db" }}
           export KC_DB_URL_DATABASE="{{ .Data.data.POSTGRES_DATABASE }}"
           export KC_DB_USERNAME="{{ .Data.data.POSTGRES_USER }}"
           export KC_DB_PASSWORD="{{ .Data.data.POSTGRES_PASSWORD }}"
-          {{- end }}
-          {{- with secret "kv/data/atlas/shared/portal-e2e-client" -}}
+          {{ end }}
+          {{ with secret "kv/data/atlas/shared/portal-e2e-client" }}
           export PORTAL_E2E_CLIENT_ID="{{ .Data.data.client_id }}"
           export PORTAL_E2E_CLIENT_SECRET="{{ .Data.data.client_secret }}"
-          {{- end }}
-          {{- with secret "kv/data/atlas/sso/openldap-admin" -}}
+          {{ end }}
+          {{ with secret "kv/data/atlas/sso/openldap-admin" }}
           export LDAP_ADMIN_PASSWORD="{{ .Data.data.LDAP_ADMIN_PASSWORD }}"
           export LDAP_CONFIG_PASSWORD="{{ .Data.data.LDAP_CONFIG_PASSWORD }}"
           export LDAP_BIND_PASSWORD="${LDAP_ADMIN_PASSWORD}"
-          {{- end }}
-          {{- with secret "kv/data/atlas/shared/postmark-relay" -}}
+          {{ end }}
+          {{ with secret "kv/data/atlas/shared/postmark-relay" }}
           export KEYCLOAK_SMTP_USER="{{ index .Data.data "relay-username" }}"
           export KEYCLOAK_SMTP_PASSWORD="{{ index .Data.data "relay-password" }}"
-          {{- end }}
+          {{ end }}
     spec:
       serviceAccountName: sso-vault
+      nodeSelector:
+        kubernetes.io/arch: amd64
+        node-role.kubernetes.io/accelerator: "true"
       affinity:
         nodeAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            nodeSelectorTerms:
-              - matchExpressions:
-                  - key: hardware
-                    operator: In
-                    values: ["rpi5","rpi4"]
-                  - key: node-role.kubernetes.io/worker
-                    operator: Exists
-              - matchExpressions:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
                   - key: kubernetes.io/hostname
                     operator: In
-                    values: ["titan-24"]
-          preferredDuringSchedulingIgnoredDuringExecution:
-            - weight: 90
-              preference:
-                matchExpressions:
-                  - key: hardware
-                    operator: In
-                    values: ["rpi5"]
-            - weight: 70
-              preference:
-                matchExpressions:
-                  - key: hardware
-                    operator: In
-                    values: ["rpi4"]
+                    values: ["titan-22"]
       securityContext:
         runAsUser: 1000
         runAsGroup: 0

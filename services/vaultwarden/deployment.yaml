@@ -23,16 +23,16 @@ spec:
         vault.hashicorp.com/role: "vaultwarden"
         vault.hashicorp.com/agent-inject-secret-vaultwarden-env.sh: "kv/data/atlas/vaultwarden/vaultwarden-db-url"
         vault.hashicorp.com/agent-inject-template-vaultwarden-env.sh: |
-          {{- with secret "kv/data/atlas/vaultwarden/vaultwarden-db-url" -}}
+          {{ with secret "kv/data/atlas/vaultwarden/vaultwarden-db-url" }}
           export DATABASE_URL="{{ .Data.data.DATABASE_URL }}"
-          {{- end }}
-          {{- with secret "kv/data/atlas/vaultwarden/vaultwarden-admin" -}}
+          {{ end }}
+          {{ with secret "kv/data/atlas/vaultwarden/vaultwarden-admin" }}
           export ADMIN_TOKEN="{{ .Data.data.ADMIN_TOKEN }}"
-          {{- end }}
-          {{- with secret "kv/data/atlas/shared/postmark-relay" -}}
+          {{ end }}
+          {{ with secret "kv/data/atlas/shared/postmark-relay" }}
           export SMTP_USERNAME="{{ index .Data.data "relay-username" }}"
           export SMTP_PASSWORD="{{ index .Data.data "relay-password" }}"
-          {{- end }}
+          {{ end }}
     spec:
       serviceAccountName: vaultwarden-vault
       containers:

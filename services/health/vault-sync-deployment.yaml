@@ -1,0 +1,34 @@
+# services/health/vault-sync-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: health-vault-sync
+  namespace: health
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: health-vault-sync
+  template:
+    metadata:
+      labels:
+        app: health-vault-sync
+    spec:
+      serviceAccountName: health-vault-sync
+      containers:
+        - name: sync
+          image: alpine:3.20
+          command: ["/bin/sh", "-c"]
+          args:
+            - "sleep infinity"
+          volumeMounts:
+            - name: vault-secrets
+              mountPath: /vault/secrets
+              readOnly: true
+      volumes:
+        - name: vault-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: health-vault

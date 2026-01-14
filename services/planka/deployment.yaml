@@ -25,13 +25,13 @@ spec:
         vault.hashicorp.com/role: "planka"
         vault.hashicorp.com/agent-inject-secret-planka-env.sh: "kv/data/atlas/planka/planka-db"
         vault.hashicorp.com/agent-inject-template-planka-env.sh: |
-          {{- with secret "kv/data/atlas/planka/planka-db" -}}
+          {{ with secret "kv/data/atlas/planka/planka-db" }}
           export DATABASE_URL="{{ .Data.data.DATABASE_URL }}"
-          {{- end }}
-          {{- with secret "kv/data/atlas/planka/planka-secrets" -}}
+          {{ end }}
+          {{ with secret "kv/data/atlas/planka/planka-secrets" }}
           export SECRET_KEY="{{ .Data.data.SECRET_KEY }}"
-          {{- end }}
-          {{- with secret "kv/data/atlas/planka/planka-oidc" -}}
+          {{ end }}
+          {{ with secret "kv/data/atlas/planka/planka-oidc" }}
           export OIDC_CLIENT_ID="{{ .Data.data.OIDC_CLIENT_ID }}"
           export OIDC_CLIENT_SECRET="{{ .Data.data.OIDC_CLIENT_SECRET }}"
           export OIDC_ENFORCED="{{ .Data.data.OIDC_ENFORCED }}"
@@ -39,18 +39,18 @@ spec:
           export OIDC_ISSUER="{{ .Data.data.OIDC_ISSUER }}"
           export OIDC_SCOPES="{{ .Data.data.OIDC_SCOPES }}"
           export OIDC_USE_OAUTH_CALLBACK="{{ .Data.data.OIDC_USE_OAUTH_CALLBACK }}"
-          {{- end }}
-          {{- with secret "kv/data/atlas/planka/planka-smtp" -}}
+          {{ end }}
+          {{ with secret "kv/data/atlas/planka/planka-smtp" }}
           export SMTP_FROM="{{ .Data.data.SMTP_FROM }}"
           export SMTP_HOST="{{ .Data.data.SMTP_HOST }}"
           export SMTP_PORT="{{ .Data.data.SMTP_PORT }}"
           export SMTP_SECURE="{{ .Data.data.SMTP_SECURE }}"
           export SMTP_TLS_REJECT_UNAUTHORIZED="{{ .Data.data.SMTP_TLS_REJECT_UNAUTHORIZED }}"
-          {{- end }}
-          {{- with secret "kv/data/atlas/shared/postmark-relay" -}}
+          {{ end }}
+          {{ with secret "kv/data/atlas/shared/postmark-relay" }}
           export SMTP_USER="{{ index .Data.data "relay-username" }}"
           export SMTP_PASSWORD="{{ index .Data.data "relay-password" }}"
-          {{- end }}
+          {{ end }}
     spec:
       serviceAccountName: planka-vault
       nodeSelector:

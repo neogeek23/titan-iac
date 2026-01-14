@@ -16,29 +16,29 @@ spec:
             vault.hashicorp.com/role: "nextcloud"
             vault.hashicorp.com/agent-inject-secret-nextcloud-env.sh: "kv/data/atlas/nextcloud/nextcloud-db"
             vault.hashicorp.com/agent-inject-template-nextcloud-env.sh: |
-              {{- with secret "kv/data/atlas/nextcloud/nextcloud-db" -}}
+              {{ with secret "kv/data/atlas/nextcloud/nextcloud-db" }}
               export POSTGRES_DB="{{ .Data.data.database }}"
               export POSTGRES_USER="{{ index .Data.data "db-username" }}"
               export POSTGRES_PASSWORD="{{ index .Data.data "db-password" }}"
-              {{- end }}
-              {{- with secret "kv/data/atlas/nextcloud/nextcloud-admin" -}}
+              {{ end }}
+              {{ with secret "kv/data/atlas/nextcloud/nextcloud-admin" }}
               export NEXTCLOUD_ADMIN_USER="{{ index .Data.data "admin-user" }}"
               export NEXTCLOUD_ADMIN_PASSWORD="{{ index .Data.data "admin-password" }}"
-              {{- end }}
+              {{ end }}
               export ADMIN_USER="${NEXTCLOUD_ADMIN_USER}"
               export ADMIN_PASS="${NEXTCLOUD_ADMIN_PASSWORD}"
-              {{- with secret "kv/data/atlas/nextcloud/nextcloud-oidc" -}}
+              {{ with secret "kv/data/atlas/nextcloud/nextcloud-oidc" }}
               export OIDC_CLIENT_ID="{{ index .Data.data "client-id" }}"
               export OIDC_CLIENT_SECRET="{{ index .Data.data "client-secret" }}"
-              {{- end }}
-              {{- with secret "kv/data/atlas/shared/postmark-relay" -}}
+              {{ end }}
+              {{ with secret "kv/data/atlas/shared/postmark-relay" }}
               export SMTP_NAME="{{ index .Data.data "relay-username" }}"
               export SMTP_PASSWORD="{{ index .Data.data "relay-password" }}"
-              {{- end }}
-              {{- with secret "kv/data/atlas/shared/keycloak-admin" -}}
+              {{ end }}
+              {{ with secret "kv/data/atlas/shared/keycloak-admin" }}
               export KC_ADMIN_USER="{{ .Data.data.username }}"
               export KC_ADMIN_PASS="{{ .Data.data.password }}"
-              {{- end }}
+              {{ end }}
         spec:
           restartPolicy: OnFailure
           securityContext:

@@ -1,0 +1,30 @@
+# services/health/kustomization.yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: health
+resources:
+  - namespace.yaml
+  - serviceaccount.yaml
+  - secretproviderclass.yaml
+  - vault-sync-deployment.yaml
+  - endurain-data-pvc.yaml
+  - sparkyfitness-data-pvc.yaml
+  - endurain-oidc-config-cronjob.yaml
+  - sparkyfitness-oidc-config-cronjob.yaml
+  - endurain-deployment.yaml
+  - endurain-service.yaml
+  - sparkyfitness-server-deployment.yaml
+  - sparkyfitness-server-service.yaml
+  - sparkyfitness-frontend-deployment.yaml
+  - sparkyfitness-frontend-service.yaml
+  - endurain-ingress.yaml
+  - sparkyfitness-ingress.yaml
+generatorOptions:
+  disableNameSuffixHash: true
+configMapGenerator:
+  - name: endurain-oidc-config-script
+    files:
+      - endurain_oidc_configure.sh=scripts/endurain_oidc_configure.sh
+  - name: sparkyfitness-oidc-config-script
+    files:
+      - sparkyfitness_oidc_configure.sh=scripts/sparkyfitness_oidc_configure.sh
