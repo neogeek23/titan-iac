@@ -9,12 +9,12 @@ if [ -z "${status_json}" ]; then
   exit 1
 fi
 
-if ! printf '%s' "${status_json}" | grep -q '"initialized":true'; then
+if ! printf '%s' "${status_json}" | grep -q '"initialized":[[:space:]]*true'; then
   log "vault not initialized; skipping"
   exit 0
 fi
 
-if printf '%s' "${status_json}" | grep -q '"sealed":true'; then
+if printf '%s' "${status_json}" | grep -q '"sealed":[[:space:]]*true'; then
   log "vault sealed; skipping"
   exit 0
 fi
