@@ -33,7 +33,9 @@ spec:
             - -c
             - |
               set -euo pipefail
-              . /vault/scripts/gitea_vault_env.sh
+              CLIENT_ID="$(cat /vault/secrets/gitea-oidc__client_id)"
+              CLIENT_SECRET="$(cat /vault/secrets/gitea-oidc__client_secret)"
+              DISCOVERY_URL="$(cat /vault/secrets/gitea-oidc__openid_auto_discovery_url)"
               APPINI=/data/gitea/conf/app.ini
               BIN=/usr/local/bin/gitea
 
@@ -76,9 +78,6 @@ spec:
             - name: vault-secrets
               mountPath: /vault/secrets
               readOnly: true
-            - name: vault-scripts
-              mountPath: /vault/scripts
-              readOnly: true
       nodeSelector:
         node-role.kubernetes.io/worker: "true"
       affinity:
@@ -101,9 +100,12 @@ spec:
           image: gitea/gitea:1.23
           command: ["/bin/sh", "-c"]
           args:
-            - >-
-              . /vault/scripts/gitea_vault_env.sh
-              && exec /usr/bin/entrypoint /usr/bin/s6-svscan /etc/s6
+            - |
+              set -euo pipefail
+              export GITEA__security__SECRET_KEY="$(cat /vault/secrets/gitea-secret__SECRET_KEY)"
+              export GITEA__security__INTERNAL_TOKEN="$(cat /vault/secrets/gitea-secret__INTERNAL_TOKEN)"
+              export DB_PASS="$(cat /vault/secrets/gitea-db-secret__password)"
+              exec /usr/bin/entrypoint /usr/bin/s6-svscan /etc/s6
           ports:
             - containerPort: 3000
               name: http
@@ -155,6 +157,9 @@ spec:
           volumeMounts:
             - name: gitea-data
               mountPath: /data
+            - name: vault-secrets
+              mountPath: /vault/secrets
+              readOnly: true
       volumes:
         - name: gitea-data
           persistentVolumeClaim:
@@ -165,7 +170,3 @@ spec:
             readOnly: true
             volumeAttributes:
               secretProviderClass: gitea-vault
-        - name: vault-scripts
-          configMap:
-            name: gitea-vault-env
-            defaultMode: 0555
