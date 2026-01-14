@@ -32,3 +32,6 @@ configMapGenerator:
   - name: portal-e2e-client-secret-sync-script
     files:
       - sso_portal_e2e_client_secret_sync.sh=scripts/sso_portal_e2e_client_secret_sync.sh
+  - name: harbor-oidc-secret-ensure-script
+    files:
+      - harbor_oidc_secret_ensure.sh=scripts/harbor_oidc_secret_ensure.sh
