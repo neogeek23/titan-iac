@@ -21,6 +21,7 @@ spec:
       labels:
         app: outline
     spec:
+      serviceAccountName: outline-vault
       nodeSelector:
         node-role.kubernetes.io/worker: "true"
       affinity:
@@ -34,6 +35,11 @@ spec:
       containers:
         - name: outline
           image: outlinewiki/outline:1.2.0
+          command:
+            - /bin/sh
+            - -c
+          args:
+            - . /vault/scripts/outline_vault_env.sh && exec node build/server/index.js
           ports:
             - name: http
               containerPort: 3000
@@ -66,18 +72,15 @@ spec:
               value: "false"
             - name: SMTP_PORT
               value: "25"
-          envFrom:
-            - secretRef:
-                name: outline-db
-            - secretRef:
-                name: outline-secrets
-            - secretRef:
-                name: outline-oidc
-            - secretRef:
-                name: outline-smtp
           volumeMounts:
             - name: user-data
               mountPath: /var/lib/outline/data
+            - name: vault-secrets
+              mountPath: /vault/secrets
+              readOnly: true
+            - name: vault-scripts
+              mountPath: /vault/scripts
+              readOnly: true
           readinessProbe:
             httpGet:
               path: /_health
@@ -105,3 +108,13 @@ spec:
         - name: user-data
           persistentVolumeClaim:
             claimName: outline-user-data
+        - name: vault-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: outline-vault
+        - name: vault-scripts
+          configMap:
+            name: outline-vault-env
+            defaultMode: 0555

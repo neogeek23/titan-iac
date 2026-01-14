@@ -21,6 +21,7 @@ spec:
       labels:
         app: planka
     spec:
+      serviceAccountName: planka-vault
       nodeSelector:
         node-role.kubernetes.io/worker: "true"
       affinity:
@@ -58,6 +59,11 @@ spec:
       containers:
         - name: planka
           image: ghcr.io/plankanban/planka:2.0.0-rc.4
+          command:
+            - /bin/sh
+            - -c
+          args:
+            - . /vault/scripts/planka_vault_env.sh && exec node app.js --prod
           ports:
             - name: http
               containerPort: 1337
@@ -66,23 +72,12 @@ spec:
               value: https://tasks.bstein.dev
             - name: TRUST_PROXY
               value: "true"
-            - name: OIDC_IGNORE_ROLES
-              value: "false"
             - name: OIDC_ADMIN_ROLES
               value: admin
             - name: OIDC_PROJECT_OWNER_ROLES
               value: planka-users
             - name: OIDC_ROLES_ATTRIBUTE
               value: groups
-          envFrom:
-            - secretRef:
-                name: planka-db
-            - secretRef:
-                name: planka-secrets
-            - secretRef:
-                name: planka-oidc
-            - secretRef:
-                name: planka-smtp
           volumeMounts:
             - name: user-data
               mountPath: /app/public/user-avatars
@@ -95,6 +90,12 @@ spec:
               subPath: private/attachments
             - name: app-data
               mountPath: /app/.tmp
+            - name: vault-secrets
+              mountPath: /vault/secrets
+              readOnly: true
+            - name: vault-scripts
+              mountPath: /vault/scripts
+              readOnly: true
           readinessProbe:
             httpGet:
               path: /
@@ -125,3 +126,13 @@ spec:
         - name: app-data
           persistentVolumeClaim:
             claimName: planka-app-data
+        - name: vault-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: planka-vault
+        - name: vault-scripts
+          configMap:
+            name: planka-vault-env
+            defaultMode: 0555
