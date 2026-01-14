@@ -24,7 +24,7 @@ spec:
               image: hashicorp/vault:1.17.6
               imagePullPolicy: IfNotPresent
               command:
-                - bash
+                - sh
                 - /scripts/vault_oidc_configure.sh
               env:
                 - name: VAULT_ADDR
