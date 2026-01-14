@@ -37,8 +37,6 @@ spec:
           args:
             - |
               set -euo pipefail
-              apk add --no-cache curl jq >/dev/null
-
               vault_addr="${VAULT_ADDR:-http://vault.vault.svc.cluster.local:8200}"
               vault_role="${VAULT_ROLE:-comms-secrets}"
               jwt="$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)"
