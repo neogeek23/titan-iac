@@ -1,4 +1,4 @@
-# services/monitoring/kube-state-metrics-helmrelease.yaml
+# services/monitoring/helmrelease.yaml
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
