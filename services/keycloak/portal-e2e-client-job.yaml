@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: keycloak-portal-e2e-client-2
+  name: keycloak-portal-e2e-client-3
   namespace: sso
 spec:
   backoffLimit: 0
