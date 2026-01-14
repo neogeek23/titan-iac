@@ -2,11 +2,40 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: keycloak-portal-e2e-token-exchange-permissions-6
+  name: keycloak-portal-e2e-token-exchange-permissions-7
   namespace: sso
 spec:
   backoffLimit: 6
   template:
+    metadata:
+      annotations:
+        vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/role: "sso"
+        vault.hashicorp.com/agent-inject-secret-keycloak-env.sh: "kv/data/atlas/shared/keycloak-admin"
+        vault.hashicorp.com/agent-inject-template-keycloak-env.sh: |
+          {{- with secret "kv/data/atlas/shared/keycloak-admin" -}}
+          export KEYCLOAK_ADMIN="{{ .Data.data.username }}"
+          export KEYCLOAK_ADMIN_USER="{{ .Data.data.username }}"
+          export KEYCLOAK_ADMIN_PASSWORD="{{ .Data.data.password }}"
+          {{- end }}
+          {{- with secret "kv/data/atlas/sso/keycloak-db" -}}
+          export KC_DB_URL_DATABASE="{{ .Data.data.POSTGRES_DATABASE }}"
+          export KC_DB_USERNAME="{{ .Data.data.POSTGRES_USER }}"
+          export KC_DB_PASSWORD="{{ .Data.data.POSTGRES_PASSWORD }}"
+          {{- end }}
+          {{- with secret "kv/data/atlas/shared/portal-e2e-client" -}}
+          export PORTAL_E2E_CLIENT_ID="{{ .Data.data.client_id }}"
+          export PORTAL_E2E_CLIENT_SECRET="{{ .Data.data.client_secret }}"
+          {{- end }}
+          {{- with secret "kv/data/atlas/sso/openldap-admin" -}}
+          export LDAP_ADMIN_PASSWORD="{{ .Data.data.LDAP_ADMIN_PASSWORD }}"
+          export LDAP_CONFIG_PASSWORD="{{ .Data.data.LDAP_CONFIG_PASSWORD }}"
+          export LDAP_BIND_PASSWORD="${LDAP_ADMIN_PASSWORD}"
+          {{- end }}
+          {{- with secret "kv/data/atlas/shared/postmark-relay" -}}
+          export KEYCLOAK_SMTP_USER="{{ index .Data.data "relay-username" }}"
+          export KEYCLOAK_SMTP_PASSWORD="{{ index .Data.data "relay-password" }}"
+          {{- end }}
     spec:
       restartPolicy: Never
       serviceAccountName: sso-vault
@@ -26,7 +55,7 @@ spec:
           args:
             - |
               set -euo pipefail
-              . /vault/scripts/keycloak_vault_env.sh
+              . /vault/secrets/keycloak-env.sh
               python - <<'PY'
               import json
               import os
@@ -262,20 +291,3 @@ spec:
               print("OK: configured token exchange permissions for portal E2E client")
               PY
           volumeMounts:
-            - name: vault-secrets
-              mountPath: /vault/secrets
-              readOnly: true
-            - name: vault-scripts
-              mountPath: /vault/scripts
-              readOnly: true
-      volumes:
-        - name: vault-secrets
-          csi:
-            driver: secrets-store.csi.k8s.io
-            readOnly: true
-            volumeAttributes:
-              secretProviderClass: sso-vault
-        - name: vault-scripts
-          configMap:
-            name: sso-vault-env
-            defaultMode: 0555
