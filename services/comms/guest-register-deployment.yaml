@@ -16,8 +16,8 @@ spec:
         checksum/config: guest-register-proxy-5
         vault.hashicorp.com/agent-inject: "true"
         vault.hashicorp.com/role: "comms"
-        vault.hashicorp.com/agent-inject-secret-mas-admin-client-runtime__client_secret: "kv/data/atlas/comms/mas-admin-client-runtime"
-        vault.hashicorp.com/agent-inject-template-mas-admin-client-runtime__client_secret: |
+        vault.hashicorp.com/agent-inject-secret-mas-admin-secret: "kv/data/atlas/comms/mas-admin-client-runtime"
+        vault.hashicorp.com/agent-inject-template-mas-admin-secret: |
           {{- with secret "kv/data/atlas/comms/mas-admin-client-runtime" -}}{{ .Data.data.client_secret }}{{- end -}}
       labels:
         app.kubernetes.io/name: matrix-guest-register
@@ -48,7 +48,7 @@ spec:
             - name: MAS_ADMIN_CLIENT_ID
               value: 01KDXMVQBQ5JNY6SEJPZW6Z8BM
             - name: MAS_ADMIN_CLIENT_SECRET_FILE
-              value: /vault/secrets/mas-admin-client-runtime__client_secret
+              value: /vault/secrets/mas-admin-secret
             - name: MAS_ADMIN_API_BASE
               value: http://matrix-authentication-service:8081/api/admin/v1
             - name: SYNAPSE_BASE
