@@ -97,7 +97,7 @@ CONFIG_OVERWRITE_JSON="$(jq -nc \
   --argjson oidc_auto_onboard true \
   --argjson oidc_verify_cert true \
   --argjson oidc_logout true \
-  '{\n    auth_mode: $auth_mode,\n    oidc_name: $oidc_name,\n    oidc_client_id: $oidc_client_id,\n    oidc_client_secret: $oidc_client_secret,\n    oidc_endpoint: $oidc_endpoint,\n    oidc_scope: $oidc_scope,\n    oidc_user_claim: $oidc_user_claim,\n    oidc_groups_claim: $oidc_groups_claim,\n    oidc_admin_group: $oidc_admin_group,\n    oidc_auto_onboard: $oidc_auto_onboard,\n    oidc_verify_cert: $oidc_verify_cert,\n    oidc_logout: $oidc_logout\n  }')"
+  '{auth_mode:$auth_mode,oidc_name:$oidc_name,oidc_client_id:$oidc_client_id,oidc_client_secret:$oidc_client_secret,oidc_endpoint:$oidc_endpoint,oidc_scope:$oidc_scope,oidc_user_claim:$oidc_user_claim,oidc_groups_claim:$oidc_groups_claim,oidc_admin_group:$oidc_admin_group,oidc_auto_onboard:$oidc_auto_onboard,oidc_verify_cert:$oidc_verify_cert,oidc_logout:$oidc_logout}')"
 
 kubectl -n harbor create secret generic harbor-oidc \
   --from-literal=CONFIG_OVERWRITE_JSON="${CONFIG_OVERWRITE_JSON}" \
