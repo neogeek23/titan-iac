@@ -4,7 +4,16 @@ kind: Kustomization
 namespace: vaultwarden
 resources:
   - namespace.yaml
+  - serviceaccount.yaml
   - pvc.yaml
+  - secretproviderclass.yaml
   - deployment.yaml
   - service.yaml
   - ingress.yaml
+configMapGenerator:
+  - name: vaultwarden-vault-env
+    namespace: vaultwarden
+    files:
+      - vaultwarden_vault_env.sh=scripts/vaultwarden_vault_env.sh
+    options:
+      disableNameSuffixHash: true

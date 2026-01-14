@@ -21,6 +21,7 @@ spec:
       labels:
         app: keycloak
     spec:
+      serviceAccountName: sso-vault
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -69,28 +70,16 @@ spec:
         - name: keycloak
           image: quay.io/keycloak/keycloak:26.0.7
           imagePullPolicy: IfNotPresent
+          command: ["/bin/sh", "-c"]
           args:
-            - start
+            - >-
+              . /vault/scripts/keycloak_vault_env.sh
+              && exec /opt/keycloak/bin/kc.sh start
           env:
             - name: KC_DB
               value: postgres
             - name: KC_DB_URL_HOST
               value: postgres-service.postgres.svc.cluster.local
-            - name: KC_DB_URL_DATABASE
-              valueFrom:
-                secretKeyRef:
-                  name: keycloak-db
-                  key: POSTGRES_DATABASE
-            - name: KC_DB_USERNAME
-              valueFrom:
-                secretKeyRef:
-                  name: keycloak-db
-                  key: POSTGRES_USER
-            - name: KC_DB_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: keycloak-db
-                  key: POSTGRES_PASSWORD
             - name: KC_DB_SCHEMA
               value: public
             - name: KC_HOSTNAME
@@ -115,16 +104,6 @@ spec:
               value: "true"
             - name: KC_METRICS_ENABLED
               value: "true"
-            - name: KEYCLOAK_ADMIN
-              valueFrom:
-                secretKeyRef:
-                  name: keycloak-admin
-                  key: username
-            - name: KEYCLOAK_ADMIN_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: keycloak-admin
-                  key: password
             - name: KC_EVENTS_LISTENERS
               value: jboss-logging,mailu-http
             - name: KC_SPI_EVENTS_LISTENER_MAILU-HTTP_ENDPOINT
@@ -153,9 +132,25 @@ spec:
               mountPath: /opt/keycloak/data
             - name: providers
               mountPath: /opt/keycloak/providers
+            - name: vault-secrets
+              mountPath: /vault/secrets
+              readOnly: true
+            - name: vault-scripts
+              mountPath: /vault/scripts
+              readOnly: true
       volumes:
         - name: data
           persistentVolumeClaim:
             claimName: keycloak-data
         - name: providers
           emptyDir: {}
+        - name: vault-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: sso-vault
+        - name: vault-scripts
+          configMap:
+            name: sso-vault-env
+            defaultMode: 0555

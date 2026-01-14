@@ -19,9 +19,15 @@ spec:
       labels:
         app: vaultwarden
     spec:
+      serviceAccountName: vaultwarden-vault
       containers:
         - name: vaultwarden
           image: vaultwarden/server:1.33.2
+          command: ["/bin/sh", "-c"]
+          args:
+            - >-
+              . /vault/scripts/vaultwarden_vault_env.sh
+              && exec /start.sh
           env:
             - name: SIGNUPS_ALLOWED
               value: "false"
@@ -43,16 +49,6 @@ spec:
               value: "postmaster@bstein.dev"
             - name: SMTP_FROM_NAME
               value: "Atlas Vaultwarden"
-            - name: DATABASE_URL
-              valueFrom:
-                secretKeyRef:
-                  name: vaultwarden-db-url
-                  key: DATABASE_URL
-            - name: ADMIN_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: vaultwarden-admin
-                  key: ADMIN_TOKEN
           ports:
             - name: http
               containerPort: 80
@@ -60,7 +56,23 @@ spec:
           volumeMounts:
             - name: vaultwarden-data
               mountPath: /data
+            - name: vault-secrets
+              mountPath: /vault/secrets
+              readOnly: true
+            - name: vault-scripts
+              mountPath: /vault/scripts
+              readOnly: true
       volumes:
         - name: vaultwarden-data
           persistentVolumeClaim:
             claimName: vaultwarden-data
+        - name: vault-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: vaultwarden-vault
+        - name: vault-scripts
+          configMap:
+            name: vaultwarden-vault-env
+            defaultMode: 0555

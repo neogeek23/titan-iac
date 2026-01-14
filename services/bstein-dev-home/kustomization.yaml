@@ -6,7 +6,7 @@ resources:
   - namespace.yaml
   - image.yaml
   - rbac.yaml
-  - portal-e2e-client-secret-sync-rbac.yaml
+  - secretproviderclass.yaml
   - chat-ai-gateway-deployment.yaml
   - chat-ai-gateway-service.yaml
   - frontend-deployment.yaml
@@ -17,6 +17,12 @@ resources:
   - portal-onboarding-e2e-test-job.yaml
   - ingress.yaml
 configMapGenerator:
+  - name: bstein-dev-home-vault-env
+    namespace: bstein-dev-home
+    files:
+      - bstein_dev_home_vault_env.sh=scripts/bstein_dev_home_vault_env.sh
+    options:
+      disableNameSuffixHash: true
   - name: chat-ai-gateway
     namespace: bstein-dev-home
     files:
