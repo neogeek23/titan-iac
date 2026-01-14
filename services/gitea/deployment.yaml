@@ -20,6 +20,39 @@ spec:
     metadata:
       labels:
         app: gitea
+      annotations:
+        vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/role: "gitea"
+        vault.hashicorp.com/agent-inject-secret-gitea-db-secret__password: "kv/data/atlas/gitea/gitea-db-secret"
+        vault.hashicorp.com/agent-inject-template-gitea-db-secret__password: |
+          {{- with secret "kv/data/atlas/gitea/gitea-db-secret" -}}
+          {{ .Data.data.password }}
+          {{- end }}
+        vault.hashicorp.com/agent-inject-secret-gitea-secret__SECRET_KEY: "kv/data/atlas/gitea/gitea-secret"
+        vault.hashicorp.com/agent-inject-template-gitea-secret__SECRET_KEY: |
+          {{- with secret "kv/data/atlas/gitea/gitea-secret" -}}
+          {{ .Data.data.SECRET_KEY }}
+          {{- end }}
+        vault.hashicorp.com/agent-inject-secret-gitea-secret__INTERNAL_TOKEN: "kv/data/atlas/gitea/gitea-secret"
+        vault.hashicorp.com/agent-inject-template-gitea-secret__INTERNAL_TOKEN: |
+          {{- with secret "kv/data/atlas/gitea/gitea-secret" -}}
+          {{ .Data.data.INTERNAL_TOKEN }}
+          {{- end }}
+        vault.hashicorp.com/agent-inject-secret-gitea-oidc__client_id: "kv/data/atlas/gitea/gitea-oidc"
+        vault.hashicorp.com/agent-inject-template-gitea-oidc__client_id: |
+          {{- with secret "kv/data/atlas/gitea/gitea-oidc" -}}
+          {{ .Data.data.client_id }}
+          {{- end }}
+        vault.hashicorp.com/agent-inject-secret-gitea-oidc__client_secret: "kv/data/atlas/gitea/gitea-oidc"
+        vault.hashicorp.com/agent-inject-template-gitea-oidc__client_secret: |
+          {{- with secret "kv/data/atlas/gitea/gitea-oidc" -}}
+          {{ .Data.data.client_secret }}
+          {{- end }}
+        vault.hashicorp.com/agent-inject-secret-gitea-oidc__openid_auto_discovery_url: "kv/data/atlas/gitea/gitea-oidc"
+        vault.hashicorp.com/agent-inject-template-gitea-oidc__openid_auto_discovery_url: |
+          {{- with secret "kv/data/atlas/gitea/gitea-oidc" -}}
+          {{ .Data.data.openid_auto_discovery_url }}
+          {{- end }}
     spec:
       serviceAccountName: gitea-vault
       initContainers:
@@ -75,9 +108,6 @@ spec:
           volumeMounts:
             - name: gitea-data
               mountPath: /data
-            - name: vault-secrets
-              mountPath: /vault/secrets
-              readOnly: true
       nodeSelector:
         node-role.kubernetes.io/worker: "true"
       affinity:
@@ -157,16 +187,7 @@ spec:
           volumeMounts:
             - name: gitea-data
               mountPath: /data
-            - name: vault-secrets
-              mountPath: /vault/secrets
-              readOnly: true
       volumes:
         - name: gitea-data
           persistentVolumeClaim:
             claimName: gitea-data
-        - name: vault-secrets
-          csi:
-            driver: secrets-store.csi.k8s.io
-            readOnly: true
-            volumeAttributes:
-              secretProviderClass: gitea-vault
