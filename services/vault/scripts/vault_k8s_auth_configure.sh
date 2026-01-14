@@ -35,16 +35,39 @@ vault write auth/kubernetes/config \
   kubernetes_host="${k8s_host}" \
   kubernetes_ca_cert="${k8s_ca}"
 
-for namespace in outline planka; do
+for namespace in outline planka bstein-dev-home gitea vaultwarden sso; do
   policy_name="${namespace}"
+  service_account=""
+  shared_paths=""
+
   case "${namespace}" in
-    outline) service_account="outline-vault" ;;
-    planka) service_account="planka-vault" ;;
-    *) log "unknown namespace ${namespace}"; exit 1 ;;
+    outline)
+      service_account="outline-vault"
+      ;;
+    planka)
+      service_account="planka-vault"
+      ;;
+    bstein-dev-home)
+      service_account="bstein-dev-home"
+      shared_paths="shared/chat-ai-keys-runtime shared/portal-e2e-client"
+      ;;
+    gitea)
+      service_account="gitea-vault"
+      ;;
+    vaultwarden)
+      service_account="vaultwarden-vault"
+      ;;
+    sso)
+      service_account="sso-vault,mas-secrets-ensure"
+      shared_paths="shared/keycloak-admin shared/portal-e2e-client"
+      ;;
+    *)
+      log "unknown namespace ${namespace}"
+      exit 1
+      ;;
   esac
 
-  log "writing policy ${policy_name}"
-  vault policy write "${policy_name}" - <<EOF
+  policy_body="$(cat <<EOF
 path "kv/data/atlas/${namespace}/*" {
   capabilities = ["read"]
 }
@@ -52,6 +75,21 @@ path "kv/metadata/atlas/${namespace}/*" {
   capabilities = ["list"]
 }
 EOF
+)"
+
+  for shared in ${shared_paths}; do
+    policy_body="${policy_body}
+path \"kv/data/atlas/${shared}\" {
+  capabilities = [\"read\"]
+}
+path \"kv/metadata/atlas/${shared}\" {
+  capabilities = [\"list\"]
+}
+"
+  done
+
+  log "writing policy ${policy_name}"
+  printf '%s\n' "${policy_body}" | vault policy write "${policy_name}" -
 
   log "writing role ${namespace}"
   vault write "auth/kubernetes/role/${namespace}" \

@@ -21,33 +21,19 @@ spec:
       labels:
         app: gitea
     spec:
+      serviceAccountName: gitea-vault
       initContainers:
         - name: configure-oidc
           image: gitea/gitea:1.23
           securityContext:
             runAsUser: 1000
             runAsGroup: 1000
-          env:
-            - name: CLIENT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: gitea-oidc
-                  key: client_id
-            - name: CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: gitea-oidc
-                  key: client_secret
-            - name: DISCOVERY_URL
-              valueFrom:
-                secretKeyRef:
-                  name: gitea-oidc
-                  key: openid_auto_discovery_url
           command:
-            - /bin/bash
+            - /bin/sh
             - -c
             - |
               set -euo pipefail
+              . /vault/scripts/gitea_vault_env.sh
               APPINI=/data/gitea/conf/app.ini
               BIN=/usr/local/bin/gitea
 
@@ -87,6 +73,18 @@ spec:
           volumeMounts:
             - name: gitea-data
               mountPath: /data
+            - name: vault-secrets
+              mountPath: /vault/secrets
+              readOnly: true
+            - name: vault-scripts
+              mountPath: /vault/scripts
+              readOnly: true
+            - name: vault-secrets
+              mountPath: /vault/secrets
+              readOnly: true
+            - name: vault-scripts
+              mountPath: /vault/scripts
+              readOnly: true
       nodeSelector:
         node-role.kubernetes.io/worker: "true"
       affinity:
@@ -107,6 +105,11 @@ spec:
       containers:
         - name: gitea
           image: gitea/gitea:1.23
+          command: ["/bin/sh", "-c"]
+          args:
+            - >-
+              . /vault/scripts/gitea_vault_env.sh
+              && exec /usr/bin/entrypoint /usr/bin/s6-svscan /etc/s6
           ports:
             - containerPort: 3000
               name: http
@@ -143,16 +146,6 @@ spec:
               value: "scm.bstein.dev"
             - name: GITEA__session__SAME_SITE
               value: "lax"
-            - name: GITEA__security__SECRET_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: gitea-secret
-                  key: SECRET_KEY
-            - name: GITEA__security__INTERNAL_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: gitea-secret
-                  key: INTERNAL_TOKEN
             - name: DB_TYPE
               value: "postgres"
             - name: DB_HOST
@@ -161,11 +154,6 @@ spec:
               value: "gitea"
             - name: DB_USER
               value: "gitea"
-            - name: DB_PASS
-              valueFrom:
-                secretKeyRef:
-                  name: gitea-db-secret
-                  key: password
             - name: START_SSH_SERVER
               value: "true"
             - name: SSH_PORT
@@ -177,3 +165,13 @@ spec:
         - name: gitea-data
           persistentVolumeClaim:
             claimName: gitea-data
+        - name: vault-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: gitea-vault
+        - name: vault-scripts
+          configMap:
+            name: gitea-vault-env
+            defaultMode: 0555

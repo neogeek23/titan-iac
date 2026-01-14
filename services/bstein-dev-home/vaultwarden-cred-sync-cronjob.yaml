@@ -25,9 +25,11 @@ spec:
             - name: sync
               image: registry.bstein.dev/bstein/bstein-dev-home-backend:0.1.1-92 # {"$imagepolicy": "bstein-dev-home:bstein-dev-home-backend"}
               imagePullPolicy: Always
-              command:
-                - python
-                - /scripts/vaultwarden_cred_sync.py
+              command: ["/bin/sh", "-c"]
+              args:
+                - >-
+                  . /vault/scripts/bstein_dev_home_vault_env.sh
+                  && exec python /scripts/vaultwarden_cred_sync.py
               env:
                 - name: PYTHONPATH
                   value: /app
@@ -41,19 +43,30 @@ spec:
                   value: atlas
                 - name: KEYCLOAK_ADMIN_CLIENT_ID
                   value: bstein-dev-home-admin
-                - name: KEYCLOAK_ADMIN_CLIENT_SECRET
-                  valueFrom:
-                    secretKeyRef:
-                      name: bstein-dev-home-keycloak-admin
-                      key: client_secret
                 - name: HTTP_CHECK_TIMEOUT_SEC
                   value: "20"
               volumeMounts:
                 - name: vaultwarden-cred-sync-script
                   mountPath: /scripts
                   readOnly: true
+                - name: vault-secrets
+                  mountPath: /vault/secrets
+                  readOnly: true
+                - name: vault-scripts
+                  mountPath: /vault/scripts
+                  readOnly: true
           volumes:
             - name: vaultwarden-cred-sync-script
               configMap:
                 name: vaultwarden-cred-sync-script
+                defaultMode: 0555
+            - name: vault-secrets
+              csi:
+                driver: secrets-store.csi.k8s.io
+                readOnly: true
+                volumeAttributes:
+                  secretProviderClass: bstein-dev-home-vault
+            - name: vault-scripts
+              configMap:
+                name: bstein-dev-home-vault-env
                 defaultMode: 0555

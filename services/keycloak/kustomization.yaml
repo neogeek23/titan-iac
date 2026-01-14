@@ -5,11 +5,11 @@ namespace: sso
 resources:
   - namespace.yaml
   - pvc.yaml
+  - serviceaccount.yaml
+  - secretproviderclass.yaml
   - deployment.yaml
   - realm-settings-job.yaml
   - portal-e2e-client-job.yaml
-  - portal-e2e-client-secret-sync-rbac.yaml
-  - portal-e2e-client-secret-sync-cronjob.yaml
   - portal-e2e-target-client-job.yaml
   - portal-e2e-token-exchange-permissions-job.yaml
   - portal-e2e-token-exchange-test-job.yaml
@@ -26,6 +26,9 @@ resources:
 generatorOptions:
   disableNameSuffixHash: true
 configMapGenerator:
+  - name: sso-vault-env
+    files:
+      - keycloak_vault_env.sh=scripts/keycloak_vault_env.sh
   - name: portal-e2e-tests
     files:
       - test_portal_token_exchange.py=scripts/tests/test_portal_token_exchange.py
