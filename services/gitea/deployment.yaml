@@ -79,12 +79,6 @@ spec:
             - name: vault-scripts
               mountPath: /vault/scripts
               readOnly: true
-            - name: vault-secrets
-              mountPath: /vault/secrets
-              readOnly: true
-            - name: vault-scripts
-              mountPath: /vault/scripts
-              readOnly: true
       nodeSelector:
         node-role.kubernetes.io/worker: "true"
       affinity:
