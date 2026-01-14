@@ -4,6 +4,8 @@ kind: Kustomization
 namespace: comms
 resources:
   - namespace.yaml
+  - serviceaccount.yaml
+  - secretproviderclass.yaml
   - mas-configmap.yaml
   - helmrelease.yaml
   - livekit-config.yaml
@@ -18,6 +20,7 @@ resources:
   - comms-secrets-ensure-rbac.yaml
   - mas-db-ensure-rbac.yaml
   - synapse-signingkey-ensure-rbac.yaml
+  - vault-sync-deployment.yaml
   - mas-admin-client-secret-ensure-job.yaml
   - mas-db-ensure-job.yaml
   - comms-secrets-ensure-job.yaml
@@ -40,6 +43,11 @@ resources:
   - matrix-ingress.yaml
 
 configMapGenerator:
+  - name: comms-vault-env
+    files:
+      - comms_vault_env.sh=scripts/comms_vault_env.sh
+    options:
+      disableNameSuffixHash: true
   - name: matrix-guest-register
     files:
       - server.py=scripts/guest-register/server.py

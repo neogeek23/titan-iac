@@ -9,6 +9,7 @@ spec:
   template:
     spec:
       restartPolicy: Never
+      serviceAccountName: comms-vault
       containers:
         - name: kick
           image: python:3.11-slim
@@ -23,16 +24,12 @@ spec:
               value: "#othrys:live.bstein.dev"
             - name: SEEDER_USER
               value: othrys-seeder
-            - name: SEEDER_PASS
-              valueFrom:
-                secretKeyRef:
-                  name: atlasbot-credentials-runtime
-                  key: seeder-password
           command:
             - /bin/sh
             - -c
             - |
               set -euo pipefail
+              . /vault/scripts/comms_vault_env.sh
               pip install --no-cache-dir requests >/dev/null
               python - <<'PY'
               import os
@@ -113,3 +110,21 @@ spec:
                   if is_numeric(user_id):
                       kick(token, room_id, user_id)
               PY
+          volumeMounts:
+            - name: vault-secrets
+              mountPath: /vault/secrets
+              readOnly: true
+            - name: vault-scripts
+              mountPath: /vault/scripts
+              readOnly: true
+      volumes:
+        - name: vault-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: comms-vault
+        - name: vault-scripts
+          configMap:
+            name: comms-vault-env
+            defaultMode: 0555

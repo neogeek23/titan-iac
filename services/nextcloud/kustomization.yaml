@@ -4,6 +4,8 @@ kind: Kustomization
 namespace: nextcloud
 resources:
   - namespace.yaml
+  - serviceaccount.yaml
+  - secretproviderclass.yaml
   - configmap.yaml
   - pvc.yaml
   - deployment.yaml
@@ -13,6 +15,11 @@ resources:
   - service.yaml
   - ingress.yaml
 configMapGenerator:
+  - name: nextcloud-vault-env
+    files:
+      - nextcloud_vault_env.sh=scripts/nextcloud_vault_env.sh
+    options:
+      disableNameSuffixHash: true
   - name: nextcloud-maintenance-script
     files:
       - maintenance.sh=scripts/nextcloud-maintenance.sh

@@ -9,6 +9,7 @@ spec:
   template:
     spec:
       restartPolicy: Never
+      serviceAccountName: sso-vault
       containers:
         - name: configure
           image: python:3.11-alpine
@@ -17,30 +18,11 @@ spec:
               value: http://keycloak.sso.svc.cluster.local
             - name: KEYCLOAK_REALM
               value: atlas
-            - name: KEYCLOAK_ADMIN_USER
-              valueFrom:
-                secretKeyRef:
-                  name: keycloak-admin
-                  key: username
-            - name: KEYCLOAK_ADMIN_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: keycloak-admin
-                  key: password
-            - name: PORTAL_E2E_CLIENT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: portal-e2e-client
-                  key: client_id
-            - name: PORTAL_E2E_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: portal-e2e-client
-                  key: client_secret
           command: ["/bin/sh", "-c"]
           args:
             - |
               set -euo pipefail
+              . /vault/scripts/keycloak_vault_env.sh
               python - <<'PY'
               import json
               import os
@@ -245,3 +227,21 @@ spec:
                   if status not in (200, 204):
                       raise SystemExit(f"Role mapping update failed (status={status}) resp={resp}")
               PY
+          volumeMounts:
+            - name: vault-secrets
+              mountPath: /vault/secrets
+              readOnly: true
+            - name: vault-scripts
+              mountPath: /vault/scripts
+              readOnly: true
+      volumes:
+        - name: vault-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: sso-vault
+        - name: vault-scripts
+          configMap:
+            name: sso-vault-env
+            defaultMode: 0555

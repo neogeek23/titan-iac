@@ -30,6 +30,7 @@ spec:
         app: mailu-sync-listener
     spec:
       restartPolicy: Always
+      serviceAccountName: mailu-vault-sync
       containers:
         - name: listener
           image: python:3.11-alpine
@@ -37,8 +38,10 @@ spec:
           command: ["/bin/sh", "-c"]
           args:
             - |
+              set -euo pipefail
+              . /vault/scripts/mailu_vault_env.sh
               pip install --no-cache-dir requests psycopg2-binary passlib >/tmp/pip.log \
-              && python /app/listener.py
+                && python /app/listener.py
           env:
             - name: KEYCLOAK_BASE_URL
               value: http://keycloak.sso.svc.cluster.local
@@ -52,31 +55,6 @@ spec:
               value: postgres-service.postgres.svc.cluster.local
             - name: MAILU_DB_PORT
               value: "5432"
-            - name: MAILU_DB_NAME
-              valueFrom:
-                secretKeyRef:
-                  name: mailu-db-secret
-                  key: database
-            - name: MAILU_DB_USER
-              valueFrom:
-                secretKeyRef:
-                  name: mailu-db-secret
-                  key: username
-            - name: MAILU_DB_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: mailu-db-secret
-                  key: password
-            - name: KEYCLOAK_CLIENT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: mailu-sync-credentials
-                  key: client-id
-            - name: KEYCLOAK_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: mailu-sync-credentials
-                  key: client-secret
           volumeMounts:
             - name: sync-script
               mountPath: /app/sync.py
@@ -84,6 +62,12 @@ spec:
             - name: listener-script
               mountPath: /app/listener.py
               subPath: listener.py
+            - name: vault-secrets
+              mountPath: /vault/secrets
+              readOnly: true
+            - name: vault-scripts
+              mountPath: /vault/scripts
+              readOnly: true
           resources:
             requests:
               cpu: 50m
@@ -100,3 +84,13 @@ spec:
           configMap:
             name: mailu-sync-listener
             defaultMode: 0444
+        - name: vault-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: mailu-vault
+        - name: vault-scripts
+          configMap:
+            name: mailu-vault-env
+            defaultMode: 0555

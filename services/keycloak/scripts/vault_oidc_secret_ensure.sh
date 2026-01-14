@@ -3,6 +3,8 @@ set -euo pipefail
 
 apk add --no-cache curl jq kubectl >/dev/null
 
+. /vault/scripts/keycloak_vault_env.sh
+
 KC_URL="http://keycloak.sso.svc.cluster.local"
 ACCESS_TOKEN=""
 for attempt in 1 2 3 4 5; do
@@ -83,6 +85,37 @@ if [ -z "$CLIENT_SECRET" ] || [ "$CLIENT_SECRET" = "null" ]; then
   echo "Keycloak client secret not found" >&2
   exit 1
 fi
+
+vault_addr="${VAULT_ADDR:-http://vault.vault.svc.cluster.local:8200}"
+vault_role="${VAULT_ROLE:-sso-secrets}"
+jwt="$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)"
+login_payload="$(jq -nc --arg jwt "${jwt}" --arg role "${vault_role}" '{jwt:$jwt, role:$role}')"
+vault_token="$(curl -sS --request POST --data "${login_payload}" \
+  "${vault_addr}/v1/auth/kubernetes/login" | jq -r '.auth.client_token')"
+if [ -z "${vault_token}" ] || [ "${vault_token}" = "null" ]; then
+  echo "vault login failed" >&2
+  exit 1
+fi
+
+payload="$(jq -nc \
+  --arg discovery_url "https://sso.bstein.dev/realms/atlas" \
+  --arg client_id "vault-oidc" \
+  --arg client_secret "${CLIENT_SECRET}" \
+  --arg default_role "admin" \
+  --arg scopes "openid profile email groups" \
+  --arg user_claim "preferred_username" \
+  --arg groups_claim "groups" \
+  --arg redirect_uris "https://secret.bstein.dev/ui/vault/auth/oidc/oidc/callback,http://localhost:8250/oidc/callback" \
+  --arg bound_audiences "vault-oidc" \
+  --arg admin_group "admin" \
+  --arg admin_policies "default,vault-admin" \
+  --arg dev_group "dev" \
+  --arg dev_policies "default,dev-kv" \
+  --arg user_group "dev" \
+  --arg user_policies "default,dev-kv" \
+  '{data:{discovery_url:$discovery_url,client_id:$client_id,client_secret:$client_secret,default_role:$default_role,scopes:$scopes,user_claim:$user_claim,groups_claim:$groups_claim,redirect_uris:$redirect_uris,bound_audiences:$bound_audiences,admin_group:$admin_group,admin_policies:$admin_policies,dev_group:$dev_group,dev_policies:$dev_policies,user_group:$user_group,user_policies:$user_policies}}')"
+curl -sS -X POST -H "X-Vault-Token: ${vault_token}" \
+  -d "${payload}" "${vault_addr}/v1/kv/data/atlas/vault/vault-oidc-config" >/dev/null
 
 kubectl -n vault create secret generic vault-oidc-config \
   --from-literal=discovery_url="https://sso.bstein.dev/realms/atlas" \

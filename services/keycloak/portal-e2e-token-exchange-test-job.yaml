@@ -10,6 +10,7 @@ spec:
   template:
     spec:
       restartPolicy: Never
+      serviceAccountName: sso-vault
       containers:
         - name: test
           image: python:3.11-alpine
@@ -26,27 +27,34 @@ spec:
               value: "300"
             - name: RETRY_INTERVAL_SECONDS
               value: "5"
-            - name: PORTAL_E2E_CLIENT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: portal-e2e-client
-                  key: client_id
-            - name: PORTAL_E2E_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: portal-e2e-client
-                  key: client_secret
           command: ["/bin/sh", "-c"]
           args:
             - |
               set -euo pipefail
+              . /vault/scripts/keycloak_vault_env.sh
               python /scripts/test_portal_token_exchange.py
           volumeMounts:
             - name: tests
               mountPath: /scripts
               readOnly: true
+            - name: vault-secrets
+              mountPath: /vault/secrets
+              readOnly: true
+            - name: vault-scripts
+              mountPath: /vault/scripts
+              readOnly: true
       volumes:
         - name: tests
           configMap:
             name: portal-e2e-tests
+            defaultMode: 0555
+        - name: vault-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: sso-vault
+        - name: vault-scripts
+          configMap:
+            name: sso-vault-env
             defaultMode: 0555

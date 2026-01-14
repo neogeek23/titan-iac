@@ -35,66 +35,71 @@ vault write auth/kubernetes/config \
   kubernetes_host="${k8s_host}" \
   kubernetes_ca_cert="${k8s_ca}"
 
-for namespace in outline planka bstein-dev-home gitea vaultwarden sso; do
-  policy_name="${namespace}"
-  service_account=""
-  shared_paths=""
+write_policy_and_role() {
+  role="$1"
+  namespace="$2"
+  service_accounts="$3"
+  read_paths="$4"
+  write_paths="$5"
 
-  case "${namespace}" in
-    outline)
-      service_account="outline-vault"
-      ;;
-    planka)
-      service_account="planka-vault"
-      ;;
-    bstein-dev-home)
-      service_account="bstein-dev-home"
-      shared_paths="shared/chat-ai-keys-runtime shared/portal-e2e-client"
-      ;;
-    gitea)
-      service_account="gitea-vault"
-      ;;
-    vaultwarden)
-      service_account="vaultwarden-vault"
-      ;;
-    sso)
-      service_account="sso-vault,mas-secrets-ensure"
-      shared_paths="shared/keycloak-admin shared/portal-e2e-client"
-      ;;
-    *)
-      log "unknown namespace ${namespace}"
-      exit 1
-      ;;
-  esac
-
-  policy_body="$(cat <<EOF
-path "kv/data/atlas/${namespace}/*" {
-  capabilities = ["read"]
-}
-path "kv/metadata/atlas/${namespace}/*" {
-  capabilities = ["list"]
-}
-EOF
-)"
-
-  for shared in ${shared_paths}; do
+  policy_body=""
+  for path in ${read_paths}; do
     policy_body="${policy_body}
-path \"kv/data/atlas/${shared}\" {
+path \"kv/data/atlas/${path}\" {
   capabilities = [\"read\"]
 }
-path \"kv/metadata/atlas/${shared}\" {
+path \"kv/metadata/atlas/${path}\" {
+  capabilities = [\"list\"]
+}
+"
+  done
+  for path in ${write_paths}; do
+    policy_body="${policy_body}
+path \"kv/data/atlas/${path}\" {
+  capabilities = [\"create\", \"update\", \"read\"]
+}
+path \"kv/metadata/atlas/${path}\" {
   capabilities = [\"list\"]
 }
 "
   done
 
-  log "writing policy ${policy_name}"
-  printf '%s\n' "${policy_body}" | vault policy write "${policy_name}" -
+  log "writing policy ${role}"
+  printf '%s\n' "${policy_body}" | vault policy write "${role}" -
 
-  log "writing role ${namespace}"
-  vault write "auth/kubernetes/role/${namespace}" \
-    bound_service_account_names="${service_account}" \
+  log "writing role ${role}"
+  vault write "auth/kubernetes/role/${role}" \
+    bound_service_account_names="${service_accounts}" \
     bound_service_account_namespaces="${namespace}" \
-    policies="${policy_name}" \
+    policies="${role}" \
     ttl="${role_ttl}"
-done
+}
+
+write_policy_and_role "outline" "outline" "outline-vault" \
+  "outline/*" ""
+write_policy_and_role "planka" "planka" "planka-vault" \
+  "planka/*" ""
+write_policy_and_role "bstein-dev-home" "bstein-dev-home" "bstein-dev-home" \
+  "bstein-dev-home/* shared/chat-ai-keys-runtime shared/portal-e2e-client" ""
+write_policy_and_role "gitea" "gitea" "gitea-vault" \
+  "gitea/*" ""
+write_policy_and_role "vaultwarden" "vaultwarden" "vaultwarden-vault" \
+  "vaultwarden/*" ""
+write_policy_and_role "sso" "sso" "sso-vault,mas-secrets-ensure" \
+  "sso/* shared/keycloak-admin shared/portal-e2e-client" ""
+write_policy_and_role "mailu-mailserver" "mailu-mailserver" "mailu-vault-sync" \
+  "mailu/* shared/postmark-relay" ""
+write_policy_and_role "harbor" "harbor" "harbor-vault-sync" \
+  "harbor/*" ""
+write_policy_and_role "nextcloud" "nextcloud" "nextcloud-vault" \
+  "nextcloud/* shared/keycloak-admin" ""
+write_policy_and_role "comms" "comms" "comms-vault,atlasbot" \
+  "comms/* shared/chat-ai-keys-runtime" ""
+
+write_policy_and_role "sso-secrets" "sso" "mas-secrets-ensure" \
+  "shared/keycloak-admin" \
+  "harbor/harbor-oidc vault/vault-oidc-config comms/synapse-oidc logging/oauth2-proxy-logs-oidc"
+write_policy_and_role "comms-secrets" "comms" \
+  "comms-secrets-ensure,mas-db-ensure,mas-admin-client-secret-writer,othrys-synapse-signingkey-job" \
+  "" \
+  "comms/turn-shared-secret comms/livekit-api comms/synapse-redis comms/synapse-macaroon comms/atlasbot-credentials-runtime comms/synapse-db comms/mas-db comms/mas-admin-client-runtime comms/mas-secrets-runtime comms/othrys-synapse-signingkey"

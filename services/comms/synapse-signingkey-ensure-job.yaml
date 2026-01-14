@@ -37,15 +37,29 @@ spec:
           args:
             - |
               set -euo pipefail
-              set -x
-              if kubectl -n comms get secret othrys-synapse-signingkey \
-                -o jsonpath='{.data.signing\.key}' 2>/tmp/get_err | grep -q .; then
+              apk add --no-cache curl jq >/dev/null
+
+              vault_addr="${VAULT_ADDR:-http://vault.vault.svc.cluster.local:8200}"
+              vault_role="${VAULT_ROLE:-comms-secrets}"
+              jwt="$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)"
+              login_payload="$(jq -nc --arg jwt "${jwt}" --arg role "${vault_role}" '{jwt:$jwt, role:$role}')"
+              vault_token="$(curl -sS --request POST --data "${login_payload}" \
+                "${vault_addr}/v1/auth/kubernetes/login" | jq -r '.auth.client_token')"
+              if [ -z "${vault_token}" ] || [ "${vault_token}" = "null" ]; then
+                echo "vault login failed" >&2
+                exit 1
+              fi
+
+              existing="$(curl -sS -H "X-Vault-Token: ${vault_token}" \
+                "${vault_addr}/v1/kv/data/atlas/comms/othrys-synapse-signingkey" | jq -r '.data.data["signing.key"] // empty')"
+              if [ -n "${existing}" ]; then
                 exit 0
               fi
-              cat /tmp/get_err >&2 || true
-              kubectl -n comms create secret generic othrys-synapse-signingkey \
-                --from-file=signing.key=/work/signing.key \
-                --dry-run=client -o yaml | kubectl -n comms apply -f - >/dev/null
+
+              value="$(cat /work/signing.key)"
+              payload="$(jq -nc --arg value "${value}" '{data:{"signing.key":$value}}')"
+              curl -sS -X POST -H "X-Vault-Token: ${vault_token}" \
+                -d "${payload}" "${vault_addr}/v1/kv/data/atlas/comms/othrys-synapse-signingkey" >/dev/null
           volumeMounts:
             - name: work
               mountPath: /work

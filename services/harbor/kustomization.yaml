@@ -4,7 +4,10 @@ kind: Kustomization
 namespace: harbor
 resources:
   - namespace.yaml
+  - serviceaccount.yaml
+  - secretproviderclass.yaml
   - pvc.yaml
   - certificate.yaml
   - helmrelease.yaml
+  - vault-sync-deployment.yaml
   - image.yaml

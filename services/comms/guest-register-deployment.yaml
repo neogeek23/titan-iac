@@ -17,6 +17,7 @@ spec:
       labels:
         app.kubernetes.io/name: matrix-guest-register
     spec:
+      serviceAccountName: comms-vault
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
@@ -42,7 +43,7 @@ spec:
             - name: MAS_ADMIN_CLIENT_ID
               value: 01KDXMVQBQ5JNY6SEJPZW6Z8BM
             - name: MAS_ADMIN_CLIENT_SECRET_FILE
-              value: /etc/mas/admin-client/client_secret
+              value: /vault/secrets/mas-admin-client-runtime__client_secret
             - name: MAS_ADMIN_API_BASE
               value: http://matrix-authentication-service:8081/api/admin/v1
             - name: SYNAPSE_BASE
@@ -83,8 +84,8 @@ spec:
               mountPath: /app/server.py
               subPath: server.py
               readOnly: true
-            - name: mas-admin-client
-              mountPath: /etc/mas/admin-client
+            - name: vault-secrets
+              mountPath: /vault/secrets
               readOnly: true
           command:
             - python
@@ -96,9 +97,9 @@ spec:
             items:
               - key: server.py
                 path: server.py
-        - name: mas-admin-client
-          secret:
-            secretName: mas-admin-client-runtime
-            items:
-              - key: client_secret
-                path: client_secret
+        - name: vault-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: comms-vault

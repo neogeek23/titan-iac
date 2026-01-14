@@ -19,6 +19,7 @@ spec:
                   - key: node-role.kubernetes.io/worker
                     operator: Exists
       restartPolicy: OnFailure
+      serviceAccountName: sso-vault
       containers:
         - name: configure
           image: python:3.11-alpine
@@ -28,25 +29,10 @@ spec:
               value: http://keycloak.sso.svc.cluster.local
             - name: KEYCLOAK_REALM
               value: atlas
-            - name: KEYCLOAK_ADMIN_USER
-              valueFrom:
-                secretKeyRef:
-                  name: keycloak-admin
-                  key: username
-            - name: KEYCLOAK_ADMIN_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: keycloak-admin
-                  key: password
             - name: LDAP_URL
               value: ldap://openldap.sso.svc.cluster.local:389
             - name: LDAP_BIND_DN
               value: cn=admin,dc=bstein,dc=dev
-            - name: LDAP_BIND_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: openldap-admin
-                  key: LDAP_ADMIN_PASSWORD
             - name: LDAP_USERS_DN
               value: ou=users,dc=bstein,dc=dev
             - name: LDAP_GROUPS_DN
@@ -55,6 +41,7 @@ spec:
           args:
             - |
               set -euo pipefail
+              . /vault/scripts/keycloak_vault_env.sh
               python - <<'PY'
               import json
               import os
@@ -360,3 +347,21 @@ spec:
               except Exception as e:
                   print(f"WARNING: LDAP cleanup failed (continuing): {e}")
               PY
+          volumeMounts:
+            - name: vault-secrets
+              mountPath: /vault/secrets
+              readOnly: true
+            - name: vault-scripts
+              mountPath: /vault/scripts
+              readOnly: true
+      volumes:
+        - name: vault-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: sso-vault
+        - name: vault-scripts
+          configMap:
+            name: sso-vault-env
+            defaultMode: 0555

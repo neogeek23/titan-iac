@@ -16,19 +16,27 @@ spec:
       template:
         spec:
           restartPolicy: Never
+          serviceAccountName: comms-vault
           volumes:
-            - name: mas-admin-client
-              secret:
-                secretName: mas-admin-client-runtime
-                items:
-                  - key: client_secret
-                    path: client_secret
+            - name: vault-secrets
+              csi:
+                driver: secrets-store.csi.k8s.io
+                readOnly: true
+                volumeAttributes:
+                  secretProviderClass: comms-vault
+            - name: vault-scripts
+              configMap:
+                name: comms-vault-env
+                defaultMode: 0555
           containers:
             - name: rename
               image: python:3.11-slim
               volumeMounts:
-                - name: mas-admin-client
-                  mountPath: /etc/mas-admin-client
+                - name: vault-secrets
+                  mountPath: /vault/secrets
+                  readOnly: true
+                - name: vault-scripts
+                  mountPath: /vault/scripts
                   readOnly: true
               env:
                 - name: SYNAPSE_BASE
@@ -36,7 +44,7 @@ spec:
                 - name: MAS_ADMIN_CLIENT_ID
                   value: 01KDXMVQBQ5JNY6SEJPZW6Z8BM
                 - name: MAS_ADMIN_CLIENT_SECRET_FILE
-                  value: /etc/mas-admin-client/client_secret
+                  value: /vault/secrets/mas-admin-client-runtime__client_secret
                 - name: MAS_ADMIN_API_BASE
                   value: http://matrix-authentication-service:8081/api/admin/v1
                 - name: MAS_TOKEN_URL
@@ -51,16 +59,12 @@ spec:
                   value: synapse
                 - name: PGUSER
                   value: synapse
-                - name: PGPASSWORD
-                  valueFrom:
-                    secretKeyRef:
-                      name: synapse-db
-                      key: POSTGRES_PASSWORD
               command:
                 - /bin/sh
                 - -c
                 - |
                   set -euo pipefail
+                  . /vault/scripts/comms_vault_env.sh
                   pip install --no-cache-dir requests psycopg2-binary >/dev/null
                   python - <<'PY'
                   import base64

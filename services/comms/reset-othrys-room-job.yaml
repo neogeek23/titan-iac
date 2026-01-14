@@ -16,6 +16,7 @@ spec:
       template:
         spec:
           restartPolicy: Never
+          serviceAccountName: comms-vault
           containers:
             - name: reset
               image: python:3.11-slim
@@ -34,11 +35,6 @@ spec:
                   value: "Invite guests: share https://live.bstein.dev/#/room/#othrys:live.bstein.dev?action=join and choose 'Continue' -> 'Join as guest'."
                 - name: SEEDER_USER
                   value: othrys-seeder
-                - name: SEEDER_PASS
-                  valueFrom:
-                    secretKeyRef:
-                      name: atlasbot-credentials-runtime
-                      key: seeder-password
                 - name: BOT_USER
                   value: atlasbot
               command:
@@ -46,6 +42,7 @@ spec:
                 - -c
                 - |
                   set -euo pipefail
+                  . /vault/scripts/comms_vault_env.sh
                   pip install --no-cache-dir requests >/dev/null
                   python - <<'PY'
                   import os
@@ -264,3 +261,21 @@ spec:
                   print(f"old_room_id={old_room_id}")
                   print(f"new_room_id={new_room_id}")
                   PY
+              volumeMounts:
+                - name: vault-secrets
+                  mountPath: /vault/secrets
+                  readOnly: true
+                - name: vault-scripts
+                  mountPath: /vault/scripts
+                  readOnly: true
+          volumes:
+            - name: vault-secrets
+              csi:
+                driver: secrets-store.csi.k8s.io
+                readOnly: true
+                volumeAttributes:
+                  secretProviderClass: comms-vault
+            - name: vault-scripts
+              configMap:
+                name: comms-vault-env
+                defaultMode: 0555

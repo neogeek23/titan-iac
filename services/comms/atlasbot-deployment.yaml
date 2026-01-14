@@ -27,7 +27,8 @@ spec:
           command: ["/bin/sh","-c"]
           args:
             - |
-              python /app/bot.py
+              . /vault/scripts/comms_vault_env.sh
+              exec python /app/bot.py
           env:
             - name: MATRIX_BASE
               value: http://othrys-synapse-matrix-synapse:8008
@@ -39,16 +40,6 @@ spec:
               value: http://victoria-metrics-single-server.monitoring.svc.cluster.local:8428
             - name: BOT_USER
               value: atlasbot
-            - name: BOT_PASS
-              valueFrom:
-                secretKeyRef:
-                  name: atlasbot-credentials-runtime
-                  key: bot-password
-            - name: CHAT_API_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: chat-ai-keys-runtime
-                  key: matrix
             - name: OLLAMA_URL
               value: https://chat.ai.bstein.dev/
             - name: OLLAMA_MODEL
@@ -66,6 +57,12 @@ spec:
               subPath: bot.py
             - name: kb
               mountPath: /kb
+              readOnly: true
+            - name: vault-secrets
+              mountPath: /vault/secrets
+              readOnly: true
+            - name: vault-scripts
+              mountPath: /vault/scripts
               readOnly: true
       volumes:
         - name: code
@@ -85,3 +82,13 @@ spec:
                 path: catalog/runbooks.json
               - key: atlas-http.mmd
                 path: diagrams/atlas-http.mmd
+        - name: vault-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: comms-vault
+        - name: vault-scripts
+          configMap:
+            name: comms-vault-env
+            defaultMode: 0555
