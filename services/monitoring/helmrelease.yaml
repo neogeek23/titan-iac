@@ -71,7 +71,7 @@ spec:
 
       persistentVolume:
         enabled: true
-        size: 250Gi
+        size: 100Gi
 
       # Enable built-in Kubernetes scraping
       scrape:
