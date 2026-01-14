@@ -98,7 +98,7 @@ write_policy_and_role "comms" "comms" "comms-vault,atlasbot" \
 write_policy_and_role "jenkins" "jenkins" "jenkins-vault-sync" \
   "jenkins/*" ""
 write_policy_and_role "monitoring" "monitoring" "monitoring-vault-sync" \
-  "monitoring/*" ""
+  "monitoring/* shared/postmark-relay" ""
 write_policy_and_role "logging" "logging" "logging-vault-sync" \
   "logging/*" ""
 write_policy_and_role "pegasus" "jellyfin" "pegasus-vault-sync" \
