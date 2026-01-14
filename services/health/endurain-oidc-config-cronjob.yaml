@@ -13,6 +13,22 @@ spec:
     spec:
       backoffLimit: 1
       template:
+        metadata:
+          annotations:
+            vault.hashicorp.com/agent-inject: "true"
+            vault.hashicorp.com/agent-pre-populate-only: "true"
+            vault.hashicorp.com/role: "health"
+            vault.hashicorp.com/agent-inject-secret-endurain-oidc-env: "kv/data/atlas/health/endurain-admin"
+            vault.hashicorp.com/agent-inject-template-endurain-oidc-env: |
+              {{- with secret "kv/data/atlas/health/endurain-admin" -}}
+              export ENDURAIN_ADMIN_USERNAME="{{ .Data.data.username }}"
+              export ENDURAIN_ADMIN_PASSWORD="{{ .Data.data.password }}"
+              {{- end }}
+              {{- with secret "kv/data/atlas/health/endurain-oidc" -}}
+              export ENDURAIN_OIDC_CLIENT_ID="{{ .Data.data.client_id }}"
+              export ENDURAIN_OIDC_CLIENT_SECRET="{{ .Data.data.client_secret }}"
+              export ENDURAIN_OIDC_ISSUER_URL="{{ .Data.data.issuer_url }}"
+              {{- end -}}
         spec:
           serviceAccountName: health-vault-sync
           restartPolicy: Never
@@ -47,35 +63,11 @@ spec:
                 - |
                   set -euo pipefail
                   apk add --no-cache bash curl jq >/dev/null
+                  . /vault/secrets/endurain-oidc-env
                   exec /scripts/endurain_oidc_configure.sh
               env:
                 - name: ENDURAIN_BASE_URL
                   value: http://endurain.health.svc.cluster.local
-                - name: ENDURAIN_ADMIN_USERNAME
-                  valueFrom:
-                    secretKeyRef:
-                      name: endurain-admin
-                      key: username
-                - name: ENDURAIN_ADMIN_PASSWORD
-                  valueFrom:
-                    secretKeyRef:
-                      name: endurain-admin
-                      key: password
-                - name: ENDURAIN_OIDC_CLIENT_ID
-                  valueFrom:
-                    secretKeyRef:
-                      name: endurain-oidc
-                      key: client_id
-                - name: ENDURAIN_OIDC_CLIENT_SECRET
-                  valueFrom:
-                    secretKeyRef:
-                      name: endurain-oidc
-                      key: client_secret
-                - name: ENDURAIN_OIDC_ISSUER_URL
-                  valueFrom:
-                    secretKeyRef:
-                      name: endurain-oidc
-                      key: issuer_url
               volumeMounts:
                 - name: endurain-oidc-config-script
                   mountPath: /scripts
