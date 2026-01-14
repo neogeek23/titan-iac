@@ -14,8 +14,18 @@ spec:
     metadata:
       labels:
         app: livekit-token-service
+      annotations:
+        vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/role: "comms"
+        vault.hashicorp.com/agent-inject-secret-livekit-env: "kv/data/atlas/comms/livekit-api"
+        vault.hashicorp.com/agent-inject-template-livekit-env: |
+          {{- with secret "kv/data/atlas/comms/livekit-api" -}}
+          export LIVEKIT_SECRET="{{ .Data.data.primary }}"
+          {{- end -}}
     spec:
       serviceAccountName: comms-vault
+      imagePullSecrets:
+        - name: harbor-regcred
       nodeSelector:
         hardware: rpi5
       affinity:
@@ -33,17 +43,14 @@ spec:
             - live.bstein.dev
       containers:
         - name: token-service
-          image: ghcr.io/element-hq/lk-jwt-service:0.3.0
+          image: registry.bstein.dev/tools/lk-jwt-service-vault:0.3.0
           env:
             - name: LIVEKIT_URL
               value: wss://kit.live.bstein.dev/livekit/sfu
             - name: LIVEKIT_KEY
               value: primary
-            - name: LIVEKIT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: livekit-api
-                  key: primary
+            - name: VAULT_ENV_FILE
+              value: /vault/secrets/livekit-env
             - name: LIVEKIT_FULL_ACCESS_HOMESERVERS
               value: live.bstein.dev
           ports:

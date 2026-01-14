@@ -22,8 +22,6 @@ resources:
   - synapse-oidc-secret-ensure-job.yaml
   - logs-oidc-secret-ensure-job.yaml
   - harbor-oidc-secret-ensure-job.yaml
-  - endurain-oidc-secret-ensure-job.yaml
-  - sparkyfitness-oidc-secret-ensure-job.yaml
   - vault-oidc-secret-ensure-job.yaml
   - service.yaml
   - ingress.yaml
@@ -37,12 +35,6 @@ configMapGenerator:
   - name: harbor-oidc-secret-ensure-script
     files:
       - harbor_oidc_secret_ensure.sh=scripts/harbor_oidc_secret_ensure.sh
-  - name: endurain-oidc-secret-ensure-script
-    files:
-      - endurain_oidc_secret_ensure.sh=scripts/endurain_oidc_secret_ensure.sh
-  - name: sparkyfitness-oidc-secret-ensure-script
-    files:
-      - sparkyfitness_oidc_secret_ensure.sh=scripts/sparkyfitness_oidc_secret_ensure.sh
   - name: vault-oidc-secret-ensure-script
     files:
       - vault_oidc_secret_ensure.sh=scripts/vault_oidc_secret_ensure.sh

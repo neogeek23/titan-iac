@@ -1,8 +1,8 @@
-# services/health/endurain-ingress.yaml
+# services/health/wger-ingress.yaml
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: endurain
+  name: wger
   namespace: health
   annotations:
     kubernetes.io/ingress.class: traefik
@@ -11,16 +11,16 @@ metadata:
     cert-manager.io/cluster-issuer: letsencrypt
 spec:
   tls:
-    - hosts: ["endurain.bstein.dev"]
-      secretName: endurain-tls
+    - hosts: ["health.bstein.dev"]
+      secretName: wger-tls
   rules:
-    - host: endurain.bstein.dev
+    - host: health.bstein.dev
       http:
         paths:
           - path: /
             pathType: Prefix
             backend:
               service:
-                name: endurain
+                name: wger
                 port:
                   number: 80
