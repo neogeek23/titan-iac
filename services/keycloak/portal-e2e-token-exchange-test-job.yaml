@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: keycloak-portal-e2e-token-exchange-test-3
+  name: keycloak-portal-e2e-token-exchange-test-4
   namespace: sso
 spec:
   backoffLimit: 6
