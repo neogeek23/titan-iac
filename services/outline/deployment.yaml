@@ -25,29 +25,29 @@ spec:
         vault.hashicorp.com/role: "outline"
         vault.hashicorp.com/agent-inject-secret-outline-env.sh: "kv/data/atlas/outline/outline-db"
         vault.hashicorp.com/agent-inject-template-outline-env.sh: |
-          {{- with secret "kv/data/atlas/outline/outline-db" -}}
+          {{ with secret "kv/data/atlas/outline/outline-db" }}
           export DATABASE_URL="{{ .Data.data.DATABASE_URL }}"
-          {{- end }}
-          {{- with secret "kv/data/atlas/outline/outline-secrets" -}}
+          {{ end }}
+          {{ with secret "kv/data/atlas/outline/outline-secrets" }}
           export SECRET_KEY="{{ .Data.data.SECRET_KEY }}"
           export UTILS_SECRET="{{ .Data.data.UTILS_SECRET }}"
-          {{- end }}
-          {{- with secret "kv/data/atlas/outline/outline-oidc" -}}
+          {{ end }}
+          {{ with secret "kv/data/atlas/outline/outline-oidc" }}
           export OIDC_AUTH_URI="{{ .Data.data.OIDC_AUTH_URI }}"
           export OIDC_CLIENT_ID="{{ .Data.data.OIDC_CLIENT_ID }}"
           export OIDC_CLIENT_SECRET="{{ .Data.data.OIDC_CLIENT_SECRET }}"
           export OIDC_LOGOUT_URI="{{ .Data.data.OIDC_LOGOUT_URI }}"
           export OIDC_TOKEN_URI="{{ .Data.data.OIDC_TOKEN_URI }}"
           export OIDC_USERINFO_URI="{{ .Data.data.OIDC_USERINFO_URI }}"
-          {{- end }}
-          {{- with secret "kv/data/atlas/outline/outline-smtp" -}}
+          {{ end }}
+          {{ with secret "kv/data/atlas/outline/outline-smtp" }}
           export SMTP_FROM_EMAIL="{{ .Data.data.SMTP_FROM_EMAIL }}"
           export SMTP_HOST="{{ .Data.data.SMTP_HOST }}"
-          {{- end }}
-          {{- with secret "kv/data/atlas/shared/postmark-relay" -}}
+          {{ end }}
+          {{ with secret "kv/data/atlas/shared/postmark-relay" }}
           export SMTP_USERNAME="{{ index .Data.data "relay-username" }}"
           export SMTP_PASSWORD="{{ index .Data.data "relay-password" }}"
-          {{- end }}
+          {{ end }}
     spec:
       serviceAccountName: outline-vault
       nodeSelector:
