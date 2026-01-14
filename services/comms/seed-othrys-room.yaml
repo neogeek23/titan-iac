@@ -14,6 +14,7 @@ spec:
       template:
         spec:
           restartPolicy: Never
+          serviceAccountName: comms-vault
           containers:
             - name: seed
               image: python:3.11-slim
@@ -24,23 +25,14 @@ spec:
                   value: http://matrix-authentication-service:8080
                 - name: SEEDER_USER
                   value: othrys-seeder
-                - name: SEEDER_PASS
-                  valueFrom:
-                    secretKeyRef:
-                      name: atlasbot-credentials-runtime
-                      key: seeder-password
                 - name: BOT_USER
                   value: atlasbot
-                - name: BOT_PASS
-                  valueFrom:
-                    secretKeyRef:
-                      name: atlasbot-credentials-runtime
-                      key: bot-password
               command:
                 - /bin/sh
                 - -c
                 - |
                   set -euo pipefail
+                  . /vault/scripts/comms_vault_env.sh
                   pip install --no-cache-dir requests pyyaml >/dev/null
                   python - <<'PY'
                   import os, requests, urllib.parse
@@ -140,7 +132,23 @@ spec:
                 - name: synapse-config
                   mountPath: /config
                   readOnly: true
+                - name: vault-secrets
+                  mountPath: /vault/secrets
+                  readOnly: true
+                - name: vault-scripts
+                  mountPath: /vault/scripts
+                  readOnly: true
           volumes:
             - name: synapse-config
               secret:
                 secretName: othrys-synapse-matrix-synapse
+            - name: vault-secrets
+              csi:
+                driver: secrets-store.csi.k8s.io
+                readOnly: true
+                volumeAttributes:
+                  secretProviderClass: comms-vault
+            - name: vault-scripts
+              configMap:
+                name: comms-vault-env
+                defaultMode: 0555

@@ -22,6 +22,7 @@ spec:
         fsGroup: 33
         runAsUser: 33
         runAsGroup: 33
+      serviceAccountName: nextcloud-vault
       initContainers:
         - name: seed-nextcloud-web
           image: nextcloud:29-apache
@@ -80,6 +81,7 @@ spec:
           command: ["/bin/sh", "-c"]
           args:
             - |
+              . /vault/scripts/nextcloud_vault_env.sh
               installed="$(su -s /bin/sh www-data -c "php /var/www/html/occ status" 2>/dev/null | awk '/installed:/{print $3}' || true)"
               if [ ! -s /var/www/html/config/config.php ]; then
                 su -s /bin/sh www-data -c "php /var/www/html/occ maintenance:install --database pgsql --database-host \"${POSTGRES_HOST}\" --database-name \"${POSTGRES_DB}\" --database-user \"${POSTGRES_USER}\" --database-pass \"${POSTGRES_PASSWORD}\" --admin-user \"${NEXTCLOUD_ADMIN_USER}\" --admin-pass \"${NEXTCLOUD_ADMIN_PASSWORD}\" --data-dir /var/www/html/data"
@@ -150,41 +152,6 @@ spec:
           env:
             - name: POSTGRES_HOST
               value: postgres-service.postgres.svc.cluster.local
-            - name: POSTGRES_DB
-              valueFrom:
-                secretKeyRef:
-                  name: nextcloud-db
-                  key: database
-            - name: POSTGRES_USER
-              valueFrom:
-                secretKeyRef:
-                  name: nextcloud-db
-                  key: db-username
-            - name: POSTGRES_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: nextcloud-db
-                  key: db-password
-            - name: NEXTCLOUD_ADMIN_USER
-              valueFrom:
-                secretKeyRef:
-                  name: nextcloud-admin
-                  key: admin-user
-            - name: NEXTCLOUD_ADMIN_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: nextcloud-admin
-                  key: admin-password
-            - name: OIDC_CLIENT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: nextcloud-oidc
-                  key: client-id
-            - name: OIDC_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: nextcloud-oidc
-                  key: client-secret
           volumeMounts:
             - name: nextcloud-web
               mountPath: /var/www/html
@@ -197,40 +164,26 @@ spec:
             - name: nextcloud-config-extra
               mountPath: /var/www/html/config/extra.config.php
               subPath: extra.config.php
+            - name: vault-secrets
+              mountPath: /vault/secrets
+              readOnly: true
+            - name: vault-scripts
+              mountPath: /vault/scripts
+              readOnly: true
       containers:
         - name: nextcloud
           image: nextcloud:29-apache
           imagePullPolicy: IfNotPresent
+          command: ["/bin/sh", "-c"]
+          args:
+            - >-
+              . /vault/scripts/nextcloud_vault_env.sh
+              && exec /entrypoint.sh apache2-foreground
           env:
             # DB (external secret required: nextcloud-db with keys username,password,database)
             - name: POSTGRES_HOST
               value: postgres-service.postgres.svc.cluster.local
-            - name: POSTGRES_DB
-              valueFrom:
-                secretKeyRef:
-                  name: nextcloud-db
-                  key: database
-            - name: POSTGRES_USER
-              valueFrom:
-                secretKeyRef:
-                  name: nextcloud-db
-                  key: db-username
-            - name: POSTGRES_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: nextcloud-db
-                  key: db-password
             # Admin bootstrap (external secret: nextcloud-admin with keys admin-user, admin-password)
-            - name: NEXTCLOUD_ADMIN_USER
-              valueFrom:
-                secretKeyRef:
-                  name: nextcloud-admin
-                  key: admin-user
-            - name: NEXTCLOUD_ADMIN_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: nextcloud-admin
-                  key: admin-password
             - name: NEXTCLOUD_TRUSTED_DOMAINS
               value: cloud.bstein.dev
             - name: OVERWRITEHOST
@@ -246,31 +199,11 @@ spec:
               value: "587"
             - name: SMTP_SECURE
               value: tls
-            - name: SMTP_NAME
-              valueFrom:
-                secretKeyRef:
-                  name: nextcloud-smtp
-                  key: smtp-username
-            - name: SMTP_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: nextcloud-smtp
-                  key: smtp-password
             - name: MAIL_FROM_ADDRESS
               value: no-reply
             - name: MAIL_DOMAIN
               value: bstein.dev
             # OIDC (external secret: nextcloud-oidc with keys client-id, client-secret)
-            - name: OIDC_CLIENT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: nextcloud-oidc
-                  key: client-id
-            - name: OIDC_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: nextcloud-oidc
-                  key: client-secret
             - name: NEXTCLOUD_UPDATE
               value: "1"
             - name: APP_INSTALL
@@ -290,6 +223,12 @@ spec:
             - name: nextcloud-config-extra
               mountPath: /var/www/html/config/extra.config.php
               subPath: extra.config.php
+            - name: vault-secrets
+              mountPath: /vault/secrets
+              readOnly: true
+            - name: vault-scripts
+              mountPath: /vault/scripts
+              readOnly: true
           resources:
             requests:
               cpu: 250m
@@ -314,3 +253,13 @@ spec:
           configMap:
             name: nextcloud-config
             defaultMode: 0444
+        - name: vault-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: nextcloud-vault
+        - name: vault-scripts
+          configMap:
+            name: nextcloud-vault-env
+            defaultMode: 0555

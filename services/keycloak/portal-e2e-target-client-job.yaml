@@ -9,6 +9,7 @@ spec:
   template:
     spec:
       restartPolicy: Never
+      serviceAccountName: sso-vault
       containers:
         - name: configure
           image: python:3.11-alpine
@@ -17,22 +18,13 @@ spec:
               value: http://keycloak.sso.svc.cluster.local
             - name: KEYCLOAK_REALM
               value: atlas
-            - name: KEYCLOAK_ADMIN_USER
-              valueFrom:
-                secretKeyRef:
-                  name: keycloak-admin
-                  key: username
-            - name: KEYCLOAK_ADMIN_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: keycloak-admin
-                  key: password
             - name: TARGET_CLIENT_ID
               value: bstein-dev-home
           command: ["/bin/sh", "-c"]
           args:
             - |
               set -euo pipefail
+              . /vault/scripts/keycloak_vault_env.sh
               python - <<'PY'
               import json
               import os
@@ -136,3 +128,21 @@ spec:
 
               print(f"OK: ensured token exchange enabled on client {target_client_id}")
               PY
+          volumeMounts:
+            - name: vault-secrets
+              mountPath: /vault/secrets
+              readOnly: true
+            - name: vault-scripts
+              mountPath: /vault/scripts
+              readOnly: true
+      volumes:
+        - name: vault-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: sso-vault
+        - name: vault-scripts
+          configMap:
+            name: sso-vault-env
+            defaultMode: 0555

@@ -9,6 +9,7 @@ spec:
   template:
     spec:
       restartPolicy: OnFailure
+      serviceAccountName: comms-vault
       containers:
         - name: psql
           image: postgres:16-alpine
@@ -21,16 +22,30 @@ spec:
               value: synapse
             - name: PGUSER
               value: synapse
-            - name: PGPASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: synapse-db
-                  key: POSTGRES_PASSWORD
           command:
             - /bin/sh
             - -c
             - |
               set -euo pipefail
+              . /vault/scripts/comms_vault_env.sh
               psql -v ON_ERROR_STOP=1 <<'SQL'
               UPDATE users SET admin = 1 WHERE name = '@othrys-seeder:live.bstein.dev';
               SQL
+          volumeMounts:
+            - name: vault-secrets
+              mountPath: /vault/secrets
+              readOnly: true
+            - name: vault-scripts
+              mountPath: /vault/scripts
+              readOnly: true
+      volumes:
+        - name: vault-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: comms-vault
+        - name: vault-scripts
+          configMap:
+            name: comms-vault-env
+            defaultMode: 0555

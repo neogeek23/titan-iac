@@ -15,24 +15,20 @@ spec:
           securityContext:
             runAsUser: 0
             runAsGroup: 0
+          serviceAccountName: nextcloud-vault
           containers:
             - name: maintenance
               image: nextcloud:29-apache
               imagePullPolicy: IfNotPresent
-              command: ["/bin/bash", "/maintenance/maintenance.sh"]
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  set -euo pipefail
+                  . /vault/scripts/nextcloud_vault_env.sh
+                  exec /maintenance/maintenance.sh
               env:
                 - name: NC_URL
                   value: https://cloud.bstein.dev
-                - name: ADMIN_USER
-                  valueFrom:
-                    secretKeyRef:
-                      name: nextcloud-admin
-                      key: admin-user
-                - name: ADMIN_PASS
-                  valueFrom:
-                    secretKeyRef:
-                      name: nextcloud-admin
-                      key: admin-password
               volumeMounts:
                 - name: nextcloud-web
                   mountPath: /var/www/html
@@ -45,6 +41,12 @@ spec:
                 - name: maintenance-script
                   mountPath: /maintenance/maintenance.sh
                   subPath: maintenance.sh
+                - name: vault-secrets
+                  mountPath: /vault/secrets
+                  readOnly: true
+                - name: vault-scripts
+                  mountPath: /vault/scripts
+                  readOnly: true
               resources:
                 requests:
                   cpu: 100m
@@ -69,3 +71,13 @@ spec:
               configMap:
                 name: nextcloud-maintenance-script
                 defaultMode: 0755
+            - name: vault-secrets
+              csi:
+                driver: secrets-store.csi.k8s.io
+                readOnly: true
+                volumeAttributes:
+                  secretProviderClass: nextcloud-vault
+            - name: vault-scripts
+              configMap:
+                name: nextcloud-vault-env
+                defaultMode: 0555

@@ -17,6 +17,7 @@ spec:
       labels:
         app: livekit
     spec:
+      serviceAccountName: comms-vault
       enableServiceLinks: false
       nodeSelector:
         hardware: rpi5
@@ -36,16 +37,11 @@ spec:
           args:
             - |
               set -euo pipefail
+              . /vault/scripts/comms_vault_env.sh
               umask 077
               TURN_PASSWORD_ESCAPED="$(printf '%s' "${TURN_PASSWORD}" | sed 's/[\\/&]/\\&/g')"
               sed "s/@@TURN_PASSWORD@@/${TURN_PASSWORD_ESCAPED}/g" /etc/livekit-template/livekit.yaml > /etc/livekit/livekit.yaml
               chmod 0644 /etc/livekit/livekit.yaml
-          env:
-            - name: TURN_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: turn-shared-secret
-                  key: TURN_STATIC_AUTH_SECRET
           volumeMounts:
             - name: config-template
               mountPath: /etc/livekit-template
@@ -53,6 +49,12 @@ spec:
             - name: config
               mountPath: /etc/livekit
               readOnly: false
+            - name: vault-secrets
+              mountPath: /vault/secrets
+              readOnly: true
+            - name: vault-scripts
+              mountPath: /vault/scripts
+              readOnly: true
       containers:
         - name: livekit
           image: livekit/livekit-server:v1.9.0
@@ -61,6 +63,7 @@ spec:
             - -c
             - |
               set -euo pipefail
+              . /vault/scripts/comms_vault_env.sh
               umask 077
               printf "%s: %s\n" "${LIVEKIT_API_KEY_ID}" "${LIVEKIT_API_SECRET}" > /var/run/livekit/keys
               chmod 600 /var/run/livekit/keys
@@ -68,11 +71,6 @@ spec:
           env:
             - name: LIVEKIT_API_KEY_ID
               value: primary
-            - name: LIVEKIT_API_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: livekit-api
-                  key: primary
           ports:
             - containerPort: 7880
               name: http
@@ -92,6 +90,12 @@ spec:
               readOnly: true
             - name: runtime-keys
               mountPath: /var/run/livekit
+            - name: vault-secrets
+              mountPath: /vault/secrets
+              readOnly: true
+            - name: vault-scripts
+              mountPath: /vault/scripts
+              readOnly: true
           resources:
             requests:
               cpu: 500m
@@ -110,6 +114,16 @@ spec:
           emptyDir: {}
         - name: runtime-keys
           emptyDir: {}
+        - name: vault-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: comms-vault
+        - name: vault-scripts
+          configMap:
+            name: comms-vault-env
+            defaultMode: 0555
 ---
 apiVersion: v1
 kind: Service

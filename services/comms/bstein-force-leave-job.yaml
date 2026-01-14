@@ -9,25 +9,26 @@ spec:
   template:
     spec:
       restartPolicy: Never
+      serviceAccountName: comms-vault
       volumes:
-        - name: mas-admin-client
-          secret:
-            secretName: mas-admin-client-runtime
-            items:
-              - key: client_secret
-                path: client_secret
+        - name: vault-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: comms-vault
       containers:
         - name: leave
           image: python:3.11-slim
           volumeMounts:
-            - name: mas-admin-client
-              mountPath: /etc/mas-admin-client
+            - name: vault-secrets
+              mountPath: /vault/secrets
               readOnly: true
           env:
             - name: MAS_ADMIN_CLIENT_ID
               value: 01KDXMVQBQ5JNY6SEJPZW6Z8BM
             - name: MAS_ADMIN_CLIENT_SECRET_FILE
-              value: /etc/mas-admin-client/client_secret
+              value: /vault/secrets/mas-admin-client-runtime__client_secret
             - name: MAS_TOKEN_URL
               value: http://matrix-authentication-service:8080/oauth2/token
             - name: MAS_ADMIN_API_BASE

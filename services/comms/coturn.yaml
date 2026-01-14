@@ -15,6 +15,7 @@ spec:
       labels:
         app: coturn
     spec:
+      serviceAccountName: comms-vault
       nodeSelector:
         hardware: rpi5
       affinity:
@@ -33,6 +34,7 @@ spec:
             - /bin/sh
             - -c
             - |
+              . /vault/scripts/comms_vault_env.sh
               exec /usr/bin/turnserver \
                 --no-cli \
                 --fingerprint \
@@ -57,11 +59,6 @@ spec:
                   fieldPath: status.podIP
             - name: TURN_PUBLIC_IP
               value: "38.28.125.112"
-            - name: TURN_STATIC_AUTH_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: turn-shared-secret
-                  key: TURN_STATIC_AUTH_SECRET
           ports:
             - name: turn-udp
               containerPort: 3478
@@ -76,6 +73,12 @@ spec:
             - name: tls
               mountPath: /etc/coturn/tls
               readOnly: true
+            - name: vault-secrets
+              mountPath: /vault/secrets
+              readOnly: true
+            - name: vault-scripts
+              mountPath: /vault/scripts
+              readOnly: true
           resources:
             requests:
               cpu: 200m
@@ -87,6 +90,16 @@ spec:
         - name: tls
           secret:
             secretName: turn-live-tls
+        - name: vault-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: comms-vault
+        - name: vault-scripts
+          configMap:
+            name: comms-vault-env
+            defaultMode: 0555
 ---
 apiVersion: v1
 kind: Service

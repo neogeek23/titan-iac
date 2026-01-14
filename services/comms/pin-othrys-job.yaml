@@ -16,6 +16,7 @@ spec:
       template:
         spec:
           restartPolicy: Never
+          serviceAccountName: comms-vault
           containers:
             - name: pin
               image: python:3.11-slim
@@ -26,16 +27,12 @@ spec:
                   value: http://matrix-authentication-service:8080
                 - name: SEEDER_USER
                   value: othrys-seeder
-                - name: SEEDER_PASS
-                  valueFrom:
-                    secretKeyRef:
-                      name: atlasbot-credentials-runtime
-                      key: seeder-password
               command:
                 - /bin/sh
                 - -c
                 - |
                   set -euo pipefail
+                  . /vault/scripts/comms_vault_env.sh
                   pip install --no-cache-dir requests >/dev/null
                   python - <<'PY'
                   import os, requests, urllib.parse
@@ -121,3 +118,21 @@ spec:
                   eid = send(room_id, token, MESSAGE)
                   pin(room_id, token, eid)
                   PY
+              volumeMounts:
+                - name: vault-secrets
+                  mountPath: /vault/secrets
+                  readOnly: true
+                - name: vault-scripts
+                  mountPath: /vault/scripts
+                  readOnly: true
+          volumes:
+            - name: vault-secrets
+              csi:
+                driver: secrets-store.csi.k8s.io
+                readOnly: true
+                volumeAttributes:
+                  secretProviderClass: comms-vault
+            - name: vault-scripts
+              configMap:
+                name: comms-vault-env
+                defaultMode: 0555
