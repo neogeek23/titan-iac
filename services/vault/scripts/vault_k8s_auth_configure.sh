@@ -95,6 +95,16 @@ write_policy_and_role "nextcloud" "nextcloud" "nextcloud-vault" \
   "nextcloud/* shared/keycloak-admin" ""
 write_policy_and_role "comms" "comms" "comms-vault,atlasbot" \
   "comms/* shared/chat-ai-keys-runtime" ""
+write_policy_and_role "jenkins" "jenkins" "jenkins-vault-sync" \
+  "jenkins/*" ""
+write_policy_and_role "monitoring" "monitoring" "monitoring-vault-sync" \
+  "monitoring/*" ""
+write_policy_and_role "logging" "logging" "logging-vault-sync" \
+  "logging/*" ""
+write_policy_and_role "pegasus" "jellyfin" "pegasus-vault-sync" \
+  "pegasus/*" ""
+write_policy_and_role "crypto" "crypto" "crypto-vault-sync" \
+  "crypto/*" ""
 
 write_policy_and_role "sso-secrets" "sso" "mas-secrets-ensure" \
   "shared/keycloak-admin" \

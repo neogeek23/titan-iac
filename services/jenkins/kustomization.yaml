@@ -5,10 +5,13 @@ namespace: jenkins
 resources:
   - namespace.yaml
   - serviceaccount.yaml
+  - vault-serviceaccount.yaml
+  - secretproviderclass.yaml
   - pvc.yaml
   - configmap-jcasc.yaml
   - configmap-plugins.yaml
   - deployment.yaml
+  - vault-sync-deployment.yaml
   - service.yaml
   - ingress.yaml
 
