@@ -19,6 +19,7 @@ resources:
   - mas-secrets-ensure-job.yaml
   - synapse-oidc-secret-ensure-job.yaml
   - logs-oidc-secret-ensure-job.yaml
+  - harbor-oidc-secret-ensure-job.yaml
   - service.yaml
   - ingress.yaml
 generatorOptions:

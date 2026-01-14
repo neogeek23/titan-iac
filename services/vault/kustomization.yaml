@@ -8,7 +8,14 @@ resources:
   - rbac.yaml
   - configmap.yaml
   - statefulset.yaml
+  - oidc-config-cronjob.yaml
   - service.yaml
   - ingress.yaml
   - certificate.yaml
   - serverstransport.yaml
+generatorOptions:
+  disableNameSuffixHash: true
+configMapGenerator:
+  - name: vault-oidc-config-script
+    files:
+      - vault_oidc_configure.sh=scripts/vault_oidc_configure.sh
