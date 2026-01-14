@@ -13,6 +13,22 @@ spec:
     spec:
       backoffLimit: 1
       template:
+        metadata:
+          annotations:
+            vault.hashicorp.com/agent-inject: "true"
+            vault.hashicorp.com/agent-pre-populate-only: "true"
+            vault.hashicorp.com/role: "health"
+            vault.hashicorp.com/agent-inject-secret-sparky-oidc-env: "kv/data/atlas/health/sparkyfitness-admin"
+            vault.hashicorp.com/agent-inject-template-sparky-oidc-env: |
+              {{- with secret "kv/data/atlas/health/sparkyfitness-admin" -}}
+              export SPARKYFITNESS_ADMIN_EMAIL="{{ .Data.data.email }}"
+              export SPARKYFITNESS_ADMIN_PASSWORD="{{ .Data.data.password }}"
+              {{- end }}
+              {{- with secret "kv/data/atlas/health/sparkyfitness-oidc" -}}
+              export SPARKYFITNESS_OIDC_CLIENT_ID="{{ .Data.data.client_id }}"
+              export SPARKYFITNESS_OIDC_CLIENT_SECRET="{{ .Data.data.client_secret }}"
+              export SPARKYFITNESS_OIDC_ISSUER_URL="{{ .Data.data.issuer_url }}"
+              {{- end -}}
         spec:
           serviceAccountName: health-vault-sync
           restartPolicy: Never
@@ -47,37 +63,13 @@ spec:
                 - |
                   set -euo pipefail
                   apk add --no-cache bash curl jq >/dev/null
+                  . /vault/secrets/sparky-oidc-env
                   exec /scripts/sparkyfitness_oidc_configure.sh
               env:
                 - name: SPARKYFITNESS_BASE_URL
                   value: http://sparkyfitness-server.health.svc.cluster.local:3010
                 - name: SPARKYFITNESS_FRONTEND_URL
                   value: https://sparkyfitness.bstein.dev
-                - name: SPARKYFITNESS_ADMIN_EMAIL
-                  valueFrom:
-                    secretKeyRef:
-                      name: sparkyfitness-admin
-                      key: email
-                - name: SPARKYFITNESS_ADMIN_PASSWORD
-                  valueFrom:
-                    secretKeyRef:
-                      name: sparkyfitness-admin
-                      key: password
-                - name: SPARKYFITNESS_OIDC_CLIENT_ID
-                  valueFrom:
-                    secretKeyRef:
-                      name: sparkyfitness-oidc
-                      key: client_id
-                - name: SPARKYFITNESS_OIDC_CLIENT_SECRET
-                  valueFrom:
-                    secretKeyRef:
-                      name: sparkyfitness-oidc
-                      key: client_secret
-                - name: SPARKYFITNESS_OIDC_ISSUER_URL
-                  valueFrom:
-                    secretKeyRef:
-                      name: sparkyfitness-oidc
-                      key: issuer_url
               volumeMounts:
                 - name: sparkyfitness-oidc-config-script
                   mountPath: /scripts
