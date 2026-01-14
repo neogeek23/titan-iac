@@ -18,18 +18,18 @@ spec:
             vault.hashicorp.com/agent-inject-template-nextcloud-env.sh: |
               {{- with secret "kv/data/atlas/nextcloud/nextcloud-db" -}}
               export POSTGRES_DB="{{ .Data.data.database }}"
-              export POSTGRES_USER="{{ .Data.data.db-username }}"
-              export POSTGRES_PASSWORD="{{ .Data.data.db-password }}"
+              export POSTGRES_USER="{{ index .Data.data "db-username" }}"
+              export POSTGRES_PASSWORD="{{ index .Data.data "db-password" }}"
               {{- end }}
               {{- with secret "kv/data/atlas/nextcloud/nextcloud-admin" -}}
-              export NEXTCLOUD_ADMIN_USER="{{ .Data.data.admin-user }}"
-              export NEXTCLOUD_ADMIN_PASSWORD="{{ .Data.data.admin-password }}"
+              export NEXTCLOUD_ADMIN_USER="{{ index .Data.data "admin-user" }}"
+              export NEXTCLOUD_ADMIN_PASSWORD="{{ index .Data.data "admin-password" }}"
               {{- end }}
               export ADMIN_USER="${NEXTCLOUD_ADMIN_USER}"
               export ADMIN_PASS="${NEXTCLOUD_ADMIN_PASSWORD}"
               {{- with secret "kv/data/atlas/nextcloud/nextcloud-oidc" -}}
-              export OIDC_CLIENT_ID="{{ .Data.data.client-id }}"
-              export OIDC_CLIENT_SECRET="{{ .Data.data.client-secret }}"
+              export OIDC_CLIENT_ID="{{ index .Data.data "client-id" }}"
+              export OIDC_CLIENT_SECRET="{{ index .Data.data "client-secret" }}"
               {{- end }}
               {{- with secret "kv/data/atlas/shared/postmark-relay" -}}
               export SMTP_NAME="{{ index .Data.data "relay-username" }}"
