@@ -4,9 +4,17 @@ kind: Kustomization
 namespace: outline
 resources:
   - namespace.yaml
+  - serviceaccount.yaml
+  - secretproviderclass.yaml
   - user-pvc.yaml
   - redis-deployment.yaml
   - redis-service.yaml
   - deployment.yaml
   - service.yaml
   - ingress.yaml
+generatorOptions:
+  disableNameSuffixHash: true
+configMapGenerator:
+  - name: outline-vault-env
+    files:
+      - outline_vault_env.sh=scripts/outline_vault_env.sh

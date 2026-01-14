@@ -4,8 +4,16 @@ kind: Kustomization
 namespace: planka
 resources:
   - namespace.yaml
+  - serviceaccount.yaml
+  - secretproviderclass.yaml
   - user-data-pvc.yaml
   - app-pvc.yaml
   - deployment.yaml
   - service.yaml
   - ingress.yaml
+generatorOptions:
+  disableNameSuffixHash: true
+configMapGenerator:
+  - name: planka-vault-env
+    files:
+      - planka_vault_env.sh=scripts/planka_vault_env.sh
