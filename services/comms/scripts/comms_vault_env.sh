@@ -4,7 +4,7 @@ set -eu
 vault_dir="/vault/secrets"
 
 read_secret() {
-  cat "${vault_dir}/$1"
+  tr -d '\r\n' < "${vault_dir}/$1"
 }
 
 export TURN_STATIC_AUTH_SECRET="$(read_secret turn-shared-secret__TURN_STATIC_AUTH_SECRET)"
