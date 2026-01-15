@@ -50,7 +50,7 @@ spec:
               mountPath: /data
       containers:
         - name: wallet-rpc
-          image: registry.bstein.dev/infra/monero-wallet-rpc:0.18.4.1
+          image: registry.bstein.dev/crypto/monero-wallet-rpc:0.18.4.1
           imagePullPolicy: Always
           command: ["/bin/sh", "-lc"]
           args:
