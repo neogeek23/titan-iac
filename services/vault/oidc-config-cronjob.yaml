@@ -57,11 +57,8 @@ spec:
               env:
                 - name: VAULT_ADDR
                   value: http://vault.vault.svc.cluster.local:8200
-                - name: VAULT_TOKEN
-                  valueFrom:
-                    secretKeyRef:
-                      name: vault-oidc-admin-token
-                      key: token
+                - name: VAULT_K8S_ROLE
+                  value: vault
                 - name: VAULT_ENV_FILE
                   value: /vault/secrets/vault-oidc-env.sh
               volumeMounts:

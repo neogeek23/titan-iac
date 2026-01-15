@@ -44,7 +44,9 @@ spec:
         - name: oauth2-proxy
           image: registry.bstein.dev/tools/oauth2-proxy-vault:v7.6.0
           imagePullPolicy: IfNotPresent
+          command: ["/entrypoint.sh"]
           args:
+            - /bin/oauth2-proxy
             - --provider=oidc
             - --redirect-url=https://auth.bstein.dev/oauth2/callback
             - --oidc-issuer-url=https://sso.bstein.dev/realms/atlas
