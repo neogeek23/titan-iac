@@ -155,6 +155,13 @@ spec:
               mountPath: /home/wger/static
             - name: wger-media
               mountPath: /home/wger/media
+          startupProbe:
+            httpGet:
+              path: /api/v2/version/
+              port: app
+            failureThreshold: 60
+            periodSeconds: 10
+            timeoutSeconds: 3
           readinessProbe:
             httpGet:
               path: /api/v2/version/
@@ -196,6 +203,13 @@ spec:
               mountPath: /wger/static
             - name: wger-media
               mountPath: /wger/media
+          startupProbe:
+            httpGet:
+              path: /api/v2/version/
+              port: http
+            failureThreshold: 60
+            periodSeconds: 10
+            timeoutSeconds: 3
           readinessProbe:
             httpGet:
               path: /api/v2/version/
