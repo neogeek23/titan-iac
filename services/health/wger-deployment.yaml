@@ -24,17 +24,17 @@ spec:
         vault.hashicorp.com/role: "health"
         vault.hashicorp.com/agent-inject-secret-wger-env: "kv/data/atlas/health/wger-db"
         vault.hashicorp.com/agent-inject-template-wger-env: |
-          {{- with secret "kv/data/atlas/health/wger-db" -}}
+          {{ with secret "kv/data/atlas/health/wger-db" }}
           export DJANGO_DB_HOST="{{ .Data.data.DJANGO_DB_HOST }}"
           export DJANGO_DB_PORT="{{ .Data.data.DJANGO_DB_PORT }}"
           export DJANGO_DB_DATABASE="{{ .Data.data.DJANGO_DB_DATABASE }}"
           export DJANGO_DB_USER="{{ .Data.data.DJANGO_DB_USER }}"
           export DJANGO_DB_PASSWORD="$(cat /vault/secrets/wger-db-password)"
-          {{- end }}
-          {{- with secret "kv/data/atlas/health/wger-secrets" -}}
+          {{ end }}
+          {{ with secret "kv/data/atlas/health/wger-secrets" }}
           export SECRET_KEY="$(cat /vault/secrets/wger-secret-key)"
           export SIGNING_KEY="$(cat /vault/secrets/wger-signing-key)"
-          {{- end -}}
+          {{ end }}
         vault.hashicorp.com/agent-inject-secret-wger-db-password: "kv/data/atlas/health/wger-db"
         vault.hashicorp.com/agent-inject-template-wger-db-password: |
           {{- with secret "kv/data/atlas/health/wger-db" -}}
