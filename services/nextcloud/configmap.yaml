@@ -18,7 +18,7 @@ data:
       'default_phone_region' => 'US',
       'mail_smtpmode' => 'smtp',
       'mail_sendmailmode' => 'smtp',
-      'mail_smtphost' => 'mailu-front.mailu-mailserver.svc.cluster.local',
+      'mail_smtphost' => 'mail.bstein.dev',
       'mail_smtpport' => '587',
       'mail_smtpsecure' => 'tls',
       'mail_smtpauth' => true,
