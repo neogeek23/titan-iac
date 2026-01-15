@@ -23,3 +23,6 @@ configMapGenerator:
   - name: vault-k8s-auth-config-script
     files:
       - vault_k8s_auth_configure.sh=scripts/vault_k8s_auth_configure.sh
+  - name: vault-entrypoint
+    files:
+      - vault-entrypoint.sh=scripts/vault-entrypoint.sh
