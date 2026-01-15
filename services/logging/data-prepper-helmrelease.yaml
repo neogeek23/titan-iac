@@ -50,11 +50,12 @@ spec:
                     - rpi5
   postRenderers:
     - kustomize:
-        patches:
+        patchesJson6902:
           - target:
+              group: apps
+              version: v1
               kind: Deployment
               name: data-prepper
-              namespace: logging
             patch: |-
               - op: replace
                 path: /spec/template/spec/volumes
