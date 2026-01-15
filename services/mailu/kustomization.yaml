@@ -35,3 +35,9 @@ configMapGenerator:
     namespace: mailu-mailserver
     files:
       - listener.py=scripts/mailu_sync_listener.py
+  - name: mailu-vault-entrypoint
+    namespace: mailu-mailserver
+    files:
+      - vault-entrypoint.sh=scripts/vault-entrypoint.sh
+    options:
+      disableNameSuffixHash: true

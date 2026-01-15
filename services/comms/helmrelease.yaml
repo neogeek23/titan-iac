@@ -241,6 +241,7 @@ spec:
                                 "  enabled: true" \
                                 "  endpoint: http://matrix-authentication-service:8080/" \
                                 "  secret: '$(esc "${MAS_SHARED_SECRET:-}")'" \
+                                "registration_shared_secret: '$(esc "${REGISTRATION_SHARED_SECRET:-}")'" \
                                 "turn_shared_secret: '$(esc "${TURN_SECRET:-}")'" \
                                 "macaroon_secret_key: '$(esc "${MACAROON_SECRET_KEY:-}")'" \
                                 > /synapse/config/conf.d/runtime-secrets.yaml
