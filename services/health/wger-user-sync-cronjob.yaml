@@ -22,15 +22,15 @@ spec:
             vault.hashicorp.com/agent-inject-secret-wger-env: "kv/data/atlas/health/wger-db"
             vault.hashicorp.com/agent-inject-template-wger-env: |
               {{- with secret "kv/data/atlas/health/wger-db" -}}
-              export DJANGO_DB_HOST="{{ .Data.data.DJANGO_DB_HOST }}"
-              export DJANGO_DB_PORT="{{ .Data.data.DJANGO_DB_PORT }}"
-              export DJANGO_DB_DATABASE="{{ .Data.data.DJANGO_DB_DATABASE }}"
-              export DJANGO_DB_USER="{{ .Data.data.DJANGO_DB_USER }}"
-              export DJANGO_DB_PASSWORD="{{ .Data.data.DJANGO_DB_PASSWORD }}"
+              export DJANGO_DB_HOST='{{ .Data.data.DJANGO_DB_HOST | replace "'" "'\"'\"'" }}'
+              export DJANGO_DB_PORT='{{ .Data.data.DJANGO_DB_PORT | replace "'" "'\"'\"'" }}'
+              export DJANGO_DB_DATABASE='{{ .Data.data.DJANGO_DB_DATABASE | replace "'" "'\"'\"'" }}'
+              export DJANGO_DB_USER='{{ .Data.data.DJANGO_DB_USER | replace "'" "'\"'\"'" }}'
+              export DJANGO_DB_PASSWORD='{{ .Data.data.DJANGO_DB_PASSWORD | replace "'" "'\"'\"'" }}'
               {{- end }}
               {{- with secret "kv/data/atlas/health/wger-secrets" -}}
-              export SECRET_KEY="{{ .Data.data.SECRET_KEY }}"
-              export SIGNING_KEY="{{ .Data.data.SIGNING_KEY }}"
+              export SECRET_KEY='{{ .Data.data.SECRET_KEY | replace "'" "'\"'\"'" }}'
+              export SIGNING_KEY='{{ .Data.data.SIGNING_KEY | replace "'" "'\"'\"'" }}'
               {{- end -}}
         spec:
           serviceAccountName: health-vault-sync
