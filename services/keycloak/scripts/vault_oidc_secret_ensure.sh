@@ -116,21 +116,3 @@ payload="$(jq -nc \
   '{data:{discovery_url:$discovery_url,client_id:$client_id,client_secret:$client_secret,default_role:$default_role,scopes:$scopes,user_claim:$user_claim,groups_claim:$groups_claim,redirect_uris:$redirect_uris,bound_audiences:$bound_audiences,admin_group:$admin_group,admin_policies:$admin_policies,dev_group:$dev_group,dev_policies:$dev_policies,user_group:$user_group,user_policies:$user_policies}}')"
 curl -sS -X POST -H "X-Vault-Token: ${vault_token}" \
   -d "${payload}" "${vault_addr}/v1/kv/data/atlas/vault/vault-oidc-config" >/dev/null
-
-kubectl -n vault create secret generic vault-oidc-config \
-  --from-literal=discovery_url="https://sso.bstein.dev/realms/atlas" \
-  --from-literal=client_id="vault-oidc" \
-  --from-literal=client_secret="${CLIENT_SECRET}" \
-  --from-literal=default_role="admin" \
-  --from-literal=scopes="openid profile email groups" \
-  --from-literal=user_claim="preferred_username" \
-  --from-literal=groups_claim="groups" \
-  --from-literal=redirect_uris="https://secret.bstein.dev/ui/vault/auth/oidc/oidc/callback,http://localhost:8250/oidc/callback" \
-  --from-literal=bound_audiences="vault-oidc" \
-  --from-literal=admin_group="admin" \
-  --from-literal=admin_policies="default,vault-admin" \
-  --from-literal=dev_group="dev" \
-  --from-literal=dev_policies="default,dev-kv" \
-  --from-literal=user_group="dev" \
-  --from-literal=user_policies="default,dev-kv" \
-  --dry-run=client -o yaml | kubectl -n vault apply -f - >/dev/null
