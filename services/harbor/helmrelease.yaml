@@ -112,7 +112,7 @@ spec:
     existingSecretSecretKey: harbor-core
     core:
       image:
-        repository: registry.bstein.dev/infra/harbor-core-vault
+        repository: registry.bstein.dev/infra/harbor-core
         tag: v2.14.1-arm64 # {"$imagepolicy": "harbor:harbor-core:tag"}
       nodeSelector:
         kubernetes.io/hostname: titan-05
@@ -175,7 +175,7 @@ spec:
                     values: ["rpi4"]
     jobservice:
       image:
-        repository: registry.bstein.dev/infra/harbor-jobservice-vault
+        repository: registry.bstein.dev/infra/harbor-jobservice
         tag: v2.14.1-arm64 # {"$imagepolicy": "harbor:harbor-jobservice:tag"}
       nodeSelector:
         kubernetes.io/hostname: titan-05
@@ -245,11 +245,11 @@ spec:
     registry:
       registry:
         image:
-          repository: registry.bstein.dev/infra/harbor-registry-vault
+          repository: registry.bstein.dev/infra/harbor-registry
           tag: v2.14.1-arm64 # {"$imagepolicy": "harbor:harbor-registry:tag"}
       controller:
         image:
-          repository: registry.bstein.dev/infra/harbor-registryctl-vault
+          repository: registry.bstein.dev/infra/harbor-registryctl
           tag: v2.14.1-arm64 # {"$imagepolicy": "harbor:harbor-registryctl:tag"}
       serviceAccountName: harbor-vault-sync
       automountServiceAccountToken: true
@@ -354,6 +354,10 @@ spec:
                   spec:
                     containers:
                       - name: core
+                        command:
+                          - /entrypoint.sh
+                        args:
+                          - /harbor/entrypoint.sh
                         env:
                           - $patch: replace
                           - name: VAULT_ENV_FILE
@@ -365,6 +369,9 @@ spec:
                           - configMapRef:
                               name: harbor-core
                         volumeMounts:
+                          - name: harbor-vault-entrypoint
+                            mountPath: /entrypoint.sh
+                            subPath: vault-entrypoint.sh
                           - name: secret-key
                             $patch: delete
                           - name: token-service-private-key
@@ -372,6 +379,10 @@ spec:
                           - name: core-writable
                             mountPath: /etc/core
                     volumes:
+                      - name: harbor-vault-entrypoint
+                        configMap:
+                          name: harbor-vault-entrypoint
+                          defaultMode: 493
                       - name: secret-key
                         $patch: delete
                       - name: token-service-private-key
@@ -391,6 +402,10 @@ spec:
                   spec:
                     containers:
                       - name: jobservice
+                        command:
+                          - /entrypoint.sh
+                        args:
+                          - /harbor/entrypoint.sh
                         env:
                           - $patch: replace
                           - name: VAULT_ENV_FILE
@@ -399,6 +414,15 @@ spec:
                           - $patch: replace
                           - configMapRef:
                               name: harbor-jobservice-env
+                        volumeMounts:
+                          - name: harbor-vault-entrypoint
+                            mountPath: /entrypoint.sh
+                            subPath: vault-entrypoint.sh
+                    volumes:
+                      - name: harbor-vault-entrypoint
+                        configMap:
+                          name: harbor-vault-entrypoint
+                          defaultMode: 493
           - target:
               kind: Deployment
               name: harbor-registry
@@ -412,6 +436,10 @@ spec:
                   spec:
                     containers:
                       - name: registry
+                        command:
+                          - /entrypoint.sh
+                        args:
+                          - /home/harbor/entrypoint.sh
                         env:
                           - $patch: replace
                           - name: VAULT_ENV_FILE
@@ -421,11 +449,18 @@ spec:
                         envFrom:
                           - $patch: replace
                         volumeMounts:
+                          - name: harbor-vault-entrypoint
+                            mountPath: /entrypoint.sh
+                            subPath: vault-entrypoint.sh
                           - name: registry-htpasswd
                             $patch: delete
                           - name: registry-writable
                             mountPath: /etc/registry
                       - name: registryctl
+                        command:
+                          - /entrypoint.sh
+                        args:
+                          - /home/harbor/start.sh
                         env:
                           - $patch: replace
                           - name: VAULT_ENV_FILE
@@ -434,7 +469,15 @@ spec:
                           - $patch: replace
                           - configMapRef:
                               name: harbor-registryctl
+                        volumeMounts:
+                          - name: harbor-vault-entrypoint
+                            mountPath: /entrypoint.sh
+                            subPath: vault-entrypoint.sh
                     volumes:
+                      - name: harbor-vault-entrypoint
+                        configMap:
+                          name: harbor-vault-entrypoint
+                          defaultMode: 493
                       - name: registry-htpasswd
                         $patch: delete
                       - name: registry-writable
@@ -484,6 +527,11 @@ spec:
                     automountServiceAccountToken: true
                     containers:
                       - name: core-job
+                        command:
+                          - /entrypoint.sh
+                        args:
+                          - /harbor/harbor_core
+                          - -mode=migrate
                         env:
                           - $patch: replace
                           - name: VAULT_ENV_FILE
@@ -492,6 +540,15 @@ spec:
                           - $patch: replace
                           - configMapRef:
                               name: harbor-core
+                        volumeMounts:
+                          - name: harbor-vault-entrypoint
+                            mountPath: /entrypoint.sh
+                            subPath: vault-entrypoint.sh
+                    volumes:
+                      - name: harbor-vault-entrypoint
+                        configMap:
+                          name: harbor-vault-entrypoint
+                          defaultMode: 493
           - target:
               kind: Secret
               name: harbor-core

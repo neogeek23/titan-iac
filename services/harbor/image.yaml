@@ -5,7 +5,7 @@ metadata:
   name: harbor-core
   namespace: harbor
 spec:
-  image: registry.bstein.dev/infra/harbor-core-vault
+  image: registry.bstein.dev/infra/harbor-core
   interval: 5m0s
 ---
 apiVersion: image.toolkit.fluxcd.io/v1beta2
@@ -29,7 +29,7 @@ metadata:
   name: harbor-jobservice
   namespace: harbor
 spec:
-  image: registry.bstein.dev/infra/harbor-jobservice-vault
+  image: registry.bstein.dev/infra/harbor-jobservice
   interval: 5m0s
 ---
 apiVersion: image.toolkit.fluxcd.io/v1beta2
@@ -77,7 +77,7 @@ metadata:
   name: harbor-registry
   namespace: harbor
 spec:
-  image: registry.bstein.dev/infra/harbor-registry-vault
+  image: registry.bstein.dev/infra/harbor-registry
   interval: 5m0s
 ---
 apiVersion: image.toolkit.fluxcd.io/v1beta2
@@ -101,7 +101,7 @@ metadata:
   name: harbor-registryctl
   namespace: harbor
 spec:
-  image: registry.bstein.dev/infra/harbor-registryctl-vault
+  image: registry.bstein.dev/infra/harbor-registryctl
   interval: 5m0s
 ---
 apiVersion: image.toolkit.fluxcd.io/v1beta2
