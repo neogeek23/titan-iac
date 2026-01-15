@@ -48,6 +48,11 @@ configMapGenerator:
       - comms_vault_env.sh=scripts/comms_vault_env.sh
     options:
       disableNameSuffixHash: true
+  - name: comms-vault-entrypoint
+    files:
+      - scripts/vault-entrypoint.sh
+    options:
+      disableNameSuffixHash: true
   - name: matrix-guest-register
     files:
       - server.py=scripts/guest-register/server.py

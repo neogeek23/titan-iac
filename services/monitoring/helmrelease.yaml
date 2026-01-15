@@ -259,6 +259,23 @@ spec:
       existingSecret: grafana-admin
       userKey: admin-user
       passwordKey: admin-password
+    serviceAccount:
+      create: false
+      name: monitoring-vault-sync
+      automountServiceAccountToken: true
+    podAnnotations:
+      vault.hashicorp.com/agent-inject: "true"
+      vault.hashicorp.com/role: "monitoring"
+      vault.hashicorp.com/agent-inject-secret-grafana-env.sh: "kv/data/atlas/monitoring/grafana-admin"
+      vault.hashicorp.com/agent-inject-template-grafana-env.sh: |
+        {{ with secret "kv/data/atlas/monitoring/grafana-admin" }}
+        export GF_SECURITY_ADMIN_USER="{{ .Data.data.admin-user }}"
+        export GF_SECURITY_ADMIN_PASSWORD="{{ .Data.data.admin-password }}"
+        {{ end }}
+        {{ with secret "kv/data/atlas/shared/postmark-relay" }}
+        export GF_SMTP_USER="{{ .Data.data.relay-username }}"
+        export GF_SMTP_PASSWORD="{{ .Data.data.relay-password }}"
+        {{ end }}
     persistence:
       enabled: true
       size: 20Gi
@@ -300,15 +317,6 @@ spec:
         hide_version: true
       users:
         default_theme: dark
-    envValueFrom:
-      GF_SMTP_USER:
-        secretKeyRef:
-          name: grafana-smtp
-          key: username
-      GF_SMTP_PASSWORD:
-        secretKeyRef:
-          name: grafana-smtp
-          key: password
     ingress:
       enabled: true
       ingressClassName: traefik
@@ -429,6 +437,48 @@ spec:
         mountPath: /etc/grafana/provisioning/alerting
         configMap: grafana-alerting
         readOnly: true
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: grafana
+            patch: |-
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: grafana
+              spec:
+                template:
+                  spec:
+                    serviceAccountName: monitoring-vault-sync
+                    automountServiceAccountToken: true
+                    containers:
+                      - name: grafana
+                        command:
+                          - /entrypoint.sh
+                        args:
+                          - /run.sh
+                        env:
+                          - name: GF_SECURITY_ADMIN_USER
+                            $patch: delete
+                          - name: GF_SECURITY_ADMIN_PASSWORD
+                            $patch: delete
+                          - name: GF_SMTP_USER
+                            $patch: delete
+                          - name: GF_SMTP_PASSWORD
+                            $patch: delete
+                          - name: VAULT_ENV_FILE
+                            value: /vault/secrets/grafana-env.sh
+                        volumeMounts:
+                          - name: monitoring-vault-entrypoint
+                            mountPath: /entrypoint.sh
+                            subPath: vault-entrypoint.sh
+                    volumes:
+                      - name: monitoring-vault-entrypoint
+                        configMap:
+                          name: monitoring-vault-entrypoint
+                          defaultMode: 493
 
 ---
 
