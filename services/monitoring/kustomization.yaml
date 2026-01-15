@@ -37,3 +37,9 @@ configMapGenerator:
       - exporter.py=scripts/jetson_tegrastats_exporter.py
     options:
       disableNameSuffixHash: true
+  - name: monitoring-vault-entrypoint
+    namespace: monitoring
+    files:
+      - scripts/vault-entrypoint.sh
+    options:
+      disableNameSuffixHash: true
