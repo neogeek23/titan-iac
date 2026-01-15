@@ -77,7 +77,7 @@ spec:
                 - |
                   set -eu
                   . /vault/secrets/wger-env
-                  exec python /scripts/wger_user_sync.py
+                  exec python3 /scripts/wger_user_sync.py
               env:
                 - name: SITE_URL
                   value: https://health.bstein.dev
