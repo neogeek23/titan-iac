@@ -56,7 +56,6 @@ spec:
               kind: Deployment
               metadata:
                 name: data-prepper
-                namespace: logging
               spec:
                 template:
                   spec:
