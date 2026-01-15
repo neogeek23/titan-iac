@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: keycloak-portal-e2e-execute-actions-email-11
+  name: keycloak-portal-e2e-execute-actions-email-12
   namespace: sso
 spec:
   backoffLimit: 3
@@ -49,9 +49,9 @@ spec:
             - name: KEYCLOAK_REALM
               value: atlas
             - name: E2E_PROBE_USERNAME
-              value: e2e-smtp-probe
+              value: robotuser
             - name: E2E_PROBE_EMAIL
-              value: robot@bstein.dev
+              value: robotuser@bstein.dev
             - name: EXECUTE_ACTIONS_CLIENT_ID
               value: bstein-dev-home
             - name: EXECUTE_ACTIONS_REDIRECT_URI
