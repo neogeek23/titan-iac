@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: keycloak-portal-e2e-execute-actions-email-10
+  name: keycloak-portal-e2e-execute-actions-email-11
   namespace: sso
 spec:
   backoffLimit: 3
