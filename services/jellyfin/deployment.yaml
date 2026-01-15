@@ -75,18 +75,9 @@ spec:
           volumeMounts:
             - name: config
               mountPath: /config
-      affinity:
-        nodeAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            nodeSelectorTerms:
-              - matchExpressions:
-                  - key: kubernetes.io/hostname
-                    operator: In
-                    values:
-                      - titan-20
-                      - titan-21
-                      - titan-22
-                      - titan-24
+      nodeSelector:
+        accelerator: nvidia
+        kubernetes.io/arch: arm64
       securityContext:
         runAsUser: 1000 
         fsGroup: 65532
