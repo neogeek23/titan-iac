@@ -292,7 +292,8 @@ spec:
                           - -c
                           - /opt/bitnami/scripts/start-scripts/start-master.sh
                         env:
-                          - $patch: replace
+                          - name: REDIS_PASSWORD
+                            $patch: delete
                           - name: VAULT_ENV_FILE
                             value: /vault/secrets/redis-env.sh
                         volumeMounts:
