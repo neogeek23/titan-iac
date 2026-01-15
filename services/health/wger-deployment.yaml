@@ -192,7 +192,7 @@ spec:
             - nginx
           args:
             - -g
-            - daemon off; pid /tmp/nginx.pid;
+            - daemon off;
           ports:
             - name: http
               containerPort: 8080
@@ -204,6 +204,9 @@ spec:
             - name: wger-nginx-config
               mountPath: /etc/nginx/conf.d/default.conf
               subPath: default.conf
+            - name: wger-nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
             - name: wger-static
               mountPath: /wger/static
             - name: wger-media
