@@ -363,7 +363,7 @@ spec:
                           - name: VAULT_ENV_FILE
                             value: /vault/secrets/harbor-core-env.sh
                           - name: VAULT_COPY_FILES
-                            value: /vault/secrets/harbor-core-secretKey:/etc/core/key,/vault/secrets/harbor-core-tls-key:/etc/core/private_key.pem
+                            value: /vault/secrets/harbor-core-secretkey:/etc/core/key,/vault/secrets/harbor-core-tls-key:/etc/core/private_key.pem
                         envFrom:
                           - $patch: replace
                           - configMapRef:
