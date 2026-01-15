@@ -269,12 +269,12 @@ spec:
       vault.hashicorp.com/agent-inject-secret-grafana-env.sh: "kv/data/atlas/monitoring/grafana-admin"
       vault.hashicorp.com/agent-inject-template-grafana-env.sh: |
         {{ with secret "kv/data/atlas/monitoring/grafana-admin" }}
-        export GF_SECURITY_ADMIN_USER="{{ .Data.data.admin-user }}"
-        export GF_SECURITY_ADMIN_PASSWORD="{{ .Data.data.admin-password }}"
+        export GF_SECURITY_ADMIN_USER="{{ index .Data.data "admin-user" }}"
+        export GF_SECURITY_ADMIN_PASSWORD="{{ index .Data.data "admin-password" }}"
         {{ end }}
         {{ with secret "kv/data/atlas/shared/postmark-relay" }}
-        export GF_SMTP_USER="{{ .Data.data.relay-username }}"
-        export GF_SMTP_PASSWORD="{{ .Data.data.relay-password }}"
+        export GF_SMTP_USER="{{ index .Data.data "relay-username" }}"
+        export GF_SMTP_PASSWORD="{{ index .Data.data "relay-password" }}"
         {{ end }}
     persistence:
       enabled: true
