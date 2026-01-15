@@ -6,6 +6,7 @@ resources:
   - namespace.yaml
   - serviceaccount.yaml
   - serviceaccount-admin.yaml
+  - token-reviewer-secret.yaml
   - rbac.yaml
   - configmap.yaml
   - statefulset.yaml
