@@ -18,6 +18,7 @@ configMapGenerator:
   - name: wger-nginx-config
     files:
       - default.conf=config/nginx.conf
+      - nginx.conf=config/nginx-main.conf
   - name: wger-user-sync-script
     files:
       - wger_user_sync.py=scripts/wger_user_sync.py
