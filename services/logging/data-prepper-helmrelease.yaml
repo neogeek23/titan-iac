@@ -57,9 +57,15 @@ spec:
               kind: Deployment
               name: data-prepper
             patch: |-
-              - op: remove
-                path: /spec/template/spec/volumes/0/secret
-              - op: add
-                path: /spec/template/spec/volumes/0/configMap
-                value:
-                  name: data-prepper-pipeline
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: data-prepper
+              spec:
+                template:
+                  spec:
+                    volumes:
+                      - name: data-prepper-pipelines
+                        $patch: replace
+                        configMap:
+                          name: data-prepper-pipeline
