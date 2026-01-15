@@ -27,39 +27,9 @@ spec:
       data-prepper-config.yaml: |
         ssl: false
     pipelineConfig:
-      enabled: true
-      config:
-        entry-pipeline:
-          delay: "100"
-          source:
-            otel_trace_source:
-              ssl: false
-          sink:
-            - pipeline:
-                name: "raw-pipeline"
-            - pipeline:
-                name: "service-map-pipeline"
-        raw-pipeline:
-          source:
-            pipeline:
-              name: "entry-pipeline"
-          processor:
-            - otel_traces:
-          sink:
-            - opensearch:
-                hosts: ["http://opensearch-master.logging.svc.cluster.local:9200"]
-                index_type: trace-analytics-raw
-        service-map-pipeline:
-          delay: "100"
-          source:
-            pipeline:
-              name: "entry-pipeline"
-          processor:
-            - service_map:
-          sink:
-            - opensearch:
-                hosts: ["http://opensearch-master.logging.svc.cluster.local:9200"]
-                index_type: trace-analytics-service-map
+      demoPipeline: false
+      enabled: false
+      existingSecret: data-prepper-pipeline
     resources:
       requests:
         cpu: "200m"
@@ -78,3 +48,20 @@ spec:
                   operator: In
                   values:
                     - rpi5
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: data-prepper
+              namespace: logging
+            patch: |-
+              - op: replace
+                path: /spec/template/spec/volumes
+                value:
+                  - name: data-prepper-config
+                    configMap:
+                      name: data-prepper-config
+                  - name: data-prepper-pipelines
+                    configMap:
+                      name: data-prepper-pipeline
