@@ -3,6 +3,19 @@ set -eu
 
 log() { echo "[vault-oidc] $*"; }
 
+ensure_token() {
+  if [ -n "${VAULT_TOKEN:-}" ]; then
+    return
+  fi
+  role="${VAULT_K8S_ROLE:-vault}"
+  jwt="$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)"
+  if ! VAULT_TOKEN="$(vault write -field=token auth/kubernetes/login role="${role}" jwt="${jwt}")"; then
+    log "kubernetes auth login failed; set VAULT_TOKEN or fix role ${role}"
+    exit 1
+  fi
+  export VAULT_TOKEN
+}
+
 status_json="$(vault status -format=json || true)"
 if [ -z "${status_json}" ]; then
   log "vault status failed; check VAULT_ADDR and VAULT_TOKEN"
@@ -18,6 +31,8 @@ if printf '%s' "${status_json}" | grep -q '"sealed":[[:space:]]*true'; then
   log "vault sealed; skipping"
   exit 0
 fi
+
+ensure_token
 
 : "${VAULT_OIDC_DISCOVERY_URL:?set VAULT_OIDC_DISCOVERY_URL}"
 : "${VAULT_OIDC_CLIENT_ID:?set VAULT_OIDC_CLIENT_ID}"

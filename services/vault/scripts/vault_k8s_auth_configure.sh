@@ -3,6 +3,19 @@ set -eu
 
 log() { echo "[vault-k8s-auth] $*"; }
 
+ensure_token() {
+  if [ -n "${VAULT_TOKEN:-}" ]; then
+    return
+  fi
+  role="${VAULT_K8S_ROLE:-vault}"
+  jwt="$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)"
+  if ! VAULT_TOKEN="$(vault write -field=token auth/kubernetes/login role="${role}" jwt="${jwt}")"; then
+    log "kubernetes auth login failed; set VAULT_TOKEN or fix role ${role}"
+    exit 1
+  fi
+  export VAULT_TOKEN
+}
+
 status_json="$(vault status -format=json || true)"
 if [ -z "${status_json}" ]; then
   log "vault status failed; check VAULT_ADDR and VAULT_TOKEN"
@@ -18,6 +31,8 @@ if printf '%s' "${status_json}" | grep -q '"sealed":[[:space:]]*true'; then
   log "vault sealed; skipping"
   exit 0
 fi
+
+ensure_token
 
 k8s_host="https://${KUBERNETES_SERVICE_HOST}:443"
 k8s_ca="$(cat /var/run/secrets/kubernetes.io/serviceaccount/ca.crt)"
@@ -115,6 +130,9 @@ write_policy_and_role "vault" "vault" "vault" \
 write_policy_and_role "sso-secrets" "sso" "mas-secrets-ensure" \
   "shared/keycloak-admin" \
   "harbor/harbor-oidc vault/vault-oidc-config comms/synapse-oidc logging/oauth2-proxy-logs-oidc"
+write_policy_and_role "crypto-secrets" "crypto" "crypto-secrets-ensure" \
+  "" \
+  "crypto/wallet-monero-temp-rpc-auth"
 write_policy_and_role "comms-secrets" "comms" \
   "comms-secrets-ensure,mas-db-ensure,mas-admin-client-secret-writer,othrys-synapse-signingkey-job" \
   "" \

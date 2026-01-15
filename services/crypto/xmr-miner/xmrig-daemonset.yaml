@@ -24,10 +24,6 @@ spec:
               - key: hardware
                 operator: In
                 values: ["rpi4","rpi5"]
-      volumes:
-        - name: payout
-          secret:
-            secretName: monero-payout
       containers:
         - name: xmrig
           image: ghcr.io/tari-project/xmrig@sha256:80defbfd0b640d604c91cb5101d3642db7928e1e68ee3c6b011289b3565a39d9
@@ -51,5 +47,3 @@ spec:
                 --donate-level N \
                 --cpu-priority 1 \
                 --threads "${THR}" ${EXTRA}
-          volumeMounts:
-            - { name: payout, mountPath: /run/xmr, readOnly: true }
