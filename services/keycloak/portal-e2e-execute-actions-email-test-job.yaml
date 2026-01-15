@@ -59,7 +59,7 @@ spec:
           command: ["/bin/sh", "-c"]
           args:
             - |
-              set -euo pipefail
+              set -eu
               . /vault/secrets/keycloak-env.sh
               python /scripts/test_keycloak_execute_actions_email.py
           volumeMounts:

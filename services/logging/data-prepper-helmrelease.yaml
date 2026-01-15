@@ -58,8 +58,8 @@ spec:
               name: data-prepper
             patch: |-
               - op: remove
-                path: /spec/template/spec/volumes/1/secret
+                path: /spec/template/spec/volumes/0/secret
               - op: add
-                path: /spec/template/spec/volumes/1/configMap
+                path: /spec/template/spec/volumes/0/configMap
                 value:
                   name: data-prepper-pipeline

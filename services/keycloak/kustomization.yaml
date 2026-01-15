@@ -11,6 +11,7 @@ resources:
   - vault-sync-deployment.yaml
   - deployment.yaml
   - realm-settings-job.yaml
+  - portal-admin-client-secret-ensure-job.yaml
   - portal-e2e-client-job.yaml
   - portal-e2e-target-client-job.yaml
   - portal-e2e-token-exchange-permissions-job.yaml
