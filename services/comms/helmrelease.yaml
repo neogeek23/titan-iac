@@ -84,7 +84,7 @@ spec:
           export POSTGRES_PASSWORD="{{ .Data.data.POSTGRES_PASSWORD }}"
           {{ end }}
           {{ with secret "kv/data/atlas/comms/synapse-redis" }}
-          export REDIS_PASSWORD="{{ .Data.data.redis-password }}"
+          export REDIS_PASSWORD="{{ index .Data.data "redis-password" }}"
           {{ end }}
           {{ with secret "kv/data/atlas/comms/turn-shared-secret" }}
           export TURN_SECRET="{{ .Data.data.TURN_STATIC_AUTH_SECRET }}"
@@ -278,7 +278,7 @@ spec:
                       vault.hashicorp.com/agent-inject-secret-redis-env.sh: "kv/data/atlas/comms/synapse-redis"
                       vault.hashicorp.com/agent-inject-template-redis-env.sh: |
                         {{ with secret "kv/data/atlas/comms/synapse-redis" }}
-                        export REDIS_PASSWORD="{{ .Data.data.redis-password }}"
+                        export REDIS_PASSWORD="{{ index .Data.data "redis-password" }}"
                         {{ end }}
                   spec:
                     serviceAccountName: comms-vault
