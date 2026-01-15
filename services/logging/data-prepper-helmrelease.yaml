@@ -51,13 +51,7 @@ spec:
   postRenderers:
     - kustomize:
         patches:
-          - target:
-              group: apps
-              version: v1
-              kind: Deployment
-              name: data-prepper
-              namespace: logging
-            patch: |-
+          - patch: |-
               apiVersion: apps/v1
               kind: Deployment
               metadata:
