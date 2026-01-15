@@ -217,7 +217,7 @@ spec:
               value: https://cloud.bstein.dev
             # SMTP (external secret: nextcloud-smtp with keys username, password)
             - name: SMTP_HOST
-              value: smtp.postmarkapp.com
+              value: mailu-front.mailu-mailserver.svc.cluster.local
             - name: SMTP_PORT
               value: "587"
             - name: SMTP_SECURE

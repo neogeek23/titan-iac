@@ -291,7 +291,7 @@ spec:
       GF_AUTH_ANONYMOUS_ORG_NAME: "Overview"
       GF_AUTH_ANONYMOUS_ORG_ROLE: "Viewer"
       GF_SMTP_ENABLED: "true"
-      GF_SMTP_HOST: "smtp.postmarkapp.com:587"
+      GF_SMTP_HOST: "mailu-front.mailu-mailserver.svc.cluster.local:587"
       GF_SMTP_FROM: "no-reply-grafana@bstein.dev"
       GF_SMTP_FROM_NAME: "Atlas Grafana"
       GRAFANA_ALERT_EMAILS: "alerts@bstein.dev"
