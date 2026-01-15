@@ -85,7 +85,7 @@ spec:
                   subPath: sync.sh
               args:
                 - |
-                  set -euo pipefail
+                  set -eu
                   . /vault/secrets/nextcloud-env.sh
                   exec /sync/sync.sh
           volumes:

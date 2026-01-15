@@ -53,7 +53,7 @@ spec:
               command: ["/bin/sh", "-c"]
               args:
                 - |
-                  set -euo pipefail
+                  set -eu
                   . /vault/secrets/nextcloud-env.sh
                   exec /maintenance/maintenance.sh
               env:
