@@ -10,6 +10,7 @@ resources:
   - node-image-prune-rpi5-serviceaccount.yaml
   - vault-serviceaccount.yaml
   - secretproviderclass.yaml
+  - data-prepper-pipeline-configmap.yaml
   - opensearch-pvc.yaml
   - opensearch-helmrelease.yaml
   - opensearch-dashboards-helmrelease.yaml
