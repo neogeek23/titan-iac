@@ -29,6 +29,7 @@ spec:
 
     config:
       publicBaseurl: https://matrix.live.bstein.dev
+      registrationSharedSecret: "vault-managed"
 
     serviceAccount:
       create: false
@@ -38,15 +39,15 @@ spec:
       host: postgres-service.postgres.svc.cluster.local
       port: 5432
       username: synapse
-      existingSecret: synapse-db
-      existingSecretPasswordKey: POSTGRES_PASSWORD
+      existingSecret: vault-placeholder
+      existingSecretPasswordKey: postgres-password
       database: synapse
 
     redis:
       enabled: true
       auth:
         enabled: true
-        existingSecret: synapse-redis
+        existingSecret: vault-placeholder
         existingSecretPasswordKey: redis-password
 
     postgresql:
@@ -92,6 +93,9 @@ spec:
           {{ with secret "kv/data/atlas/comms/mas-secrets-runtime" }}
           export MAS_SHARED_SECRET="{{ .Data.data.matrix_shared_secret }}"
           {{ end }}
+          {{ with secret "kv/data/atlas/comms/synapse-registration" }}
+          export REGISTRATION_SHARED_SECRET="{{ .Data.data.registration_shared_secret }}"
+          {{ end }}
           {{ with secret "kv/data/atlas/comms/synapse-macaroon" }}
           export MACAROON_SECRET_KEY="{{ .Data.data.macaroon_secret_key }}"
           {{ end }}
@@ -109,6 +113,7 @@ spec:
           "  enabled: true"
           "  endpoint: http://matrix-authentication-service:8080/"
           "  secret: '$(esc "${MAS_SHARED_SECRET:-}")'"
+          "registration_shared_secret: '$(esc "${REGISTRATION_SHARED_SECRET:-}")'"
           "turn_shared_secret: '$(esc "${TURN_SECRET:-}")'"
           "macaroon_secret_key: '$(esc "${MACAROON_SECRET_KEY:-}")'"
           > /synapse/config/conf.d/runtime-secrets.yaml
@@ -197,7 +202,7 @@ spec:
     signingkey:
       job:
         enabled: false
-      existingSecret: othrys-synapse-signingkey
+      existingSecret: vault-placeholder
       existingSecretKey: signing.key
   postRenderers:
     - kustomize:
