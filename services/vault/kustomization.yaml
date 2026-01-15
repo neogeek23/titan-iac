@@ -5,6 +5,7 @@ namespace: vault
 resources:
   - namespace.yaml
   - serviceaccount.yaml
+  - serviceaccount-admin.yaml
   - rbac.yaml
   - configmap.yaml
   - statefulset.yaml

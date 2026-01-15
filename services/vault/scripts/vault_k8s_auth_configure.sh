@@ -50,6 +50,13 @@ vault write auth/kubernetes/config \
   kubernetes_host="${k8s_host}" \
   kubernetes_ca_cert="${k8s_ca}"
 
+write_raw_policy() {
+  name="$1"
+  body="$2"
+  log "writing policy ${name}"
+  printf '%s\n' "${body}" | vault policy write "${name}" -
+}
+
 write_policy_and_role() {
   role="$1"
   namespace="$2"
@@ -89,6 +96,41 @@ path \"kv/metadata/atlas/${path}\" {
     policies="${role}" \
     ttl="${role_ttl}"
 }
+
+vault_admin_policy='
+path "sys/auth" {
+  capabilities = ["read"]
+}
+path "sys/auth/*" {
+  capabilities = ["create", "update", "delete", "sudo", "read"]
+}
+path "auth/kubernetes/*" {
+  capabilities = ["create", "update", "read"]
+}
+path "auth/oidc/*" {
+  capabilities = ["create", "update", "read"]
+}
+path "sys/policies/acl" {
+  capabilities = ["list"]
+}
+path "sys/policies/acl/*" {
+  capabilities = ["create", "update", "read"]
+}
+path "kv/data/atlas/vault/*" {
+  capabilities = ["read"]
+}
+path "kv/metadata/atlas/vault/*" {
+  capabilities = ["list"]
+}
+'
+
+write_raw_policy "vault-admin" "${vault_admin_policy}"
+log "writing role vault-admin"
+vault write "auth/kubernetes/role/vault-admin" \
+  bound_service_account_names="vault-admin" \
+  bound_service_account_namespaces="vault" \
+  policies="vault-admin" \
+  ttl="${role_ttl}"
 
 write_policy_and_role "outline" "outline" "outline-vault" \
   "outline/* shared/postmark-relay" ""
