@@ -7,3 +7,9 @@ resources:
   - service.yaml
   - deployment.yaml
   - ingress.yaml
+generatorOptions:
+  disableNameSuffixHash: true
+configMapGenerator:
+  - name: jellyfin-vault-entrypoint
+    files:
+      - vault-entrypoint.sh=scripts/vault-entrypoint.sh
