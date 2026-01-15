@@ -7,6 +7,10 @@ metadata:
 spec:
   interval: 15m
   timeout: 10m
+  install:
+    disableWait: true
+  upgrade:
+    disableWait: true
   chart:
     spec:
       chart: data-prepper
