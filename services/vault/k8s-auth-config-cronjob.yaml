@@ -31,14 +31,22 @@ spec:
                   value: http://vault.vault.svc.cluster.local:8200
                 - name: VAULT_K8S_ROLE
                   value: vault-admin
+                - name: VAULT_K8S_TOKEN_REVIEWER_JWT_FILE
+                  value: /var/run/secrets/vault-token-reviewer/token
                 - name: VAULT_K8S_ROLE_TTL
                   value: 1h
               volumeMounts:
                 - name: k8s-auth-config-script
                   mountPath: /scripts
                   readOnly: true
+                - name: token-reviewer
+                  mountPath: /var/run/secrets/vault-token-reviewer
+                  readOnly: true
           volumes:
             - name: k8s-auth-config-script
               configMap:
                 name: vault-k8s-auth-config-script
                 defaultMode: 0555
+            - name: token-reviewer
+              secret:
+                secretName: vault-admin-token-reviewer
