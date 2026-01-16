@@ -31,13 +31,13 @@ data:
     clients:
       - client_id: 01KDXMVQBQ5JNY6SEJPZW6Z8BM
         client_auth_method: client_secret_basic
-        client_secret_file: /etc/mas/admin-client/client_secret
+        client_secret_file: /vault/secrets/mas-admin-secret
 
     secrets:
-      encryption_file: /etc/mas/secrets/encryption
+      encryption_file: /vault/secrets/mas-encryption
       keys:
         - kid: "othrys-rsa-1"
-          key_file: /etc/mas/keys/rsa_key
+          key_file: /vault/secrets/mas-rsa-key
 
     passwords:
       enabled: true
