@@ -117,26 +117,6 @@ spec:
             - name: rendered
               mountPath: /rendered
               readOnly: true
-            - name: vault-secrets
-              mountPath: /etc/mas/secrets/encryption
-              subPath: mas-encryption
-              readOnly: true
-            - name: vault-secrets
-              mountPath: /etc/mas/secrets/matrix_shared_secret
-              subPath: mas-matrix-shared
-              readOnly: true
-            - name: vault-secrets
-              mountPath: /etc/mas/secrets/keycloak_client_secret
-              subPath: mas-kc-secret
-              readOnly: true
-            - name: vault-secrets
-              mountPath: /etc/mas/keys/rsa_key
-              subPath: mas-rsa-key
-              readOnly: true
-            - name: vault-secrets
-              mountPath: /etc/mas/admin-client/client_secret
-              subPath: mas-admin-secret
-              readOnly: true
           resources:
             requests:
               cpu: 200m
@@ -152,8 +132,6 @@ spec:
               - key: config.yaml
                 path: config.yaml
         - name: rendered
-          emptyDir: {}
-        - name: vault-secrets
           emptyDir: {}
         - name: vault-scripts
           configMap:
