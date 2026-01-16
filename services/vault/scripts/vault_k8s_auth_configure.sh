@@ -124,6 +124,12 @@ path "sys/policies/acl" {
 path "sys/policies/acl/*" {
   capabilities = ["create", "update", "read"]
 }
+path "sys/internal/ui/mounts" {
+  capabilities = ["read"]
+}
+path "sys/mounts" {
+  capabilities = ["read"]
+}
 path "sys/mounts/auth/*" {
   capabilities = ["read", "update", "sudo"]
 }
