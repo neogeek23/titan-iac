@@ -34,6 +34,7 @@ spec:
       createSecret: false
       registrySecret: longhorn-registry
     image:
+      pullPolicy: Always
       longhorn:
         engine:
           repository: registry.bstein.dev/bstein/longhorn-engine
@@ -75,3 +76,5 @@ spec:
         livenessProbe:
           repository: registry.bstein.dev/bstein/longhorn-livenessprobe
           tag: v2.16.0
+    defaultSettings:
+      systemManagedPodsImagePullPolicy: Always
