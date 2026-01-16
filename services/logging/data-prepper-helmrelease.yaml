@@ -52,24 +52,3 @@ spec:
                   operator: In
                   values:
                     - rpi5
-  postRenderers:
-    - kustomize:
-        patches:
-          - target:
-              group: apps
-              version: v1
-              kind: Deployment
-              name: data-prepper
-            patch: |-
-              apiVersion: apps/v1
-              kind: Deployment
-              metadata:
-                name: data-prepper
-              spec:
-                template:
-                  spec:
-                    volumes:
-                      - name: data-prepper-pipelines
-                        $patch: replace
-                        configMap:
-                          name: data-prepper-pipeline
