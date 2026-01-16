@@ -3,8 +3,10 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - namespace.yaml
+  - disable-k3s-traefik-serviceaccount.yaml
   - node-nofile-serviceaccount.yaml
   - pod-cleaner-rbac.yaml
+  - disable-k3s-traefik-daemonset.yaml
   - node-nofile-daemonset.yaml
   - pod-cleaner-cronjob.yaml
   - node-image-sweeper-serviceaccount.yaml
@@ -12,6 +14,12 @@ resources:
   - image-sweeper-cronjob.yaml
 
 configMapGenerator:
+  - name: disable-k3s-traefik-script
+    namespace: maintenance
+    files:
+      - disable_k3s_traefik.sh=scripts/disable_k3s_traefik.sh
+    options:
+      disableNameSuffixHash: true
   - name: node-nofile-script
     namespace: maintenance
     files:
