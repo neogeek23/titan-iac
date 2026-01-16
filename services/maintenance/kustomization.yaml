@@ -4,9 +4,11 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - disable-k3s-traefik-serviceaccount.yaml
+  - k3s-traefik-cleanup-rbac.yaml
   - node-nofile-serviceaccount.yaml
   - pod-cleaner-rbac.yaml
   - disable-k3s-traefik-daemonset.yaml
+  - k3s-traefik-cleanup-job.yaml
   - node-nofile-daemonset.yaml
   - pod-cleaner-cronjob.yaml
   - node-image-sweeper-serviceaccount.yaml
@@ -18,6 +20,12 @@ configMapGenerator:
     namespace: maintenance
     files:
       - disable_k3s_traefik.sh=scripts/disable_k3s_traefik.sh
+    options:
+      disableNameSuffixHash: true
+  - name: k3s-traefik-cleanup-script
+    namespace: maintenance
+    files:
+      - k3s_traefik_cleanup.sh=scripts/k3s_traefik_cleanup.sh
     options:
       disableNameSuffixHash: true
   - name: node-nofile-script
