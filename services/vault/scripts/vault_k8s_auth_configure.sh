@@ -214,8 +214,8 @@ write_policy_and_role "crypto" "crypto" "crypto-vault-sync" \
   "crypto/* harbor-pull/crypto" ""
 write_policy_and_role "health" "health" "health-vault-sync" \
   "health/*" ""
-write_policy_and_role "longhorn" "longhorn-system" "longhorn-vault" \
-  "longhorn/*" ""
+write_policy_and_role "longhorn" "longhorn-system" "longhorn-vault,longhorn-vault-sync" \
+  "longhorn/* harbor-pull/longhorn" ""
 write_policy_and_role "postgres" "postgres" "postgres-vault" \
   "postgres/postgres-db" ""
 write_policy_and_role "vault" "vault" "vault" \
