@@ -17,4 +17,4 @@ spec:
   dependsOn:
     - name: helm
     - name: longhorn-adopt
-  wait: true
+  wait: false
