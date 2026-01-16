@@ -106,7 +106,7 @@ spec:
             - name: OIDC_ADMIN_ROLES
               value: admin
             - name: OIDC_PROJECT_OWNER_ROLES
-              value: planka-users
+              value: "*"
             - name: OIDC_ROLES_ATTRIBUTE
               value: groups
           volumeMounts:
