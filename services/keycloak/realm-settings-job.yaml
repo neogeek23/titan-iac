@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: keycloak-realm-settings-24
+  name: keycloak-realm-settings-25
   namespace: sso
 spec:
   backoffLimit: 0
@@ -229,6 +229,22 @@ spec:
                       {
                           "name": "nextcloud_mail_synced_at",
                           "displayName": "Nextcloud Mail Last Synced",
+                          "multivalued": False,
+                          "annotations": {"group": "user-metadata"},
+                          "permissions": {"view": ["admin"], "edit": ["admin"]},
+                          "validations": {"length": {"max": 64}},
+                      },
+                      {
+                          "name": "wger_password",
+                          "displayName": "Wger Password",
+                          "multivalued": False,
+                          "annotations": {"group": "user-metadata"},
+                          "permissions": {"view": ["admin"], "edit": ["admin"]},
+                          "validations": {"length": {"max": 255}},
+                      },
+                      {
+                          "name": "wger_password_updated_at",
+                          "displayName": "Wger Password Updated At",
                           "multivalued": False,
                           "annotations": {"group": "user-metadata"},
                           "permissions": {"view": ["admin"], "edit": ["admin"]},
