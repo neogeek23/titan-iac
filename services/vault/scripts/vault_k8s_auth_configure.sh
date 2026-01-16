@@ -142,6 +142,9 @@ path "kv/metadata/atlas/vault/*" {
 path "kv/data/*" {
   capabilities = ["create", "update", "read", "delete", "patch"]
 }
+path "kv/metadata" {
+  capabilities = ["list"]
+}
 path "kv/metadata/*" {
   capabilities = ["read", "list", "delete"]
 }
@@ -154,6 +157,24 @@ path "kv/metadata/atlas/shared/*" {
 '
 
 write_raw_policy "vault-admin" "${vault_admin_policy}"
+dev_kv_policy='
+path "kv/metadata" {
+  capabilities = ["list"]
+}
+path "kv/metadata/atlas" {
+  capabilities = ["list"]
+}
+path "kv/metadata/atlas/shared" {
+  capabilities = ["list"]
+}
+path "kv/metadata/atlas/shared/*" {
+  capabilities = ["list"]
+}
+path "kv/data/atlas/shared/*" {
+  capabilities = ["read"]
+}
+'
+write_raw_policy "dev-kv" "${dev_kv_policy}"
 log "writing role vault-admin"
 vault write "auth/kubernetes/role/vault-admin" \
   bound_service_account_names="vault-admin" \
