@@ -139,6 +139,12 @@ path "kv/data/atlas/vault/*" {
 path "kv/metadata/atlas/vault/*" {
   capabilities = ["list"]
 }
+path "kv/data/*" {
+  capabilities = ["create", "update", "read", "delete", "patch"]
+}
+path "kv/metadata/*" {
+  capabilities = ["read", "list", "delete"]
+}
 path "kv/data/atlas/shared/*" {
   capabilities = ["create", "update", "read", "patch"]
 }
