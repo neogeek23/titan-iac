@@ -178,8 +178,7 @@ spec:
           persistentVolumeClaim:
             claimName: jellyfin-config-astreae
         - name: cache
-          persistentVolumeClaim:
-            claimName: jellyfin-cache-astreae
+          emptyDir: {}
         - name: media
           persistentVolumeClaim:
             claimName: jellyfin-media-asteria-new
