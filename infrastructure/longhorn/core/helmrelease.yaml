@@ -37,44 +37,44 @@ spec:
       pullPolicy: Always
       longhorn:
         engine:
-          repository: registry.bstein.dev/bstein/longhorn-engine
+          repository: registry.bstein.dev/infra/longhorn-engine
           tag: v1.8.2
         manager:
-          repository: registry.bstein.dev/bstein/longhorn-manager
+          repository: registry.bstein.dev/infra/longhorn-manager
           tag: v1.8.2
         ui:
-          repository: registry.bstein.dev/bstein/longhorn-ui
+          repository: registry.bstein.dev/infra/longhorn-ui
           tag: v1.8.2
         instanceManager:
-          repository: registry.bstein.dev/bstein/longhorn-instance-manager
+          repository: registry.bstein.dev/infra/longhorn-instance-manager
           tag: v1.8.2
         shareManager:
-          repository: registry.bstein.dev/bstein/longhorn-share-manager
+          repository: registry.bstein.dev/infra/longhorn-share-manager
           tag: v1.8.2
         backingImageManager:
-          repository: registry.bstein.dev/bstein/longhorn-backing-image-manager
+          repository: registry.bstein.dev/infra/longhorn-backing-image-manager
           tag: v1.8.2
         supportBundleKit:
-          repository: registry.bstein.dev/bstein/longhorn-support-bundle-kit
+          repository: registry.bstein.dev/infra/longhorn-support-bundle-kit
           tag: v0.0.56
       csi:
         attacher:
-          repository: registry.bstein.dev/bstein/longhorn-csi-attacher
+          repository: registry.bstein.dev/infra/longhorn-csi-attacher
           tag: v4.9.0
         provisioner:
-          repository: registry.bstein.dev/bstein/longhorn-csi-provisioner
+          repository: registry.bstein.dev/infra/longhorn-csi-provisioner
           tag: v5.3.0
         nodeDriverRegistrar:
-          repository: registry.bstein.dev/bstein/longhorn-csi-node-driver-registrar
+          repository: registry.bstein.dev/infra/longhorn-csi-node-driver-registrar
           tag: v2.14.0
         resizer:
-          repository: registry.bstein.dev/bstein/longhorn-csi-resizer
+          repository: registry.bstein.dev/infra/longhorn-csi-resizer
           tag: v1.13.2
         snapshotter:
-          repository: registry.bstein.dev/bstein/longhorn-csi-snapshotter
+          repository: registry.bstein.dev/infra/longhorn-csi-snapshotter
           tag: v8.2.0
         livenessProbe:
-          repository: registry.bstein.dev/bstein/longhorn-livenessprobe
+          repository: registry.bstein.dev/infra/longhorn-livenessprobe
           tag: v2.16.0
     defaultSettings:
       systemManagedPodsImagePullPolicy: Always
