@@ -5,5 +5,6 @@ resources:
   - ../modules/base
   - ../modules/profiles/atlas-ha
   - coredns-custom.yaml
+  - coredns-replicas.yaml
   - ../sources/cert-manager/letsencrypt.yaml
   - ../sources/cert-manager/letsencrypt-prod.yaml
