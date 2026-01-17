@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: mailu-sync-5
+  name: mailu-sync-6
   namespace: mailu-mailserver
 spec:
   template:
