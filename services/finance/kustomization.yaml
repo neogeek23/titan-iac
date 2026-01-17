@@ -28,4 +28,4 @@ configMapGenerator:
       - firefly_user_sync.php=scripts/firefly_user_sync.php
   - name: finance-secrets-ensure-script
     files:
-      - finance_secrets_ensure.sh=scripts/finance_secrets_ensure.sh
+      - finance_secrets_ensure.py=scripts/finance_secrets_ensure.py
