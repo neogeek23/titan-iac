@@ -17,7 +17,6 @@ spec:
     - name: postgres
     - name: traefik
     - name: vault
-    - name: mailu
   healthChecks:
     - apiVersion: apps/v1
       kind: Deployment
