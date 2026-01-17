@@ -12,11 +12,6 @@ spec:
     kind: GitRepository
     name: flux-system
   targetNamespace: finance
-  dependsOn:
-    - name: keycloak
-    - name: postgres
-    - name: traefik
-    - name: vault
   healthChecks:
     - apiVersion: apps/v1
       kind: Deployment
