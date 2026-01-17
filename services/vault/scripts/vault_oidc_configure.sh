@@ -3,29 +3,35 @@ set -eu
 
 log() { echo "[vault-oidc] $*"; }
 
+vault_cmd() {
+  for attempt in 1 2 3 4 5 6; do
+    output="$(vault "$@" 2>&1)"
+    status=$?
+    if [ "${status}" -eq 0 ]; then
+      printf '%s' "${output}"
+      return 0
+    fi
+    log "vault command failed; retrying (${attempt}/6)"
+    sleep $((attempt * 2))
+  done
+  log "vault command failed; giving up"
+  return 1
+}
+
 ensure_token() {
   if [ -n "${VAULT_TOKEN:-}" ]; then
     return
   fi
   role="${VAULT_K8S_ROLE:-vault}"
   jwt="$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)"
-  if ! VAULT_TOKEN="$(vault write -field=token auth/kubernetes/login role="${role}" jwt="${jwt}")"; then
+  if ! VAULT_TOKEN="$(vault_cmd write -field=token auth/kubernetes/login role="${role}" jwt="${jwt}")"; then
     log "kubernetes auth login failed; set VAULT_TOKEN or fix role ${role}"
     exit 1
   fi
   export VAULT_TOKEN
 }
 
-status_json=""
-for attempt in 1 2 3 4 5 6; do
-  status_json="$(vault status -format=json 2>/dev/null || true)"
-  if [ -n "${status_json}" ]; then
-    break
-  fi
-  log "vault status failed; retrying (${attempt}/6)"
-  sleep $((attempt * 2))
-done
-if [ -z "${status_json}" ]; then
+if ! status_json="$(vault_cmd status -format=json)"; then
   log "vault status failed; check VAULT_ADDR and VAULT_TOKEN"
   exit 1
 fi
@@ -65,19 +71,19 @@ dev_policies="${VAULT_OIDC_DEV_POLICIES:-default,dev-kv}"
 user_group="${VAULT_OIDC_USER_GROUP:-${dev_group}}"
 user_policies="${VAULT_OIDC_USER_POLICIES:-${VAULT_OIDC_TOKEN_POLICIES:-${dev_policies}}}"
 
-if ! vault auth list -format=json | grep -q '"oidc/"'; then
+if ! vault_cmd auth list -format=json | grep -q '"oidc/"'; then
   log "enabling oidc auth method"
-  vault auth enable oidc
+  vault_cmd auth enable oidc
 fi
 
 log "configuring oidc auth"
-vault write auth/oidc/config \
+vault_cmd write auth/oidc/config \
   oidc_discovery_url="${VAULT_OIDC_DISCOVERY_URL}" \
   oidc_client_id="${VAULT_OIDC_CLIENT_ID}" \
   oidc_client_secret="${VAULT_OIDC_CLIENT_SECRET}" \
   default_role="${default_role}"
 
-vault auth tune -listing-visibility=unauth oidc >/dev/null
+vault_cmd auth tune -listing-visibility=unauth oidc >/dev/null
 
 build_bound_claims() {
   claim="$1"
@@ -149,7 +155,7 @@ configure_role() {
 }
 EOF
   log "configuring oidc role ${role_name}"
-  vault write "auth/oidc/role/${role_name}" @"${payload_file}"
+  vault_cmd write "auth/oidc/role/${role_name}" @"${payload_file}"
   rm -f "${payload_file}"
 }
 
