@@ -1,0 +1,12 @@
+# services/finance/firefly-storage-pvc.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: firefly-storage
+  namespace: finance
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: asteria
+  resources:
+    requests:
+      storage: 10Gi

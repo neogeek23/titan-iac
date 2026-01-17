@@ -24,6 +24,7 @@ resources:
   - logs-oidc-secret-ensure-job.yaml
   - harbor-oidc-secret-ensure-job.yaml
   - vault-oidc-secret-ensure-job.yaml
+  - actual-oidc-secret-ensure-job.yaml
   - service.yaml
   - ingress.yaml
 generatorOptions:
@@ -39,3 +40,6 @@ configMapGenerator:
   - name: vault-oidc-secret-ensure-script
     files:
       - vault_oidc_secret_ensure.sh=scripts/vault_oidc_secret_ensure.sh
+  - name: actual-oidc-secret-ensure-script
+    files:
+      - actual_oidc_secret_ensure.sh=scripts/actual_oidc_secret_ensure.sh
