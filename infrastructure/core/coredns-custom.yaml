@@ -10,35 +10,35 @@ data:
       errors
       cache 30
       hosts {
-        192.168.22.9 alerts.bstein.dev
-        192.168.22.9 auth.bstein.dev
-        192.168.22.9 bstein.dev
-        192.168.22.9 budget.bstein.dev
-        192.168.22.9 call.live.bstein.dev
-        192.168.22.9 cd.bstein.dev
-        192.168.22.9 chat.ai.bstein.dev
-        192.168.22.9 ci.bstein.dev
-        192.168.22.9 cloud.bstein.dev
-        192.168.22.9 health.bstein.dev
-        192.168.22.9 kit.live.bstein.dev
-        192.168.22.9 live.bstein.dev
-        192.168.22.9 logs.bstein.dev
-        192.168.22.9 longhorn.bstein.dev
-        192.168.22.9 mail.bstein.dev
-        192.168.22.9 matrix.live.bstein.dev
-        192.168.22.9 metrics.bstein.dev
-        192.168.22.9 monero.bstein.dev
-        192.168.22.9 money.bstein.dev
-        192.168.22.9 notes.bstein.dev
-        192.168.22.9 office.bstein.dev
-        192.168.22.9 pegasus.bstein.dev
-        192.168.22.9 registry.bstein.dev
-        192.168.22.9 scm.bstein.dev
-        192.168.22.9 secret.bstein.dev
-        192.168.22.9 sso.bstein.dev
-        192.168.22.9 stream.bstein.dev
-        192.168.22.9 tasks.bstein.dev
-        192.168.22.9 vault.bstein.dev
+        10.43.6.87 alerts.bstein.dev
+        10.43.6.87 auth.bstein.dev
+        10.43.6.87 bstein.dev
+        10.43.6.87 budget.bstein.dev
+        10.43.6.87 call.live.bstein.dev
+        10.43.6.87 cd.bstein.dev
+        10.43.6.87 chat.ai.bstein.dev
+        10.43.6.87 ci.bstein.dev
+        10.43.6.87 cloud.bstein.dev
+        10.43.6.87 health.bstein.dev
+        10.43.6.87 kit.live.bstein.dev
+        10.43.6.87 live.bstein.dev
+        10.43.6.87 logs.bstein.dev
+        10.43.6.87 longhorn.bstein.dev
+        10.43.6.87 mail.bstein.dev
+        10.43.6.87 matrix.live.bstein.dev
+        10.43.6.87 metrics.bstein.dev
+        10.43.6.87 monero.bstein.dev
+        10.43.6.87 money.bstein.dev
+        10.43.6.87 notes.bstein.dev
+        10.43.6.87 office.bstein.dev
+        10.43.6.87 pegasus.bstein.dev
+        10.43.6.87 registry.bstein.dev
+        10.43.6.87 scm.bstein.dev
+        10.43.6.87 secret.bstein.dev
+        10.43.6.87 sso.bstein.dev
+        10.43.6.87 stream.bstein.dev
+        10.43.6.87 tasks.bstein.dev
+        10.43.6.87 vault.bstein.dev
         fallthrough
       }
     }
