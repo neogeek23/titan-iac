@@ -28,7 +28,7 @@ spec:
                 - /scripts/vault_k8s_auth_configure.sh
               env:
                 - name: VAULT_ADDR
-                  value: http://vault.vault.svc.cluster.local:8200
+                  value: http://10.43.57.249:8200
                 - name: VAULT_K8S_ROLE
                   value: vault-admin
                 - name: VAULT_K8S_TOKEN_REVIEWER_JWT_FILE
