@@ -354,6 +354,7 @@ spec:
       name: live.bstein.dev
 
     config:
+      default_server_name: live.bstein.dev
       default_theme: dark
       brand: Othrys
       disable_custom_urls: true
