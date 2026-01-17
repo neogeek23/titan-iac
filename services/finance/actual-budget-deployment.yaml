@@ -72,7 +72,7 @@ spec:
             - name: actual-data
               mountPath: /data
         - name: init-openid
-          image: actualbudget/actual-server:sha-b6452f9-alpine
+          image: actualbudget/actual-server:26.1.0-alpine@sha256:34aae5813fdfee12af2a50c4d0667df68029f1d61b90f45f282473273eb70d0d
           command: ["/bin/sh", "-c"]
           args:
             - |
@@ -108,7 +108,7 @@ spec:
               readOnly: true
       containers:
         - name: actual-budget
-          image: actualbudget/actual-server:sha-b6452f9-alpine
+          image: actualbudget/actual-server:26.1.0-alpine@sha256:34aae5813fdfee12af2a50c4d0667df68029f1d61b90f45f282473273eb70d0d
           command: ["/bin/sh", "-c"]
           args:
             - |
