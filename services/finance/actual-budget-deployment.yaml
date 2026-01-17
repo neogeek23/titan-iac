@@ -64,7 +64,7 @@ spec:
           args:
             - |
               set -e
-              mkdir -p /data
+              mkdir -p /data /data/server-files /data/user-files
               chown -R 1000:1000 /data
           securityContext:
             runAsUser: 0
