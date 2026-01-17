@@ -79,6 +79,7 @@ spec:
             - |
               set -eu
               . /vault/secrets/actual-env.sh
+              node /app/src/scripts/run-migrations.js
               node /scripts/actual_openid_bootstrap.mjs
           env:
             - name: ACTUAL_DATA_DIR
