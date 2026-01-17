@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-apk add --no-cache curl jq >/dev/null
-
 vault_addr="${VAULT_ADDR:-http://vault.vault.svc.cluster.local:8200}"
 vault_role="${VAULT_ROLE:-finance-secrets}"
 jwt="$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)"
