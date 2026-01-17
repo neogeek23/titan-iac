@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: synapse-user-seed-6
+  name: synapse-user-seed-7
   namespace: comms
 spec:
   backoffLimit: 1

@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: synapse-seeder-admin-ensure-6
+  name: synapse-seeder-admin-ensure-7
   namespace: comms
 spec:
   backoffLimit: 2

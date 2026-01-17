@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: cert-manager-cleanup
+  name: cert-manager-cleanup-2
   namespace: cert-manager
 spec:
   backoffLimit: 1
