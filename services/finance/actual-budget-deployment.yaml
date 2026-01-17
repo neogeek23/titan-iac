@@ -22,6 +22,7 @@ spec:
         app: actual-budget
       annotations:
         vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/agent-pre-populate-only: "true"
         vault.hashicorp.com/role: "finance"
         vault.hashicorp.com/agent-inject-secret-actual-env.sh: "kv/data/atlas/finance/actual-oidc"
         vault.hashicorp.com/agent-inject-template-actual-env.sh: |

@@ -8,6 +8,7 @@ resources:
   - portal-rbac.yaml
   - actual-budget-data-pvc.yaml
   - firefly-storage-pvc.yaml
+  - finance-secrets-ensure-job.yaml
   - actual-budget-deployment.yaml
   - firefly-deployment.yaml
   - firefly-user-sync-cronjob.yaml
@@ -25,3 +26,6 @@ configMapGenerator:
   - name: firefly-user-sync-script
     files:
       - firefly_user_sync.php=scripts/firefly_user_sync.php
+  - name: finance-secrets-ensure-script
+    files:
+      - finance_secrets_ensure.sh=scripts/finance_secrets_ensure.sh
