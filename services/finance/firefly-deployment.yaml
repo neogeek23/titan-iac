@@ -99,7 +99,10 @@ spec:
         - name: firefly
           image: fireflyiii/core:version-6.4.15
           command: ["/bin/sh", "-c"]
-          args: [". /vault/secrets/firefly-env.sh && exec /init"]
+          args:
+            - |
+              . /vault/secrets/firefly-env.sh
+              exec /usr/local/bin/docker-php-serversideup-entrypoint /init
           env:
             - name: APP_ENV
               value: production
