@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: othrys-kick-numeric-6
+  name: othrys-kick-numeric-7
   namespace: comms
 spec:
   backoffLimit: 0
