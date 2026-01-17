@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: othrys-synapse-signingkey-ensure-6
+  name: othrys-synapse-signingkey-ensure-7
   namespace: comms
 spec:
   backoffLimit: 2

@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: grafana-org-bootstrap-2
+  name: grafana-org-bootstrap-3
   namespace: monitoring
 spec:
   backoffLimit: 2

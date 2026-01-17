@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: longhorn-helm-adopt
+  name: longhorn-helm-adopt-2
   namespace: longhorn-system
 spec:
   backoffLimit: 1

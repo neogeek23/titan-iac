@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: k3s-traefik-cleanup
+  name: k3s-traefik-cleanup-2
   namespace: maintenance
 spec:
   backoffLimit: 1
