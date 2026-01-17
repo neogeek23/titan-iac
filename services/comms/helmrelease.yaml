@@ -383,16 +383,14 @@ spec:
         participant_limit: 16
         brand: Othrys Call
     extraVolumes:
-      - name: element-config-host
+      - name: element-host-config
         configMap:
-          name: othrys-element-element-web
-          items:
-            - key: config.json
-              path: config.live.bstein.dev.json
+          name: othrys-element-host-config
+          defaultMode: 0555
     extraVolumeMounts:
-      - name: element-config-host
-        mountPath: /tmp/element-web-config/config.live.bstein.dev.json
-        subPath: config.live.bstein.dev.json
+      - name: element-host-config
+        mountPath: /docker-entrypoint.d/20-host-config.sh
+        subPath: 20-host-config.sh
         readOnly: true
 
     ingress:
