@@ -63,6 +63,11 @@ configMapGenerator:
       - bot.py=scripts/atlasbot/bot.py
     options:
       disableNameSuffixHash: true
+  - name: othrys-element-host-config
+    files:
+      - 20-host-config.sh=scripts/element-host-config.sh
+    options:
+      disableNameSuffixHash: true
   - name: atlas-kb
     files:
       - INDEX.md=knowledge/INDEX.md
