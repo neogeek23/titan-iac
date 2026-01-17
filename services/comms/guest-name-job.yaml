@@ -55,6 +55,8 @@ spec:
         spec:
           restartPolicy: Never
           serviceAccountName: comms-vault
+          nodeSelector:
+            hardware: rpi5
           volumes:
             - name: vault-scripts
               configMap:
