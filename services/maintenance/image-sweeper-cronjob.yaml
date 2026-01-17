@@ -17,6 +17,8 @@ spec:
           restartPolicy: OnFailure
           nodeSelector:
             kubernetes.io/os: linux
+            kubernetes.io/arch: arm64
+            node-role.kubernetes.io/worker: "true"
           tolerations:
             - key: node-role.kubernetes.io/control-plane
               operator: Exists

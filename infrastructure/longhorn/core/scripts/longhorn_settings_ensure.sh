@@ -2,7 +2,6 @@
 set -eu
 
 # Longhorn blocks direct CR patches for some settings; use the internal API instead.
-apk add --no-cache curl >/dev/null
 
 api_base="http://longhorn-backend.longhorn-system.svc:9500/v1/settings"
 
