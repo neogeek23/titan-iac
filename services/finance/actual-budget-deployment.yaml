@@ -31,6 +31,7 @@ spec:
           export ACTUAL_OPENID_CLIENT_ID="{{ .Data.data.ACTUAL_OPENID_CLIENT_ID }}"
           export ACTUAL_OPENID_CLIENT_SECRET="{{ .Data.data.ACTUAL_OPENID_CLIENT_SECRET }}"
           {{ end }}
+        actual.bstein.dev/bootstrap-rev: "2"
     spec:
       serviceAccountName: finance-vault
       nodeSelector:
