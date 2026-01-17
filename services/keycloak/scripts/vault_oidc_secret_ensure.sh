@@ -1,8 +1,6 @@
 #!/usr/bin/env sh
 set -euo pipefail
 
-apk add --no-cache curl jq kubectl >/dev/null
-
 . /vault/secrets/keycloak-admin-env.sh
 
 KC_URL="http://keycloak.sso.svc.cluster.local"

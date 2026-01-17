@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: longhorn-settings-ensure-3
+  name: longhorn-settings-ensure-4
   namespace: longhorn-system
 spec:
   backoffLimit: 0
@@ -28,7 +28,7 @@ spec:
                     operator: Exists
       containers:
         - name: apply
-          image: docker.io/alpine:3.20
+          image: bitnami/kubectl@sha256:554ab88b1858e8424c55de37ad417b16f2a0e65d1607aa0f3fe3ce9b9f10b131
           command: ["/scripts/longhorn_settings_ensure.sh"]
           volumeMounts:
             - name: longhorn-settings-ensure-script
