@@ -100,7 +100,8 @@ spec:
       containers:
         - name: firefly
           image: fireflyiii/core:version-6.4.15
-          args: ["/bin/sh", "-c", ". /vault/secrets/firefly-env.sh && exec /init"]
+          command: ["/bin/sh", "-c"]
+          args: [". /vault/secrets/firefly-env.sh && exec /init"]
           env:
             - name: APP_ENV
               value: production
