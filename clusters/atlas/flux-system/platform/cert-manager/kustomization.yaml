@@ -15,6 +15,5 @@ spec:
     namespace: flux-system
   targetNamespace: cert-manager
   dependsOn:
-    - name: cert-manager-cleanup
     - name: helm
   wait: true
