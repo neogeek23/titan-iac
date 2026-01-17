@@ -13,6 +13,7 @@ data:
         192.168.22.9 alerts.bstein.dev
         192.168.22.9 auth.bstein.dev
         192.168.22.9 bstein.dev
+        192.168.22.9 budget.bstein.dev
         192.168.22.9 call.live.bstein.dev
         192.168.22.9 cd.bstein.dev
         192.168.22.9 chat.ai.bstein.dev
@@ -27,6 +28,7 @@ data:
         192.168.22.9 matrix.live.bstein.dev
         192.168.22.9 metrics.bstein.dev
         192.168.22.9 monero.bstein.dev
+        192.168.22.9 money.bstein.dev
         192.168.22.9 notes.bstein.dev
         192.168.22.9 office.bstein.dev
         192.168.22.9 pegasus.bstein.dev
