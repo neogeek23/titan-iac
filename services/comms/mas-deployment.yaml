@@ -61,6 +61,11 @@ spec:
     spec:
       enableServiceLinks: false
       serviceAccountName: comms-vault
+      hostAliases:
+        - ip: "10.43.216.45"
+          hostnames:
+            - "othrys-synapse-matrix-synapse"
+            - "othrys-synapse-matrix-synapse.comms.svc.cluster.local"
       nodeSelector:
         hardware: rpi5
       affinity:
