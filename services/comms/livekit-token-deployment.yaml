@@ -26,6 +26,12 @@ spec:
       serviceAccountName: comms-vault
       imagePullSecrets:
         - name: harbor-regcred
+      hostAliases:
+        - ip: "10.43.6.87"
+          hostnames:
+            - live.bstein.dev
+            - matrix.live.bstein.dev
+            - kit.live.bstein.dev
       nodeSelector:
         hardware: rpi5
       affinity:
