@@ -2,11 +2,11 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: actual-budget-data
+  name: actual-budget-data-encrypted
   namespace: finance
 spec:
   accessModes: ["ReadWriteOnce"]
-  storageClassName: asteria
+  storageClassName: asteria-encrypted
   resources:
     requests:
       storage: 10Gi

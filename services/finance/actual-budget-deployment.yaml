@@ -169,7 +169,7 @@ spec:
       volumes:
         - name: actual-data
           persistentVolumeClaim:
-            claimName: actual-budget-data
+            claimName: actual-budget-data-encrypted
         - name: actual-openid-bootstrap-script
           configMap:
             name: actual-openid-bootstrap-script
