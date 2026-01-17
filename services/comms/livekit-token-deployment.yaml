@@ -37,10 +37,6 @@ spec:
                   - key: hardware
                     operator: In
                     values: ["rpi5","rpi4"]
-      hostAliases:
-        - ip: 10.43.60.6
-          hostnames:
-            - live.bstein.dev
       containers:
         - name: token-service
           image: registry.bstein.dev/tools/lk-jwt-service-vault:0.3.0
