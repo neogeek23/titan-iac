@@ -23,6 +23,15 @@ spec:
         app.kubernetes.io/name: matrix-guest-register
     spec:
       serviceAccountName: comms-vault
+      hostAliases:
+        - ip: "10.43.36.27"
+          hostnames:
+            - "matrix-authentication-service"
+            - "matrix-authentication-service.comms.svc.cluster.local"
+        - ip: "10.43.216.45"
+          hostnames:
+            - "othrys-synapse-matrix-synapse"
+            - "othrys-synapse-matrix-synapse.comms.svc.cluster.local"
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
