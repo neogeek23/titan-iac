@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: othrys-kick-numeric-7
+  name: othrys-kick-numeric-8
   namespace: comms
 spec:
   backoffLimit: 0
@@ -107,6 +107,17 @@ spec:
               def auth(token):
                   return {"Authorization": f"Bearer {token}"}
 
+              def wait_for_service(url):
+                  last = None
+                  for attempt in range(1, 11):
+                      try:
+                          requests.get(url, timeout=10)
+                          return
+                      except Exception as exc:  # noqa: BLE001
+                          last = exc
+                          time.sleep(attempt * 2)
+                  raise SystemExit(f"MAS service not reachable: {last}")
+
               def login(user, password):
                   r = requests.post(
                       f"{AUTH_BASE}/_matrix/client/v3/login",
@@ -154,6 +165,7 @@ spec:
                   if r.status_code not in (200, 202):
                       raise SystemExit(f"kick {user_id} failed: {r.status_code} {r.text}")
 
+              wait_for_service(f"{AUTH_BASE}/_matrix/client/versions")
               token = login(SEEDER_USER, SEEDER_PASS)
               room_id = resolve_alias(token, ROOM_ALIAS)
               for user_id in list_members(token, room_id):

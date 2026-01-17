@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: mas-local-users-ensure-12
+  name: mas-local-users-ensure-13
   namespace: comms
 spec:
   backoffLimit: 1
@@ -109,6 +109,17 @@ spec:
               AUTH_BASE = "http://matrix-authentication-service:8080"
               SERVER_NAME = "live.bstein.dev"
 
+              def wait_for_service(url):
+                  last = None
+                  for attempt in range(1, 11):
+                      try:
+                          requests.get(url, timeout=10)
+                          return
+                      except Exception as exc:  # noqa: BLE001
+                          last = exc
+                          time.sleep(attempt * 2)
+                  raise RuntimeError(f"MAS service not reachable: {last}")
+
               def admin_token():
                   with open(MAS_ADMIN_CLIENT_SECRET_FILE, "r", encoding="utf-8") as f:
                       secret = f.read().strip()
@@ -198,6 +209,7 @@ spec:
                   if r.status_code != 200:
                       raise RuntimeError(f"login failed for {username}: {r.status_code} {r.text}")
 
+              wait_for_service(MAS_ADMIN_API_BASE)
               token = admin_token()
               ensure_user(token, os.environ["SEEDER_USER"], os.environ["SEEDER_PASS"])
               ensure_user(token, os.environ["BOT_USER"], os.environ["BOT_PASS"])
