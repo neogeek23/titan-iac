@@ -41,9 +41,9 @@ spec:
           export OIDC_USERINFO_URI="{{ .Data.data.OIDC_USERINFO_URI }}"
           {{ end }}
           {{ with secret "kv/data/atlas/outline/outline-smtp" }}
-          export SMTP_FROM_EMAIL="{{ .Data.data.SMTP_FROM_EMAIL }}"
           export SMTP_HOST="{{ .Data.data.SMTP_HOST }}"
           {{ end }}
+          export SMTP_FROM_EMAIL="no-reply-outline@bstein.dev"
           {{ with secret "kv/data/atlas/shared/postmark-relay" }}
           export SMTP_USERNAME="{{ index .Data.data "relay-username" }}"
           export SMTP_PASSWORD="{{ index .Data.data "relay-password" }}"

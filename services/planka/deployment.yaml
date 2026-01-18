@@ -41,12 +41,12 @@ spec:
           export OIDC_USE_OAUTH_CALLBACK="{{ .Data.data.OIDC_USE_OAUTH_CALLBACK }}"
           {{ end }}
           {{ with secret "kv/data/atlas/planka/planka-smtp" }}
-          export SMTP_FROM="{{ .Data.data.SMTP_FROM }}"
           export SMTP_HOST="{{ .Data.data.SMTP_HOST }}"
           export SMTP_PORT="{{ .Data.data.SMTP_PORT }}"
           export SMTP_SECURE="{{ .Data.data.SMTP_SECURE }}"
           export SMTP_TLS_REJECT_UNAUTHORIZED="{{ .Data.data.SMTP_TLS_REJECT_UNAUTHORIZED }}"
           {{ end }}
+          export SMTP_FROM="no-reply-planka@bstein.dev"
           {{ with secret "kv/data/atlas/shared/postmark-relay" }}
           export SMTP_USER="{{ index .Data.data "relay-username" }}"
           export SMTP_PASSWORD="{{ index .Data.data "relay-password" }}"

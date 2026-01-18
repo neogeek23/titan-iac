@@ -4,6 +4,8 @@ kind: CronJob
 metadata:
   name: vaultwarden-cred-sync
   namespace: bstein-dev-home
+  labels:
+    atlas.bstein.dev/glue: "true"
 spec:
   schedule: "*/15 * * * *"
   concurrencyPolicy: Forbid
