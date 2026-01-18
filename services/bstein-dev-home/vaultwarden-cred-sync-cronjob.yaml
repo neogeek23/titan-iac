@@ -68,6 +68,12 @@ spec:
                   value: bstein-dev-home-admin
                 - name: HTTP_CHECK_TIMEOUT_SEC
                   value: "20"
+                - name: VAULTWARDEN_ADMIN_SESSION_TTL_SEC
+                  value: "900"
+                - name: VAULTWARDEN_RETRY_COOLDOWN_SEC
+                  value: "1800"
+                - name: VAULTWARDEN_FAILURE_BAILOUT
+                  value: "2"
               volumeMounts:
                 - name: vaultwarden-cred-sync-script
                   mountPath: /scripts

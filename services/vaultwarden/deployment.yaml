@@ -50,6 +50,16 @@ spec:
               value: "true"
             - name: DOMAIN
               value: "https://vault.bstein.dev"
+            - name: DB_CONNECTION_RETRIES
+              value: "0"
+            - name: DATABASE_TIMEOUT
+              value: "60"
+            - name: DATABASE_MIN_CONNS
+              value: "2"
+            - name: DATABASE_MAX_CONNS
+              value: "20"
+            - name: DATABASE_IDLE_TIMEOUT
+              value: "600"
             - name: SMTP_HOST
               value: "mail.bstein.dev"
             - name: SMTP_PORT
