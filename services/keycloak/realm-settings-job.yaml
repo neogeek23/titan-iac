@@ -221,6 +221,14 @@ spec:
                           "validations": {"length": {"max": 255}},
                       },
                       {
+                          "name": "mailu_enabled",
+                          "displayName": "Atlas Mailbox Enabled",
+                          "multivalued": False,
+                          "annotations": {"group": "user-metadata"},
+                          "permissions": {"view": ["admin"], "edit": ["admin"]},
+                          "validations": {"length": {"max": 16}},
+                      },
+                      {
                           "name": "nextcloud_mail_primary_email",
                           "displayName": "Nextcloud Mail Primary Email",
                           "multivalued": False,

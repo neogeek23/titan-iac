@@ -6,6 +6,7 @@ declare(strict_types=1);
 use FireflyIII\Console\Commands\Correction\CreatesGroupMemberships;
 use FireflyIII\Models\Role;
 use FireflyIII\Repositories\User\UserRepositoryInterface;
+use FireflyIII\Support\Facades\FireflyConfig;
 use FireflyIII\User;
 use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
 
@@ -69,6 +70,12 @@ $app = require $app_bootstrap;
 
 $kernel = $app->make(ConsoleKernel::class);
 $kernel->bootstrap();
+
+try {
+    FireflyConfig::set('single_user_mode', true);
+} catch (Throwable $exc) {
+    error_line('failed to enforce single_user_mode: '.$exc->getMessage());
+}
 
 $repository = $app->make(UserRepositoryInterface::class);
 
