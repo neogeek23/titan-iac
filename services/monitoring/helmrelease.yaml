@@ -277,7 +277,7 @@ spec:
         export GF_SMTP_PASSWORD="{{ index .Data.data "apikey" }}"
         {{ end }}
     persistence:
-      enabled: true
+      enabled: false
       size: 20Gi
       storageClassName: astreae
     deploymentStrategy:
