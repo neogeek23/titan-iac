@@ -160,7 +160,13 @@ def test_main_generates_password_and_upserts(monkeypatch):
             "email": "user2@example.com",
             "attributes": {"mailu_app_password": ["keepme"], "mailu_enabled": ["true"]},
         },
-        {"id": "u3", "username": "user3", "email": "user3@other.com", "attributes": {}},
+        {
+            "id": "u3",
+            "username": "user3",
+            "email": "user3@example.com",
+            "attributes": {"mailu_email": ["user3@example.com"]},
+        },
+        {"id": "u4", "username": "user4", "email": "user4@other.com", "attributes": {}},
     ]
     updated = []
 
@@ -199,6 +205,6 @@ def test_main_generates_password_and_upserts(monkeypatch):
 
     sync.main()
 
-    # Only mail-enabled users are synced and backfilled.
-    assert len(updated) == 2
-    assert conns and len(conns[0]._cursor.executions) == 2
+    # Only mail-enabled users (or legacy users with a mailbox) are synced and backfilled.
+    assert len(updated) == 3
+    assert conns and len(conns[0]._cursor.executions) == 3

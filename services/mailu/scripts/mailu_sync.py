@@ -26,6 +26,7 @@ KC_CLIENT_SECRET = os.environ["KEYCLOAK_CLIENT_SECRET"]
 MAILU_DOMAIN = os.environ["MAILU_DOMAIN"]
 MAILU_DEFAULT_QUOTA = int(os.environ.get("MAILU_DEFAULT_QUOTA", "20000000000"))
 MAILU_ENABLED_ATTR = os.environ.get("MAILU_ENABLED_ATTR", "mailu_enabled")
+MAILU_EMAIL_ATTR = "mailu_email"
 
 DB_CONFIG = {
     "host": os.environ["MAILU_DB_HOST"],
@@ -153,12 +154,12 @@ def get_attribute_value(attributes, key):
 def mailu_enabled(attributes) -> bool:
     raw = get_attribute_value(attributes, MAILU_ENABLED_ATTR)
     if raw is None:
-        return False
+        return bool(get_attribute_value(attributes, MAILU_EMAIL_ATTR))
     return str(raw).strip().lower() in {"1", "true", "yes", "y", "on"}
 
 
 def resolve_mailu_email(user, attributes):
-    explicit = get_attribute_value(attributes, "mailu_email")
+    explicit = get_attribute_value(attributes, MAILU_EMAIL_ATTR)
     if explicit:
         return explicit
 
@@ -227,14 +228,17 @@ def main():
         attrs = user.get("attributes", {}) or {}
         if user.get("enabled") is False:
             continue
+        needs_update = False
+        if get_attribute_value(attrs, MAILU_ENABLED_ATTR) is None and get_attribute_value(attrs, MAILU_EMAIL_ATTR):
+            attrs[MAILU_ENABLED_ATTR] = ["true"]
+            needs_update = True
         if not mailu_enabled(attrs):
             continue
         app_pw = get_attribute_value(attrs, "mailu_app_password")
         mailu_email = resolve_mailu_email(user, attrs)
 
-        needs_update = False
-        if not get_attribute_value(attrs, "mailu_email"):
-            attrs["mailu_email"] = [mailu_email]
+        if not get_attribute_value(attrs, MAILU_EMAIL_ATTR):
+            attrs[MAILU_EMAIL_ATTR] = [mailu_email]
             needs_update = True
 
         if not app_pw:
