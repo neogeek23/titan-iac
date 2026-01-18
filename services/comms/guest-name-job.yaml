@@ -4,6 +4,8 @@ kind: CronJob
 metadata:
   name: guest-name-randomizer
   namespace: comms
+  labels:
+    atlas.bstein.dev/glue: "true"
 spec:
   schedule: "*/1 * * * *"
   suspend: false

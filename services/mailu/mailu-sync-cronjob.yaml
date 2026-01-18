@@ -4,6 +4,8 @@ kind: CronJob
 metadata:
   name: mailu-sync-nightly
   namespace: mailu-mailserver
+  labels:
+    atlas.bstein.dev/glue: "true"
 spec:
   schedule: "30 4 * * *"
   concurrencyPolicy: Forbid

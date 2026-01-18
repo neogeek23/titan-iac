@@ -4,6 +4,8 @@ kind: CronJob
 metadata:
   name: othrys-room-reset
   namespace: comms
+  labels:
+    atlas.bstein.dev/glue: "true"
 spec:
   schedule: "0 0 1 1 *"
   suspend: true

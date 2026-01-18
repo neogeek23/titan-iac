@@ -4,6 +4,8 @@ kind: CronJob
 metadata:
   name: pin-othrys-invite
   namespace: comms
+  labels:
+    atlas.bstein.dev/glue: "true"
 spec:
   schedule: "*/30 * * * *"
   suspend: true

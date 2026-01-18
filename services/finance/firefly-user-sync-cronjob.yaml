@@ -4,6 +4,8 @@ kind: CronJob
 metadata:
   name: firefly-user-sync
   namespace: finance
+  labels:
+    atlas.bstein.dev/glue: "true"
 spec:
   schedule: "0 6 * * *"
   suspend: true

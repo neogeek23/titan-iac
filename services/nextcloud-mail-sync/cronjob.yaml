@@ -4,6 +4,8 @@ kind: CronJob
 metadata:
   name: nextcloud-mail-sync
   namespace: nextcloud
+  labels:
+    atlas.bstein.dev/glue: "true"
 spec:
   schedule: "0 5 * * *"
   concurrencyPolicy: Forbid

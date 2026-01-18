@@ -4,6 +4,8 @@ kind: CronJob
 metadata:
   name: wger-admin-ensure
   namespace: health
+  labels:
+    atlas.bstein.dev/glue: "true"
 spec:
   schedule: "15 3 * * *"
   concurrencyPolicy: Forbid

@@ -4,6 +4,8 @@ kind: CronJob
 metadata:
   name: vault-k8s-auth-config
   namespace: vault
+  labels:
+    atlas.bstein.dev/glue: "true"
 spec:
   schedule: "*/15 * * * *"
   concurrencyPolicy: Forbid
