@@ -57,7 +57,7 @@ spec:
                 - -c
               env:
                 - name: KC_BASE
-                  value: https://sso.bstein.dev
+                  value: http://keycloak.sso.svc.cluster.local
                 - name: KC_REALM
                   value: atlas
                 - name: MAILU_DOMAIN
