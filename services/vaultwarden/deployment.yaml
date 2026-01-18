@@ -35,6 +35,9 @@ spec:
           {{ end }}
     spec:
       serviceAccountName: vaultwarden-vault
+      nodeSelector:
+        kubernetes.io/arch: arm64
+        node-role.kubernetes.io/worker: "true"
       containers:
         - name: vaultwarden
           image: vaultwarden/server:1.33.2
