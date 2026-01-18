@@ -24,7 +24,7 @@ data:
         192.168.22.9 live.bstein.dev
         192.168.22.9 logs.bstein.dev
         192.168.22.9 longhorn.bstein.dev
-        192.168.22.9 mail.bstein.dev
+        192.168.22.4 mail.bstein.dev
         192.168.22.9 matrix.live.bstein.dev
         192.168.22.9 metrics.bstein.dev
         192.168.22.9 monero.bstein.dev
