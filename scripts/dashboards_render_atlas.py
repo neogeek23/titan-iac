@@ -332,6 +332,8 @@ GLUE_MISSING = f"({GLUE_JOBS} unless {GLUE_LAST_SUCCESS})"
 GLUE_STALE_ACTIVE = f"({GLUE_STALE} unless on(namespace,cronjob) {GLUE_SUSPENDED})"
 GLUE_MISSING_ACTIVE = f"({GLUE_MISSING} unless on(namespace,cronjob) {GLUE_SUSPENDED})"
 GLUE_STALE_COUNT = f"(sum({GLUE_STALE_ACTIVE}) + count({GLUE_MISSING_ACTIVE}))"
+GLUE_MISSING_COUNT = f"count({GLUE_MISSING_ACTIVE})"
+GLUE_SUSPENDED_COUNT = f"sum({GLUE_SUSPENDED})"
 GPU_NODES = ["titan-20", "titan-21", "titan-22", "titan-24"]
 GPU_NODE_REGEX = "|".join(GPU_NODES)
 TRAEFIK_ROUTER_EXPR = "sum by (router) (rate(traefik_router_requests_total[5m]))"
@@ -1054,17 +1056,6 @@ def build_overview():
             links=link_to("atlas-mail"),
         )
     )
-    panels.append(
-        stat_panel(
-            34,
-            "Glue Jobs Stale",
-            GLUE_STALE_COUNT,
-            {"h": 2, "w": 4, "x": 20, "y": 8},
-            unit="none",
-            thresholds=count_thresholds,
-            links=link_to("atlas-glue"),
-        )
-    )
 
     storage_panels = [
         (23, "Astreae Usage", astreae_usage_expr("/mnt/astreae"), "percent"),
@@ -1117,6 +1108,50 @@ def build_overview():
             {"h": 9, "w": 8, "x": 16, "y": 16},
             links=namespace_scope_links("namespace_scope_ram"),
             description="Shares are normalized within the selected filter. Switching scope changes the denominator.",
+        )
+    )
+
+    panels.append(
+        {
+            "id": 34,
+            "type": "row",
+            "title": "Glue + Automation",
+            "gridPos": {"h": 1, "w": 24, "x": 0, "y": 25},
+            "collapsed": False,
+            "panels": [],
+        }
+    )
+    panels.append(
+        stat_panel(
+            35,
+            "Glue Jobs Stale",
+            GLUE_STALE_COUNT,
+            {"h": 6, "w": 8, "x": 0, "y": 26},
+            unit="none",
+            thresholds=count_thresholds,
+            links=link_to("atlas-glue"),
+        )
+    )
+    panels.append(
+        stat_panel(
+            36,
+            "Glue Jobs Missing Success",
+            GLUE_MISSING_COUNT,
+            {"h": 6, "w": 8, "x": 8, "y": 26},
+            unit="none",
+            thresholds=count_thresholds,
+            links=link_to("atlas-glue"),
+        )
+    )
+    panels.append(
+        stat_panel(
+            37,
+            "Glue Jobs Suspended",
+            GLUE_SUSPENDED_COUNT,
+            {"h": 6, "w": 8, "x": 16, "y": 26},
+            unit="none",
+            thresholds=count_thresholds,
+            links=link_to("atlas-glue"),
         )
     )
 
@@ -2186,7 +2221,7 @@ def build_glue_dashboard():
         table_panel(
             2,
             "Glue Jobs Missing Success",
-            GLUE_MISSING,
+            GLUE_MISSING_ACTIVE,
             {"h": 4, "w": 6, "x": 6, "y": 0},
             unit="none",
             transformations=sort_desc,
