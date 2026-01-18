@@ -33,10 +33,3 @@ data:
             permission: View
           - role: Admin
             permission: Admin
-      - uid: atlas-testing
-        title: Atlas Testing
-        permissions:
-          - role: Editor
-            permission: View
-          - role: Admin
-            permission: Admin
