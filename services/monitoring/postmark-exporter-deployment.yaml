@@ -21,8 +21,8 @@ spec:
         vault.hashicorp.com/agent-inject-secret-postmark-env: "kv/data/atlas/monitoring/postmark-exporter"
         vault.hashicorp.com/agent-inject-template-postmark-env: |
           {{- with secret "kv/data/atlas/monitoring/postmark-exporter" -}}
-          export POSTMARK_SERVER_TOKEN="{{ index .Data.data "relay-username" }}"
-          export POSTMARK_SERVER_TOKEN_FALLBACK="{{ index .Data.data "relay-password" }}"
+          export POSTMARK_SERVER_TOKEN="{{ index .Data.data "apikey" }}"
+          export POSTMARK_SERVER_TOKEN_FALLBACK="{{ index .Data.data "apikey" }}"
           {{- if index .Data.data "sending-limit" }}
           export POSTMARK_SENDING_LIMIT="{{ index .Data.data "sending-limit" }}"
           {{- end }}

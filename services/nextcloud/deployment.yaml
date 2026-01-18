@@ -37,8 +37,8 @@ spec:
           export OIDC_CLIENT_SECRET="{{ index .Data.data "client-secret" }}"
           {{ end }}
           {{ with secret "kv/data/atlas/shared/postmark-relay" }}
-          export SMTP_NAME="{{ index .Data.data "relay-username" }}"
-          export SMTP_PASSWORD="{{ index .Data.data "relay-password" }}"
+          export SMTP_NAME="{{ index .Data.data "apikey" }}"
+          export SMTP_PASSWORD="{{ index .Data.data "apikey" }}"
           {{ end }}
           {{ with secret "kv/data/atlas/shared/keycloak-admin" }}
           export KC_ADMIN_USER="{{ .Data.data.username }}"

@@ -45,8 +45,8 @@ spec:
           {{ end }}
           export SMTP_FROM_EMAIL="no-reply-outline@bstein.dev"
           {{ with secret "kv/data/atlas/shared/postmark-relay" }}
-          export SMTP_USERNAME="{{ index .Data.data "relay-username" }}"
-          export SMTP_PASSWORD="{{ index .Data.data "relay-password" }}"
+          export SMTP_USERNAME="{{ index .Data.data "apikey" }}"
+          export SMTP_PASSWORD="{{ index .Data.data "apikey" }}"
           {{ end }}
     spec:
       serviceAccountName: outline-vault

@@ -335,8 +335,8 @@ spec:
                         export INITIAL_ADMIN_PW="{{ .Data.data.password }}"
                         {{ end }}
                         {{ with secret "kv/data/atlas/shared/postmark-relay" }}
-                        export RELAYUSER="{{ index .Data.data "relay-username" }}"
-                        export RELAYPASSWORD="{{ index .Data.data "relay-password" }}"
+                        export RELAYUSER="{{ index .Data.data "apikey" }}"
+                        export RELAYPASSWORD="{{ index .Data.data "apikey" }}"
                         {{ end }}
                   spec:
                     serviceAccountName: mailu-vault-sync
@@ -397,8 +397,8 @@ spec:
                         export INITIAL_ADMIN_PW="{{ .Data.data.password }}"
                         {{ end }}
                         {{ with secret "kv/data/atlas/shared/postmark-relay" }}
-                        export RELAYUSER="{{ index .Data.data "relay-username" }}"
-                        export RELAYPASSWORD="{{ index .Data.data "relay-password" }}"
+                        export RELAYUSER="{{ index .Data.data "apikey" }}"
+                        export RELAYPASSWORD="{{ index .Data.data "apikey" }}"
                         {{ end }}
                   spec:
                     serviceAccountName: mailu-vault-sync
@@ -459,8 +459,8 @@ spec:
                         export INITIAL_ADMIN_PW="{{ .Data.data.password }}"
                         {{ end }}
                         {{ with secret "kv/data/atlas/shared/postmark-relay" }}
-                        export RELAYUSER="{{ index .Data.data "relay-username" }}"
-                        export RELAYPASSWORD="{{ index .Data.data "relay-password" }}"
+                        export RELAYUSER="{{ index .Data.data "apikey" }}"
+                        export RELAYPASSWORD="{{ index .Data.data "apikey" }}"
                         {{ end }}
                   spec:
                     serviceAccountName: mailu-vault-sync
@@ -521,8 +521,8 @@ spec:
                         export INITIAL_ADMIN_PW="{{ .Data.data.password }}"
                         {{ end }}
                         {{ with secret "kv/data/atlas/shared/postmark-relay" }}
-                        export RELAYUSER="{{ index .Data.data "relay-username" }}"
-                        export RELAYPASSWORD="{{ index .Data.data "relay-password" }}"
+                        export RELAYUSER="{{ index .Data.data "apikey" }}"
+                        export RELAYPASSWORD="{{ index .Data.data "apikey" }}"
                         {{ end }}
                   spec:
                     serviceAccountName: mailu-vault-sync
@@ -583,8 +583,8 @@ spec:
                         export INITIAL_ADMIN_PW="{{ .Data.data.password }}"
                         {{ end }}
                         {{ with secret "kv/data/atlas/shared/postmark-relay" }}
-                        export RELAYUSER="{{ index .Data.data "relay-username" }}"
-                        export RELAYPASSWORD="{{ index .Data.data "relay-password" }}"
+                        export RELAYUSER="{{ index .Data.data "apikey" }}"
+                        export RELAYPASSWORD="{{ index .Data.data "apikey" }}"
                         {{ end }}
                   spec:
                     serviceAccountName: mailu-vault-sync
@@ -645,8 +645,8 @@ spec:
                         export INITIAL_ADMIN_PW="{{ .Data.data.password }}"
                         {{ end }}
                         {{ with secret "kv/data/atlas/shared/postmark-relay" }}
-                        export RELAYUSER="{{ index .Data.data "relay-username" }}"
-                        export RELAYPASSWORD="{{ index .Data.data "relay-password" }}"
+                        export RELAYUSER="{{ index .Data.data "apikey" }}"
+                        export RELAYPASSWORD="{{ index .Data.data "apikey" }}"
                         {{ end }}
                   spec:
                     serviceAccountName: mailu-vault-sync

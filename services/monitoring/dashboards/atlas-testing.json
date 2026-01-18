@@ -1,6 +1,6 @@
 {
-  "uid": "atlas-glue",
-  "title": "Atlas Glue",
+  "uid": "atlas-testing",
+  "title": "Atlas Testing",
   "folderUid": "atlas-internal",
   "editable": true,
   "panels": [
@@ -334,6 +334,6 @@
   "style": "dark",
   "tags": [
     "atlas",
-    "glue"
+    "testing"
   ]
 }
