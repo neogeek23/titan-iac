@@ -1,15 +1,15 @@
-# services/monitoring/grafana-dashboard-glue.yaml
+# services/monitoring/grafana-dashboard-testing.yaml
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: grafana-dashboard-glue
+  name: grafana-dashboard-testing
   labels:
     grafana_dashboard: "1"
 data:
-  atlas-glue.json: |
+  atlas-testing.json: |
     {
-      "uid": "atlas-glue",
-      "title": "Atlas Glue",
+      "uid": "atlas-testing",
+      "title": "Atlas Testing",
       "folderUid": "atlas-internal",
       "editable": true,
       "panels": [
@@ -343,6 +343,6 @@ data:
       "style": "dark",
       "tags": [
         "atlas",
-        "glue"
+        "testing"
       ]
     }

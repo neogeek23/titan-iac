@@ -1111,50 +1111,6 @@ def build_overview():
         )
     )
 
-    panels.append(
-        {
-            "id": 34,
-            "type": "row",
-            "title": "Glue + Automation",
-            "gridPos": {"h": 1, "w": 24, "x": 0, "y": 25},
-            "collapsed": False,
-            "panels": [],
-        }
-    )
-    panels.append(
-        stat_panel(
-            35,
-            "Glue Jobs Stale",
-            GLUE_STALE_COUNT,
-            {"h": 6, "w": 8, "x": 0, "y": 26},
-            unit="none",
-            thresholds=count_thresholds,
-            links=link_to("atlas-glue"),
-        )
-    )
-    panels.append(
-        stat_panel(
-            36,
-            "Glue Jobs Missing Success",
-            GLUE_MISSING_COUNT,
-            {"h": 6, "w": 8, "x": 8, "y": 26},
-            unit="none",
-            thresholds=count_thresholds,
-            links=link_to("atlas-glue"),
-        )
-    )
-    panels.append(
-        stat_panel(
-            37,
-            "Glue Jobs Suspended",
-            GLUE_SUSPENDED_COUNT,
-            {"h": 6, "w": 8, "x": 16, "y": 26},
-            unit="none",
-            thresholds=count_thresholds,
-            links=link_to("atlas-glue"),
-        )
-    )
-
     worker_filter = f"{WORKER_REGEX}"
     panels.append(
         timeseries_panel(
@@ -2195,7 +2151,7 @@ def build_mail_dashboard():
     }
 
 
-def build_glue_dashboard():
+def build_testing_dashboard():
     panels = []
     sort_desc = [{"id": "labelsToFields", "options": {}}, {"id": "sortBy", "options": {"fields": ["Value"], "order": "desc"}}]
 
@@ -2274,8 +2230,8 @@ def build_glue_dashboard():
     )
 
     return {
-        "uid": "atlas-glue",
-        "title": "Atlas Glue",
+        "uid": "atlas-testing",
+        "title": "Atlas Testing",
         "folderUid": PRIVATE_FOLDER,
         "editable": True,
         "panels": panels,
@@ -2283,7 +2239,7 @@ def build_glue_dashboard():
         "annotations": {"list": []},
         "schemaVersion": 39,
         "style": "dark",
-        "tags": ["atlas", "glue"],
+        "tags": ["atlas", "testing"],
     }
 
 
@@ -2380,9 +2336,9 @@ DASHBOARDS = {
         "builder": build_mail_dashboard,
         "configmap": ROOT / "services" / "monitoring" / "grafana-dashboard-mail.yaml",
     },
-    "atlas-glue": {
-        "builder": build_glue_dashboard,
-        "configmap": ROOT / "services" / "monitoring" / "grafana-dashboard-glue.yaml",
+    "atlas-testing": {
+        "builder": build_testing_dashboard,
+        "configmap": ROOT / "services" / "monitoring" / "grafana-dashboard-testing.yaml",
     },
     "atlas-gpu": {
         "builder": build_gpu_dashboard,

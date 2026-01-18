@@ -273,8 +273,8 @@ spec:
         export GF_SECURITY_ADMIN_PASSWORD="{{ index .Data.data "admin-password" }}"
         {{ end }}
         {{ with secret "kv/data/atlas/shared/postmark-relay" }}
-        export GF_SMTP_USER="{{ index .Data.data "relay-username" }}"
-        export GF_SMTP_PASSWORD="{{ index .Data.data "relay-password" }}"
+        export GF_SMTP_USER="{{ index .Data.data "apikey" }}"
+        export GF_SMTP_PASSWORD="{{ index .Data.data "apikey" }}"
         {{ end }}
     persistence:
       enabled: true

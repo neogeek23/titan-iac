@@ -38,8 +38,8 @@ spec:
           export STATIC_CRON_TOKEN="$(cat /vault/secrets/firefly-cron-token)"
           {{ end }}
           {{ with secret "kv/data/atlas/shared/postmark-relay" }}
-          export MAIL_USERNAME="{{ index .Data.data "relay-username" }}"
-          export MAIL_PASSWORD="{{ index .Data.data "relay-password" }}"
+          export MAIL_USERNAME="{{ index .Data.data "apikey" }}"
+          export MAIL_PASSWORD="{{ index .Data.data "apikey" }}"
           {{ end }}
         vault.hashicorp.com/agent-inject-secret-firefly-db-password: "kv/data/atlas/finance/firefly-db"
         vault.hashicorp.com/agent-inject-template-firefly-db-password: |

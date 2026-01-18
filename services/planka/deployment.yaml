@@ -48,8 +48,8 @@ spec:
           {{ end }}
           export SMTP_FROM="no-reply-planka@bstein.dev"
           {{ with secret "kv/data/atlas/shared/postmark-relay" }}
-          export SMTP_USER="{{ index .Data.data "relay-username" }}"
-          export SMTP_PASSWORD="{{ index .Data.data "relay-password" }}"
+          export SMTP_USER="{{ index .Data.data "apikey" }}"
+          export SMTP_PASSWORD="{{ index .Data.data "apikey" }}"
           {{ end }}
     spec:
       serviceAccountName: planka-vault

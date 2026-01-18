@@ -45,8 +45,8 @@ spec:
           export LDAP_BIND_PASSWORD="${LDAP_ADMIN_PASSWORD}"
           {{ end }}
           {{ with secret "kv/data/atlas/shared/postmark-relay" }}
-          export KEYCLOAK_SMTP_USER="{{ index .Data.data "relay-username" }}"
-          export KEYCLOAK_SMTP_PASSWORD="{{ index .Data.data "relay-password" }}"
+          export KEYCLOAK_SMTP_USER="{{ index .Data.data "apikey" }}"
+          export KEYCLOAK_SMTP_PASSWORD="{{ index .Data.data "apikey" }}"
           {{ end }}
     spec:
       serviceAccountName: sso-vault
