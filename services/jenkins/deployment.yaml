@@ -38,6 +38,7 @@ spec:
           GITEA_PAT_USERNAME={{ .Data.data.username }}
           GITEA_PAT_TOKEN={{ .Data.data.token }}
           {{- end -}}
+        bstein.dev/restarted-at: "2026-01-19T00:25:00Z"
     spec:
       serviceAccountName: jenkins
       nodeSelector:
