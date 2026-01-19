@@ -54,17 +54,16 @@ list_mail_accounts() {
   local export_out
 
   # Nextcloud Mail does not provide a list command; export is safe (does not print passwords).
-  if ! export_out=$(/usr/sbin/runuser -u www-data -- php occ mail:account:export --output json "${user_id}"); then
+  if ! export_out=$(/usr/sbin/runuser -u www-data -- php occ mail:account:export "${user_id}"); then
     echo "WARN: unable to export mail accounts for ${user_id}; skipping sync for safety" >&2
     return 1
   fi
 
-  if ! jq -e 'type == "array"' >/dev/null 2>&1 <<<"${export_out}"; then
-    echo "WARN: unexpected mail export output for ${user_id}; skipping sync for safety" >&2
-    return 1
-  fi
-
-  jq -r '.[] | "\(.id)\t\(.email)"' <<<"${export_out}" | sort -u
+  awk -v OFS='\t' '
+    BEGIN { IGNORECASE=1; id="" }
+    $1 == "Account" { id=$2; sub(":", "", id); next }
+    $1 == "-" && tolower($2) ~ /^e-?mail:$/ { if (id) print id, $3 }
+  ' <<<"${export_out}" | sort -u
 }
 
 token=$(
