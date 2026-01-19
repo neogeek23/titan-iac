@@ -5,6 +5,7 @@ namespace: vaultwarden
 resources:
   - namespace.yaml
   - serviceaccount.yaml
+  - ariadne-rbac.yaml
   - pvc.yaml
   - deployment.yaml
   - service.yaml
