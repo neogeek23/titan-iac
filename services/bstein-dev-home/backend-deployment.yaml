@@ -33,13 +33,13 @@ spec:
           export PORTAL_E2E_CLIENT_ID="{{ .Data.data.client_id }}"
           export PORTAL_E2E_CLIENT_SECRET="{{ .Data.data.client_secret }}"
           {{ end }}
-          {{ with secret "kv/data/atlas/shared/postmark-relay" }}
-          export SMTP_HOST="smtp.postmarkapp.com"
+          {{ with secret "kv/data/atlas/mailu/mailu-initial-account-secret" }}
+          export SMTP_HOST="mailu-front.mailu-mailserver.svc.cluster.local"
           export SMTP_PORT="587"
           export SMTP_STARTTLS="true"
           export SMTP_USE_TLS="false"
-          export SMTP_USERNAME="{{ index .Data.data "apikey" }}"
-          export SMTP_PASSWORD="{{ index .Data.data "apikey" }}"
+          export SMTP_USERNAME="test@bstein.dev"
+          export SMTP_PASSWORD="{{ .Data.data.password }}"
           export SMTP_FROM="no-reply-portal@bstein.dev"
           {{ end }}
     spec:
