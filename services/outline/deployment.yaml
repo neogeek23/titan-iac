@@ -20,7 +20,36 @@ spec:
     metadata:
       labels:
         app: outline
+      annotations:
+        vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/role: "outline"
+        vault.hashicorp.com/agent-inject-secret-outline-env.sh: "kv/data/atlas/outline/outline-db"
+        vault.hashicorp.com/agent-inject-template-outline-env.sh: |
+          {{ with secret "kv/data/atlas/outline/outline-db" }}
+          export DATABASE_URL="{{ .Data.data.DATABASE_URL }}"
+          {{ end }}
+          {{ with secret "kv/data/atlas/outline/outline-secrets" }}
+          export SECRET_KEY="{{ .Data.data.SECRET_KEY }}"
+          export UTILS_SECRET="{{ .Data.data.UTILS_SECRET }}"
+          {{ end }}
+          {{ with secret "kv/data/atlas/outline/outline-oidc" }}
+          export OIDC_AUTH_URI="{{ .Data.data.OIDC_AUTH_URI }}"
+          export OIDC_CLIENT_ID="{{ .Data.data.OIDC_CLIENT_ID }}"
+          export OIDC_CLIENT_SECRET="{{ .Data.data.OIDC_CLIENT_SECRET }}"
+          export OIDC_LOGOUT_URI="{{ .Data.data.OIDC_LOGOUT_URI }}"
+          export OIDC_TOKEN_URI="{{ .Data.data.OIDC_TOKEN_URI }}"
+          export OIDC_USERINFO_URI="{{ .Data.data.OIDC_USERINFO_URI }}"
+          {{ end }}
+          {{ with secret "kv/data/atlas/outline/outline-smtp" }}
+          export SMTP_HOST="{{ .Data.data.SMTP_HOST }}"
+          {{ end }}
+          export SMTP_FROM_EMAIL="no-reply-outline@bstein.dev"
+          {{ with secret "kv/data/atlas/shared/postmark-relay" }}
+          export SMTP_USERNAME="{{ index .Data.data "apikey" }}"
+          export SMTP_PASSWORD="{{ index .Data.data "apikey" }}"
+          {{ end }}
     spec:
+      serviceAccountName: outline-vault
       nodeSelector:
         node-role.kubernetes.io/worker: "true"
       affinity:
@@ -34,6 +63,11 @@ spec:
       containers:
         - name: outline
           image: outlinewiki/outline:1.2.0
+          command:
+            - /bin/sh
+            - -c
+          args:
+            - . /vault/secrets/outline-env.sh && exec node build/server/index.js
           ports:
             - name: http
               containerPort: 3000
@@ -65,16 +99,7 @@ spec:
             - name: SMTP_SECURE
               value: "false"
             - name: SMTP_PORT
-              value: "25"
-          envFrom:
-            - secretRef:
-                name: outline-db
-            - secretRef:
-                name: outline-secrets
-            - secretRef:
-                name: outline-oidc
-            - secretRef:
-                name: outline-smtp
+              value: "587"
           volumeMounts:
             - name: user-data
               mountPath: /var/lib/outline/data

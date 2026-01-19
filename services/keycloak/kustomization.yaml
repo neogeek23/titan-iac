@@ -5,11 +5,14 @@ namespace: sso
 resources:
   - namespace.yaml
   - pvc.yaml
+  - serviceaccount.yaml
+  - vault-serviceaccount.yaml
+  - secretproviderclass.yaml
+  - vault-sync-deployment.yaml
   - deployment.yaml
   - realm-settings-job.yaml
+  - portal-admin-client-secret-ensure-job.yaml
   - portal-e2e-client-job.yaml
-  - portal-e2e-client-secret-sync-rbac.yaml
-  - portal-e2e-client-secret-sync-cronjob.yaml
   - portal-e2e-target-client-job.yaml
   - portal-e2e-token-exchange-permissions-job.yaml
   - portal-e2e-token-exchange-test-job.yaml
@@ -19,6 +22,9 @@ resources:
   - mas-secrets-ensure-job.yaml
   - synapse-oidc-secret-ensure-job.yaml
   - logs-oidc-secret-ensure-job.yaml
+  - harbor-oidc-secret-ensure-job.yaml
+  - vault-oidc-secret-ensure-job.yaml
+  - actual-oidc-secret-ensure-job.yaml
   - service.yaml
   - ingress.yaml
 generatorOptions:
@@ -28,6 +34,12 @@ configMapGenerator:
     files:
       - test_portal_token_exchange.py=scripts/tests/test_portal_token_exchange.py
       - test_keycloak_execute_actions_email.py=scripts/tests/test_keycloak_execute_actions_email.py
-  - name: portal-e2e-client-secret-sync-script
+  - name: harbor-oidc-secret-ensure-script
     files:
-      - sso_portal_e2e_client_secret_sync.sh=scripts/sso_portal_e2e_client_secret_sync.sh
+      - harbor_oidc_secret_ensure.sh=scripts/harbor_oidc_secret_ensure.sh
+  - name: vault-oidc-secret-ensure-script
+    files:
+      - vault_oidc_secret_ensure.sh=scripts/vault_oidc_secret_ensure.sh
+  - name: actual-oidc-secret-ensure-script
+    files:
+      - actual_oidc_secret_ensure.sh=scripts/actual_oidc_secret_ensure.sh

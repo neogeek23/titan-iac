@@ -2,11 +2,41 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: keycloak-ldap-federation-5
+  name: keycloak-ldap-federation-11
   namespace: sso
 spec:
   backoffLimit: 2
   template:
+    metadata:
+      annotations:
+        vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/agent-pre-populate-only: "true"
+        vault.hashicorp.com/role: "sso"
+        vault.hashicorp.com/agent-inject-secret-keycloak-env.sh: "kv/data/atlas/shared/keycloak-admin"
+        vault.hashicorp.com/agent-inject-template-keycloak-env.sh: |
+          {{ with secret "kv/data/atlas/shared/keycloak-admin" }}
+          export KEYCLOAK_ADMIN="{{ .Data.data.username }}"
+          export KEYCLOAK_ADMIN_USER="{{ .Data.data.username }}"
+          export KEYCLOAK_ADMIN_PASSWORD="{{ .Data.data.password }}"
+          {{ end }}
+          {{ with secret "kv/data/atlas/sso/keycloak-db" }}
+          export KC_DB_URL_DATABASE="{{ .Data.data.POSTGRES_DATABASE }}"
+          export KC_DB_USERNAME="{{ .Data.data.POSTGRES_USER }}"
+          export KC_DB_PASSWORD="{{ .Data.data.POSTGRES_PASSWORD }}"
+          {{ end }}
+          {{ with secret "kv/data/atlas/shared/portal-e2e-client" }}
+          export PORTAL_E2E_CLIENT_ID="{{ .Data.data.client_id }}"
+          export PORTAL_E2E_CLIENT_SECRET="{{ .Data.data.client_secret }}"
+          {{ end }}
+          {{ with secret "kv/data/atlas/sso/openldap-admin" }}
+          export LDAP_ADMIN_PASSWORD="{{ .Data.data.LDAP_ADMIN_PASSWORD }}"
+          export LDAP_CONFIG_PASSWORD="{{ .Data.data.LDAP_CONFIG_PASSWORD }}"
+          export LDAP_BIND_PASSWORD="${LDAP_ADMIN_PASSWORD}"
+          {{ end }}
+          {{ with secret "kv/data/atlas/shared/postmark-relay" }}
+          export KEYCLOAK_SMTP_USER="{{ index .Data.data "apikey" }}"
+          export KEYCLOAK_SMTP_PASSWORD="{{ index .Data.data "apikey" }}"
+          {{ end }}
     spec:
       affinity:
         nodeAffinity:
@@ -19,6 +49,7 @@ spec:
                   - key: node-role.kubernetes.io/worker
                     operator: Exists
       restartPolicy: OnFailure
+      serviceAccountName: sso-vault
       containers:
         - name: configure
           image: python:3.11-alpine
@@ -28,25 +59,10 @@ spec:
               value: http://keycloak.sso.svc.cluster.local
             - name: KEYCLOAK_REALM
               value: atlas
-            - name: KEYCLOAK_ADMIN_USER
-              valueFrom:
-                secretKeyRef:
-                  name: keycloak-admin
-                  key: username
-            - name: KEYCLOAK_ADMIN_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: keycloak-admin
-                  key: password
             - name: LDAP_URL
               value: ldap://openldap.sso.svc.cluster.local:389
             - name: LDAP_BIND_DN
               value: cn=admin,dc=bstein,dc=dev
-            - name: LDAP_BIND_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: openldap-admin
-                  key: LDAP_ADMIN_PASSWORD
             - name: LDAP_USERS_DN
               value: ou=users,dc=bstein,dc=dev
             - name: LDAP_GROUPS_DN
@@ -55,6 +71,7 @@ spec:
           args:
             - |
               set -euo pipefail
+              . /vault/secrets/keycloak-env.sh
               python - <<'PY'
               import json
               import os
@@ -360,3 +377,4 @@ spec:
               except Exception as e:
                   print(f"WARNING: LDAP cleanup failed (continuing): {e}")
               PY
+          volumeMounts:

@@ -5,6 +5,8 @@ kind: ServiceAccount
 metadata:
   name: vip-controller
   namespace: mailu-mailserver
+imagePullSecrets:
+  - name: harbor-regcred
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
@@ -50,7 +52,7 @@ spec:
         mailu.bstein.dev/vip: "true"
       containers:
         - name: vip-controller
-          image: lachlanevenson/k8s-kubectl:latest
+          image: registry.bstein.dev/bstein/kubectl:1.35.0
           imagePullPolicy: IfNotPresent
           command:
             - /bin/sh

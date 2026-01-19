@@ -1,3 +1,4 @@
+# services/pegasus/deployment.yaml
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -13,11 +14,25 @@ spec:
       maxUnavailable: 1
   selector: { matchLabels: { app: pegasus } }
   template:
-    metadata: { labels: { app: pegasus } }
+    metadata:
+      labels: { app: pegasus }
+      annotations:
+        vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/role: "pegasus"
+        vault.hashicorp.com/agent-inject-secret-pegasus-env: "kv/data/atlas/pegasus/pegasus-secrets"
+        vault.hashicorp.com/agent-inject-template-pegasus-env: |
+          {{- with secret "kv/data/atlas/pegasus/pegasus-secrets" -}}
+          export PEGASUS_SESSION_KEY="{{ .Data.data.PEGASUS_SESSION_KEY }}"
+          export JELLYFIN_URL="{{ .Data.data.JELLYFIN_URL }}"
+          export JELLYFIN_API_KEY="{{ .Data.data.JELLYFIN_API_KEY }}"
+          {{- end -}}
     spec:
       nodeSelector:
         kubernetes.io/arch: arm64
         node-role.kubernetes.io/worker: "true"
+      serviceAccountName: pegasus-vault-sync
+      imagePullSecrets:
+        - name: harbor-regcred
       securityContext:
         runAsNonRoot: true
         runAsUser: 65532
@@ -57,9 +72,8 @@ spec:
 
       containers:
         - name: pegasus
-          image: registry.bstein.dev/streaming/pegasus:1.2.32 # {"$imagepolicy": "jellyfin:pegasus"}
+          image: registry.bstein.dev/streaming/pegasus-vault:1.2.32 # {"$imagepolicy": "jellyfin:pegasus"}
           imagePullPolicy: Always
-          command: ["/pegasus"]
           env:
             - name: PEGASUS_MEDIA_ROOT
               valueFrom: { configMapKeyRef: { name: pegasus-config, key: PEGASUS_MEDIA_ROOT } }
@@ -67,12 +81,8 @@ spec:
               valueFrom: { configMapKeyRef: { name: pegasus-config, key: PEGASUS_BIND } }
             - name: PEGASUS_USER_MAP_FILE
               value: "/config/user-map.yaml"
-            - name: PEGASUS_SESSION_KEY
-              valueFrom: { secretKeyRef: { name: pegasus-secrets, key: PEGASUS_SESSION_KEY } }
-            - name: JELLYFIN_URL
-              valueFrom: { secretKeyRef: { name: pegasus-secrets, key: JELLYFIN_URL } }
-            - name: JELLYFIN_API_KEY
-              valueFrom: { secretKeyRef: { name: pegasus-secrets, key: JELLYFIN_API_KEY } }
+            - name: VAULT_ENV_FILE
+              value: /vault/secrets/pegasus-env
             - name: PEGASUS_DEBUG
               value: "1"
             - name: PEGASUS_DRY_RUN

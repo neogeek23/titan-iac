@@ -1,0 +1,15 @@
+# services/finance/actual-budget-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: actual-budget
+  namespace: finance
+  labels:
+    app: actual-budget
+spec:
+  selector:
+    app: actual-budget
+  ports:
+    - name: http
+      port: 80
+      targetPort: 5006

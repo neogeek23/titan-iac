@@ -20,7 +20,39 @@ spec:
     metadata:
       labels:
         app: planka
+      annotations:
+        vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/role: "planka"
+        vault.hashicorp.com/agent-inject-secret-planka-env.sh: "kv/data/atlas/planka/planka-db"
+        vault.hashicorp.com/agent-inject-template-planka-env.sh: |
+          {{ with secret "kv/data/atlas/planka/planka-db" }}
+          export DATABASE_URL="{{ .Data.data.DATABASE_URL }}"
+          {{ end }}
+          {{ with secret "kv/data/atlas/planka/planka-secrets" }}
+          export SECRET_KEY="{{ .Data.data.SECRET_KEY }}"
+          {{ end }}
+          {{ with secret "kv/data/atlas/planka/planka-oidc" }}
+          export OIDC_CLIENT_ID="{{ .Data.data.OIDC_CLIENT_ID }}"
+          export OIDC_CLIENT_SECRET="{{ .Data.data.OIDC_CLIENT_SECRET }}"
+          export OIDC_ENFORCED="{{ .Data.data.OIDC_ENFORCED }}"
+          export OIDC_IGNORE_ROLES="{{ .Data.data.OIDC_IGNORE_ROLES }}"
+          export OIDC_ISSUER="{{ .Data.data.OIDC_ISSUER }}"
+          export OIDC_SCOPES="{{ .Data.data.OIDC_SCOPES }}"
+          export OIDC_USE_OAUTH_CALLBACK="{{ .Data.data.OIDC_USE_OAUTH_CALLBACK }}"
+          {{ end }}
+          {{ with secret "kv/data/atlas/planka/planka-smtp" }}
+          export SMTP_HOST="{{ .Data.data.SMTP_HOST }}"
+          export SMTP_PORT="{{ .Data.data.SMTP_PORT }}"
+          export SMTP_SECURE="{{ .Data.data.SMTP_SECURE }}"
+          export SMTP_TLS_REJECT_UNAUTHORIZED="{{ .Data.data.SMTP_TLS_REJECT_UNAUTHORIZED }}"
+          {{ end }}
+          export SMTP_FROM="no-reply-planka@bstein.dev"
+          {{ with secret "kv/data/atlas/shared/postmark-relay" }}
+          export SMTP_USER="{{ index .Data.data "apikey" }}"
+          export SMTP_PASSWORD="{{ index .Data.data "apikey" }}"
+          {{ end }}
     spec:
+      serviceAccountName: planka-vault
       nodeSelector:
         node-role.kubernetes.io/worker: "true"
       affinity:
@@ -58,6 +90,11 @@ spec:
       containers:
         - name: planka
           image: ghcr.io/plankanban/planka:2.0.0-rc.4
+          command:
+            - /bin/sh
+            - -c
+          args:
+            - . /vault/secrets/planka-env.sh && exec node app.js --prod
           ports:
             - name: http
               containerPort: 1337
@@ -66,23 +103,12 @@ spec:
               value: https://tasks.bstein.dev
             - name: TRUST_PROXY
               value: "true"
-            - name: OIDC_IGNORE_ROLES
-              value: "false"
             - name: OIDC_ADMIN_ROLES
               value: admin
             - name: OIDC_PROJECT_OWNER_ROLES
-              value: planka-users
+              value: "*"
             - name: OIDC_ROLES_ATTRIBUTE
               value: groups
-          envFrom:
-            - secretRef:
-                name: planka-db
-            - secretRef:
-                name: planka-secrets
-            - secretRef:
-                name: planka-oidc
-            - secretRef:
-                name: planka-smtp
           volumeMounts:
             - name: user-data
               mountPath: /app/public/user-avatars

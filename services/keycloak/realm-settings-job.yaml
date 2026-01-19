@@ -2,11 +2,41 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: keycloak-realm-settings-16
+  name: keycloak-realm-settings-32
   namespace: sso
 spec:
   backoffLimit: 0
   template:
+    metadata:
+      annotations:
+        vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/agent-pre-populate-only: "true"
+        vault.hashicorp.com/role: "sso"
+        vault.hashicorp.com/agent-inject-secret-keycloak-env.sh: "kv/data/atlas/shared/keycloak-admin"
+        vault.hashicorp.com/agent-inject-template-keycloak-env.sh: |
+          {{ with secret "kv/data/atlas/shared/keycloak-admin" }}
+          export KEYCLOAK_ADMIN="{{ .Data.data.username }}"
+          export KEYCLOAK_ADMIN_USER="{{ .Data.data.username }}"
+          export KEYCLOAK_ADMIN_PASSWORD="{{ .Data.data.password }}"
+          {{ end }}
+          {{ with secret "kv/data/atlas/sso/keycloak-db" }}
+          export KC_DB_URL_DATABASE="{{ .Data.data.POSTGRES_DATABASE }}"
+          export KC_DB_USERNAME="{{ .Data.data.POSTGRES_USER }}"
+          export KC_DB_PASSWORD="{{ .Data.data.POSTGRES_PASSWORD }}"
+          {{ end }}
+          {{ with secret "kv/data/atlas/shared/portal-e2e-client" }}
+          export PORTAL_E2E_CLIENT_ID="{{ .Data.data.client_id }}"
+          export PORTAL_E2E_CLIENT_SECRET="{{ .Data.data.client_secret }}"
+          {{ end }}
+          {{ with secret "kv/data/atlas/sso/openldap-admin" }}
+          export LDAP_ADMIN_PASSWORD="{{ .Data.data.LDAP_ADMIN_PASSWORD }}"
+          export LDAP_CONFIG_PASSWORD="{{ .Data.data.LDAP_CONFIG_PASSWORD }}"
+          export LDAP_BIND_PASSWORD="${LDAP_ADMIN_PASSWORD}"
+          {{ end }}
+          {{ with secret "kv/data/atlas/shared/postmark-relay" }}
+          export KEYCLOAK_SMTP_USER="{{ index .Data.data "apikey" }}"
+          export KEYCLOAK_SMTP_PASSWORD="{{ index .Data.data "apikey" }}"
+          {{ end }}
     spec:
       affinity:
         nodeAffinity:
@@ -19,6 +49,7 @@ spec:
                   - key: node-role.kubernetes.io/worker
                     operator: Exists
       restartPolicy: Never
+      serviceAccountName: sso-vault
       containers:
         - name: configure
           image: python:3.11-alpine
@@ -27,35 +58,27 @@ spec:
               value: http://keycloak.sso.svc.cluster.local
             - name: KEYCLOAK_REALM
               value: atlas
-            - name: KEYCLOAK_ADMIN_USER
-              valueFrom:
-                secretKeyRef:
-                  name: keycloak-admin
-                  key: username
-            - name: KEYCLOAK_ADMIN_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: keycloak-admin
-                  key: password
             - name: KEYCLOAK_SMTP_HOST
-              value: mailu-front.mailu-mailserver.svc.cluster.local
+              value: mail.bstein.dev
             - name: KEYCLOAK_SMTP_PORT
-              value: "25"
+              value: "587"
             - name: KEYCLOAK_SMTP_FROM
-              value: no-reply@bstein.dev
+              value: no-reply-sso@bstein.dev
             - name: KEYCLOAK_SMTP_FROM_NAME
               value: Atlas SSO
             - name: KEYCLOAK_SMTP_REPLY_TO
-              value: no-reply@bstein.dev
+              value: no-reply-sso@bstein.dev
             - name: KEYCLOAK_SMTP_REPLY_TO_NAME
               value: Atlas SSO
           command: ["/bin/sh", "-c"]
           args:
             - |
               set -euo pipefail
+              . /vault/secrets/keycloak-env.sh
               python - <<'PY'
               import json
               import os
+              import time
               import urllib.parse
               import urllib.error
               import urllib.request
@@ -95,18 +118,27 @@ spec:
                       "password": admin_password,
                   }
               ).encode()
-              token_req = urllib.request.Request(
-                  f"{base_url}/realms/master/protocol/openid-connect/token",
-                  data=token_data,
-                  headers={"Content-Type": "application/x-www-form-urlencoded"},
-                  method="POST",
-              )
-              try:
-                  with urllib.request.urlopen(token_req, timeout=10) as resp:
-                      token_body = json.loads(resp.read().decode())
-              except urllib.error.HTTPError as exc:
-                  body = exc.read().decode(errors="replace")
-                  raise SystemExit(f"Token request failed: status={exc.code} body={body}")
+              token_body = None
+              for attempt in range(1, 11):
+                  token_req = urllib.request.Request(
+                      f"{base_url}/realms/master/protocol/openid-connect/token",
+                      data=token_data,
+                      headers={"Content-Type": "application/x-www-form-urlencoded"},
+                      method="POST",
+                  )
+                  try:
+                      with urllib.request.urlopen(token_req, timeout=10) as resp:
+                          token_body = json.loads(resp.read().decode())
+                          break
+                  except urllib.error.HTTPError as exc:
+                      body = exc.read().decode(errors="replace")
+                      raise SystemExit(f"Token request failed: status={exc.code} body={body}")
+                  except urllib.error.URLError as exc:
+                      if attempt == 10:
+                          raise SystemExit(f"Token request failed after retries: {exc}")
+                      time.sleep(attempt * 2)
+              if not token_body:
+                  raise SystemExit("Token request failed without response")
               access_token = token_body["access_token"]
 
               # Update realm settings safely by fetching the full realm representation first.
@@ -126,8 +158,10 @@ spec:
                       "fromDisplayName": os.environ["KEYCLOAK_SMTP_FROM_NAME"],
                       "replyTo": os.environ["KEYCLOAK_SMTP_REPLY_TO"],
                       "replyToDisplayName": os.environ["KEYCLOAK_SMTP_REPLY_TO_NAME"],
-                      "auth": "false",
-                      "starttls": "false",
+                      "user": os.environ["KEYCLOAK_SMTP_USER"],
+                      "password": os.environ["KEYCLOAK_SMTP_PASSWORD"],
+                      "auth": "true",
+                      "starttls": "true",
                       "ssl": "false",
                   }
               )
@@ -187,6 +221,14 @@ spec:
                           "validations": {"length": {"max": 255}},
                       },
                       {
+                          "name": "mailu_enabled",
+                          "displayName": "Atlas Mailbox Enabled",
+                          "multivalued": False,
+                          "annotations": {"group": "user-metadata"},
+                          "permissions": {"view": ["admin"], "edit": ["admin"]},
+                          "validations": {"length": {"max": 16}},
+                      },
+                      {
                           "name": "nextcloud_mail_primary_email",
                           "displayName": "Nextcloud Mail Primary Email",
                           "multivalued": False,
@@ -205,6 +247,38 @@ spec:
                       {
                           "name": "nextcloud_mail_synced_at",
                           "displayName": "Nextcloud Mail Last Synced",
+                          "multivalued": False,
+                          "annotations": {"group": "user-metadata"},
+                          "permissions": {"view": ["admin"], "edit": ["admin"]},
+                          "validations": {"length": {"max": 64}},
+                      },
+                      {
+                          "name": "wger_password",
+                          "displayName": "Wger Password",
+                          "multivalued": False,
+                          "annotations": {"group": "user-metadata"},
+                          "permissions": {"view": ["admin"], "edit": ["admin"]},
+                          "validations": {"length": {"max": 255}},
+                      },
+                      {
+                          "name": "wger_password_updated_at",
+                          "displayName": "Wger Password Updated At",
+                          "multivalued": False,
+                          "annotations": {"group": "user-metadata"},
+                          "permissions": {"view": ["admin"], "edit": ["admin"]},
+                          "validations": {"length": {"max": 64}},
+                      },
+                      {
+                          "name": "firefly_password",
+                          "displayName": "Firefly Password",
+                          "multivalued": False,
+                          "annotations": {"group": "user-metadata"},
+                          "permissions": {"view": ["admin"], "edit": ["admin"]},
+                          "validations": {"length": {"max": 255}},
+                      },
+                      {
+                          "name": "firefly_password_updated_at",
+                          "displayName": "Firefly Password Updated At",
                           "multivalued": False,
                           "annotations": {"group": "user-metadata"},
                           "permissions": {"view": ["admin"], "edit": ["admin"]},
@@ -444,3 +518,4 @@ spec:
                               f"Unexpected execution update response for identity-provider-redirector: {status}"
                           )
               PY
+          volumeMounts:
