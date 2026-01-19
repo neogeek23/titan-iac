@@ -8,6 +8,7 @@ metadata:
     atlas.bstein.dev/glue: "true"
 spec:
   schedule: "30 4 * * *"
+  suspend: true
   concurrencyPolicy: Forbid
   jobTemplate:
     spec:
