@@ -27,6 +27,12 @@ MAILU_DOMAIN = os.environ["MAILU_DOMAIN"]
 MAILU_DEFAULT_QUOTA = int(os.environ.get("MAILU_DEFAULT_QUOTA", "20000000000"))
 MAILU_ENABLED_ATTR = os.environ.get("MAILU_ENABLED_ATTR", "mailu_enabled")
 MAILU_EMAIL_ATTR = "mailu_email"
+MAILU_SYSTEM_USERS = [
+    item.strip()
+    for item in os.environ.get("MAILU_SYSTEM_USERS", "").split(",")
+    if item.strip()
+]
+MAILU_SYSTEM_PASSWORD = os.environ.get("MAILU_SYSTEM_PASSWORD", "").strip()
 
 DB_CONFIG = {
     "host": os.environ["MAILU_DB_HOST"],
@@ -213,10 +219,26 @@ def ensure_mailu_user(cursor, email, password, display_name):
     )
 
 
+def ensure_system_mailboxes(cursor):
+    if not MAILU_SYSTEM_USERS:
+        return
+    if not MAILU_SYSTEM_PASSWORD:
+        log("MAILU_SYSTEM_USERS set but MAILU_SYSTEM_PASSWORD is missing; skipping system mailboxes")
+        return
+
+    for email in MAILU_SYSTEM_USERS:
+        localpart = email.split("@", 1)[0] if "@" in email else email
+        try:
+            ensure_mailu_user(cursor, email, MAILU_SYSTEM_PASSWORD, localpart)
+            log(f"Ensured system mailbox for {email}")
+        except Exception as exc:
+            log(f"Failed to ensure system mailbox {email}: {exc}")
+
+
 def main():
     token = retry_request("Keycloak token", get_kc_token)
     users = retry_request("Keycloak user list", lambda: kc_get_users(token))
-    if not users:
+    if not users and not MAILU_SYSTEM_USERS:
         log("No users found; exiting.")
         return
 
@@ -256,6 +278,8 @@ def main():
 
         ensure_mailu_user(cursor, mailu_email, app_pw, display_name)
         log(f"Synced mailbox for {mailu_email}")
+
+    ensure_system_mailboxes(cursor)
 
     cursor.close()
     conn.close()
