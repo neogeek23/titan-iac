@@ -46,6 +46,9 @@ spec:
         vault.hashicorp.com/agent-inject-secret-mailu-sync-credentials__client-secret: "kv/data/atlas/mailu/mailu-sync-credentials"
         vault.hashicorp.com/agent-inject-template-mailu-sync-credentials__client-secret: |
           {{- with secret "kv/data/atlas/mailu/mailu-sync-credentials" -}}{{ index .Data.data "client-secret" }}{{- end -}}
+        vault.hashicorp.com/agent-inject-secret-mailu-initial-account-secret__password: "kv/data/atlas/mailu/mailu-initial-account-secret"
+        vault.hashicorp.com/agent-inject-template-mailu-initial-account-secret__password: |
+          {{- with secret "kv/data/atlas/mailu/mailu-initial-account-secret" -}}{{ .Data.data.password }}{{- end -}}
     spec:
       restartPolicy: Always
       serviceAccountName: mailu-vault-sync
@@ -69,6 +72,8 @@ spec:
               value: bstein.dev
             - name: MAILU_DEFAULT_QUOTA
               value: "20000000000"
+            - name: MAILU_SYSTEM_USERS
+              value: no-reply-portal@bstein.dev
             - name: MAILU_DB_HOST
               value: postgres-service.postgres.svc.cluster.local
             - name: MAILU_DB_PORT

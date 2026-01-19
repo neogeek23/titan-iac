@@ -38,9 +38,9 @@ spec:
           export SMTP_PORT="587"
           export SMTP_STARTTLS="true"
           export SMTP_USE_TLS="false"
-          export SMTP_USERNAME="test@bstein.dev"
+          export SMTP_USERNAME="no-reply-portal@bstein.dev"
           export SMTP_PASSWORD="{{ .Data.data.password }}"
-          export SMTP_FROM="test@bstein.dev"
+          export SMTP_FROM="no-reply-portal@bstein.dev"
           {{ end }}
     spec:
       automountServiceAccountToken: true
