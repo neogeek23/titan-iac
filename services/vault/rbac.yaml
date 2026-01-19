@@ -11,3 +11,6 @@ subjects:
   - kind: ServiceAccount
     name: vault
     namespace: vault
+  - kind: ServiceAccount
+    name: vault-admin
+    namespace: vault

@@ -4,6 +4,7 @@ kind: Kustomization
 namespace: vaultwarden
 resources:
   - namespace.yaml
+  - serviceaccount.yaml
   - pvc.yaml
   - deployment.yaml
   - service.yaml

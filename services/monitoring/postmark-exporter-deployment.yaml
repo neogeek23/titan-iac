@@ -16,8 +16,29 @@ spec:
         prometheus.io/scrape: "true"
         prometheus.io/port: "8000"
         prometheus.io/path: "/metrics"
+        vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/role: "monitoring"
+        vault.hashicorp.com/agent-inject-secret-postmark-env: "kv/data/atlas/monitoring/postmark-exporter"
+        vault.hashicorp.com/agent-inject-template-postmark-env: |
+          {{- with secret "kv/data/atlas/monitoring/postmark-exporter" -}}
+          export POSTMARK_SERVER_TOKEN="{{ index .Data.data "apikey" }}"
+          export POSTMARK_SERVER_TOKEN_FALLBACK="{{ index .Data.data "apikey" }}"
+          {{- if index .Data.data "sending-limit" }}
+          export POSTMARK_SENDING_LIMIT="{{ index .Data.data "sending-limit" }}"
+          {{- end }}
+          {{- end -}}
         bstein.dev/restarted-at: "2026-01-06T00:00:00Z"
     spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values:
+                      - titan-22
+      serviceAccountName: monitoring-vault-sync
       containers:
         - name: exporter
           image: python:3.12-alpine
@@ -26,25 +47,10 @@ spec:
           args:
             - |
               set -euo pipefail
+              . /vault/secrets/postmark-env
               pip install --no-cache-dir prometheus-client==0.22.1 requests==2.32.3
               exec python /app/monitoring_postmark_exporter.py
           env:
-            - name: POSTMARK_SERVER_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: postmark-exporter
-                  key: server-token
-            - name: POSTMARK_SERVER_TOKEN_FALLBACK
-              valueFrom:
-                secretKeyRef:
-                  name: postmark-exporter
-                  key: server-token-fallback
-            - name: POSTMARK_SENDING_LIMIT
-              valueFrom:
-                secretKeyRef:
-                  name: postmark-exporter
-                  key: sending-limit
-                  optional: true
             - name: POSTMARK_SENDING_LIMIT_WINDOW
               value: "30d"
             - name: POLL_INTERVAL_SECONDS

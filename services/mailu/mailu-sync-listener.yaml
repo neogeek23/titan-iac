@@ -28,8 +28,31 @@ spec:
     metadata:
       labels:
         app: mailu-sync-listener
+      annotations:
+        vault.hashicorp.com/agent-inject: "true"
+        atlas.bstein.dev/mailu-sync-rev: "2"
+        vault.hashicorp.com/role: "mailu-mailserver"
+        vault.hashicorp.com/agent-inject-secret-mailu-db-secret__database: "kv/data/atlas/mailu/mailu-db-secret"
+        vault.hashicorp.com/agent-inject-template-mailu-db-secret__database: |
+          {{- with secret "kv/data/atlas/mailu/mailu-db-secret" -}}{{ .Data.data.database }}{{- end -}}
+        vault.hashicorp.com/agent-inject-secret-mailu-db-secret__username: "kv/data/atlas/mailu/mailu-db-secret"
+        vault.hashicorp.com/agent-inject-template-mailu-db-secret__username: |
+          {{- with secret "kv/data/atlas/mailu/mailu-db-secret" -}}{{ .Data.data.username }}{{- end -}}
+        vault.hashicorp.com/agent-inject-secret-mailu-db-secret__password: "kv/data/atlas/mailu/mailu-db-secret"
+        vault.hashicorp.com/agent-inject-template-mailu-db-secret__password: |
+          {{- with secret "kv/data/atlas/mailu/mailu-db-secret" -}}{{ .Data.data.password }}{{- end -}}
+        vault.hashicorp.com/agent-inject-secret-mailu-sync-credentials__client-id: "kv/data/atlas/mailu/mailu-sync-credentials"
+        vault.hashicorp.com/agent-inject-template-mailu-sync-credentials__client-id: |
+          {{- with secret "kv/data/atlas/mailu/mailu-sync-credentials" -}}{{ index .Data.data "client-id" }}{{- end -}}
+        vault.hashicorp.com/agent-inject-secret-mailu-sync-credentials__client-secret: "kv/data/atlas/mailu/mailu-sync-credentials"
+        vault.hashicorp.com/agent-inject-template-mailu-sync-credentials__client-secret: |
+          {{- with secret "kv/data/atlas/mailu/mailu-sync-credentials" -}}{{ index .Data.data "client-secret" }}{{- end -}}
+        vault.hashicorp.com/agent-inject-secret-mailu-initial-account-secret__password: "kv/data/atlas/mailu/mailu-initial-account-secret"
+        vault.hashicorp.com/agent-inject-template-mailu-initial-account-secret__password: |
+          {{- with secret "kv/data/atlas/mailu/mailu-initial-account-secret" -}}{{ .Data.data.password }}{{- end -}}
     spec:
       restartPolicy: Always
+      serviceAccountName: mailu-vault-sync
       containers:
         - name: listener
           image: python:3.11-alpine
@@ -37,8 +60,10 @@ spec:
           command: ["/bin/sh", "-c"]
           args:
             - |
+              set -euo pipefail
+              . /vault/scripts/mailu_vault_env.sh
               pip install --no-cache-dir requests psycopg2-binary passlib >/tmp/pip.log \
-              && python /app/listener.py
+                && python /app/listener.py
           env:
             - name: KEYCLOAK_BASE_URL
               value: http://keycloak.sso.svc.cluster.local
@@ -48,35 +73,12 @@ spec:
               value: bstein.dev
             - name: MAILU_DEFAULT_QUOTA
               value: "20000000000"
+            - name: MAILU_SYSTEM_USERS
+              value: no-reply-portal@bstein.dev,no-reply-vaultwarden@bstein.dev
             - name: MAILU_DB_HOST
               value: postgres-service.postgres.svc.cluster.local
             - name: MAILU_DB_PORT
               value: "5432"
-            - name: MAILU_DB_NAME
-              valueFrom:
-                secretKeyRef:
-                  name: mailu-db-secret
-                  key: database
-            - name: MAILU_DB_USER
-              valueFrom:
-                secretKeyRef:
-                  name: mailu-db-secret
-                  key: username
-            - name: MAILU_DB_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: mailu-db-secret
-                  key: password
-            - name: KEYCLOAK_CLIENT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: mailu-sync-credentials
-                  key: client-id
-            - name: KEYCLOAK_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: mailu-sync-credentials
-                  key: client-secret
           volumeMounts:
             - name: sync-script
               mountPath: /app/sync.py
@@ -84,6 +86,9 @@ spec:
             - name: listener-script
               mountPath: /app/listener.py
               subPath: listener.py
+            - name: vault-scripts
+              mountPath: /vault/scripts
+              readOnly: true
           resources:
             requests:
               cpu: 50m
@@ -100,3 +105,7 @@ spec:
           configMap:
             name: mailu-sync-listener
             defaultMode: 0444
+        - name: vault-scripts
+          configMap:
+            name: mailu-vault-env
+            defaultMode: 0555

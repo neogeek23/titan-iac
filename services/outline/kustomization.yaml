@@ -4,6 +4,7 @@ kind: Kustomization
 namespace: outline
 resources:
   - namespace.yaml
+  - serviceaccount.yaml
   - user-pvc.yaml
   - redis-deployment.yaml
   - redis-service.yaml

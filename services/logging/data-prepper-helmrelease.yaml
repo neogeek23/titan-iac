@@ -7,6 +7,10 @@ metadata:
 spec:
   interval: 15m
   timeout: 10m
+  install:
+    disableWait: true
+  upgrade:
+    disableWait: true
   chart:
     spec:
       chart: data-prepper
@@ -22,44 +26,14 @@ spec:
       repository: registry.bstein.dev/streaming/data-prepper
       tag: "2.8.0"
     imagePullSecrets:
-      - name: harbor-robot-pipeline
+      - name: harbor-regcred
     config:
       data-prepper-config.yaml: |
         ssl: false
     pipelineConfig:
-      enabled: true
-      config:
-        entry-pipeline:
-          delay: "100"
-          source:
-            otel_trace_source:
-              ssl: false
-          sink:
-            - pipeline:
-                name: "raw-pipeline"
-            - pipeline:
-                name: "service-map-pipeline"
-        raw-pipeline:
-          source:
-            pipeline:
-              name: "entry-pipeline"
-          processor:
-            - otel_traces:
-          sink:
-            - opensearch:
-                hosts: ["http://opensearch-master.logging.svc.cluster.local:9200"]
-                index_type: trace-analytics-raw
-        service-map-pipeline:
-          delay: "100"
-          source:
-            pipeline:
-              name: "entry-pipeline"
-          processor:
-            - service_map:
-          sink:
-            - opensearch:
-                hosts: ["http://opensearch-master.logging.svc.cluster.local:9200"]
-                index_type: trace-analytics-service-map
+      demoPipeline: false
+      enabled: false
+      existingSecret: data-prepper-pipeline
     resources:
       requests:
         cpu: "200m"

@@ -139,6 +139,25 @@ data:
               }
             }
           }
+          pipelineJob('titan-iac-quality-gate') {
+            triggers {
+              scm('H/5 * * * *')
+            }
+            definition {
+              cpsScm {
+                scm {
+                  git {
+                    remote {
+                      url('https://scm.bstein.dev/bstein/titan-iac.git')
+                      credentials('gitea-pat')
+                    }
+                    branches('*/feature/vault-consumption')
+                  }
+                }
+                scriptPath('ci/Jenkinsfile.titan-iac')
+              }
+            }
+          }
   base.yaml: |
     jenkins:
       disableRememberMe: false

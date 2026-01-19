@@ -4,6 +4,7 @@ kind: Kustomization
 namespace: planka
 resources:
   - namespace.yaml
+  - serviceaccount.yaml
   - user-data-pvc.yaml
   - app-pvc.yaml
   - deployment.yaml

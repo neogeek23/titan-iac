@@ -4,7 +4,10 @@ kind: Kustomization
 namespace: mailu-mailserver
 resources:
   - namespace.yaml
+  - serviceaccount.yaml
+  - secretproviderclass.yaml
   - helmrelease.yaml
+  - vault-sync-deployment.yaml
   - certificate.yaml
   - vip-controller.yaml
   - unbound-configmap.yaml
@@ -16,6 +19,12 @@ resources:
   - front-lb.yaml
 
 configMapGenerator:
+  - name: mailu-vault-env
+    namespace: mailu-mailserver
+    files:
+      - mailu_vault_env.sh=scripts/mailu_vault_env.sh
+    options:
+      disableNameSuffixHash: true
   - name: mailu-sync-script
     namespace: mailu-mailserver
     files:
@@ -26,3 +35,9 @@ configMapGenerator:
     namespace: mailu-mailserver
     files:
       - listener.py=scripts/mailu_sync_listener.py
+  - name: mailu-vault-entrypoint
+    namespace: mailu-mailserver
+    files:
+      - vault-entrypoint.sh=scripts/vault-entrypoint.sh
+    options:
+      disableNameSuffixHash: true

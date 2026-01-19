@@ -32,7 +32,20 @@ spec:
     metadata:
       labels:
         app: oauth2-proxy-logs
+      annotations:
+        vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/role: "logging"
+        vault.hashicorp.com/agent-inject-secret-oidc-env: "kv/data/atlas/logging/oauth2-proxy-logs-oidc"
+        vault.hashicorp.com/agent-inject-template-oidc-env: |
+          {{- with secret "kv/data/atlas/logging/oauth2-proxy-logs-oidc" -}}
+          export OAUTH2_PROXY_CLIENT_ID="{{ .Data.data.client_id }}"
+          export OAUTH2_PROXY_CLIENT_SECRET="{{ .Data.data.client_secret }}"
+          export OAUTH2_PROXY_COOKIE_SECRET="{{ .Data.data.cookie_secret }}"
+          {{- end -}}
     spec:
+      serviceAccountName: logging-vault-sync
+      imagePullSecrets:
+        - name: harbor-regcred
       nodeSelector:
         node-role.kubernetes.io/worker: "true"
       affinity:
@@ -47,9 +60,11 @@ spec:
                       - rpi4
       containers:
         - name: oauth2-proxy
-          image: quay.io/oauth2-proxy/oauth2-proxy:v7.6.0
+          image: registry.bstein.dev/tools/oauth2-proxy-vault:v7.6.0
           imagePullPolicy: IfNotPresent
+          command: ["/entrypoint.sh"]
           args:
+            - /bin/oauth2-proxy
             - --provider=oidc
             - --redirect-url=https://logs.bstein.dev/oauth2/callback
             - --oidc-issuer-url=https://sso.bstein.dev/realms/atlas
@@ -70,21 +85,8 @@ spec:
             - --skip-jwt-bearer-tokens=true
             - --cookie-domain=logs.bstein.dev
           env:
-            - name: OAUTH2_PROXY_CLIENT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: oauth2-proxy-logs-oidc
-                  key: client_id
-            - name: OAUTH2_PROXY_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: oauth2-proxy-logs-oidc
-                  key: client_secret
-            - name: OAUTH2_PROXY_COOKIE_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: oauth2-proxy-logs-oidc
-                  key: cookie_secret
+            - name: VAULT_ENV_FILE
+              value: /vault/secrets/oidc-env
           ports:
             - containerPort: 4180
               name: http

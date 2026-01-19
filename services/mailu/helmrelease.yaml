@@ -305,3 +305,426 @@ spec:
         submission:
           port: 587
           targetPort: 587
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: mailu-admin
+            patch: |-
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: mailu-admin
+              spec:
+                template:
+                  metadata:
+                    annotations:
+                      vault.hashicorp.com/agent-inject: "true"
+                      vault.hashicorp.com/role: "mailu-mailserver"
+                      vault.hashicorp.com/agent-inject-secret-mailu-env.sh: "kv/data/atlas/mailu/mailu-secret"
+                      vault.hashicorp.com/agent-inject-template-mailu-env.sh: |
+                        {{ with secret "kv/data/atlas/mailu/mailu-secret" }}
+                        export SECRET_KEY="{{ index .Data.data "secret-key" }}"
+                        {{ end }}
+                        {{ with secret "kv/data/atlas/mailu/mailu-db-secret" }}
+                        export DB_PW="{{ .Data.data.password }}"
+                        export ROUNDCUBE_DB_PW="{{ .Data.data.password }}"
+                        {{ end }}
+                        {{ with secret "kv/data/atlas/mailu/mailu-initial-account-secret" }}
+                        export INITIAL_ADMIN_PW="{{ .Data.data.password }}"
+                        {{ end }}
+                        {{ with secret "kv/data/atlas/shared/postmark-relay" }}
+                        export RELAYUSER="{{ index .Data.data "apikey" }}"
+                        export RELAYPASSWORD="{{ index .Data.data "apikey" }}"
+                        {{ end }}
+                  spec:
+                    serviceAccountName: mailu-vault-sync
+                    automountServiceAccountToken: true
+                    containers:
+                      - name: admin
+                        command:
+                          - /entrypoint.sh
+                        args:
+                          - python3
+                          - /start.py
+                        env:
+                          - name: SECRET_KEY
+                            $patch: delete
+                          - name: INITIAL_ADMIN_PW
+                            $patch: delete
+                          - name: DB_PW
+                            $patch: delete
+                          - name: RELAYUSER
+                            $patch: delete
+                          - name: RELAYPASSWORD
+                            $patch: delete
+                          - name: VAULT_ENV_FILE
+                            value: /vault/secrets/mailu-env.sh
+                        volumeMounts:
+                          - name: mailu-vault-entrypoint
+                            mountPath: /entrypoint.sh
+                            subPath: vault-entrypoint.sh
+                    volumes:
+                      - name: mailu-vault-entrypoint
+                        configMap:
+                          name: mailu-vault-entrypoint
+                          defaultMode: 493
+          - target:
+              kind: Deployment
+              name: mailu-front
+            patch: |-
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: mailu-front
+              spec:
+                template:
+                  metadata:
+                    annotations:
+                      vault.hashicorp.com/agent-inject: "true"
+                      vault.hashicorp.com/role: "mailu-mailserver"
+                      vault.hashicorp.com/agent-inject-secret-mailu-env.sh: "kv/data/atlas/mailu/mailu-secret"
+                      vault.hashicorp.com/agent-inject-template-mailu-env.sh: |
+                        {{ with secret "kv/data/atlas/mailu/mailu-secret" }}
+                        export SECRET_KEY="{{ index .Data.data "secret-key" }}"
+                        {{ end }}
+                        {{ with secret "kv/data/atlas/mailu/mailu-db-secret" }}
+                        export DB_PW="{{ .Data.data.password }}"
+                        export ROUNDCUBE_DB_PW="{{ .Data.data.password }}"
+                        {{ end }}
+                        {{ with secret "kv/data/atlas/mailu/mailu-initial-account-secret" }}
+                        export INITIAL_ADMIN_PW="{{ .Data.data.password }}"
+                        {{ end }}
+                        {{ with secret "kv/data/atlas/shared/postmark-relay" }}
+                        export RELAYUSER="{{ index .Data.data "apikey" }}"
+                        export RELAYPASSWORD="{{ index .Data.data "apikey" }}"
+                        {{ end }}
+                  spec:
+                    serviceAccountName: mailu-vault-sync
+                    automountServiceAccountToken: true
+                    containers:
+                      - name: front
+                        command:
+                          - /entrypoint.sh
+                        args:
+                          - python3
+                          - /start.py
+                        env:
+                          - name: SECRET_KEY
+                            $patch: delete
+                          - name: INITIAL_ADMIN_PW
+                            $patch: delete
+                          - name: DB_PW
+                            $patch: delete
+                          - name: RELAYUSER
+                            $patch: delete
+                          - name: RELAYPASSWORD
+                            $patch: delete
+                          - name: VAULT_ENV_FILE
+                            value: /vault/secrets/mailu-env.sh
+                        volumeMounts:
+                          - name: mailu-vault-entrypoint
+                            mountPath: /entrypoint.sh
+                            subPath: vault-entrypoint.sh
+                    volumes:
+                      - name: mailu-vault-entrypoint
+                        configMap:
+                          name: mailu-vault-entrypoint
+                          defaultMode: 493
+          - target:
+              kind: Deployment
+              name: mailu-postfix
+            patch: |-
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: mailu-postfix
+              spec:
+                template:
+                  metadata:
+                    annotations:
+                      vault.hashicorp.com/agent-inject: "true"
+                      vault.hashicorp.com/role: "mailu-mailserver"
+                      vault.hashicorp.com/agent-inject-secret-mailu-env.sh: "kv/data/atlas/mailu/mailu-secret"
+                      vault.hashicorp.com/agent-inject-template-mailu-env.sh: |
+                        {{ with secret "kv/data/atlas/mailu/mailu-secret" }}
+                        export SECRET_KEY="{{ index .Data.data "secret-key" }}"
+                        {{ end }}
+                        {{ with secret "kv/data/atlas/mailu/mailu-db-secret" }}
+                        export DB_PW="{{ .Data.data.password }}"
+                        export ROUNDCUBE_DB_PW="{{ .Data.data.password }}"
+                        {{ end }}
+                        {{ with secret "kv/data/atlas/mailu/mailu-initial-account-secret" }}
+                        export INITIAL_ADMIN_PW="{{ .Data.data.password }}"
+                        {{ end }}
+                        {{ with secret "kv/data/atlas/shared/postmark-relay" }}
+                        export RELAYUSER="{{ index .Data.data "apikey" }}"
+                        export RELAYPASSWORD="{{ index .Data.data "apikey" }}"
+                        {{ end }}
+                  spec:
+                    serviceAccountName: mailu-vault-sync
+                    automountServiceAccountToken: true
+                    containers:
+                      - name: postfix
+                        command:
+                          - /entrypoint.sh
+                        args:
+                          - python3
+                          - /start.py
+                        env:
+                          - name: SECRET_KEY
+                            $patch: delete
+                          - name: INITIAL_ADMIN_PW
+                            $patch: delete
+                          - name: DB_PW
+                            $patch: delete
+                          - name: RELAYUSER
+                            $patch: delete
+                          - name: RELAYPASSWORD
+                            $patch: delete
+                          - name: VAULT_ENV_FILE
+                            value: /vault/secrets/mailu-env.sh
+                        volumeMounts:
+                          - name: mailu-vault-entrypoint
+                            mountPath: /entrypoint.sh
+                            subPath: vault-entrypoint.sh
+                    volumes:
+                      - name: mailu-vault-entrypoint
+                        configMap:
+                          name: mailu-vault-entrypoint
+                          defaultMode: 493
+          - target:
+              kind: Deployment
+              name: mailu-dovecot
+            patch: |-
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: mailu-dovecot
+              spec:
+                template:
+                  metadata:
+                    annotations:
+                      vault.hashicorp.com/agent-inject: "true"
+                      vault.hashicorp.com/role: "mailu-mailserver"
+                      vault.hashicorp.com/agent-inject-secret-mailu-env.sh: "kv/data/atlas/mailu/mailu-secret"
+                      vault.hashicorp.com/agent-inject-template-mailu-env.sh: |
+                        {{ with secret "kv/data/atlas/mailu/mailu-secret" }}
+                        export SECRET_KEY="{{ index .Data.data "secret-key" }}"
+                        {{ end }}
+                        {{ with secret "kv/data/atlas/mailu/mailu-db-secret" }}
+                        export DB_PW="{{ .Data.data.password }}"
+                        export ROUNDCUBE_DB_PW="{{ .Data.data.password }}"
+                        {{ end }}
+                        {{ with secret "kv/data/atlas/mailu/mailu-initial-account-secret" }}
+                        export INITIAL_ADMIN_PW="{{ .Data.data.password }}"
+                        {{ end }}
+                        {{ with secret "kv/data/atlas/shared/postmark-relay" }}
+                        export RELAYUSER="{{ index .Data.data "apikey" }}"
+                        export RELAYPASSWORD="{{ index .Data.data "apikey" }}"
+                        {{ end }}
+                  spec:
+                    serviceAccountName: mailu-vault-sync
+                    automountServiceAccountToken: true
+                    containers:
+                      - name: dovecot
+                        command:
+                          - /entrypoint.sh
+                        args:
+                          - python3
+                          - /start.py
+                        env:
+                          - name: SECRET_KEY
+                            $patch: delete
+                          - name: INITIAL_ADMIN_PW
+                            $patch: delete
+                          - name: DB_PW
+                            $patch: delete
+                          - name: RELAYUSER
+                            $patch: delete
+                          - name: RELAYPASSWORD
+                            $patch: delete
+                          - name: VAULT_ENV_FILE
+                            value: /vault/secrets/mailu-env.sh
+                        volumeMounts:
+                          - name: mailu-vault-entrypoint
+                            mountPath: /entrypoint.sh
+                            subPath: vault-entrypoint.sh
+                    volumes:
+                      - name: mailu-vault-entrypoint
+                        configMap:
+                          name: mailu-vault-entrypoint
+                          defaultMode: 493
+          - target:
+              kind: Deployment
+              name: mailu-rspamd
+            patch: |-
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: mailu-rspamd
+              spec:
+                template:
+                  metadata:
+                    annotations:
+                      vault.hashicorp.com/agent-inject: "true"
+                      vault.hashicorp.com/role: "mailu-mailserver"
+                      vault.hashicorp.com/agent-inject-secret-mailu-env.sh: "kv/data/atlas/mailu/mailu-secret"
+                      vault.hashicorp.com/agent-inject-template-mailu-env.sh: |
+                        {{ with secret "kv/data/atlas/mailu/mailu-secret" }}
+                        export SECRET_KEY="{{ index .Data.data "secret-key" }}"
+                        {{ end }}
+                        {{ with secret "kv/data/atlas/mailu/mailu-db-secret" }}
+                        export DB_PW="{{ .Data.data.password }}"
+                        export ROUNDCUBE_DB_PW="{{ .Data.data.password }}"
+                        {{ end }}
+                        {{ with secret "kv/data/atlas/mailu/mailu-initial-account-secret" }}
+                        export INITIAL_ADMIN_PW="{{ .Data.data.password }}"
+                        {{ end }}
+                        {{ with secret "kv/data/atlas/shared/postmark-relay" }}
+                        export RELAYUSER="{{ index .Data.data "apikey" }}"
+                        export RELAYPASSWORD="{{ index .Data.data "apikey" }}"
+                        {{ end }}
+                  spec:
+                    serviceAccountName: mailu-vault-sync
+                    automountServiceAccountToken: true
+                    containers:
+                      - name: rspamd
+                        command:
+                          - /entrypoint.sh
+                        args:
+                          - python3
+                          - /start.py
+                        env:
+                          - name: SECRET_KEY
+                            $patch: delete
+                          - name: INITIAL_ADMIN_PW
+                            $patch: delete
+                          - name: DB_PW
+                            $patch: delete
+                          - name: RELAYUSER
+                            $patch: delete
+                          - name: RELAYPASSWORD
+                            $patch: delete
+                          - name: VAULT_ENV_FILE
+                            value: /vault/secrets/mailu-env.sh
+                        volumeMounts:
+                          - name: mailu-vault-entrypoint
+                            mountPath: /entrypoint.sh
+                            subPath: vault-entrypoint.sh
+                    volumes:
+                      - name: mailu-vault-entrypoint
+                        configMap:
+                          name: mailu-vault-entrypoint
+                          defaultMode: 493
+          - target:
+              kind: Deployment
+              name: mailu-oletools
+            patch: |-
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: mailu-oletools
+              spec:
+                template:
+                  metadata:
+                    annotations:
+                      vault.hashicorp.com/agent-inject: "true"
+                      vault.hashicorp.com/role: "mailu-mailserver"
+                      vault.hashicorp.com/agent-inject-secret-mailu-env.sh: "kv/data/atlas/mailu/mailu-secret"
+                      vault.hashicorp.com/agent-inject-template-mailu-env.sh: |
+                        {{ with secret "kv/data/atlas/mailu/mailu-secret" }}
+                        export SECRET_KEY="{{ index .Data.data "secret-key" }}"
+                        {{ end }}
+                        {{ with secret "kv/data/atlas/mailu/mailu-db-secret" }}
+                        export DB_PW="{{ .Data.data.password }}"
+                        export ROUNDCUBE_DB_PW="{{ .Data.data.password }}"
+                        {{ end }}
+                        {{ with secret "kv/data/atlas/mailu/mailu-initial-account-secret" }}
+                        export INITIAL_ADMIN_PW="{{ .Data.data.password }}"
+                        {{ end }}
+                        {{ with secret "kv/data/atlas/shared/postmark-relay" }}
+                        export RELAYUSER="{{ index .Data.data "apikey" }}"
+                        export RELAYPASSWORD="{{ index .Data.data "apikey" }}"
+                        {{ end }}
+                  spec:
+                    serviceAccountName: mailu-vault-sync
+                    automountServiceAccountToken: true
+                    containers:
+                      - name: oletools
+                        command:
+                          - /entrypoint.sh
+                        args:
+                          - python3
+                          - /start.py
+                        env:
+                          - name: SECRET_KEY
+                            $patch: delete
+                          - name: INITIAL_ADMIN_PW
+                            $patch: delete
+                          - name: DB_PW
+                            $patch: delete
+                          - name: RELAYUSER
+                            $patch: delete
+                          - name: RELAYPASSWORD
+                            $patch: delete
+                          - name: VAULT_ENV_FILE
+                            value: /vault/secrets/mailu-env.sh
+                        volumeMounts:
+                          - name: mailu-vault-entrypoint
+                            mountPath: /entrypoint.sh
+                            subPath: vault-entrypoint.sh
+                    volumes:
+                      - name: mailu-vault-entrypoint
+                        configMap:
+                          name: mailu-vault-entrypoint
+                          defaultMode: 493
+          - target:
+              kind: StatefulSet
+              name: mailu-clamav
+            patch: |-
+              apiVersion: apps/v1
+              kind: StatefulSet
+              metadata:
+                name: mailu-clamav
+              spec:
+                template:
+                  spec:
+                    containers:
+                      - name: clamav
+                        env:
+                          - name: SECRET_KEY
+                            $patch: delete
+                          - name: INITIAL_ADMIN_PW
+                            $patch: delete
+                          - name: DB_PW
+                            $patch: delete
+                          - name: RELAYUSER
+                            $patch: delete
+                          - name: RELAYPASSWORD
+                            $patch: delete
+          - target:
+              kind: Deployment
+              name: mailu-tika
+            patch: |-
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: mailu-tika
+              spec:
+                template:
+                  spec:
+                    containers:
+                      - name: tika
+                        env:
+                          - name: SECRET_KEY
+                            $patch: delete
+                          - name: INITIAL_ADMIN_PW
+                            $patch: delete
+                          - name: DB_PW
+                            $patch: delete
+                          - name: RELAYUSER
+                            $patch: delete
+                          - name: RELAYPASSWORD
+                            $patch: delete

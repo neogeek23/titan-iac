@@ -2,13 +2,39 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: grafana-org-bootstrap-1
+  name: grafana-org-bootstrap-3
   namespace: monitoring
 spec:
   backoffLimit: 2
   template:
+    metadata:
+      annotations:
+        vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/agent-pre-populate-only: "true"
+        vault.hashicorp.com/role: "monitoring"
+        vault.hashicorp.com/agent-inject-secret-grafana-env: "kv/data/atlas/monitoring/grafana-admin"
+        vault.hashicorp.com/agent-inject-template-grafana-env: |
+          {{- with secret "kv/data/atlas/monitoring/grafana-admin" -}}
+          export GRAFANA_USER="{{ index .Data.data "admin-user" }}"
+          export GRAFANA_PASSWORD="{{ index .Data.data "admin-password" }}"
+          {{- end -}}
     spec:
       restartPolicy: OnFailure
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: node-role.kubernetes.io/worker
+                    operator: Exists
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/arch
+                    operator: In
+                    values: ["arm64"]
+      serviceAccountName: monitoring-vault-sync
       containers:
         - name: bootstrap
           image: python:3.11-alpine
@@ -17,20 +43,11 @@ spec:
               value: http://grafana
             - name: OVERVIEW_ORG_NAME
               value: Overview
-            - name: GRAFANA_USER
-              valueFrom:
-                secretKeyRef:
-                  name: grafana-admin
-                  key: admin-user
-            - name: GRAFANA_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: grafana-admin
-                  key: admin-password
           command: ["/bin/sh", "-c"]
           args:
             - |
               set -euo pipefail
+              . /vault/secrets/grafana-env
               python - <<'PY'
               import base64
               import json

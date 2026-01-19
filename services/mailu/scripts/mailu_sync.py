@@ -25,6 +25,14 @@ KC_CLIENT_SECRET = os.environ["KEYCLOAK_CLIENT_SECRET"]
 
 MAILU_DOMAIN = os.environ["MAILU_DOMAIN"]
 MAILU_DEFAULT_QUOTA = int(os.environ.get("MAILU_DEFAULT_QUOTA", "20000000000"))
+MAILU_ENABLED_ATTR = os.environ.get("MAILU_ENABLED_ATTR", "mailu_enabled")
+MAILU_EMAIL_ATTR = "mailu_email"
+MAILU_SYSTEM_USERS = [
+    item.strip()
+    for item in os.environ.get("MAILU_SYSTEM_USERS", "").split(",")
+    if item.strip()
+]
+MAILU_SYSTEM_PASSWORD = os.environ.get("MAILU_SYSTEM_PASSWORD", "").strip()
 
 DB_CONFIG = {
     "host": os.environ["MAILU_DB_HOST"],
@@ -40,6 +48,28 @@ SESSION = requests.Session()
 def log(msg):
     sys.stdout.write(f"{msg}\n")
     sys.stdout.flush()
+
+
+def retry_request(label, func, attempts=10):
+    for attempt in range(1, attempts + 1):
+        try:
+            return func()
+        except requests.RequestException as exc:
+            if attempt == attempts:
+                raise
+            log(f"{label} failed (attempt {attempt}/{attempts}): {exc}")
+            time.sleep(attempt * 2)
+
+
+def retry_db_connect(attempts=10):
+    for attempt in range(1, attempts + 1):
+        try:
+            return psycopg2.connect(**DB_CONFIG)
+        except psycopg2.Error as exc:
+            if attempt == attempts:
+                raise
+            log(f"Database connection failed (attempt {attempt}/{attempts}): {exc}")
+            time.sleep(attempt * 2)
 
 
 def get_kc_token():
@@ -64,7 +94,12 @@ def kc_get_users(token):
     while True:
         resp = SESSION.get(
             f"{KC_BASE}/admin/realms/{KC_REALM}/users",
-            params={"first": first, "max": max_results, "enabled": "true"},
+            params={
+                "first": first,
+                "max": max_results,
+                "enabled": "true",
+                "briefRepresentation": "false",
+            },
             headers=headers,
             timeout=20,
         )
@@ -82,17 +117,20 @@ def kc_update_attributes(token, user, attributes):
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
     }
-    payload = {
-        "firstName": user.get("firstName"),
-        "lastName": user.get("lastName"),
-        "email": user.get("email"),
-        "enabled": user.get("enabled", True),
-        "username": user["username"],
-        "emailVerified": user.get("emailVerified", False),
-        "attributes": attributes,
-    }
     user_url = f"{KC_BASE}/admin/realms/{KC_REALM}/users/{user['id']}"
-    resp = SESSION.put(user_url, headers=headers, json=payload, timeout=20)
+    current = SESSION.get(
+        user_url,
+        headers={"Authorization": f"Bearer {token}"},
+        params={"briefRepresentation": "false"},
+        timeout=15,
+    )
+    current.raise_for_status()
+    current_payload = current.json()
+    current_attrs = current_payload.get("attributes") if isinstance(current_payload, dict) else None
+    if not isinstance(current_attrs, dict):
+        current_attrs = {}
+    current_attrs.update(attributes)
+    resp = SESSION.put(user_url, headers=headers, json={"attributes": current_attrs}, timeout=20)
     resp.raise_for_status()
     verify = SESSION.get(
         user_url,
@@ -119,8 +157,15 @@ def get_attribute_value(attributes, key):
     return None
 
 
+def mailu_enabled(attributes) -> bool:
+    raw = get_attribute_value(attributes, MAILU_ENABLED_ATTR)
+    if raw is None:
+        return bool(get_attribute_value(attributes, MAILU_EMAIL_ATTR))
+    return str(raw).strip().lower() in {"1", "true", "yes", "y", "on"}
+
+
 def resolve_mailu_email(user, attributes):
-    explicit = get_attribute_value(attributes, "mailu_email")
+    explicit = get_attribute_value(attributes, MAILU_EMAIL_ATTR)
     if explicit:
         return explicit
 
@@ -174,25 +219,48 @@ def ensure_mailu_user(cursor, email, password, display_name):
     )
 
 
+def ensure_system_mailboxes(cursor):
+    if not MAILU_SYSTEM_USERS:
+        return
+    if not MAILU_SYSTEM_PASSWORD:
+        log("MAILU_SYSTEM_USERS set but MAILU_SYSTEM_PASSWORD is missing; skipping system mailboxes")
+        return
+
+    for email in MAILU_SYSTEM_USERS:
+        localpart = email.split("@", 1)[0] if "@" in email else email
+        try:
+            ensure_mailu_user(cursor, email, MAILU_SYSTEM_PASSWORD, localpart)
+            log(f"Ensured system mailbox for {email}")
+        except Exception as exc:
+            log(f"Failed to ensure system mailbox {email}: {exc}")
+
+
 def main():
-    token = get_kc_token()
-    users = kc_get_users(token)
-    if not users:
+    token = retry_request("Keycloak token", get_kc_token)
+    users = retry_request("Keycloak user list", lambda: kc_get_users(token))
+    if not users and not MAILU_SYSTEM_USERS:
         log("No users found; exiting.")
         return
 
-    conn = psycopg2.connect(**DB_CONFIG)
+    conn = retry_db_connect()
     conn.autocommit = True
     cursor = conn.cursor(cursor_factory=RealDictCursor)
 
     for user in users:
         attrs = user.get("attributes", {}) or {}
+        if user.get("enabled") is False:
+            continue
+        needs_update = False
+        if get_attribute_value(attrs, MAILU_ENABLED_ATTR) is None and get_attribute_value(attrs, MAILU_EMAIL_ATTR):
+            attrs[MAILU_ENABLED_ATTR] = ["true"]
+            needs_update = True
+        if not mailu_enabled(attrs):
+            continue
         app_pw = get_attribute_value(attrs, "mailu_app_password")
         mailu_email = resolve_mailu_email(user, attrs)
 
-        needs_update = False
-        if not get_attribute_value(attrs, "mailu_email"):
-            attrs["mailu_email"] = [mailu_email]
+        if not get_attribute_value(attrs, MAILU_EMAIL_ATTR):
+            attrs[MAILU_EMAIL_ATTR] = [mailu_email]
             needs_update = True
 
         if not app_pw:
@@ -210,6 +278,8 @@ def main():
 
         ensure_mailu_user(cursor, mailu_email, app_pw, display_name)
         log(f"Synced mailbox for {mailu_email}")
+
+    ensure_system_mailboxes(cursor)
 
     cursor.close()
     conn.close()

@@ -1,4 +1,4 @@
-# services/monitoring/kube-state-metrics-helmrelease.yaml
+# services/monitoring/helmrelease.yaml
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
@@ -15,7 +15,18 @@ spec:
         name: prometheus
         namespace: flux-system
   values:
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+            - matchExpressions:
+                - key: kubernetes.io/hostname
+                  operator: NotIn
+                  values:
+                    - titan-22
     prometheusScrape: false
+    metricLabelsAllowlist:
+      - cronjobs=[atlas.bstein.dev/glue]
 
 ---
 
@@ -71,7 +82,16 @@ spec:
 
       persistentVolume:
         enabled: true
-        size: 250Gi
+        size: 100Gi
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values:
+                      - titan-22
 
       # Enable built-in Kubernetes scraping
       scrape:
@@ -245,15 +265,69 @@ spec:
         kind: HelmRepository
         name: grafana
         namespace: flux-system
+  install:
+    remediation: { retries: 3 }
+    timeout: 15m
+  upgrade:
+    remediation:
+      retries: 3
+      remediateLastFailure: true
+    cleanupOnFail: true
+    timeout: 15m
   values:
     admin:
       existingSecret: grafana-admin
       userKey: admin-user
       passwordKey: admin-password
+    serviceAccount:
+      create: false
+      name: monitoring-vault-sync
+      automountServiceAccountToken: true
+    podAnnotations:
+      vault.hashicorp.com/agent-inject: "true"
+      vault.hashicorp.com/role: "monitoring"
+      vault.hashicorp.com/agent-inject-secret-grafana-env.sh: "kv/data/atlas/monitoring/grafana-admin"
+      vault.hashicorp.com/agent-inject-template-grafana-env.sh: |
+        {{ with secret "kv/data/atlas/monitoring/grafana-admin" }}
+        export GF_SECURITY_ADMIN_USER="{{ index .Data.data "admin-user" }}"
+        export GF_SECURITY_ADMIN_PASSWORD="{{ index .Data.data "admin-password" }}"
+        {{ end }}
+        {{ with secret "kv/data/atlas/shared/postmark-relay" }}
+        export GF_SMTP_USER="{{ index .Data.data "apikey" }}"
+        export GF_SMTP_PASSWORD="{{ index .Data.data "apikey" }}"
+        {{ end }}
     persistence:
       enabled: true
       size: 20Gi
       storageClassName: astreae
+    nodeSelector:
+      kubernetes.io/arch: arm64
+      node-role.kubernetes.io/worker: "true"
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+            - matchExpressions:
+                - key: hardware
+                  operator: In
+                  values:
+                    - rpi5
+                    - rpi4
+        preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            preference:
+              matchExpressions:
+                - key: hardware
+                  operator: In
+                  values:
+                    - rpi5
+          - weight: 70
+            preference:
+              matchExpressions:
+                - key: hardware
+                  operator: In
+                  values:
+                    - rpi4
     deploymentStrategy:
       type: Recreate
     service:
@@ -265,9 +339,9 @@ spec:
       GF_AUTH_ANONYMOUS_ORG_NAME: "Overview"
       GF_AUTH_ANONYMOUS_ORG_ROLE: "Viewer"
       GF_SMTP_ENABLED: "true"
-      GF_SMTP_HOST: "smtp.postmarkapp.com:587"
-      GF_SMTP_FROM: "alerts@bstein.dev"
-      GF_SMTP_FROM_NAME: "Atlas Alerts"
+      GF_SMTP_HOST: "mail.bstein.dev:587"
+      GF_SMTP_FROM: "no-reply-grafana@bstein.dev"
+      GF_SMTP_FROM_NAME: "Atlas Grafana"
       GRAFANA_ALERT_EMAILS: "alerts@bstein.dev"
       GF_SECURITY_ALLOW_EMBEDDING: "true"
       GF_AUTH_GENERIC_OAUTH_ENABLED: "true"
@@ -291,20 +365,13 @@ spec:
         hide_version: true
       users:
         default_theme: dark
-    envValueFrom:
-      GF_SMTP_USER:
-        secretKeyRef:
-          name: grafana-smtp
-          key: username
-      GF_SMTP_PASSWORD:
-        secretKeyRef:
-          name: grafana-smtp
-          key: password
     ingress:
       enabled: true
       ingressClassName: traefik
       annotations:
         cert-manager.io/cluster-issuer: letsencrypt
+        traefik.ingress.kubernetes.io/router.entrypoints: websecure
+        traefik.ingress.kubernetes.io/router.tls: "true"
       hosts:
         - metrics.bstein.dev
       path: /
@@ -402,6 +469,14 @@ spec:
             editable: true
             options:
               path: /var/lib/grafana/dashboards/mail
+          - name: testing
+            orgId: 1
+            folder: Atlas Internal
+            type: file
+            disableDeletion: false
+            editable: true
+            options:
+              path: /var/lib/grafana/dashboards/testing
     dashboardsConfigMaps:
       overview: grafana-dashboard-overview
       overview-public: grafana-dashboard-overview
@@ -411,6 +486,7 @@ spec:
       gpu: grafana-dashboard-gpu
       network: grafana-dashboard-network
       mail: grafana-dashboard-mail
+      testing: grafana-dashboard-testing
     extraConfigmapMounts:
       - name: grafana-folders
         mountPath: /etc/grafana/provisioning/folders
@@ -420,6 +496,48 @@ spec:
         mountPath: /etc/grafana/provisioning/alerting
         configMap: grafana-alerting
         readOnly: true
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: grafana
+            patch: |-
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: grafana
+              spec:
+                template:
+                  spec:
+                    serviceAccountName: monitoring-vault-sync
+                    automountServiceAccountToken: true
+                    containers:
+                      - name: grafana
+                        command:
+                          - /entrypoint.sh
+                        args:
+                          - /run.sh
+                        env:
+                          - name: GF_SECURITY_ADMIN_USER
+                            $patch: delete
+                          - name: GF_SECURITY_ADMIN_PASSWORD
+                            $patch: delete
+                          - name: GF_SMTP_USER
+                            $patch: delete
+                          - name: GF_SMTP_PASSWORD
+                            $patch: delete
+                          - name: VAULT_ENV_FILE
+                            value: /vault/secrets/grafana-env.sh
+                        volumeMounts:
+                          - name: monitoring-vault-entrypoint
+                            mountPath: /entrypoint.sh
+                            subPath: vault-entrypoint.sh
+                    volumes:
+                      - name: monitoring-vault-entrypoint
+                        configMap:
+                          name: monitoring-vault-entrypoint
+                          defaultMode: 493
 
 ---
 
@@ -439,11 +557,22 @@ spec:
         name: prometheus
         namespace: flux-system
   values:
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+            - matchExpressions:
+                - key: kubernetes.io/hostname
+                  operator: NotIn
+                  values:
+                    - titan-22
     ingress:
       enabled: true
       ingressClassName: traefik
       annotations:
         cert-manager.io/cluster-issuer: letsencrypt
+        traefik.ingress.kubernetes.io/router.entrypoints: websecure
+        traefik.ingress.kubernetes.io/router.tls: "true"
       hosts:
         - host: alerts.bstein.dev
           paths:

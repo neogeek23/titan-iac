@@ -16,14 +16,30 @@ spec:
     metadata:
       labels:
         app: openldap
+      annotations:
+        vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/role: "sso"
+        vault.hashicorp.com/agent-inject-secret-openldap-env: "kv/data/atlas/sso/openldap-admin"
+        vault.hashicorp.com/agent-inject-template-openldap-env: |
+          {{- with secret "kv/data/atlas/sso/openldap-admin" -}}
+          export LDAP_ADMIN_PASSWORD="{{ .Data.data.LDAP_ADMIN_PASSWORD }}"
+          export LDAP_CONFIG_PASSWORD="{{ .Data.data.LDAP_CONFIG_PASSWORD }}"
+          {{- end -}}
     spec:
       nodeSelector:
         kubernetes.io/arch: arm64
         node-role.kubernetes.io/worker: "true"
+      serviceAccountName: sso-vault
       containers:
         - name: openldap
           image: docker.io/osixia/openldap:1.5.0
           imagePullPolicy: IfNotPresent
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -eu
+              . /vault/secrets/openldap-env
+              exec /usr/bin/python3 -u /container/tool/run
           ports:
             - name: ldap
               containerPort: 389
@@ -34,16 +50,6 @@ spec:
               value: Atlas
             - name: LDAP_DOMAIN
               value: bstein.dev
-            - name: LDAP_ADMIN_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: openldap-admin
-                  key: LDAP_ADMIN_PASSWORD
-            - name: LDAP_CONFIG_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: openldap-admin
-                  key: LDAP_CONFIG_PASSWORD
           readinessProbe:
             tcpSocket:
               port: ldap

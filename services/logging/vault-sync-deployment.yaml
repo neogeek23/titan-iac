@@ -1,0 +1,34 @@
+# services/logging/vault-sync-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: logging-vault-sync
+  namespace: logging
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: logging-vault-sync
+  template:
+    metadata:
+      labels:
+        app: logging-vault-sync
+    spec:
+      serviceAccountName: logging-vault-sync
+      containers:
+        - name: sync
+          image: alpine:3.20
+          command: ["/bin/sh", "-c"]
+          args:
+            - "sleep infinity"
+          volumeMounts:
+            - name: vault-secrets
+              mountPath: /vault/secrets
+              readOnly: true
+      volumes:
+        - name: vault-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: logging-vault

@@ -4,8 +4,10 @@ kind: Kustomization
 namespace: comms
 resources:
   - namespace.yaml
+  - serviceaccount.yaml
+  - secretproviderclass.yaml
   - mas-configmap.yaml
-  - element-rendered.yaml
+  - helmrelease.yaml
   - livekit-config.yaml
   - element-call-config.yaml
   - element-call-deployment.yaml
@@ -17,6 +19,8 @@ resources:
   - mas-secrets-ensure-rbac.yaml
   - comms-secrets-ensure-rbac.yaml
   - mas-db-ensure-rbac.yaml
+  - synapse-signingkey-ensure-rbac.yaml
+  - vault-sync-deployment.yaml
   - mas-admin-client-secret-ensure-job.yaml
   - mas-db-ensure-job.yaml
   - comms-secrets-ensure-job.yaml
@@ -24,7 +28,6 @@ resources:
   - synapse-seeder-admin-ensure-job.yaml
   - synapse-user-seed-job.yaml
   - mas-local-users-ensure-job.yaml
-  - synapse-rendered.yaml
   - mas-deployment.yaml
   - livekit-token-deployment.yaml
   - livekit.yaml
@@ -39,10 +42,17 @@ resources:
   - livekit-middlewares.yaml
   - matrix-ingress.yaml
 
-patches:
-  - path: synapse-deployment-strategy-patch.yaml
-
 configMapGenerator:
+  - name: comms-vault-env
+    files:
+      - comms_vault_env.sh=scripts/comms_vault_env.sh
+    options:
+      disableNameSuffixHash: true
+  - name: comms-vault-entrypoint
+    files:
+      - scripts/vault-entrypoint.sh
+    options:
+      disableNameSuffixHash: true
   - name: matrix-guest-register
     files:
       - server.py=scripts/guest-register/server.py
@@ -53,24 +63,9 @@ configMapGenerator:
       - bot.py=scripts/atlasbot/bot.py
     options:
       disableNameSuffixHash: true
-  - name: othrys-synapse-redis-health
+  - name: othrys-element-host-config
     files:
-      - ping_readiness_local.sh=scripts/synapse/redis/ping_readiness_local.sh
-      - ping_liveness_local.sh=scripts/synapse/redis/ping_liveness_local.sh
-      - ping_readiness_master.sh=scripts/synapse/redis/ping_readiness_master.sh
-      - ping_liveness_master.sh=scripts/synapse/redis/ping_liveness_master.sh
-      - ping_readiness_local_and_master.sh=scripts/synapse/redis/ping_readiness_local_and_master.sh
-      - ping_liveness_local_and_master.sh=scripts/synapse/redis/ping_liveness_local_and_master.sh
-    options:
-      disableNameSuffixHash: true
-  - name: othrys-synapse-redis-scripts
-    files:
-      - start-master.sh=scripts/synapse/redis/start-master.sh
-    options:
-      disableNameSuffixHash: true
-  - name: othrys-synapse-matrix-synapse-scripts
-    files:
-      - signing-key.sh=scripts/synapse/signing-key.sh
+      - 20-host-config.sh=scripts/element-host-config.sh
     options:
       disableNameSuffixHash: true
   - name: atlas-kb

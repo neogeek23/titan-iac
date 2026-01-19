@@ -20,34 +20,56 @@ spec:
     metadata:
       labels:
         app: gitea
+      annotations:
+        vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/agent-init-first: "true"
+        vault.hashicorp.com/role: "gitea"
+        vault.hashicorp.com/agent-inject-secret-gitea-db-secret__password: "kv/data/atlas/gitea/gitea-db-secret"
+        vault.hashicorp.com/agent-inject-template-gitea-db-secret__password: |
+          {{ with secret "kv/data/atlas/gitea/gitea-db-secret" }}
+          {{ .Data.data.password }}
+          {{ end }}
+        vault.hashicorp.com/agent-inject-secret-gitea-secret__SECRET_KEY: "kv/data/atlas/gitea/gitea-secret"
+        vault.hashicorp.com/agent-inject-template-gitea-secret__SECRET_KEY: |
+          {{ with secret "kv/data/atlas/gitea/gitea-secret" }}
+          {{ .Data.data.SECRET_KEY }}
+          {{ end }}
+        vault.hashicorp.com/agent-inject-secret-gitea-secret__INTERNAL_TOKEN: "kv/data/atlas/gitea/gitea-secret"
+        vault.hashicorp.com/agent-inject-template-gitea-secret__INTERNAL_TOKEN: |
+          {{ with secret "kv/data/atlas/gitea/gitea-secret" }}
+          {{ .Data.data.INTERNAL_TOKEN }}
+          {{ end }}
+        vault.hashicorp.com/agent-inject-secret-gitea-oidc__client_id: "kv/data/atlas/gitea/gitea-oidc"
+        vault.hashicorp.com/agent-inject-template-gitea-oidc__client_id: |
+          {{ with secret "kv/data/atlas/gitea/gitea-oidc" }}
+          {{ .Data.data.client_id }}
+          {{ end }}
+        vault.hashicorp.com/agent-inject-secret-gitea-oidc__client_secret: "kv/data/atlas/gitea/gitea-oidc"
+        vault.hashicorp.com/agent-inject-template-gitea-oidc__client_secret: |
+          {{ with secret "kv/data/atlas/gitea/gitea-oidc" }}
+          {{ .Data.data.client_secret }}
+          {{ end }}
+        vault.hashicorp.com/agent-inject-secret-gitea-oidc__openid_auto_discovery_url: "kv/data/atlas/gitea/gitea-oidc"
+        vault.hashicorp.com/agent-inject-template-gitea-oidc__openid_auto_discovery_url: |
+          {{ with secret "kv/data/atlas/gitea/gitea-oidc" }}
+          {{ .Data.data.openid_auto_discovery_url }}
+          {{ end }}
     spec:
+      serviceAccountName: gitea-vault
       initContainers:
         - name: configure-oidc
           image: gitea/gitea:1.23
           securityContext:
             runAsUser: 1000
             runAsGroup: 1000
-          env:
-            - name: CLIENT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: gitea-oidc
-                  key: client_id
-            - name: CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: gitea-oidc
-                  key: client_secret
-            - name: DISCOVERY_URL
-              valueFrom:
-                secretKeyRef:
-                  name: gitea-oidc
-                  key: openid_auto_discovery_url
           command:
-            - /bin/bash
+            - /bin/sh
             - -c
             - |
               set -euo pipefail
+              CLIENT_ID="$(tr -d '\r\n' </vault/secrets/gitea-oidc__client_id)"
+              CLIENT_SECRET="$(tr -d '\r\n' </vault/secrets/gitea-oidc__client_secret)"
+              DISCOVERY_URL="$(tr -d '\r\n' </vault/secrets/gitea-oidc__openid_auto_discovery_url)"
               APPINI=/data/gitea/conf/app.ini
               BIN=/usr/local/bin/gitea
 
@@ -56,7 +78,7 @@ spec:
 
               if [ -n "$id" ]; then
                 echo "Updating existing auth source id=$id"
-                $BIN -c "$APPINI" admin auth update-oauth \
+                if ! $BIN -c "$APPINI" admin auth update-oauth \
                   --id "$id" \
                   --name keycloak \
                   --provider openidConnect \
@@ -68,10 +90,12 @@ spec:
                   --required-claim-value "" \
                   --group-claim-name groups \
                   --admin-group admin \
-                  --skip-local-2fa
+                  --skip-local-2fa; then
+                  echo "OIDC update failed; continuing without blocking startup" >&2
+                fi
               else
                 echo "Creating keycloak auth source"
-                $BIN -c "$APPINI" admin auth add-oauth \
+                if ! $BIN -c "$APPINI" admin auth add-oauth \
                   --name keycloak \
                   --provider openidConnect \
                   --key "$CLIENT_ID" \
@@ -82,7 +106,9 @@ spec:
                   --required-claim-value "" \
                   --group-claim-name groups \
                   --admin-group admin \
-                  --skip-local-2fa
+                  --skip-local-2fa; then
+                  echo "OIDC create failed; continuing without blocking startup" >&2
+                fi
               fi
           volumeMounts:
             - name: gitea-data
@@ -107,6 +133,14 @@ spec:
       containers:
         - name: gitea
           image: gitea/gitea:1.23
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -euo pipefail
+              export GITEA__security__SECRET_KEY="$(tr -d '\r\n' </vault/secrets/gitea-secret__SECRET_KEY)"
+              export GITEA__security__INTERNAL_TOKEN="$(tr -d '\r\n' </vault/secrets/gitea-secret__INTERNAL_TOKEN)"
+              export DB_PASS="$(tr -d '\r\n' </vault/secrets/gitea-db-secret__password)"
+              exec /usr/bin/entrypoint /usr/bin/s6-svscan /etc/s6
           ports:
             - containerPort: 3000
               name: http
@@ -143,16 +177,6 @@ spec:
               value: "scm.bstein.dev"
             - name: GITEA__session__SAME_SITE
               value: "lax"
-            - name: GITEA__security__SECRET_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: gitea-secret
-                  key: SECRET_KEY
-            - name: GITEA__security__INTERNAL_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: gitea-secret
-                  key: INTERNAL_TOKEN
             - name: DB_TYPE
               value: "postgres"
             - name: DB_HOST
@@ -161,11 +185,6 @@ spec:
               value: "gitea"
             - name: DB_USER
               value: "gitea"
-            - name: DB_PASS
-              valueFrom:
-                secretKeyRef:
-                  name: gitea-db-secret
-                  key: password
             - name: START_SSH_SERVER
               value: "true"
             - name: SSH_PORT

@@ -1,4 +1,4 @@
-# services/crypto/monerod
+# services/crypto/monerod/deployment.yaml
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -18,6 +18,8 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       nodeSelector:
         node-role.kubernetes.io/worker: "true"
+      imagePullSecrets:
+        - name: harbor-regcred
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
