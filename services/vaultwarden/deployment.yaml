@@ -29,9 +29,8 @@ spec:
           {{ with secret "kv/data/atlas/vaultwarden/vaultwarden-admin" }}
           export ADMIN_TOKEN="{{ .Data.data.ADMIN_TOKEN }}"
           {{ end }}
-          {{ with secret "kv/data/atlas/shared/postmark-relay" }}
-          export SMTP_USERNAME="{{ index .Data.data "apikey" }}"
-          export SMTP_PASSWORD="{{ index .Data.data "apikey" }}"
+          {{ with secret "kv/data/atlas/mailu/mailu-initial-account-secret" }}
+          export SMTP_PASSWORD="{{ .Data.data.password }}"
           {{ end }}
     spec:
       serviceAccountName: vaultwarden-vault
@@ -64,7 +63,7 @@ spec:
             - name: DATABASE_IDLE_TIMEOUT
               value: "600"
             - name: SMTP_HOST
-              value: "mail.bstein.dev"
+              value: "mailu-front.mailu-mailserver.svc.cluster.local"
             - name: SMTP_PORT
               value: "587"
             - name: SMTP_SECURITY
@@ -73,6 +72,8 @@ spec:
               value: "false"
             - name: SMTP_ACCEPT_INVALID_CERTS
               value: "false"
+            - name: SMTP_USERNAME
+              value: "no-reply-vaultwarden@bstein.dev"
             - name: SMTP_FROM
               value: "no-reply-vaultwarden@bstein.dev"
             - name: SMTP_FROM_NAME
