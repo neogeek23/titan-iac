@@ -49,7 +49,7 @@ spec:
         node-role.kubernetes.io/worker: "true"
       containers:
         - name: ariadne
-          image: registry.bstein.dev/bstein/ariadne:0.1.0
+          image: registry.bstein.dev/bstein/ariadne:0.1.0-0
           imagePullPolicy: Always
           command: ["/bin/sh", "-c"]
           args:

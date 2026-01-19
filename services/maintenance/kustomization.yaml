@@ -3,6 +3,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - namespace.yaml
+  - image.yaml
   - secretproviderclass.yaml
   - vault-serviceaccount.yaml
   - vault-sync-deployment.yaml
@@ -21,6 +22,10 @@ resources:
   - node-image-sweeper-serviceaccount.yaml
   - node-image-sweeper-daemonset.yaml
   - image-sweeper-cronjob.yaml
+
+images:
+  - name: registry.bstein.dev/bstein/ariadne
+    newTag: 0.1.0-0 # {"$imagepolicy": "maintenance:ariadne"}
 
 configMapGenerator:
   - name: disable-k3s-traefik-script
