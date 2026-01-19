@@ -67,7 +67,7 @@ spec:
             - name: MAILU_DEFAULT_QUOTA
               value: "20000000000"
             - name: MAILU_SYSTEM_USERS
-              value: no-reply-portal@bstein.dev
+              value: no-reply-portal@bstein.dev,no-reply-vaultwarden@bstein.dev
             - name: MAILU_DB_HOST
               value: postgres-service.postgres.svc.cluster.local
             - name: MAILU_DB_PORT
