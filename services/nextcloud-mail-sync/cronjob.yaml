@@ -45,6 +45,9 @@ spec:
               export KC_ADMIN_PASS="{{ .Data.data.password }}"
               {{ end }}
         spec:
+          nodeSelector:
+            kubernetes.io/arch: arm64
+            node-role.kubernetes.io/worker: "true"
           restartPolicy: OnFailure
           securityContext:
             runAsUser: 0
