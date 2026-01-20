@@ -75,7 +75,7 @@ data:
                       url('https://scm.bstein.dev/bstein/titan-iac.git')
                       credentials('gitea-pat')
                     }
-                    branches('*/feature/ariadne')
+                    branches('*/main')
                   }
                 }
                 scriptPath('services/jellyfin/oidc/Jenkinsfile')
@@ -151,7 +151,7 @@ data:
                       url('https://scm.bstein.dev/bstein/titan-iac.git')
                       credentials('gitea-pat')
                     }
-                    branches('*/main')
+                    branches('*/feature/ariadne')
                   }
                 }
                 scriptPath('ci/Jenkinsfile.titan-iac')
