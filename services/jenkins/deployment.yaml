@@ -176,4 +176,5 @@ spec:
           configMap:
             name: jenkins-init-scripts
         - name: tmp
-          emptyDir: {}
+          emptyDir:
+            medium: Memory
