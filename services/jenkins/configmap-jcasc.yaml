@@ -120,6 +120,25 @@ data:
               }
             }
           }
+          pipelineJob('ariadne') {
+            triggers {
+              scm('H/2 * * * *')
+            }
+            definition {
+              cpsScm {
+                scm {
+                  git {
+                    remote {
+                      url('https://scm.bstein.dev/bstein/ariadne.git')
+                      credentials('gitea-pat')
+                    }
+                    branches('*/master')
+                  }
+                }
+                scriptPath('Jenkinsfile')
+              }
+            }
+          }
           pipelineJob('data-prepper') {
             triggers {
               scm('H/5 * * * *')
