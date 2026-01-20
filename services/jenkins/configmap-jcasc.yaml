@@ -52,7 +52,10 @@ data:
             properties {
               pipelineTriggers {
                 triggers {
-                  pollSCM('H/5 * * * *')
+                  scmTrigger {
+                    spec('H/5 * * * *')
+                    ignorePostCommitHooks(false)
+                  }
                 }
               }
             }
@@ -90,7 +93,10 @@ data:
             properties {
               pipelineTriggers {
                 triggers {
-                  pollSCM('H/1 * * * *')
+                  scmTrigger {
+                    spec('H/1 * * * *')
+                    ignorePostCommitHooks(false)
+                  }
                 }
               }
             }
@@ -113,7 +119,10 @@ data:
             properties {
               pipelineTriggers {
                 triggers {
-                  pollSCM('H/2 * * * *')
+                  scmTrigger {
+                    spec('H/2 * * * *')
+                    ignorePostCommitHooks(false)
+                  }
                 }
               }
             }
@@ -136,7 +145,10 @@ data:
             properties {
               pipelineTriggers {
                 triggers {
-                  pollSCM('H/2 * * * *')
+                  scmTrigger {
+                    spec('H/2 * * * *')
+                    ignorePostCommitHooks(false)
+                  }
                 }
               }
             }
@@ -159,7 +171,10 @@ data:
             properties {
               pipelineTriggers {
                 triggers {
-                  pollSCM('H/5 * * * *')
+                  scmTrigger {
+                    spec('H/5 * * * *')
+                    ignorePostCommitHooks(false)
+                  }
                 }
               }
             }
