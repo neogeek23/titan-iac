@@ -158,31 +158,22 @@ data:
               }
             }
           }
-          multibranchPipelineJob('titan-iac-quality-gate') {
-            branchSources {
-              branchSource {
-                source {
+          pipelineJob('titan-iac-quality-gate') {
+            triggers {
+              scm('H/12 * * * *')
+            }
+            definition {
+              cpsScm {
+                scm {
                   git {
-                    id('titan-iac-quality-gate')
-                    remote('https://scm.bstein.dev/bstein/titan-iac.git')
-                    credentialsId('gitea-pat')
+                    remote {
+                      url('https://scm.bstein.dev/bstein/titan-iac.git')
+                      credentials('gitea-pat')
+                    }
+                    branches('*/main')
                   }
                 }
-              }
-            }
-            factory {
-              workflowBranchProjectFactory {
                 scriptPath('ci/Jenkinsfile.titan-iac')
-              }
-            }
-            orphanedItemStrategy {
-              discardOldItems {
-                numToKeep(30)
-              }
-            }
-            triggers {
-              periodicFolderTrigger {
-                interval('12h')
               }
             }
           }

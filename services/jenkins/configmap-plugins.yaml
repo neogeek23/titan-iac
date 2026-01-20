@@ -9,10 +9,8 @@ data:
     kubernetes
     workflow-aggregator
     git
-    git-branch-source
     pipeline-utility-steps
     configuration-as-code
-    configuration-as-code-support
     oic-auth
     job-dsl
     simple-theme-plugin
