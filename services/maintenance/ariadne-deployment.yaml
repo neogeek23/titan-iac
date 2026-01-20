@@ -93,7 +93,7 @@ spec:
             - name: MAILU_SYNC_URL
               value: http://mailu-sync-listener.mailu-mailserver.svc.cluster.local:8080/events
             - name: MAILU_MAILBOX_WAIT_TIMEOUT_SEC
-              value: "60"
+              value: "180"
             - name: MAILU_DB_HOST
               value: postgres-service.postgres.svc.cluster.local
             - name: MAILU_DB_PORT
