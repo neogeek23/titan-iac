@@ -243,7 +243,7 @@ spec:
         recipient_canonical: |
           /^double-bounce@mail\.bstein\.dev$/ double-bounce@bstein.dev
       podAnnotations:
-        bstein.dev/restarted-at: "2026-01-06T00:00:00Z"
+        bstein.dev/restarted-at: "2026-01-20T04:20:00Z"
     redis:
       enabled: true
       architecture: standalone
