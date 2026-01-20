@@ -162,10 +162,10 @@ spec:
             claimName: jenkins
         - name: jenkins-cache
           persistentVolumeClaim:
-            claimName: jenkins-cache
+            claimName: jenkins-cache-v2
         - name: plugin-dir
           persistentVolumeClaim:
-            claimName: jenkins-plugins
+            claimName: jenkins-plugins-v2
         - name: plugins
           configMap:
             name: jenkins-plugins
