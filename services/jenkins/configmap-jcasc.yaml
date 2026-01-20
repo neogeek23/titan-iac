@@ -49,8 +49,12 @@ data:
     jobs:
       - script: |
           pipelineJob('harbor-arm-build') {
-            triggers {
-              scm('H/5 * * * *')
+            properties {
+              pipelineTriggers {
+                triggers {
+                  scm('H/5 * * * *')
+                }
+              }
             }
             definition {
               cpsScm {
@@ -83,8 +87,12 @@ data:
             }
           }
           pipelineJob('ci-demo') {
-            triggers {
-              scm('H/1 * * * *')
+            properties {
+              pipelineTriggers {
+                triggers {
+                  scm('H/1 * * * *')
+                }
+              }
             }
             definition {
               cpsScm {
@@ -102,8 +110,12 @@ data:
             }
           }
           pipelineJob('bstein-dev-home') {
-            triggers {
-              scm('H/2 * * * *')
+            properties {
+              pipelineTriggers {
+                triggers {
+                  scm('H/2 * * * *')
+                }
+              }
             }
             definition {
               cpsScm {
@@ -121,8 +133,12 @@ data:
             }
           }
           pipelineJob('ariadne') {
-            triggers {
-              scm('H/2 * * * *')
+            properties {
+              pipelineTriggers {
+                triggers {
+                  scm('H/2 * * * *')
+                }
+              }
             }
             definition {
               cpsScm {
@@ -140,8 +156,12 @@ data:
             }
           }
           pipelineJob('data-prepper') {
-            triggers {
-              scm('H/5 * * * *')
+            properties {
+              pipelineTriggers {
+                triggers {
+                  scm('H/5 * * * *')
+                }
+              }
             }
             definition {
               cpsScm {

@@ -16,7 +16,6 @@ configMapGenerator:
   - name: jenkins-init-scripts
     namespace: jenkins
     files:
-      - job_cleanup.groovy=scripts/job_cleanup.groovy
       - theme.groovy=scripts/theme.groovy
     options:
       disableNameSuffixHash: true
