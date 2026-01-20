@@ -53,7 +53,7 @@ data:
               pipelineTriggers {
                 triggers {
                   scmTrigger {
-                    spec('H/5 * * * *')
+                    scmpoll_spec('H/5 * * * *')
                     ignorePostCommitHooks(false)
                   }
                 }
@@ -94,7 +94,7 @@ data:
               pipelineTriggers {
                 triggers {
                   scmTrigger {
-                    spec('H/1 * * * *')
+                    scmpoll_spec('H/1 * * * *')
                     ignorePostCommitHooks(false)
                   }
                 }
@@ -120,7 +120,7 @@ data:
               pipelineTriggers {
                 triggers {
                   scmTrigger {
-                    spec('H/2 * * * *')
+                    scmpoll_spec('H/2 * * * *')
                     ignorePostCommitHooks(false)
                   }
                 }
@@ -146,7 +146,7 @@ data:
               pipelineTriggers {
                 triggers {
                   scmTrigger {
-                    spec('H/2 * * * *')
+                    scmpoll_spec('H/2 * * * *')
                     ignorePostCommitHooks(false)
                   }
                 }
@@ -172,7 +172,7 @@ data:
               pipelineTriggers {
                 triggers {
                   scmTrigger {
-                    spec('H/5 * * * *')
+                    scmpoll_spec('H/5 * * * *')
                     ignorePostCommitHooks(false)
                   }
                 }
