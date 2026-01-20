@@ -52,7 +52,7 @@ data:
             properties {
               pipelineTriggers {
                 triggers {
-                  scm('H/5 * * * *')
+                  pollSCM('H/5 * * * *')
                 }
               }
             }
@@ -90,7 +90,7 @@ data:
             properties {
               pipelineTriggers {
                 triggers {
-                  scm('H/1 * * * *')
+                  pollSCM('H/1 * * * *')
                 }
               }
             }
@@ -113,7 +113,7 @@ data:
             properties {
               pipelineTriggers {
                 triggers {
-                  scm('H/2 * * * *')
+                  pollSCM('H/2 * * * *')
                 }
               }
             }
@@ -136,7 +136,7 @@ data:
             properties {
               pipelineTriggers {
                 triggers {
-                  scm('H/2 * * * *')
+                  pollSCM('H/2 * * * *')
                 }
               }
             }
@@ -159,7 +159,7 @@ data:
             properties {
               pipelineTriggers {
                 triggers {
-                  scm('H/5 * * * *')
+                  pollSCM('H/5 * * * *')
                 }
               }
             }
