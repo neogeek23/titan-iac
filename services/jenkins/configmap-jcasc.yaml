@@ -261,7 +261,7 @@ data:
               workspaceVolume:
                 dynamicPVC:
                   accessModes: "ReadWriteOnce"
-                  requestsSize: "5Gi"
+                  requestsSize: "50Gi"
                   storageClassName: "astreae"
               containers:
               - name: "jnlp"
