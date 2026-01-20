@@ -78,6 +78,8 @@ spec:
               value: bstein-dev-home-admin
             - name: PORTAL_PUBLIC_BASE_URL
               value: https://bstein.dev
+            - name: ARIADNE_LOG_LEVEL
+              value: INFO
             - name: PORTAL_ADMIN_USERS
               value: bstein
             - name: PORTAL_ADMIN_GROUPS
@@ -120,6 +122,26 @@ spec:
               value: firefly-user-sync
             - name: FIREFLY_USER_SYNC_WAIT_TIMEOUT_SEC
               value: "90"
+            - name: VAULT_NAMESPACE
+              value: vault
+            - name: VAULT_K8S_AUTH_CRONJOB
+              value: vault-k8s-auth-config
+            - name: VAULT_OIDC_CRONJOB
+              value: vault-oidc-config
+            - name: VAULT_JOB_WAIT_TIMEOUT_SEC
+              value: "120"
+            - name: COMMS_NAMESPACE
+              value: comms
+            - name: COMMS_GUEST_NAME_CRONJOB
+              value: guest-name-randomizer
+            - name: COMMS_PIN_INVITE_CRONJOB
+              value: pin-othrys-invite
+            - name: COMMS_RESET_ROOM_CRONJOB
+              value: othrys-room-reset
+            - name: COMMS_SEED_ROOM_CRONJOB
+              value: seed-othrys-room
+            - name: COMMS_JOB_WAIT_TIMEOUT_SEC
+              value: "60"
             - name: VAULTWARDEN_NAMESPACE
               value: vaultwarden
             - name: VAULTWARDEN_POD_LABEL
@@ -154,6 +176,18 @@ spec:
               value: "*/15 * * * *"
             - name: ARIADNE_SCHEDULE_WGER_ADMIN
               value: "15 3 * * *"
+            - name: ARIADNE_SCHEDULE_VAULT_K8S_AUTH
+              value: "*/15 * * * *"
+            - name: ARIADNE_SCHEDULE_VAULT_OIDC
+              value: "*/15 * * * *"
+            - name: ARIADNE_SCHEDULE_COMMS_GUEST_NAME
+              value: "*/1 * * * *"
+            - name: ARIADNE_SCHEDULE_COMMS_PIN_INVITE
+              value: "*/30 * * * *"
+            - name: ARIADNE_SCHEDULE_COMMS_RESET_ROOM
+              value: "0 0 1 1 *"
+            - name: ARIADNE_SCHEDULE_COMMS_SEED_ROOM
+              value: "*/10 * * * *"
             - name: WELCOME_EMAIL_ENABLED
               value: "true"
             - name: K8S_API_TIMEOUT_SEC
