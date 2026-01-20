@@ -92,7 +92,7 @@ spec:
             - name: KEYCLOAK_ADMIN_CLIENT_ID
               value: bstein-dev-home-admin
             - name: ARIADNE_URL
-              value: http://ariadne.maintenance.svc.cluster.local:8080
+              value: http://ariadne.maintenance.svc.cluster.local
             - name: ARIADNE_TIMEOUT_SEC
               value: "10"
             - name: ACCOUNT_ALLOWED_GROUPS
