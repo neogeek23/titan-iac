@@ -11,6 +11,7 @@ resources:
   - monitoring/kustomization.yaml
   - logging/kustomization.yaml
   - maintenance/kustomization.yaml
+  - maintenance/image-automation.yaml
   - longhorn-adopt/kustomization.yaml
   - longhorn/kustomization.yaml
   - longhorn-ui/kustomization.yaml

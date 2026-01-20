@@ -13,14 +13,14 @@ spec:
   git:
     checkout:
       ref:
-        branch: feature/vault-consumption
+        branch: feature/ariadne
     commit:
       author:
         email: ops@bstein.dev
         name: flux-bot
       messageTemplate: "chore(bstein-dev-home): update images to {{range .Updated.Images}}{{.}}{{end}}"
     push:
-      branch: feature/vault-consumption
+      branch: feature/ariadne
   update:
     strategy: Setters
     path: services/bstein-dev-home
