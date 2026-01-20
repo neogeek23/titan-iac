@@ -38,6 +38,9 @@ spec:
               {{- with secret "kv/data/atlas/mailu/mailu-initial-account-secret" -}}{{ .Data.data.password }}{{- end -}}
         spec:
           restartPolicy: OnFailure
+          nodeSelector:
+            kubernetes.io/arch: arm64
+            node-role.kubernetes.io/worker: "true"
           serviceAccountName: mailu-vault-sync
           containers:
             - name: mailu-sync
