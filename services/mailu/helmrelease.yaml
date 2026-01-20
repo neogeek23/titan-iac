@@ -455,6 +455,8 @@ spec:
               metadata:
                 name: mailu-postfix
               spec:
+                strategy:
+                  type: Recreate
                 template:
                   metadata:
                     annotations:
