@@ -6,7 +6,7 @@ def decorators = instance.getExtensionList(SimpleThemeDecorator.class)
 
 if (decorators?.size() > 0) {
   def theme = decorators[0]
-  theme.setCssUrl("https://jenkins-contrib-themes.github.io/jenkins-material-theme/dist/material-ocean.css")
+  theme.setCssUrl("https://ci.bstein.dev/userContent/jenkins-theme.css")
   theme.setJsUrl("")
   instance.save()
   println("Applied simple-theme-plugin dark theme")
