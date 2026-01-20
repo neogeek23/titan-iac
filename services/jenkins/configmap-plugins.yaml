@@ -11,7 +11,7 @@ data:
     git:5.8.1
     pipeline-utility-steps:2.20.0
     configuration-as-code:2031.veb_a_fdda_b_3ffd
-    oic-auth:4.626.ve5a_d9f26c051
+    oic-auth:4.609.v9de140f63d01
     job-dsl:1.93
     simple-theme-plugin:230.v8b_fd91b_b_800c
     workflow-multibranch:821.vc3b_4ea_780798
