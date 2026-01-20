@@ -94,7 +94,6 @@ spec:
             - -c
             - |
               set -e
-              mkdir -p /var/jenkins_home/userContent
               exec env $(cat /vault/secrets/jenkins-env) /usr/bin/tini -- /usr/local/bin/jenkins.sh
           ports:
             - name: http
@@ -155,9 +154,6 @@ spec:
               mountPath: /usr/share/jenkins/ref/init.groovy.d
             - name: init-scripts
               mountPath: /var/jenkins_home/init.groovy.d
-            - name: init-scripts
-              mountPath: /var/jenkins_home/userContent/jenkins-theme.css
-              subPath: jenkins-theme.css
             - name: plugin-dir
               mountPath: /usr/share/jenkins/ref/plugins
             - name: tmp
