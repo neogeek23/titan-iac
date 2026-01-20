@@ -41,7 +41,7 @@ spec:
           {{ with secret "kv/data/atlas/jenkins/webhook-tokens" }}
           TITAN_IAC_WEBHOOK_TOKEN={{ .Data.data.titan_iac_quality_gate }}
           {{ end }}
-        bstein.dev/restarted-at: "2026-01-20T13:10:00Z"
+        bstein.dev/restarted-at: "2026-01-20T13:45:00Z"
     spec:
       serviceAccountName: jenkins
       nodeSelector:
