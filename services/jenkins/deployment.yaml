@@ -154,6 +154,8 @@ spec:
             - name: init-scripts
               mountPath: /usr/share/jenkins/ref/init.groovy.d
             - name: init-scripts
+              mountPath: /var/jenkins_home/init.groovy.d
+            - name: init-scripts
               mountPath: /var/jenkins_home/userContent/jenkins-theme.css
               subPath: jenkins-theme.css
             - name: plugin-dir
