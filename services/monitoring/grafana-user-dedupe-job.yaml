@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: grafana-user-dedupe-api-v2
+  name: grafana-user-dedupe-api-v3
   namespace: monitoring
   annotations:
     vault.hashicorp.com/agent-inject: "true"
@@ -17,6 +17,8 @@ spec:
   backoffLimit: 1
   template:
     spec:
+      serviceAccountName: monitoring-vault-sync
+      automountServiceAccountToken: true
       restartPolicy: Never
       containers:
         - name: dedupe
