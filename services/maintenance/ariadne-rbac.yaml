@@ -6,12 +6,24 @@ metadata:
 rules:
   - apiGroups: ["batch"]
     resources:
-      - cronjobs
       - jobs
     verbs:
       - get
       - list
       - watch
+      - create
+  - apiGroups: [""]
+    resources:
+      - pods
+    verbs:
+      - get
+      - list
+      - watch
+      - delete
+  - apiGroups: [""]
+    resources:
+      - pods/exec
+    verbs:
       - create
 
 ---
