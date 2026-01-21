@@ -18,7 +18,7 @@ spec:
       author:
         email: ops@bstein.dev
         name: flux-bot
-      messageTemplate: "chore(maintenance): update images to {{range .Updated.Images}}{{.}}{{end}}"
+      messageTemplate: "chore(maintenance): update images to {{range .Changed.Images}}{{.}}{{end}}"
     push:
       branch: feature/ariadne
   update:
