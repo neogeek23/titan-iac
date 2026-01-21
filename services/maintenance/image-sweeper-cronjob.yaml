@@ -6,6 +6,7 @@ metadata:
   namespace: maintenance
 spec:
   schedule: "30 4 * * 0"
+  suspend: true
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 2
   failedJobsHistoryLimit: 2

@@ -338,7 +338,9 @@ GLUE_MISSING_COUNT = f"count({GLUE_MISSING_ACTIVE})"
 GLUE_SUSPENDED_COUNT = f"sum({GLUE_SUSPENDED})"
 ARIADNE_TASK_ERRORS_24H = 'sum by (task) (increase(ariadne_task_runs_total{status="error"}[24h]))'
 ARIADNE_TASK_SUCCESS_24H = 'sum by (task) (increase(ariadne_task_runs_total{status="ok"}[24h]))'
+ARIADNE_TASK_RUNS_BY_STATUS_1H = 'sum by (status) (increase(ariadne_task_runs_total[1h]))'
 ARIADNE_SCHEDULE_LAST_SUCCESS_HOURS = "(time() - ariadne_schedule_last_success_timestamp_seconds) / 3600"
+ARIADNE_SCHEDULE_LAST_ERROR_HOURS = "(time() - ariadne_schedule_last_error_timestamp_seconds) / 3600"
 ARIADNE_ACCESS_REQUESTS = "ariadne_access_requests_total"
 ARIADNE_CI_COVERAGE = 'ariadne_ci_coverage_percent{repo="ariadne"}'
 ARIADNE_CI_TESTS = 'ariadne_ci_tests_total{repo="ariadne"}'
@@ -2237,11 +2239,23 @@ def build_testing_dashboard():
         )
     )
     panels.append(
+        timeseries_panel(
+            12,
+            "Ariadne Task Runs vs Errors (1h)",
+            ARIADNE_TASK_RUNS_BY_STATUS_1H,
+            {"h": 6, "w": 24, "x": 0, "y": 12},
+            unit="none",
+            legend="{{status}}",
+            legend_display="table",
+            legend_placement="right",
+        )
+    )
+    panels.append(
         table_panel(
             7,
             "Ariadne Task Errors (24h)",
             ARIADNE_TASK_ERRORS_24H,
-            {"h": 6, "w": 12, "x": 0, "y": 12},
+            {"h": 6, "w": 12, "x": 0, "y": 18},
             unit="none",
             transformations=sort_desc,
             instant=True,
@@ -2252,7 +2266,7 @@ def build_testing_dashboard():
             8,
             "Ariadne Schedule Last Success (hours ago)",
             ARIADNE_SCHEDULE_LAST_SUCCESS_HOURS,
-            {"h": 6, "w": 12, "x": 12, "y": 12},
+            {"h": 6, "w": 12, "x": 12, "y": 18},
             unit="h",
             transformations=sort_desc,
             instant=True,
@@ -2263,8 +2277,19 @@ def build_testing_dashboard():
             9,
             "Ariadne Access Requests",
             ARIADNE_ACCESS_REQUESTS,
-            {"h": 4, "w": 24, "x": 0, "y": 18},
+            {"h": 6, "w": 12, "x": 12, "y": 24},
             unit="none",
+            transformations=sort_desc,
+            instant=True,
+        )
+    )
+    panels.append(
+        table_panel(
+            13,
+            "Ariadne Schedule Last Error (hours ago)",
+            ARIADNE_SCHEDULE_LAST_ERROR_HOURS,
+            {"h": 6, "w": 12, "x": 0, "y": 24},
+            unit="h",
             transformations=sort_desc,
             instant=True,
         )
@@ -2274,7 +2299,7 @@ def build_testing_dashboard():
             10,
             "Ariadne CI Coverage (%)",
             ARIADNE_CI_COVERAGE,
-            {"h": 4, "w": 6, "x": 0, "y": 22},
+            {"h": 4, "w": 6, "x": 0, "y": 30},
             unit="percent",
             decimals=1,
             instant=True,
@@ -2286,7 +2311,7 @@ def build_testing_dashboard():
             11,
             "Ariadne CI Tests (latest)",
             ARIADNE_CI_TESTS,
-            {"h": 6, "w": 18, "x": 6, "y": 22},
+            {"h": 6, "w": 18, "x": 6, "y": 30},
             unit="none",
             transformations=sort_desc,
             instant=True,

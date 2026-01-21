@@ -323,6 +323,43 @@
       ]
     },
     {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Ariadne Task Runs vs Errors (1h)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-vm"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 12
+      },
+      "targets": [
+        {
+          "expr": "sum by (status) (increase(ariadne_task_runs_total[1h]))",
+          "refId": "A",
+          "legendFormat": "{{status}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
       "id": 7,
       "type": "table",
       "title": "Ariadne Task Errors (24h)",
@@ -334,7 +371,7 @@
         "h": 6,
         "w": 12,
         "x": 0,
-        "y": 12
+        "y": 18
       },
       "targets": [
         {
@@ -384,7 +421,7 @@
         "h": 6,
         "w": 12,
         "x": 12,
-        "y": 12
+        "y": 18
       },
       "targets": [
         {
@@ -431,10 +468,10 @@
         "uid": "atlas-vm"
       },
       "gridPos": {
-        "h": 4,
-        "w": 24,
-        "x": 0,
-        "y": 18
+        "h": 6,
+        "w": 12,
+        "x": 12,
+        "y": 24
       },
       "targets": [
         {
@@ -473,6 +510,56 @@
       ]
     },
     {
+      "id": 13,
+      "type": "table",
+      "title": "Ariadne Schedule Last Error (hours ago)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-vm"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 0,
+        "y": 24
+      },
+      "targets": [
+        {
+          "expr": "(time() - ariadne_schedule_last_error_timestamp_seconds) / 3600",
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "h",
+          "custom": {
+            "filterable": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "columnFilters": false
+      },
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {}
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": [
+              "Value"
+            ],
+            "order": "desc"
+          }
+        }
+      ]
+    },
+    {
       "id": 10,
       "type": "stat",
       "title": "Ariadne CI Coverage (%)",
@@ -484,7 +571,7 @@
         "h": 4,
         "w": 6,
         "x": 0,
-        "y": 22
+        "y": 30
       },
       "targets": [
         {
@@ -547,7 +634,7 @@
         "h": 6,
         "w": 18,
         "x": 6,
-        "y": 22
+        "y": 30
       },
       "targets": [
         {
