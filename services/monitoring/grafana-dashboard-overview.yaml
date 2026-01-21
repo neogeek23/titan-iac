@@ -804,7 +804,7 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 2,
+            "h": 3,
             "w": 5,
             "x": 0,
             "y": 8
@@ -871,7 +871,7 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 2,
+            "h": 3,
             "w": 5,
             "x": 10,
             "y": 8
@@ -976,7 +976,7 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 2,
+            "h": 3,
             "w": 5,
             "x": 5,
             "y": 8
@@ -1052,7 +1052,7 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 2,
+            "h": 3,
             "w": 5,
             "x": 15,
             "y": 8
@@ -1128,10 +1128,10 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 6,
+            "h": 5,
             "w": 6,
             "x": 0,
-            "y": 10
+            "y": 11
           },
           "targets": [
             {
@@ -1203,10 +1203,10 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 6,
+            "h": 5,
             "w": 6,
             "x": 6,
-            "y": 10
+            "y": 11
           },
           "targets": [
             {
@@ -1278,10 +1278,10 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 6,
+            "h": 5,
             "w": 6,
             "x": 12,
-            "y": 10
+            "y": 11
           },
           "targets": [
             {
@@ -1345,10 +1345,10 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 6,
+            "h": 5,
             "w": 6,
             "x": 18,
-            "y": 10
+            "y": 11
           },
           "targets": [
             {
@@ -1404,6 +1404,238 @@ data:
           ]
         },
         {
+          "id": 40,
+          "type": "bargauge",
+          "title": "One-off Job Pods (age hours)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-vm"
+          },
+          "gridPos": {
+            "h": 6,
+            "w": 4,
+            "x": 0,
+            "y": 16
+          },
+          "targets": [
+            {
+              "expr": "((time() - kube_pod_start_time{pod!=\"\"}) / 3600) * on(namespace,pod) group_left(owner_name) (kube_pod_owner{owner_kind=\"Job\"} unless on(namespace, owner_name) label_replace(kube_job_owner{owner_kind=\"CronJob\"}, \"owner_name\", \"$1\", \"job_name\", \"(.*)\")) * on(namespace,pod) group_left(phase) max by (namespace,pod,phase) (kube_pod_status_phase{phase=~\"Running|Succeeded\"})",
+              "refId": "A",
+              "legendFormat": "{{namespace}}/{{pod}}",
+              "instant": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "h",
+              "min": 0,
+              "max": null,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 6
+                  },
+                  {
+                    "color": "orange",
+                    "value": 24
+                  },
+                  {
+                    "color": "red",
+                    "value": 48
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "displayMode": "gradient",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "transformations": [
+            {
+              "id": "sortBy",
+              "options": {
+                "fields": [
+                  "Value"
+                ],
+                "order": "desc"
+              }
+            },
+            {
+              "id": "limit",
+              "options": {
+                "limit": 8
+              }
+            }
+          ]
+        },
+        {
+          "id": 41,
+          "type": "timeseries",
+          "title": "Ariadne Attempts vs Failures (1h)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-vm"
+          },
+          "gridPos": {
+            "h": 6,
+            "w": 8,
+            "x": 4,
+            "y": 16
+          },
+          "targets": [
+            {
+              "expr": "sum(increase(ariadne_task_runs_total[1h]))",
+              "refId": "A",
+              "legendFormat": "Attempts"
+            },
+            {
+              "expr": "sum(increase(ariadne_task_runs_total{status=\"error\"}[1h]))",
+              "refId": "B",
+              "legendFormat": "Failures"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          }
+        },
+        {
+          "id": 42,
+          "type": "timeseries",
+          "title": "Ariadne Test Success Rate",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-vm"
+          },
+          "gridPos": {
+            "h": 6,
+            "w": 8,
+            "x": 12,
+            "y": 16
+          },
+          "targets": [
+            {
+              "expr": "100 * sum(max_over_time(ariadne_ci_tests_total{repo=\"ariadne\",result=\"passed\"}[1h])) / clamp_min(sum(max_over_time(ariadne_ci_tests_total{repo=\"ariadne\",result=~\"passed|failed|error\"}[1h])), 1)",
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          }
+        },
+        {
+          "id": 43,
+          "type": "bargauge",
+          "title": "Tests with Failures (24h)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-vm"
+          },
+          "gridPos": {
+            "h": 6,
+            "w": 4,
+            "x": 20,
+            "y": 16
+          },
+          "targets": [
+            {
+              "expr": "sum by (result) (max_over_time(ariadne_ci_tests_total{repo=\"ariadne\",result=~\"failed|error\"}[24h]))",
+              "refId": "A",
+              "legendFormat": "{{result}}",
+              "instant": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "min": 0,
+              "max": null,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 1
+                  },
+                  {
+                    "color": "orange",
+                    "value": 5
+                  },
+                  {
+                    "color": "red",
+                    "value": 10
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "displayMode": "gradient",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "transformations": [
+            {
+              "id": "sortBy",
+              "options": {
+                "fields": [
+                  "Value"
+                ],
+                "order": "desc"
+              }
+            }
+          ]
+        },
+        {
           "id": 11,
           "type": "piechart",
           "title": "Namespace CPU Share",
@@ -1415,7 +1647,7 @@ data:
             "h": 9,
             "w": 8,
             "x": 0,
-            "y": 16
+            "y": 22
           },
           "targets": [
             {
@@ -1484,7 +1716,7 @@ data:
             "h": 9,
             "w": 8,
             "x": 8,
-            "y": 16
+            "y": 22
           },
           "targets": [
             {
@@ -1553,7 +1785,7 @@ data:
             "h": 9,
             "w": 8,
             "x": 16,
-            "y": 16
+            "y": 22
           },
           "targets": [
             {
@@ -1622,7 +1854,7 @@ data:
             "h": 12,
             "w": 12,
             "x": 0,
-            "y": 32
+            "y": 38
           },
           "targets": [
             {
@@ -1669,7 +1901,7 @@ data:
             "h": 12,
             "w": 12,
             "x": 12,
-            "y": 32
+            "y": 38
           },
           "targets": [
             {
@@ -1716,7 +1948,7 @@ data:
             "h": 10,
             "w": 12,
             "x": 0,
-            "y": 44
+            "y": 50
           },
           "targets": [
             {
@@ -1753,7 +1985,7 @@ data:
             "h": 10,
             "w": 12,
             "x": 12,
-            "y": 44
+            "y": 50
           },
           "targets": [
             {
@@ -1790,7 +2022,7 @@ data:
             "h": 10,
             "w": 12,
             "x": 0,
-            "y": 54
+            "y": 60
           },
           "targets": [
             {
@@ -1841,7 +2073,7 @@ data:
             "h": 10,
             "w": 12,
             "x": 12,
-            "y": 54
+            "y": 60
           },
           "targets": [
             {
@@ -1922,7 +2154,7 @@ data:
             "h": 7,
             "w": 8,
             "x": 0,
-            "y": 25
+            "y": 31
           },
           "targets": [
             {
@@ -1966,7 +2198,7 @@ data:
             "h": 7,
             "w": 8,
             "x": 8,
-            "y": 25
+            "y": 31
           },
           "targets": [
             {
@@ -2010,7 +2242,7 @@ data:
             "h": 7,
             "w": 8,
             "x": 16,
-            "y": 25
+            "y": 31
           },
           "targets": [
             {
@@ -2054,7 +2286,7 @@ data:
             "h": 16,
             "w": 12,
             "x": 0,
-            "y": 64
+            "y": 70
           },
           "targets": [
             {
@@ -2102,7 +2334,7 @@ data:
             "h": 16,
             "w": 12,
             "x": 12,
-            "y": 64
+            "y": 70
           },
           "targets": [
             {
