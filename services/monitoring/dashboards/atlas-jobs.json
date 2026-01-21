@@ -20,7 +20,7 @@
       },
       "targets": [
         {
-          "expr": "sum by (task) (increase(ariadne_task_runs_total{status=\"error\"}[$__range]))",
+          "expr": "sort_desc(sum by (task) (increase(ariadne_task_runs_total{status=\"error\"}[$__range])))",
           "refId": "A",
           "legendFormat": "{{task}}",
           "instant": true
@@ -81,7 +81,7 @@
     {
       "id": 2,
       "type": "timeseries",
-      "title": "Ariadne Attempts / Warnings / Failures",
+      "title": "Ariadne Attempts / Failures",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -99,13 +99,8 @@
           "legendFormat": "Attempts"
         },
         {
-          "expr": "sum(increase(ariadne_task_runs_total{status!~\"ok|error\"}[$__interval])) or on() vector(0)",
-          "refId": "B",
-          "legendFormat": "Warnings"
-        },
-        {
           "expr": "sum(increase(ariadne_task_runs_total{status=\"error\"}[$__interval]))",
-          "refId": "C",
+          "refId": "B",
           "legendFormat": "Failures"
         }
       ],
@@ -117,14 +112,14 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Warnings"
+              "options": "Attempts"
             },
             "properties": [
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "yellow"
+                  "fixedColor": "green"
                 }
               }
             ]
@@ -172,7 +167,7 @@
       },
       "targets": [
         {
-          "expr": "((time() - kube_pod_start_time{pod!=\"\"}) / 3600) * on(namespace,pod) group_left(owner_name) (kube_pod_owner{owner_kind=\"Job\"} unless on(namespace, owner_name) label_replace(kube_job_owner{owner_kind=\"CronJob\"}, \"owner_name\", \"$1\", \"job_name\", \"(.*)\")) * on(namespace,pod) group_left(phase) max by (namespace,pod,phase) (kube_pod_status_phase{phase=~\"Running|Succeeded\"})",
+          "expr": "sort_desc(((time() - kube_pod_start_time{pod!=\"\"}) / 3600) * on(namespace,pod) group_left(owner_name) (kube_pod_owner{owner_kind=\"Job\"} unless on(namespace, owner_name) label_replace(kube_job_owner{owner_kind=\"CronJob\"}, \"owner_name\", \"$1\", \"job_name\", \"(.*)\")) * on(namespace,pod) group_left(phase) max by (namespace,pod,phase) (kube_pod_status_phase{phase=~\"Running|Succeeded\"}))",
           "refId": "A",
           "legendFormat": "{{namespace}}/{{pod}}",
           "instant": true
@@ -621,7 +616,7 @@
       },
       "targets": [
         {
-          "expr": "(time() - max_over_time(ariadne_schedule_last_error_timestamp_seconds[$__range])) / 3600",
+          "expr": "sort_desc((time() - max_over_time(ariadne_schedule_last_error_timestamp_seconds[$__range])) / 3600)",
           "refId": "A",
           "legendFormat": "{{task}}",
           "instant": true
@@ -696,7 +691,7 @@
       },
       "targets": [
         {
-          "expr": "(time() - max_over_time(ariadne_schedule_last_success_timestamp_seconds[$__range])) / 3600",
+          "expr": "sort_desc((time() - max_over_time(ariadne_schedule_last_success_timestamp_seconds[$__range])) / 3600)",
           "refId": "A",
           "legendFormat": "{{task}}",
           "instant": true
@@ -771,7 +766,7 @@
       },
       "targets": [
         {
-          "expr": "(time() - max_over_time((kube_cronjob_status_last_successful_time and on(namespace,cronjob) kube_cronjob_labels{label_atlas_bstein_dev_glue=\"true\"})[$__range])) / 3600",
+          "expr": "sort_desc((time() - max_over_time((kube_cronjob_status_last_successful_time and on(namespace,cronjob) kube_cronjob_labels{label_atlas_bstein_dev_glue=\"true\"})[$__range])) / 3600)",
           "refId": "A",
           "legendFormat": "{{namespace}}/{{cronjob}}",
           "instant": true
@@ -846,7 +841,7 @@
       },
       "targets": [
         {
-          "expr": "(time() - max_over_time((kube_cronjob_status_last_schedule_time and on(namespace,cronjob) kube_cronjob_labels{label_atlas_bstein_dev_glue=\"true\"})[$__range])) / 3600",
+          "expr": "sort_desc((time() - max_over_time((kube_cronjob_status_last_schedule_time and on(namespace,cronjob) kube_cronjob_labels{label_atlas_bstein_dev_glue=\"true\"})[$__range])) / 3600)",
           "refId": "A",
           "legendFormat": "{{namespace}}/{{cronjob}}",
           "instant": true
@@ -921,7 +916,7 @@
       },
       "targets": [
         {
-          "expr": "sum by (task) (increase(ariadne_task_runs_total{status=\"error\"}[1h]))",
+          "expr": "sort_desc(sum by (task) (increase(ariadne_task_runs_total{status=\"error\"}[1h])))",
           "refId": "A",
           "legendFormat": "{{task}}",
           "instant": true
@@ -995,7 +990,7 @@
       },
       "targets": [
         {
-          "expr": "sum by (task) (increase(ariadne_task_runs_total{status=\"error\"}[30d]))",
+          "expr": "sort_desc(sum by (task) (increase(ariadne_task_runs_total{status=\"error\"}[30d])))",
           "refId": "A",
           "legendFormat": "{{task}}",
           "instant": true
@@ -1069,7 +1064,7 @@
       },
       "targets": [
         {
-          "expr": "ariadne_access_requests_total",
+          "expr": "sort_desc(ariadne_access_requests_total)",
           "refId": "A",
           "legendFormat": "{{status}}",
           "instant": true

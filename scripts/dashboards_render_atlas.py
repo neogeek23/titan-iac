@@ -748,6 +748,12 @@ def bargauge_panel(
     overrides=None,
 ):
     """Return a bar gauge panel with label-aware reduction."""
+    cleaned_expr = expr.strip()
+    if not cleaned_expr.startswith(("sort(", "sort_desc(")):
+        if sort_order == "desc":
+            expr = f"sort_desc({expr})"
+        elif sort_order == "asc":
+            expr = f"sort({expr})"
     panel = {
         "id": panel_id,
         "type": "bargauge",
@@ -1165,21 +1171,20 @@ def build_overview():
         {
             "id": 41,
             "type": "timeseries",
-            "title": "Ariadne Attempts / Warnings / Failures",
+            "title": "Ariadne Attempts / Failures",
             "datasource": PROM_DS,
             "gridPos": {"h": 6, "w": 6, "x": 6, "y": 14},
             "targets": [
                 {"expr": ARIADNE_TASK_ATTEMPTS_SERIES, "refId": "A", "legendFormat": "Attempts"},
-                {"expr": ARIADNE_TASK_WARNINGS_SERIES, "refId": "B", "legendFormat": "Warnings"},
-                {"expr": ARIADNE_TASK_FAILURES_SERIES, "refId": "C", "legendFormat": "Failures"},
+                {"expr": ARIADNE_TASK_FAILURES_SERIES, "refId": "B", "legendFormat": "Failures"},
             ],
             "fieldConfig": {
                 "defaults": {"unit": "none"},
                 "overrides": [
                     {
-                        "matcher": {"id": "byName", "options": "Warnings"},
+                        "matcher": {"id": "byName", "options": "Attempts"},
                         "properties": [
-                            {"id": "color", "value": {"mode": "fixed", "fixedColor": "yellow"}}
+                            {"id": "color", "value": {"mode": "fixed", "fixedColor": "green"}}
                         ],
                     },
                     {
@@ -2361,21 +2366,20 @@ def build_jobs_dashboard():
         {
             "id": 2,
             "type": "timeseries",
-            "title": "Ariadne Attempts / Warnings / Failures",
+            "title": "Ariadne Attempts / Failures",
             "datasource": PROM_DS,
             "gridPos": {"h": 7, "w": 8, "x": 8, "y": 0},
             "targets": [
                 {"expr": ARIADNE_TASK_ATTEMPTS_SERIES, "refId": "A", "legendFormat": "Attempts"},
-                {"expr": ARIADNE_TASK_WARNINGS_SERIES, "refId": "B", "legendFormat": "Warnings"},
-                {"expr": ARIADNE_TASK_FAILURES_SERIES, "refId": "C", "legendFormat": "Failures"},
+                {"expr": ARIADNE_TASK_FAILURES_SERIES, "refId": "B", "legendFormat": "Failures"},
             ],
             "fieldConfig": {
                 "defaults": {"unit": "none"},
                 "overrides": [
                     {
-                        "matcher": {"id": "byName", "options": "Warnings"},
+                        "matcher": {"id": "byName", "options": "Attempts"},
                         "properties": [
-                            {"id": "color", "value": {"mode": "fixed", "fixedColor": "yellow"}}
+                            {"id": "color", "value": {"mode": "fixed", "fixedColor": "green"}}
                         ],
                     },
                     {
