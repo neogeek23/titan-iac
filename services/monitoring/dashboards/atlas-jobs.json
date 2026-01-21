@@ -675,7 +675,7 @@
             "fields": [
               "Value"
             ],
-            "order": "asc"
+            "order": "desc"
           }
         }
       ]
