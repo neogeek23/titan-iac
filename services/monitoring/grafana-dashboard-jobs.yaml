@@ -16,20 +16,20 @@ data:
         {
           "id": 1,
           "type": "bargauge",
-          "title": "Ariadne Task Errors (24h)",
+          "title": "Ariadne Task Errors (range)",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
           },
           "gridPos": {
             "h": 7,
-            "w": 6,
+            "w": 8,
             "x": 0,
             "y": 0
           },
           "targets": [
             {
-              "expr": "sum by (task) (increase(ariadne_task_runs_total{status=\"error\"}[24h]))",
+              "expr": "sum by (task) (increase(ariadne_task_runs_total{status=\"error\"}[$__range]))",
               "refId": "A",
               "legendFormat": "{{task}}",
               "instant": true
@@ -90,26 +90,31 @@ data:
         {
           "id": 2,
           "type": "timeseries",
-          "title": "Ariadne Attempts vs Failures (1h)",
+          "title": "Ariadne Attempts / Warnings / Failures",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
           },
           "gridPos": {
             "h": 7,
-            "w": 12,
-            "x": 6,
+            "w": 8,
+            "x": 8,
             "y": 0
           },
           "targets": [
             {
-              "expr": "sum(increase(ariadne_task_runs_total[1h]))",
+              "expr": "sum(increase(ariadne_task_runs_total[$__interval]))",
               "refId": "A",
               "legendFormat": "Attempts"
             },
             {
-              "expr": "sum(increase(ariadne_task_runs_total{status=\"error\"}[1h]))",
+              "expr": "sum(increase(ariadne_task_runs_total{status!~\"ok|error\"}[$__interval])) or on() vector(0)",
               "refId": "B",
+              "legendFormat": "Warnings"
+            },
+            {
+              "expr": "sum(increase(ariadne_task_runs_total{status=\"error\"}[$__interval]))",
+              "refId": "C",
               "legendFormat": "Failures"
             }
           ],
@@ -117,7 +122,38 @@ data:
             "defaults": {
               "unit": "none"
             },
-            "overrides": []
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Warnings"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "yellow"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Failures"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "red"
+                    }
+                  }
+                ]
+              }
+            ]
           },
           "options": {
             "legend": {
@@ -139,8 +175,8 @@ data:
           },
           "gridPos": {
             "h": 7,
-            "w": 6,
-            "x": 18,
+            "w": 8,
+            "x": 16,
             "y": 0
           },
           "targets": [
@@ -176,7 +212,8 @@ data:
                     "value": 48
                   }
                 ]
-              }
+              },
+              "decimals": 2
             },
             "overrides": []
           },
@@ -225,7 +262,7 @@ data:
           },
           "targets": [
             {
-              "expr": "(sum((((time() - (kube_cronjob_status_last_successful_time and on(namespace,cronjob) kube_cronjob_labels{label_atlas_bstein_dev_glue=\"true\"})) > bool 129600) unless on(namespace,cronjob) (kube_cronjob_spec_suspend and on(namespace,cronjob) kube_cronjob_labels{label_atlas_bstein_dev_glue=\"true\"}) == 1)) + count(((kube_cronjob_labels{label_atlas_bstein_dev_glue=\"true\"} unless on(namespace,cronjob) kube_cronjob_status_last_successful_time) unless on(namespace,cronjob) (kube_cronjob_spec_suspend and on(namespace,cronjob) kube_cronjob_labels{label_atlas_bstein_dev_glue=\"true\"}) == 1)))",
+              "expr": "(sum((((time() - (kube_cronjob_status_last_successful_time and on(namespace,cronjob) kube_cronjob_labels{label_atlas_bstein_dev_glue=\"true\"})) > bool 129600) unless on(namespace,cronjob) (kube_cronjob_spec_suspend and on(namespace,cronjob) kube_cronjob_labels{label_atlas_bstein_dev_glue=\"true\"}) == 1)) + count(((kube_cronjob_labels{label_atlas_bstein_dev_glue=\"true\"} unless on(namespace,cronjob) kube_cronjob_status_last_successful_time) unless on(namespace,cronjob) (kube_cronjob_spec_suspend and on(namespace,cronjob) kube_cronjob_labels{label_atlas_bstein_dev_glue=\"true\"}) == 1))) or on() vector(0)",
               "refId": "A"
             }
           ],
@@ -293,7 +330,7 @@ data:
           },
           "targets": [
             {
-              "expr": "count(((kube_cronjob_labels{label_atlas_bstein_dev_glue=\"true\"} unless on(namespace,cronjob) kube_cronjob_status_last_successful_time) unless on(namespace,cronjob) (kube_cronjob_spec_suspend and on(namespace,cronjob) kube_cronjob_labels{label_atlas_bstein_dev_glue=\"true\"}) == 1))",
+              "expr": "count(((kube_cronjob_labels{label_atlas_bstein_dev_glue=\"true\"} unless on(namespace,cronjob) kube_cronjob_status_last_successful_time) unless on(namespace,cronjob) (kube_cronjob_spec_suspend and on(namespace,cronjob) kube_cronjob_labels{label_atlas_bstein_dev_glue=\"true\"}) == 1)) or on() vector(0)",
               "refId": "A"
             }
           ],
@@ -353,7 +390,7 @@ data:
           },
           "targets": [
             {
-              "expr": "sum((kube_cronjob_spec_suspend and on(namespace,cronjob) kube_cronjob_labels{label_atlas_bstein_dev_glue=\"true\"}) == 1)",
+              "expr": "sum((kube_cronjob_spec_suspend and on(namespace,cronjob) kube_cronjob_labels{label_atlas_bstein_dev_glue=\"true\"}) == 1) or on() vector(0)",
               "refId": "A"
             }
           ],
@@ -586,14 +623,14 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 8,
+            "h": 6,
             "w": 12,
             "x": 0,
-            "y": 11
+            "y": 17
           },
           "targets": [
             {
-              "expr": "(time() - ariadne_schedule_last_error_timestamp_seconds) / 3600",
+              "expr": "(time() - max_over_time(ariadne_schedule_last_error_timestamp_seconds[$__range])) / 3600",
               "refId": "A",
               "legendFormat": "{{task}}",
               "instant": true
@@ -624,7 +661,8 @@ data:
                     "value": 24
                   }
                 ]
-              }
+              },
+              "decimals": 2
             },
             "overrides": []
           },
@@ -646,7 +684,7 @@ data:
                 "fields": [
                   "Value"
                 ],
-                "order": "desc"
+                "order": "asc"
               }
             }
           ]
@@ -660,14 +698,14 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 8,
+            "h": 6,
             "w": 12,
             "x": 12,
-            "y": 11
+            "y": 17
           },
           "targets": [
             {
-              "expr": "(time() - ariadne_schedule_last_success_timestamp_seconds) / 3600",
+              "expr": "(time() - max_over_time(ariadne_schedule_last_success_timestamp_seconds[$__range])) / 3600",
               "refId": "A",
               "legendFormat": "{{task}}",
               "instant": true
@@ -698,7 +736,8 @@ data:
                     "value": 48
                   }
                 ]
-              }
+              },
+              "decimals": 2
             },
             "overrides": []
           },
@@ -734,14 +773,14 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 8,
+            "h": 6,
             "w": 12,
             "x": 0,
-            "y": 19
+            "y": 23
           },
           "targets": [
             {
-              "expr": "((time() - (kube_cronjob_status_last_successful_time and on(namespace,cronjob) kube_cronjob_labels{label_atlas_bstein_dev_glue=\"true\"}))) / 3600",
+              "expr": "(time() - max_over_time((kube_cronjob_status_last_successful_time and on(namespace,cronjob) kube_cronjob_labels{label_atlas_bstein_dev_glue=\"true\"})[$__range])) / 3600",
               "refId": "A",
               "legendFormat": "{{namespace}}/{{cronjob}}",
               "instant": true
@@ -772,7 +811,8 @@ data:
                     "value": 48
                   }
                 ]
-              }
+              },
+              "decimals": 2
             },
             "overrides": []
           },
@@ -808,14 +848,14 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 8,
+            "h": 6,
             "w": 12,
             "x": 12,
-            "y": 19
+            "y": 23
           },
           "targets": [
             {
-              "expr": "((time() - (kube_cronjob_status_last_schedule_time and on(namespace,cronjob) kube_cronjob_labels{label_atlas_bstein_dev_glue=\"true\"}))) / 3600",
+              "expr": "(time() - max_over_time((kube_cronjob_status_last_schedule_time and on(namespace,cronjob) kube_cronjob_labels{label_atlas_bstein_dev_glue=\"true\"})[$__range])) / 3600",
               "refId": "A",
               "legendFormat": "{{namespace}}/{{cronjob}}",
               "instant": true
@@ -846,7 +886,8 @@ data:
                     "value": 48
                   }
                 ]
-              }
+              },
+              "decimals": 2
             },
             "overrides": []
           },
@@ -882,10 +923,10 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 8,
+            "h": 6,
             "w": 12,
             "x": 0,
-            "y": 27
+            "y": 29
           },
           "targets": [
             {
@@ -956,10 +997,10 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 8,
+            "h": 6,
             "w": 12,
             "x": 12,
-            "y": 27
+            "y": 29
           },
           "targets": [
             {
@@ -1033,7 +1074,7 @@ data:
             "h": 6,
             "w": 8,
             "x": 0,
-            "y": 35
+            "y": 11
           },
           "targets": [
             {
@@ -1107,7 +1148,7 @@ data:
             "h": 6,
             "w": 4,
             "x": 8,
-            "y": 35
+            "y": 11
           },
           "targets": [
             {
@@ -1170,7 +1211,7 @@ data:
             "h": 6,
             "w": 12,
             "x": 12,
-            "y": 35
+            "y": 11
           },
           "targets": [
             {

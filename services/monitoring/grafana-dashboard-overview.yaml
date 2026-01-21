@@ -458,14 +458,14 @@ data:
           },
           "targets": [
             {
-              "expr": "sum(kube_node_status_condition{condition=\"Ready\",status=\"true\",node=~\"titan-04|titan-05|titan-06|titan-07|titan-08|titan-09|titan-10|titan-11|titan-20|titan-21|titan-12|titan-13|titan-14|titan-15|titan-17|titan-18|titan-19|titan-22|titan-24\"})",
+              "expr": "sum(kube_node_status_condition{condition=\"Ready\",status=\"true\",node=~\"titan-04|titan-05|titan-06|titan-07|titan-08|titan-09|titan-10|titan-11|titan-20|titan-21|titan-12|titan-13|titan-14|titan-15|titan-16|titan-17|titan-18|titan-19|titan-22|titan-24\"})",
               "refId": "A"
             }
           ],
           "fieldConfig": {
             "defaults": {
               "min": 0,
-              "max": 19,
+              "max": 20,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -475,15 +475,15 @@ data:
                   },
                   {
                     "color": "orange",
-                    "value": 17
-                  },
-                  {
-                    "color": "yellow",
                     "value": 18
                   },
                   {
-                    "color": "green",
+                    "color": "yellow",
                     "value": 19
+                  },
+                  {
+                    "color": "green",
+                    "value": 20
                   }
                 ]
               }
@@ -805,7 +805,7 @@ data:
           },
           "gridPos": {
             "h": 3,
-            "w": 5,
+            "w": 6,
             "x": 0,
             "y": 8
           },
@@ -872,8 +872,8 @@ data:
           },
           "gridPos": {
             "h": 3,
-            "w": 5,
-            "x": 10,
+            "w": 6,
+            "x": 12,
             "y": 8
           },
           "targets": [
@@ -977,8 +977,8 @@ data:
           },
           "gridPos": {
             "h": 3,
-            "w": 5,
-            "x": 5,
+            "w": 6,
+            "x": 6,
             "y": 8
           },
           "targets": [
@@ -1053,8 +1053,8 @@ data:
           },
           "gridPos": {
             "h": 3,
-            "w": 5,
-            "x": 15,
+            "w": 6,
+            "x": 18,
             "y": 8
           },
           "targets": [
@@ -1128,7 +1128,7 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 5,
+            "h": 3,
             "w": 6,
             "x": 0,
             "y": 11
@@ -1203,7 +1203,7 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 5,
+            "h": 3,
             "w": 6,
             "x": 6,
             "y": 11
@@ -1278,7 +1278,7 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 5,
+            "h": 3,
             "w": 6,
             "x": 12,
             "y": 11
@@ -1345,7 +1345,7 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 5,
+            "h": 3,
             "w": 6,
             "x": 18,
             "y": 11
@@ -1413,9 +1413,9 @@ data:
           },
           "gridPos": {
             "h": 6,
-            "w": 4,
+            "w": 6,
             "x": 0,
-            "y": 16
+            "y": 14
           },
           "targets": [
             {
@@ -1450,7 +1450,8 @@ data:
                     "value": 48
                   }
                 ]
-              }
+              },
+              "decimals": 2
             },
             "overrides": []
           },
@@ -1486,26 +1487,31 @@ data:
         {
           "id": 41,
           "type": "timeseries",
-          "title": "Ariadne Attempts vs Failures (1h)",
+          "title": "Ariadne Attempts / Warnings / Failures",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
           },
           "gridPos": {
             "h": 6,
-            "w": 8,
-            "x": 4,
-            "y": 16
+            "w": 6,
+            "x": 6,
+            "y": 14
           },
           "targets": [
             {
-              "expr": "sum(increase(ariadne_task_runs_total[1h]))",
+              "expr": "sum(increase(ariadne_task_runs_total[$__interval]))",
               "refId": "A",
               "legendFormat": "Attempts"
             },
             {
-              "expr": "sum(increase(ariadne_task_runs_total{status=\"error\"}[1h]))",
+              "expr": "sum(increase(ariadne_task_runs_total{status!~\"ok|error\"}[$__interval])) or on() vector(0)",
               "refId": "B",
+              "legendFormat": "Warnings"
+            },
+            {
+              "expr": "sum(increase(ariadne_task_runs_total{status=\"error\"}[$__interval]))",
+              "refId": "C",
               "legendFormat": "Failures"
             }
           ],
@@ -1513,7 +1519,38 @@ data:
             "defaults": {
               "unit": "none"
             },
-            "overrides": []
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Warnings"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "yellow"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Failures"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "red"
+                    }
+                  }
+                ]
+              }
+            ]
           },
           "options": {
             "legend": {
@@ -1535,9 +1572,9 @@ data:
           },
           "gridPos": {
             "h": 6,
-            "w": 8,
+            "w": 6,
             "x": 12,
-            "y": 16
+            "y": 14
           },
           "targets": [
             {
@@ -1571,9 +1608,9 @@ data:
           },
           "gridPos": {
             "h": 6,
-            "w": 4,
-            "x": 20,
-            "y": 16
+            "w": 6,
+            "x": 18,
+            "y": 14
           },
           "targets": [
             {
@@ -1647,7 +1684,7 @@ data:
             "h": 9,
             "w": 8,
             "x": 0,
-            "y": 22
+            "y": 20
           },
           "targets": [
             {
@@ -1716,7 +1753,7 @@ data:
             "h": 9,
             "w": 8,
             "x": 8,
-            "y": 22
+            "y": 20
           },
           "targets": [
             {
@@ -1785,7 +1822,7 @@ data:
             "h": 9,
             "w": 8,
             "x": 16,
-            "y": 22
+            "y": 20
           },
           "targets": [
             {
@@ -1854,11 +1891,11 @@ data:
             "h": 12,
             "w": 12,
             "x": 0,
-            "y": 38
+            "y": 36
           },
           "targets": [
             {
-              "expr": "(avg by (node) (((1 - avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))) * 100) * on(instance) group_left(node) label_replace(node_uname_info{nodename!=\"\"}, \"node\", \"$1\", \"nodename\", \"(.*)\"))) * on(node) group_left() label_replace(node_uname_info{nodename=~\"titan-04|titan-05|titan-06|titan-07|titan-08|titan-09|titan-10|titan-11|titan-20|titan-21|titan-12|titan-13|titan-14|titan-15|titan-17|titan-18|titan-19|titan-22|titan-24\"}, \"node\", \"$1\", \"nodename\", \"(.*)\")",
+              "expr": "(avg by (node) (((1 - avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))) * 100) * on(instance) group_left(node) label_replace(node_uname_info{nodename!=\"\"}, \"node\", \"$1\", \"nodename\", \"(.*)\"))) * on(node) group_left() label_replace(node_uname_info{nodename=~\"titan-04|titan-05|titan-06|titan-07|titan-08|titan-09|titan-10|titan-11|titan-20|titan-21|titan-12|titan-13|titan-14|titan-15|titan-16|titan-17|titan-18|titan-19|titan-22|titan-24\"}, \"node\", \"$1\", \"nodename\", \"(.*)\")",
               "refId": "A",
               "legendFormat": "{{node}}"
             }
@@ -1901,11 +1938,11 @@ data:
             "h": 12,
             "w": 12,
             "x": 12,
-            "y": 38
+            "y": 36
           },
           "targets": [
             {
-              "expr": "(avg by (node) ((avg by (instance) ((node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100)) * on(instance) group_left(node) label_replace(node_uname_info{nodename!=\"\"}, \"node\", \"$1\", \"nodename\", \"(.*)\"))) * on(node) group_left() label_replace(node_uname_info{nodename=~\"titan-04|titan-05|titan-06|titan-07|titan-08|titan-09|titan-10|titan-11|titan-20|titan-21|titan-12|titan-13|titan-14|titan-15|titan-17|titan-18|titan-19|titan-22|titan-24\"}, \"node\", \"$1\", \"nodename\", \"(.*)\")",
+              "expr": "(avg by (node) ((avg by (instance) ((node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100)) * on(instance) group_left(node) label_replace(node_uname_info{nodename!=\"\"}, \"node\", \"$1\", \"nodename\", \"(.*)\"))) * on(node) group_left() label_replace(node_uname_info{nodename=~\"titan-04|titan-05|titan-06|titan-07|titan-08|titan-09|titan-10|titan-11|titan-20|titan-21|titan-12|titan-13|titan-14|titan-15|titan-16|titan-17|titan-18|titan-19|titan-22|titan-24\"}, \"node\", \"$1\", \"nodename\", \"(.*)\")",
               "refId": "A",
               "legendFormat": "{{node}}"
             }
@@ -1948,7 +1985,7 @@ data:
             "h": 10,
             "w": 12,
             "x": 0,
-            "y": 50
+            "y": 48
           },
           "targets": [
             {
@@ -1985,7 +2022,7 @@ data:
             "h": 10,
             "w": 12,
             "x": 12,
-            "y": 50
+            "y": 48
           },
           "targets": [
             {
@@ -2022,7 +2059,7 @@ data:
             "h": 10,
             "w": 12,
             "x": 0,
-            "y": 60
+            "y": 58
           },
           "targets": [
             {
@@ -2073,7 +2110,7 @@ data:
             "h": 10,
             "w": 12,
             "x": 12,
-            "y": 60
+            "y": 58
           },
           "targets": [
             {
@@ -2154,7 +2191,7 @@ data:
             "h": 7,
             "w": 8,
             "x": 0,
-            "y": 31
+            "y": 29
           },
           "targets": [
             {
@@ -2198,7 +2235,7 @@ data:
             "h": 7,
             "w": 8,
             "x": 8,
-            "y": 31
+            "y": 29
           },
           "targets": [
             {
@@ -2242,7 +2279,7 @@ data:
             "h": 7,
             "w": 8,
             "x": 16,
-            "y": 31
+            "y": 29
           },
           "targets": [
             {
@@ -2286,7 +2323,7 @@ data:
             "h": 16,
             "w": 12,
             "x": 0,
-            "y": 70
+            "y": 68
           },
           "targets": [
             {
@@ -2334,7 +2371,7 @@ data:
             "h": 16,
             "w": 12,
             "x": 12,
-            "y": 70
+            "y": 68
           },
           "targets": [
             {
