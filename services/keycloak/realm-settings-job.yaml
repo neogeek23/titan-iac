@@ -469,6 +469,79 @@ spec:
                       if status not in (201, 204):
                           raise SystemExit(f"Unexpected protocol mapper create response: {status}")
 
+              # Ensure mailu_email overrides email claim for service clients.
+              excluded_email_clients = {
+                  "account",
+                  "account-console",
+                  "admin-cli",
+                  "security-admin-console",
+                  "realm-management",
+                  "broker",
+              }
+              status, clients = http_json(
+                  "GET",
+                  f"{base_url}/admin/realms/{realm}/clients",
+                  access_token,
+              )
+              if status == 200 and isinstance(clients, list):
+                  for client in clients:
+                      if not isinstance(client, dict):
+                          continue
+                      if client.get("protocol") != "openid-connect":
+                          continue
+                      client_name = client.get("clientId") if isinstance(client.get("clientId"), str) else ""
+                      if not client_name or client_name in excluded_email_clients:
+                          continue
+                      client_id = client.get("id")
+                      if not client_id:
+                          continue
+                      email_mapper = {
+                          "name": "mailu-email",
+                          "protocol": "openid-connect",
+                          "protocolMapper": "oidc-usermodel-attribute-mapper",
+                          "consentRequired": False,
+                          "config": {
+                              "user.attribute": "mailu_email",
+                              "claim.name": "email",
+                              "jsonType.label": "String",
+                              "id.token.claim": "true",
+                              "access.token.claim": "true",
+                              "userinfo.token.claim": "true",
+                              "multivalued": "false",
+                              "aggregate.attrs": "false",
+                          },
+                      }
+                      status, mappers = http_json(
+                          "GET",
+                          f"{base_url}/admin/realms/{realm}/clients/{client_id}/protocol-mappers/models",
+                          access_token,
+                      )
+                      existing = None
+                      if status == 200 and isinstance(mappers, list):
+                          for item in mappers:
+                              if isinstance(item, dict) and item.get("name") == email_mapper["name"]:
+                                  existing = item
+                                  break
+                      if existing and existing.get("id"):
+                          email_mapper["id"] = existing["id"]
+                          status, _ = http_json(
+                              "PUT",
+                              f"{base_url}/admin/realms/{realm}/clients/{client_id}/protocol-mappers/models/{existing['id']}",
+                              access_token,
+                              email_mapper,
+                          )
+                          if status not in (200, 204):
+                              raise SystemExit(f"Unexpected mailu email mapper update response: {status}")
+                      else:
+                          status, _ = http_json(
+                              "POST",
+                              f"{base_url}/admin/realms/{realm}/clients/{client_id}/protocol-mappers/models",
+                              access_token,
+                              email_mapper,
+                          )
+                          if status not in (201, 204):
+                              raise SystemExit(f"Unexpected mailu email mapper create response: {status}")
+
               # Ensure MFA is on by default for newly-created users.
               status, required_actions = http_json(
                   "GET",
