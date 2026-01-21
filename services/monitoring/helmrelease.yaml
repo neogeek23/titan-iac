@@ -471,14 +471,14 @@ spec:
             editable: true
             options:
               path: /var/lib/grafana/dashboards/mail
-          - name: testing
+          - name: jobs
             orgId: 1
             folder: Atlas Internal
             type: file
             disableDeletion: false
             editable: true
             options:
-              path: /var/lib/grafana/dashboards/testing
+              path: /var/lib/grafana/dashboards/jobs
     dashboardsConfigMaps:
       overview: grafana-dashboard-overview
       overview-public: grafana-dashboard-overview
@@ -488,7 +488,7 @@ spec:
       gpu: grafana-dashboard-gpu
       network: grafana-dashboard-network
       mail: grafana-dashboard-mail
-      testing: grafana-dashboard-testing
+      jobs: grafana-dashboard-jobs
     extraConfigmapMounts:
       - name: grafana-folders
         mountPath: /etc/grafana/provisioning/folders
