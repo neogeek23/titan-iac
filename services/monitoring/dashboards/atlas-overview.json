@@ -1112,7 +1112,7 @@
     },
     {
       "id": 34,
-      "type": "gauge",
+      "type": "stat",
       "title": "Postgres Connections Used",
       "datasource": {
         "type": "prometheus",
@@ -1126,39 +1126,43 @@
       },
       "targets": [
         {
-          "expr": "100 * sum(pg_stat_activity_count) / clamp_min(max(pg_settings_max_connections), 1)",
-          "refId": "A"
+          "expr": "label_replace(sum(pg_stat_activity_count), \"conn\", \"used\", \"__name__\", \".*\") or label_replace(max(pg_settings_max_connections), \"conn\", \"max\", \"__name__\", \".*\")",
+          "refId": "A",
+          "legendFormat": "{{conn}}",
+          "instant": true
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "min": 0,
-          "max": 100,
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "rgba(115, 115, 115, 1)",
                 "value": null
               },
               {
-                "color": "yellow",
-                "value": 50
-              },
-              {
-                "color": "orange",
-                "value": 75
-              },
-              {
-                "color": "red",
-                "value": 91.5
+                "color": "green",
+                "value": 1
               }
             ]
-          }
+          },
+          "unit": "none",
+          "custom": {
+            "displayMode": "auto"
+          },
+          "decimals": 0
         },
         "overrides": []
       },
       "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -1166,9 +1170,7 @@
           "fields": "",
           "values": false
         },
-        "orientation": "auto",
-        "showThresholdMarkers": false,
-        "showThresholdLabels": false
+        "textMode": "name_and_value"
       }
     },
     {
