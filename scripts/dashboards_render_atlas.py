@@ -371,8 +371,9 @@ ARIADNE_TEST_SUCCESS_RATE = (
 ARIADNE_TEST_FAILURES_24H = (
     'sum by (result) (max_over_time(ariadne_ci_tests_total{repo="ariadne",result=~"failed|error"}[24h]))'
 )
-POSTGRES_CONN_USED_PCT = (
-    "100 * sum(pg_stat_activity_count) / clamp_min(max(pg_settings_max_connections), 1)"
+POSTGRES_CONN_USED = (
+    'label_replace(sum(pg_stat_activity_count), "conn", "used", "__name__", ".*") '
+    'or label_replace(max(pg_settings_max_connections), "conn", "max", "__name__", ".*")'
 )
 POSTGRES_CONN_HOTTEST = 'topk(1, sum by (datname) (pg_stat_activity_count))'
 ONEOFF_JOB_OWNER = (
@@ -1138,14 +1139,15 @@ def build_overview():
         )
     )
     panels.append(
-        gauge_panel(
+        stat_panel(
             34,
             "Postgres Connections Used",
-            POSTGRES_CONN_USED_PCT,
+            POSTGRES_CONN_USED,
             {"h": 3, "w": 4, "x": 16, "y": 8},
-            min_value=0,
-            max_value=100,
-            thresholds=PERCENT_THRESHOLDS,
+            decimals=0,
+            text_mode="name_and_value",
+            legend="{{conn}}",
+            instant=True,
         )
     )
     panels.append(
