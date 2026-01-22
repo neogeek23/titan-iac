@@ -378,6 +378,16 @@ spec:
                             subPath: app.conf
                           - name: ca-download
                             mountPath: /etc/core/ca
+          - target:
+              kind: Ingress
+              name: harbor-ingress
+            patch: |-
+              - op: replace
+                path: /spec/rules/0/http/paths/2/backend/service/name
+                value: harbor-registry
+              - op: replace
+                path: /spec/rules/0/http/paths/2/backend/service/port/number
+                value: 5000
                           - name: psc
                             mountPath: /etc/core/token
                     volumes:
