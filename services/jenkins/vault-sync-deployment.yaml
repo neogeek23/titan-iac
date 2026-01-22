@@ -15,6 +15,9 @@ spec:
         app: jenkins-vault-sync
     spec:
       serviceAccountName: jenkins-vault-sync
+      nodeSelector:
+        kubernetes.io/arch: arm64
+        node-role.kubernetes.io/worker: "true"
       containers:
         - name: sync
           image: alpine:3.20
