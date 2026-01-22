@@ -5,7 +5,7 @@ metadata:
   name: ariadne
   namespace: maintenance
 spec:
-  replicas: 1
+  replicas: 0
   revisionHistoryLimit: 3
   selector:
     matchLabels:
@@ -129,6 +129,20 @@ spec:
               value: https://bstein.dev
             - name: ARIADNE_LOG_LEVEL
               value: INFO
+            - name: ARIADNE_DB_POOL_MIN
+              value: "0"
+            - name: ARIADNE_DB_POOL_MAX
+              value: "5"
+            - name: ARIADNE_DB_CONNECT_TIMEOUT_SEC
+              value: "5"
+            - name: ARIADNE_DB_LOCK_TIMEOUT_SEC
+              value: "5"
+            - name: ARIADNE_DB_STATEMENT_TIMEOUT_SEC
+              value: "30"
+            - name: ARIADNE_DB_IDLE_IN_TX_TIMEOUT_SEC
+              value: "10"
+            - name: ARIADNE_RUN_MIGRATIONS
+              value: "false"
             - name: PORTAL_ADMIN_USERS
               value: bstein
             - name: PORTAL_ADMIN_GROUPS
