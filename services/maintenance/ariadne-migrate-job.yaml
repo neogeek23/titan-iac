@@ -4,6 +4,8 @@ kind: Job
 metadata:
   name: ariadne-migrate
   namespace: maintenance
+  annotations:
+    kustomize.toolkit.fluxcd.io/force: "true"
 spec:
   backoffLimit: 1
   ttlSecondsAfterFinished: 3600

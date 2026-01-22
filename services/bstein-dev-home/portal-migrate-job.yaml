@@ -4,6 +4,8 @@ kind: Job
 metadata:
   name: bstein-dev-home-portal-migrate
   namespace: bstein-dev-home
+  annotations:
+    kustomize.toolkit.fluxcd.io/force: "true"
 spec:
   backoffLimit: 1
   ttlSecondsAfterFinished: 3600
