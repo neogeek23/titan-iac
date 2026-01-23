@@ -342,7 +342,7 @@ spec:
       GF_SMTP_HOST: "mail.bstein.dev:587"
       GF_SMTP_FROM: "no-reply-grafana@bstein.dev"
       GF_SMTP_FROM_NAME: "Atlas Grafana"
-      GRAFANA_ALERT_EMAILS: "alerts@bstein.dev"
+      GRAFANA_ALERT_EMAILS: "brad@bstein.dev"
       GF_SECURITY_ALLOW_EMBEDDING: "true"
       GF_AUTH_GENERIC_OAUTH_ENABLED: "true"
       GF_AUTH_GENERIC_OAUTH_NAME: "Keycloak"
