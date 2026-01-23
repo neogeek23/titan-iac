@@ -8,6 +8,7 @@ spec:
   interval: 10m
   path: ./services/bstein-dev-home/migrations
   prune: true
+  force: true
   sourceRef:
     kind: GitRepository
     name: flux-system
