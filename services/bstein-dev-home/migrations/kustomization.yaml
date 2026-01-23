@@ -1,0 +1,6 @@
+# services/bstein-dev-home/migrations/kustomization.yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: bstein-dev-home
+resources:
+  - portal-migrate-job.yaml
