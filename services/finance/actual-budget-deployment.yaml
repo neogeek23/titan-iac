@@ -90,6 +90,8 @@ spec:
               value: openid
             - name: ACTUAL_MULTIUSER
               value: "true"
+            - name: ACTUAL_USER_CREATION_MODE
+              value: login
             - name: ACTUAL_OPENID_DISCOVERY_URL
               value: https://sso.bstein.dev/realms/atlas
             - name: ACTUAL_OPENID_AUTHORIZATION_ENDPOINT
@@ -128,6 +130,8 @@ spec:
               value: openid
             - name: ACTUAL_MULTIUSER
               value: "true"
+            - name: ACTUAL_USER_CREATION_MODE
+              value: login
             - name: ACTUAL_OPENID_DISCOVERY_URL
               value: https://sso.bstein.dev/realms/atlas
             - name: ACTUAL_OPENID_AUTHORIZATION_ENDPOINT
