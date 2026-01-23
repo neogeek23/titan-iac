@@ -15,7 +15,6 @@ resources:
   - frontend-service.yaml
   - backend-deployment.yaml
   - backend-service.yaml
-  - portal-migrate-job.yaml
   - vaultwarden-cred-sync-cronjob.yaml
   - portal-onboarding-e2e-test-job.yaml
   - ingress.yaml

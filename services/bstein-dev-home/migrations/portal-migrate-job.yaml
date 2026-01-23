@@ -1,4 +1,4 @@
-# services/bstein-dev-home/portal-migrate-job.yaml
+# services/bstein-dev-home/migrations/portal-migrate-job.yaml
 apiVersion: batch/v1
 kind: Job
 metadata:
