@@ -672,7 +672,7 @@ workloads:
   serviceAccountName: null
   nodeSelector: {}
   images:
-  - vaultwarden/server:1.33.2
+  - vaultwarden/server:1.35.2
 services:
 - namespace: ai
   name: ollama
