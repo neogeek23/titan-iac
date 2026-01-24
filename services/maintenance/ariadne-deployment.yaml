@@ -150,7 +150,7 @@ spec:
             - name: ACCOUNT_ALLOWED_GROUPS
               value: dev,admin
             - name: ALLOWED_FLAG_GROUPS
-              value: demo,test
+              value: demo,test,vaultwarden_grandfathered
             - name: DEFAULT_USER_GROUPS
               value: dev
             - name: MAILU_DOMAIN
