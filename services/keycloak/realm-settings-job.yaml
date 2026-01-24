@@ -333,6 +333,7 @@ spec:
               ensure_group("admin")
               ensure_group("demo")
               ensure_group("test")
+              ensure_group("vaultwarden_grandfathered")
               planka_group = ensure_group("planka-users")
 
               if planka_group and planka_group.get("id"):
