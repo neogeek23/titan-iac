@@ -5,7 +5,7 @@ metadata:
   name: chat-ai-gateway
   namespace: bstein-dev-home
 spec:
-  replicas: 0
+  replicas: 1
   revisionHistoryLimit: 2
   selector:
     matchLabels:
