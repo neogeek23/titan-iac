@@ -76,7 +76,7 @@ spec:
             - name: BOT_USER
               value: atlasbot
             - name: OLLAMA_URL
-              value: https://chat.ai.bstein.dev/
+              value: http://chat-ai-gateway.bstein-dev-home.svc.cluster.local/
             - name: OLLAMA_MODEL
               value: qwen2.5-coder:7b-instruct-q4_0
           resources:
