@@ -1118,6 +1118,8 @@ def sync_loop(token: str, room_id: str):
                             )
                             if missing_hint and "no missing" not in missing_hint:
                                 msg += f" {missing_hint}"
+                            elif "should" in lower_body:
+                                msg += " I don’t have an expected worker inventory in the KB; this is the current cluster state."
                             send_msg(token, rid, msg)
                             continue
                 if "missing" in lower_body and "node" in lower_body:
