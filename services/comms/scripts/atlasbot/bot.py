@@ -19,6 +19,8 @@ API_KEY = os.environ.get("CHAT_API_KEY", "")
 
 KB_DIR = os.environ.get("KB_DIR", "")
 VM_URL = os.environ.get("VM_URL", "http://victoria-metrics-single-server.monitoring.svc.cluster.local:8428")
+ARIADNE_STATE_URL = os.environ.get("ARIADNE_STATE_URL", "")
+ARIADNE_STATE_TOKEN = os.environ.get("ARIADNE_STATE_TOKEN", "")
 
 BOT_MENTIONS = os.environ.get("BOT_MENTIONS", f"{USER},atlas")
 SERVER_NAME = os.environ.get("MATRIX_SERVER_NAME", "live.bstein.dev")
@@ -297,6 +299,21 @@ def k8s_get(path: str, timeout: int = 8) -> dict:
         raw = resp.read()
         return json.loads(raw.decode()) if raw else {}
 
+def _ariadne_state(timeout: int = 5) -> dict | None:
+    if not ARIADNE_STATE_URL:
+        return None
+    headers = {}
+    if ARIADNE_STATE_TOKEN:
+        headers["X-Internal-Token"] = ARIADNE_STATE_TOKEN
+    r = request.Request(ARIADNE_STATE_URL, headers=headers, method="GET")
+    try:
+        with request.urlopen(r, timeout=timeout) as resp:
+            raw = resp.read()
+            payload = json.loads(raw.decode()) if raw else {}
+            return payload if isinstance(payload, dict) else None
+    except Exception:
+        return None
+
 def k8s_pods(namespace: str) -> list[dict]:
     data = k8s_get(f"/api/v1/namespaces/{parse.quote(namespace)}/pods?limit=500")
     items = data.get("items") or []
@@ -445,6 +462,17 @@ def vm_cluster_snapshot() -> str:
     return "\n".join(parts).strip()
 
 def nodes_summary(cluster_name: str) -> str:
+    state = _ariadne_state()
+    if state:
+        nodes = state.get("nodes") if isinstance(state.get("nodes"), dict) else {}
+        total = nodes.get("total")
+        ready = nodes.get("ready")
+        not_ready = nodes.get("not_ready")
+        if isinstance(total, int) and isinstance(ready, int):
+            not_ready = not_ready if isinstance(not_ready, int) else max(total - ready, 0)
+            if not_ready:
+                return f"{cluster_name} cluster has {total} nodes: {ready} Ready, {not_ready} NotReady."
+            return f"{cluster_name} cluster has {total} nodes, all Ready."
     try:
         data = k8s_get("/api/v1/nodes?limit=500")
     except Exception:
@@ -467,6 +495,16 @@ def nodes_summary(cluster_name: str) -> str:
     return f"{cluster_name} cluster has {total} nodes, all Ready."
 
 def nodes_names_summary(cluster_name: str) -> str:
+    state = _ariadne_state()
+    if state:
+        nodes = state.get("nodes") if isinstance(state.get("nodes"), dict) else {}
+        names = nodes.get("names")
+        if isinstance(names, list) and names:
+            cleaned = sorted({str(n) for n in names if n})
+            if len(cleaned) <= 30:
+                return f"{cluster_name} node names: {', '.join(cleaned)}."
+            shown = ", ".join(cleaned[:30])
+            return f"{cluster_name} node names: {shown}, … (+{len(cleaned) - 30} more)."
     try:
         data = k8s_get("/api/v1/nodes?limit=500")
     except Exception:

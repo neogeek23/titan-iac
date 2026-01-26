@@ -311,9 +311,17 @@ spec:
               value: "0 0 1 1 *"
             - name: ARIADNE_SCHEDULE_COMMS_SEED_ROOM
               value: "*/10 * * * *"
+            - name: ARIADNE_SCHEDULE_CLUSTER_STATE
+              value: "*/15 * * * *"
+            - name: ARIADNE_CLUSTER_STATE_KEEP
+              value: "168"
             - name: WELCOME_EMAIL_ENABLED
               value: "true"
             - name: K8S_API_TIMEOUT_SEC
+              value: "5"
+            - name: ARIADNE_VM_URL
+              value: http://victoria-metrics-single-server.monitoring.svc.cluster.local:8428
+            - name: ARIADNE_CLUSTER_STATE_VM_TIMEOUT_SEC
               value: "5"
             - name: OPENSEARCH_URL
               value: http://opensearch-master.logging.svc.cluster.local:9200
