@@ -75,6 +75,8 @@ METRIC_HINT_WORDS = {
 }
 
 CODE_FENCE_RE = re.compile(r"^```(?:json)?\\s*(.*?)\\s*```$", re.DOTALL)
+TITAN_NODE_RE = re.compile(r"\\btitan-[0-9a-z]{2}\\b", re.IGNORECASE)
+TITAN_RANGE_RE = re.compile(r"\\btitan-([0-9a-z]{2})/([0-9a-z]{2})\\b", re.IGNORECASE)
 
 def _tokens(text: str) -> list[str]:
     toks = [t.lower() for t in TOKEN_RE.findall(text or "")]
@@ -232,6 +234,35 @@ def kb_retrieve(query: str, *, limit: int = 3) -> str:
         parts.append(chunk)
         used += len(chunk)
     return "\n".join(parts).strip()
+
+def _extract_titan_nodes(text: str) -> list[str]:
+    names = {n.lower() for n in TITAN_NODE_RE.findall(text or "") if n}
+    for match in TITAN_RANGE_RE.finditer(text or ""):
+        left, right = match.groups()
+        if left:
+            names.add(f"titan-{left.lower()}")
+        if right:
+            names.add(f"titan-{right.lower()}")
+    return sorted(names)
+
+def jetson_nodes_from_kb() -> list[str]:
+    for doc in KB.get("runbooks", []):
+        if not isinstance(doc, dict):
+            continue
+        body = str(doc.get("body") or "")
+        for line in body.splitlines():
+            if "jetson" not in line.lower():
+                continue
+            names = _extract_titan_nodes(line)
+            if names:
+                return names
+    return []
+
+def jetson_nodes_summary(cluster_name: str) -> str:
+    names = jetson_nodes_from_kb()
+    if names:
+        return f"{cluster_name} has {len(names)} Jetson nodes: {', '.join(names)}."
+    return ""
 
 def catalog_hints(query: str) -> tuple[str, list[tuple[str, str]]]:
     q = (query or "").strip()
@@ -728,6 +759,14 @@ def sync_loop(token: str, room_id: str):
                             )
                             continue
                         send_msg(token, rid, summary)
+                        continue
+                if "jetson" in lower_body:
+                    if any(word in lower_body for word in ("cluster", "atlas", "titan", "node", "nodes")):
+                        summary = jetson_nodes_summary("Atlas")
+                        if summary:
+                            send_msg(token, rid, summary)
+                        else:
+                            send_msg(token, rid, "Jetson inventory is not available in the knowledge base yet.")
                         continue
                 if re.search(r"\bnode names?\b|\bnodes? named\b|\bnaming\b", lower_body):
                     if any(word in lower_body for word in ("cluster", "atlas", "titan")):

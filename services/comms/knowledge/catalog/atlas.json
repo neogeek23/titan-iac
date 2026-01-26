@@ -1057,7 +1057,7 @@
         "node-role.kubernetes.io/worker": "true"
       },
       "images": [
-        "registry.bstein.dev/bstein/ariadne:0.1.0-48"
+        "registry.bstein.dev/bstein/ariadne:0.1.0-49"
       ]
     },
     {
