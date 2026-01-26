@@ -16,7 +16,7 @@ spec:
       labels:
         app: atlasbot
       annotations:
-        checksum/atlasbot-configmap: manual-atlasbot-12
+        checksum/atlasbot-configmap: manual-atlasbot-13
         vault.hashicorp.com/agent-inject: "true"
         vault.hashicorp.com/role: "comms"
         vault.hashicorp.com/agent-inject-secret-turn-secret: "kv/data/atlas/comms/turn-shared-secret"
@@ -83,6 +83,10 @@ spec:
               value: http://chat-ai-gateway.bstein-dev-home.svc.cluster.local/
             - name: OLLAMA_MODEL
               value: qwen2.5-coder:7b-instruct-q4_0
+            - name: OLLAMA_TIMEOUT_SEC
+              value: "480"
+            - name: ATLASBOT_THINKING_INTERVAL_SEC
+              value: "120"
           resources:
             requests:
               cpu: 100m
@@ -114,6 +118,8 @@ spec:
                 path: catalog/atlas.json
               - key: atlas-summary.json
                 path: catalog/atlas-summary.json
+              - key: metrics.json
+                path: catalog/metrics.json
               - key: runbooks.json
                 path: catalog/runbooks.json
               - key: atlas-http.mmd

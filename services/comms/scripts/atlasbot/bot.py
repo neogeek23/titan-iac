@@ -17,7 +17,7 @@ ROOM_ALIAS = "#othrys:live.bstein.dev"
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "https://chat.ai.bstein.dev/")
 MODEL = os.environ.get("OLLAMA_MODEL", "qwen2.5-coder:7b-instruct-q4_0")
 API_KEY = os.environ.get("CHAT_API_KEY", "")
-OLLAMA_TIMEOUT_SEC = float(os.environ.get("OLLAMA_TIMEOUT_SEC", "90"))
+OLLAMA_TIMEOUT_SEC = float(os.environ.get("OLLAMA_TIMEOUT_SEC", "480"))
 
 KB_DIR = os.environ.get("KB_DIR", "")
 VM_URL = os.environ.get("VM_URL", "http://victoria-metrics-single-server.monitoring.svc.cluster.local:8428")
@@ -29,6 +29,7 @@ SERVER_NAME = os.environ.get("MATRIX_SERVER_NAME", "live.bstein.dev")
 
 MAX_KB_CHARS = int(os.environ.get("ATLASBOT_MAX_KB_CHARS", "2500"))
 MAX_TOOL_CHARS = int(os.environ.get("ATLASBOT_MAX_TOOL_CHARS", "2500"))
+THINKING_INTERVAL_SEC = int(os.environ.get("ATLASBOT_THINKING_INTERVAL_SEC", "120"))
 
 TOKEN_RE = re.compile(r"[a-z0-9][a-z0-9_.-]{1,}", re.IGNORECASE)
 HOST_RE = re.compile(r"(?i)([a-z0-9-]+(?:\\.[a-z0-9-]+)+)")
@@ -59,8 +60,21 @@ STOPWORDS = {
 }
 
 METRIC_HINT_WORDS = {
+    "bandwidth",
+    "connections",
+    "cpu",
+    "database",
+    "db",
+    "disk",
     "health",
+    "memory",
+    "network",
+    "node",
+    "nodes",
+    "postgres",
     "status",
+    "storage",
+    "usage",
     "down",
     "slow",
     "error",
@@ -157,6 +171,7 @@ def send_msg(token: str, room: str, text: str):
 KB = {"catalog": {}, "runbooks": []}
 _HOST_INDEX: dict[str, list[dict]] = {}
 _NAME_INDEX: set[str] = set()
+_METRIC_INDEX: list[dict[str, Any]] = []
 _NODE_CLASS_INDEX: dict[str, list[str]] = {}
 _NODE_CLASS_RPI4: set[str] = set()
 _NODE_CLASS_RPI5: set[str] = set()
@@ -180,6 +195,7 @@ def load_kb():
         return
     catalog = _load_json_file(os.path.join(KB_DIR, "catalog", "atlas.json")) or {}
     runbooks = _load_json_file(os.path.join(KB_DIR, "catalog", "runbooks.json")) or []
+    metrics = _load_json_file(os.path.join(KB_DIR, "catalog", "metrics.json")) or []
     KB = {"catalog": catalog, "runbooks": runbooks}
 
     host_index: dict[str, list[dict]] = collections.defaultdict(list)
@@ -197,6 +213,7 @@ def load_kb():
         if isinstance(w, dict) and w.get("name"):
             names.add(str(w["name"]).lower())
     _NAME_INDEX = names
+    _METRIC_INDEX = metrics if isinstance(metrics, list) else []
 
     node_classes = _parse_node_classes(runbooks)
     _NODE_CLASS_INDEX = node_classes
@@ -355,6 +372,65 @@ def node_inventory_context(query: str) -> str:
     if len(lines) == 1:
         return ""
     return "\n".join(lines)
+
+def _metric_tokens(entry: dict[str, Any]) -> str:
+    parts: list[str] = []
+    for key in ("panel_title", "dashboard", "description"):
+        val = entry.get(key)
+        if isinstance(val, str) and val:
+            parts.append(val.lower())
+    tags = entry.get("tags")
+    if isinstance(tags, list):
+        parts.extend(str(t).lower() for t in tags if t)
+    return " ".join(parts)
+
+def metrics_lookup(query: str, limit: int = 3) -> list[dict[str, Any]]:
+    q_tokens = _tokens(query)
+    if not q_tokens or not _METRIC_INDEX:
+        return []
+    scored: list[tuple[int, dict[str, Any]]] = []
+    for entry in _METRIC_INDEX:
+        if not isinstance(entry, dict):
+            continue
+        hay = _metric_tokens(entry)
+        if not hay:
+            continue
+        score = 0
+        for t in set(q_tokens):
+            if t in hay:
+                score += 2 if t in (entry.get("panel_title") or "").lower() else 1
+        if score:
+            scored.append((score, entry))
+    scored.sort(key=lambda item: item[0], reverse=True)
+    return [entry for _, entry in scored[:limit]]
+
+def metrics_query_context(prompt: str, *, allow_tools: bool) -> tuple[str, str]:
+    if not allow_tools:
+        return "", ""
+    lower = (prompt or "").lower()
+    if not any(word in lower for word in METRIC_HINT_WORDS):
+        return "", ""
+    matches = metrics_lookup(prompt, limit=1)
+    if not matches:
+        return "", ""
+    entry = matches[0]
+    exprs = entry.get("exprs") if isinstance(entry.get("exprs"), list) else []
+    if not exprs:
+        return "", ""
+    rendered_parts: list[str] = []
+    for expr in exprs[:2]:
+        res = vm_query(expr, timeout=20)
+        rendered = vm_render_result(res, limit=10)
+        if rendered:
+            rendered_parts.append(rendered)
+    if not rendered_parts:
+        return "", ""
+    dashboard = entry.get("dashboard") or "dashboard"
+    panel = entry.get("panel_title") or "panel"
+    summary = "\n".join(rendered_parts)
+    context = f"Metrics (from {dashboard} / {panel}):\n{summary}"
+    fallback = f"{panel}: {summary}"
+    return context, fallback
 
 def jetson_nodes_from_kb() -> list[str]:
     for doc in KB.get("runbooks", []):
@@ -777,6 +853,7 @@ def _ollama_call(hist_key, prompt: str, *, context: str) -> str:
         "Be helpful, direct, and concise. "
         "Prefer answering with exact repo paths and Kubernetes resource names. "
         "Never include or request secret values. "
+        "Do not suggest commands unless explicitly asked. "
         "Respond in plain sentences; do not return JSON or code fences unless explicitly asked. "
         "If the answer is not grounded in the provided context or tool data, say you do not know."
     )
@@ -820,7 +897,17 @@ def ollama_reply_with_thinking(token: str, room: str, hist_key, prompt: str, *, 
     thread.start()
     if not done.wait(2.0):
         send_msg(token, room, "Thinking…")
-        done.wait()
+        prompt_hint = " ".join((prompt or "").split())
+        if len(prompt_hint) > 160:
+            prompt_hint = prompt_hint[:157] + "…"
+        heartbeat = max(10, THINKING_INTERVAL_SEC)
+        next_heartbeat = time.monotonic() + heartbeat
+        while not done.wait(max(0, next_heartbeat - time.monotonic())):
+            if prompt_hint:
+                send_msg(token, room, f"Still thinking about: {prompt_hint} (gathering context)")
+            else:
+                send_msg(token, room, "Still thinking (gathering context)…")
+            next_heartbeat += heartbeat
     thread.join(timeout=1)
     return result["reply"] or fallback or "Model backend is busy. Try again in a moment."
 
@@ -937,9 +1024,15 @@ def sync_loop(token: str, room_id: str):
                     rendered = vm_render_result(res, limit=15) or "(no results)"
                     extra = "VictoriaMetrics (PromQL result):\n" + rendered
                     context = (context + "\n\n" + extra).strip() if context else extra
+                metrics_context, metrics_fallback = metrics_query_context(body, allow_tools=allow_tools)
+                if metrics_context:
+                    context = (context + "\n\n" + metrics_context).strip() if context else metrics_context
+
                 fallback = ""
                 if "node" in lower_body or "cluster" in lower_body:
                     fallback = node_inventory_answer("Atlas", lower_body)
+                if metrics_fallback and not fallback:
+                    fallback = metrics_fallback
                 reply = ollama_reply_with_thinking(
                     token,
                     rid,
