@@ -625,12 +625,14 @@ def sync_loop(token: str, room_id: str):
                     continue
 
                 lower_body = body.lower()
-                if re.search(r"\\bhow many nodes\\b|\\bnode count\\b|\\bnumber of nodes\\b", lower_body):
+                if re.search(r"\bhow many nodes\b|\bnode count\b|\bnumber of nodes\b", lower_body):
                     if any(word in lower_body for word in ("cluster", "atlas", "titan")):
                         summary = nodes_summary("Atlas")
-                        if summary:
-                            send_msg(token, rid, summary)
+                        if not summary:
+                            send_msg(token, rid, "I couldn’t reach the cluster API to count nodes. Try again in a moment.")
                             continue
+                        send_msg(token, rid, summary)
+                        continue
 
                 # Only do live cluster/metrics introspection in DMs.
                 allow_tools = is_dm
