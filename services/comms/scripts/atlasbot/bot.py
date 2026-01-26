@@ -71,6 +71,8 @@ METRIC_HINT_WORDS = {
     "latency",
 }
 
+CODE_FENCE_RE = re.compile(r"^```(?:json)?\\s*(.*?)\\s*```$", re.DOTALL)
+
 def _tokens(text: str) -> list[str]:
     toks = [t.lower() for t in TOKEN_RE.findall(text or "")]
     return [t for t in toks if t not in STOPWORDS and len(t) >= 2]
@@ -442,6 +444,35 @@ def vm_cluster_snapshot() -> str:
         parts.append(pr)
     return "\n".join(parts).strip()
 
+def _strip_code_fence(text: str) -> str:
+    cleaned = (text or "").strip()
+    match = CODE_FENCE_RE.match(cleaned)
+    if match:
+        return match.group(1).strip()
+    return cleaned
+
+def _normalize_reply(value: Any) -> str:
+    if isinstance(value, dict):
+        for key in ("content", "response", "reply", "message"):
+            if key in value:
+                return _normalize_reply(value[key])
+        for v in value.values():
+            if isinstance(v, (str, dict, list)):
+                return _normalize_reply(v)
+        return json.dumps(value, ensure_ascii=False)
+    if isinstance(value, list):
+        parts = [_normalize_reply(item) for item in value]
+        return " ".join(p for p in parts if p)
+    if value is None:
+        return ""
+    text = _strip_code_fence(str(value))
+    if text.startswith("{") and text.endswith("}"):
+        try:
+            return _normalize_reply(json.loads(text))
+        except Exception:
+            return text
+    return text
+
 
 # Conversation state.
 history = collections.defaultdict(list)  # (room_id, sender|None) -> list[str] (short transcript)
@@ -511,7 +542,8 @@ def ollama_reply(hist_key, prompt: str, *, context: str) -> str:
         r = request.Request(OLLAMA_URL, data=json.dumps(payload).encode(), headers=headers)
         with request.urlopen(r, timeout=20) as resp:
             data = json.loads(resp.read().decode())
-            reply = data.get("message") or data.get("response") or data.get("reply") or "I'm here to help."
+            raw_reply = data.get("message") or data.get("response") or data.get("reply") or data
+            reply = _normalize_reply(raw_reply) or "I'm here to help."
             history[hist_key].append(f"Atlas: {reply}")
             return reply
     except Exception:
