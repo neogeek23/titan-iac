@@ -52,6 +52,8 @@ spec:
               value: "true"
             - name: KUBERNETES_VIRTUAL_GPUS
               value: "true"
+            - name: NVIDIA_RESOURCE_NAMES
+              value: nvidia.com/gpu.shared
           securityContext:
             privileged: true
           resources:
