@@ -306,7 +306,7 @@ spec:
             - name: ARIADNE_SCHEDULE_COMMS_GUEST_NAME
               value: "*/5 * * * *"
             - name: ARIADNE_SCHEDULE_COMMS_PIN_INVITE
-              value: "*/30 * * * *"
+              value: "0 0 1 * *"
             - name: ARIADNE_SCHEDULE_COMMS_RESET_ROOM
               value: "0 0 1 1 *"
             - name: ARIADNE_SCHEDULE_COMMS_SEED_ROOM

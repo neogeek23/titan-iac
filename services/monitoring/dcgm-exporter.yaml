@@ -50,6 +50,8 @@ spec:
           env:
             - name: DCGM_EXPORTER_KUBERNETES
               value: "true"
+            - name: KUBERNETES_VIRTUAL_GPUS
+              value: "true"
           securityContext:
             privileged: true
           resources:
