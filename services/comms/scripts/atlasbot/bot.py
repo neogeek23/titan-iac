@@ -139,6 +139,8 @@ CLUSTER_HINT_WORDS = {
     "kubernetes",
     "node",
     "nodes",
+    "hardware",
+    "architecture",
     "worker",
     "workers",
     "pod",
