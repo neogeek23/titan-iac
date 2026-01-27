@@ -1701,6 +1701,7 @@ def _select_insight(
         prefer_keys.extend(["hardware", "availability"])
     if any(word in q for word in ("coolest", "favorite", "favourite", "trivia", "fun")):
         prefer_keys.extend(["hardware", "cpu", "ram"])
+    avoid_used = any(word in q for word in ("another", "else", "different", "other")) or "most interesting" in q
     if any(word in q for word in ("another", "else", "different", "other")) and len(candidates) > 1:
         for candidate in candidates:
             if candidate[0] not in used:
@@ -1709,13 +1710,13 @@ def _select_insight(
     if prefer_keys:
         for prefer in prefer_keys:
             for key, text, conf in candidates:
-                if key == prefer and key not in used:
+                if key == prefer and (not avoid_used or key not in used):
                     return key, text, conf
         for prefer in prefer_keys:
             for key, text, conf in candidates:
                 if key == prefer:
                     return key, text, conf
-    if used:
+    if used and avoid_used:
         for candidate in candidates:
             if candidate[0] not in used:
                 return candidate
