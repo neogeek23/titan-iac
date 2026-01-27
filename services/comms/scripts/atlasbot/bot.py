@@ -713,7 +713,12 @@ def structured_answer(prompt: str, *, inventory: list[dict[str, Any]], metrics_s
                 if scope_parts:
                     scope = " ".join(scope_parts)
                     overall_note = ""
-                    base_res = vm_query(entry["exprs"][0], timeout=20)
+                    base_expr = entry["exprs"][0]
+                    if inventory:
+                        all_nodes = "|".join([n["name"] for n in inventory])
+                        if all_nodes:
+                            base_expr = _apply_node_filter(base_expr, all_nodes)
+                    base_res = vm_query(base_expr, timeout=20)
                     base_node, base_val = _primary_series_metric(base_res)
                     scoped_node, scoped_val = _primary_series_metric(res)
                     if base_node and scoped_node and base_node != scoped_node:
