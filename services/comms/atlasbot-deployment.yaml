@@ -82,11 +82,13 @@ spec:
             - name: OLLAMA_URL
               value: http://chat-ai-gateway.bstein-dev-home.svc.cluster.local/
             - name: OLLAMA_MODEL
-              value: qwen2.5-coder:7b-instruct-q4_0
+              value: qwen2.5:7b-instruct-q4_0
             - name: OLLAMA_TIMEOUT_SEC
-              value: "480"
+              value: "600"
             - name: ATLASBOT_THINKING_INTERVAL_SEC
               value: "120"
+            - name: ATLASBOT_SNAPSHOT_TTL_SEC
+              value: "30"
             - name: ATLASBOT_HTTP_PORT
               value: "8090"
           ports:
