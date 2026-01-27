@@ -1292,6 +1292,11 @@ def structured_answer(
     if not op and entity == "node":
         op = "list" if (include_hw or exclude_hw or nodes_in_query) else "count"
 
+    if entity == "node" and ("hardware mix" in q or "architecture" in q):
+        hw_line = _hardware_mix_line(inventory)
+        if hw_line:
+            return _format_confidence(hw_line, "high")
+
     if op == "top" and metric is None:
         metric = "cpu"
 
