@@ -149,7 +149,7 @@ def _ensure_confidence(text: str) -> str:
         match = CONFIDENCE_RE.search(line)
         if match:
             level = match.group(1).lower()
-            lines[idx] = f"Confidence: {level}"
+            lines[idx] = CONFIDENCE_RE.sub(f"Confidence: {level}", line)
             return "\n".join(lines)
     lines.append("Confidence: medium")
     return "\n".join(lines)
