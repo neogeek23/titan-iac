@@ -4,7 +4,7 @@ import re
 import socketserver
 import subprocess
 import threading
-from time import time
+from time import sleep, time
 
 PORT = int(os.environ.get("JETSON_EXPORTER_PORT", "9100"))
 NODE_NAME = os.environ.get("NODE_NAME") or os.uname().nodename
@@ -20,6 +20,7 @@ METRICS = {
 LOCK = threading.Lock()
 
 def parse_line(line: str):
+    line = line.strip()
     updates = {}
     m = re.search(r"GR3D_FREQ\\s+(\\d+)%", line)
     if m:
@@ -34,7 +35,7 @@ def parse_line(line: str):
     if m:
         updates["ram_used_mb"] = float(m.group(1))
         updates["ram_total_mb"] = float(m.group(2))
-    m = re.search(r"POM_5V_IN\\s+(\\d+)/(\\d+)", line)
+    m = re.search(r"(?:POM_5V_IN|VDD_IN)\\s+(\\d+)/(\\d+)", line)
     if m:
         updates["power_5v_in_mw"] = float(m.group(1))
     with LOCK:
@@ -42,15 +43,23 @@ def parse_line(line: str):
         METRICS["last_scrape_ts"] = time()
 
 def run_tegrastats():
-    proc = subprocess.Popen(
-        ["/host/usr/bin/tegrastats", "--interval", "1000"],
-        stdout=subprocess.PIPE,
+    logfile = "/tmp/tegrastats.log"
+    subprocess.Popen(
+        ["/host/usr/bin/tegrastats", "--interval", "1000", "--logfile", logfile],
+        stdout=subprocess.DEVNULL,
         stderr=subprocess.STDOUT,
         text=True,
-        bufsize=1,
     )
-    for line in proc.stdout:
-        parse_line(line)
+    while not os.path.exists(logfile):
+        sleep(0.1)
+    with open(logfile, "r", encoding="utf-8", errors="ignore") as handle:
+        handle.seek(0, os.SEEK_END)
+        while True:
+            line = handle.readline()
+            if not line:
+                sleep(0.2)
+                continue
+            parse_line(line)
 
 class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):

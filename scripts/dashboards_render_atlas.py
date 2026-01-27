@@ -221,6 +221,13 @@ def jetson_gpu_util_by_node():
     return 'max by (node) (jetson_gr3d_freq_percent{node!=""})'
 
 
+def jetson_gpu_util_by_hostname():
+    return (
+        'label_replace(max by (node) (jetson_gr3d_freq_percent{node!=""}), '
+        '"Hostname", "$1", "node", "(.*)")'
+    )
+
+
 def jetson_gpu_requests(scope_var):
     return (
         "sum by (namespace,node) ("
@@ -2688,7 +2695,7 @@ def build_gpu_dashboard():
         timeseries_panel(
             3,
             "GPU Util by Node",
-            'sum by (Hostname) (DCGM_FI_DEV_GPU_UTIL{pod!=""})',
+            f'(sum by (Hostname) (DCGM_FI_DEV_GPU_UTIL{{pod!=""}})) or ({jetson_gpu_util_by_hostname()})',
             {"h": 8, "w": 12, "x": 0, "y": 8},
             unit="percent",
             legend="{{Hostname}}",
