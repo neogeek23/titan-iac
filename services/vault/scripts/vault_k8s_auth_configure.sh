@@ -193,8 +193,8 @@ path "kv/data/atlas/shared/*" {
 write_raw_policy "dev-kv" "${dev_kv_policy}"
 log "writing role vault-admin"
 vault_cmd write "auth/kubernetes/role/vault-admin" \
-  bound_service_account_names="vault-admin" \
-  bound_service_account_namespaces="vault" \
+  bound_service_account_names="vault-admin,ariadne" \
+  bound_service_account_namespaces="vault,maintenance" \
   policies="vault-admin" \
   ttl="${role_ttl}"
 
