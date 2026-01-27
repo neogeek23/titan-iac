@@ -89,7 +89,11 @@ spec:
           export VAULT_OIDC_USER_POLICIES="{{ .Data.data.user_policies }}"
           export VAULT_OIDC_REDIRECT_URIS="{{ .Data.data.redirect_uris }}"
           export VAULT_OIDC_BOUND_AUDIENCES="{{ .Data.data.bound_audiences }}"
+          {{- if .Data.data.bound_claims_type }}
           export VAULT_OIDC_BOUND_CLAIMS_TYPE="{{ .Data.data.bound_claims_type }}"
+          {{- else }}
+          export VAULT_OIDC_BOUND_CLAIMS_TYPE="string"
+          {{- end }}
           {{ end }}
     spec:
       serviceAccountName: ariadne
