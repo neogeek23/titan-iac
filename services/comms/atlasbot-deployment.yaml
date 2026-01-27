@@ -16,7 +16,7 @@ spec:
       labels:
         app: atlasbot
       annotations:
-        checksum/atlasbot-configmap: manual-atlasbot-33
+        checksum/atlasbot-configmap: manual-atlasbot-34
         vault.hashicorp.com/agent-inject: "true"
         vault.hashicorp.com/role: "comms"
         vault.hashicorp.com/agent-inject-secret-turn-secret: "kv/data/atlas/comms/turn-shared-secret"
@@ -80,7 +80,7 @@ spec:
             - name: BOT_MENTIONS
               value: atlasbot,aatlasbot
             - name: OLLAMA_URL
-              value: http://chat-ai-gateway.bstein-dev-home.svc.cluster.local/
+              value: http://ollama.ai.svc.cluster.local:11434
             - name: OLLAMA_MODEL
               value: qwen2.5:14b-instruct-q4_0
             - name: OLLAMA_TIMEOUT_SEC
