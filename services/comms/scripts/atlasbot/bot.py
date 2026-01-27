@@ -1707,12 +1707,14 @@ def _select_insight(
                 return candidate
         return candidates[1]
     if prefer_keys:
-        for key, text, conf in candidates:
-            if key in prefer_keys and key not in used:
-                return key, text, conf
-        for key, text, conf in candidates:
-            if key in prefer_keys:
-                return key, text, conf
+        for prefer in prefer_keys:
+            for key, text, conf in candidates:
+                if key == prefer and key not in used:
+                    return key, text, conf
+        for prefer in prefer_keys:
+            for key, text, conf in candidates:
+                if key == prefer:
+                    return key, text, conf
     if used:
         for candidate in candidates:
             if candidate[0] not in used:
