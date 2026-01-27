@@ -1868,9 +1868,12 @@ class _AtlasbotHandler(BaseHTTPRequestHandler):
                 workloads=workloads,
             )
         fallback = "I don't have enough data to answer that."
+        llm_prompt = cleaned
+        if cluster_query:
+            llm_prompt = f"Atlas cluster question: {cleaned}"
         answer = ollama_reply(
             ("http", "internal"),
-            cleaned,
+            llm_prompt,
             context=context,
             fallback=fallback,
             use_history=False,
@@ -2313,11 +2316,14 @@ def sync_loop(token: str, room_id: str):
                     context = (context + "\n\n" + extra).strip() if context else extra
                 fallback = "I don't have enough data to answer that."
 
+                llm_prompt = cleaned_body
+                if cluster_query:
+                    llm_prompt = f"Atlas cluster question: {cleaned_body}"
                 reply = ollama_reply_with_thinking(
                     token,
                     rid,
                     hist_key,
-                    cleaned_body,
+                    llm_prompt,
                     context=context,
                     fallback=fallback,
                     use_history=cluster_query,
