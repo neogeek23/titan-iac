@@ -69,6 +69,9 @@ spec:
           export COMMS_BOT_PASSWORD="{{ index .Data.data "bot-password" }}"
           export COMMS_SEEDER_PASSWORD="{{ index .Data.data "seeder-password" }}"
           {{ end }}
+          {{ with secret "kv/data/atlas/comms/synapse-admin" }}
+          export COMMS_SYNAPSE_ADMIN_TOKEN="{{ .Data.data.access_token }}"
+          {{ end }}
           {{ with secret "kv/data/atlas/comms/synapse-db" }}
           export COMMS_SYNAPSE_DB_PASSWORD="{{ .Data.data.POSTGRES_PASSWORD }}"
           {{ end }}
