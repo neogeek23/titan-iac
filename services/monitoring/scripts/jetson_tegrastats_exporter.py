@@ -7,6 +7,7 @@ import threading
 from time import time
 
 PORT = int(os.environ.get("JETSON_EXPORTER_PORT", "9100"))
+NODE_NAME = os.environ.get("NODE_NAME") or os.uname().nodename
 METRICS = {
     "gr3d_freq_percent": 0.0,
     "gpu_temp_c": 0.0,
@@ -60,9 +61,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
         with LOCK:
             metrics = METRICS.copy()
         out = []
+        label = f'{{node="{NODE_NAME}"}}'
         for k, v in metrics.items():
             out.append(f"# TYPE jetson_{k} gauge")
-            out.append(f"jetson_{k} {v}")
+            out.append(f"jetson_{k}{label} {v}")
         body = "\\n".join(out) + "\\n"
         self.send_response(200)
         self.send_header("Content-Type", "text/plain; version=0.0.4")
