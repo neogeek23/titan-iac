@@ -1729,9 +1729,9 @@ def _format_insight_text(key: str, text: str) -> str:
         return f"Postgres is at {detail}; that suggests moderate load."
     if key == "pods":
         detail = cleaned.replace("There are ", "")
-        return f"Pods look stable with {detail}."
+        return f"Pods look steady ({detail}); the workload mix looks healthy."
     if key == "availability":
-        return cleaned + "."
+        return cleaned + " That suggests the cluster is stable right now."
     if key in ("cpu", "ram"):
         suffix = (
             " If you're chasing hotspots, that's the busiest workload right now."
