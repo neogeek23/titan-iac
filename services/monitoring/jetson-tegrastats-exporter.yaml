@@ -17,7 +17,7 @@ spec:
       annotations:
         prometheus.io/scrape: "true"
         prometheus.io/port: "9100"
-        monitoring.bstein.dev/restart-rev: "1"
+        monitoring.bstein.dev/restart-rev: "2"
     spec:
       serviceAccountName: default
       hostPID: true
