@@ -432,13 +432,27 @@ def _detect_metric(q: str) -> str | None:
 def _detect_hardware_filters(q: str) -> tuple[set[str], set[str]]:
     include: set[str] = set()
     exclude: set[str] = set()
+    rpi_specific = "rpi4" in q or "rpi5" in q
     for hardware, phrases in HARDWARE_HINTS.items():
+        if hardware == "rpi" and rpi_specific:
+            continue
         for phrase in phrases:
             if f"non {phrase}" in q or f"non-{phrase}" in q or f"not {phrase}" in q:
                 exclude.add(hardware)
             elif phrase in q:
                 include.add(hardware)
     return include, exclude
+
+
+def _detect_role_filters(q: str) -> set[str]:
+    roles: set[str] = set()
+    if "control-plane" in q or "control plane" in q:
+        roles.add("control-plane")
+    if "master" in q:
+        roles.add("master")
+    if "accelerator" in q:
+        roles.add("accelerator")
+    return roles
 
 def _detect_entity(q: str) -> str | None:
     if "node" in q or "nodes" in q or "worker" in q or TITAN_NODE_RE.search(q):
@@ -1125,6 +1139,7 @@ def structured_answer(
     include_hw, exclude_hw = _detect_hardware_filters(q)
     nodes_in_query = _extract_titan_nodes(q)
     only_workers = "worker" in q or "workers" in q
+    role_filters = _detect_role_filters(q)
     only_ready: bool | None = None
     if "not ready" in q or "unready" in q or "down" in q or "missing" in q:
         only_ready = False
@@ -1201,6 +1216,12 @@ def structured_answer(
         only_ready=only_ready if op in ("status", "count") else None,
         nodes_in_query=nodes_in_query,
     )
+    if role_filters:
+        filtered = [
+            node
+            for node in filtered
+            if role_filters.intersection(set(node.get("roles") or []))
+        ]
     names = [node["name"] for node in filtered]
 
     if op == "status":
