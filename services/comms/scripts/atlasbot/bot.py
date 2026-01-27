@@ -2319,7 +2319,7 @@ def sync_loop(token: str, room_id: str):
 
                 llm_prompt = cleaned_body
                 if cluster_query:
-                    llm_prompt = f\"Atlas cluster question (use the cluster snapshot context): {cleaned_body}\"
+                    llm_prompt = f"Atlas cluster question (use the cluster snapshot context): {cleaned_body}"
                 reply = ollama_reply_with_thinking(
                     token,
                     rid,
