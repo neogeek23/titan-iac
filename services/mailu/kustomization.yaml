@@ -13,7 +13,7 @@ resources:
   - unbound-configmap.yaml
   - serverstransport.yaml
   - ingressroute.yaml
-  - mailu-sync-job.yaml
+  - oneoffs/mailu-sync-job.yaml
   - mailu-sync-cronjob.yaml
   - front-lb.yaml
 

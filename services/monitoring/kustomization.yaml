@@ -23,8 +23,8 @@ resources:
   - grafana-alerting-config.yaml
   - grafana-folders.yaml
   - helmrelease.yaml
-  - grafana-org-bootstrap.yaml
-  - grafana-user-dedupe-job.yaml
+  - oneoffs/grafana-org-bootstrap.yaml
+  - oneoffs/grafana-user-dedupe-job.yaml
 
 configMapGenerator:
   - name: postmark-exporter-script

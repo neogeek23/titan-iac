@@ -15,9 +15,9 @@ resources:
   - opensearch-dashboards-helmrelease.yaml
   - data-prepper-helmrelease.yaml
   - otel-collector-helmrelease.yaml
-  - opensearch-ism-job.yaml
-  - opensearch-dashboards-setup-job.yaml
-  - opensearch-observability-setup-job.yaml
+  - oneoffs/opensearch-ism-job.yaml
+  - oneoffs/opensearch-dashboards-setup-job.yaml
+  - oneoffs/opensearch-observability-setup-job.yaml
   - opensearch-prune-cronjob.yaml
   - fluent-bit-helmrelease.yaml
   - node-log-rotation-daemonset.yaml
