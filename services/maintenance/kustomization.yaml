@@ -3,19 +3,30 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - namespace.yaml
+  - image.yaml
+  - secretproviderclass.yaml
+  - vault-serviceaccount.yaml
+  - vault-sync-deployment.yaml
+  - ariadne-serviceaccount.yaml
+  - ariadne-rbac.yaml
   - disable-k3s-traefik-serviceaccount.yaml
   - k3s-traefik-cleanup-rbac.yaml
   - node-nofile-serviceaccount.yaml
   - pod-cleaner-rbac.yaml
+  - ariadne-deployment.yaml
+  - oneoffs/ariadne-migrate-job.yaml
+  - ariadne-service.yaml
   - disable-k3s-traefik-daemonset.yaml
-  - k3s-traefik-cleanup-job.yaml
+  - oneoffs/k3s-traefik-cleanup-job.yaml
   - node-nofile-daemonset.yaml
   - k3s-agent-restart-daemonset.yaml
   - pod-cleaner-cronjob.yaml
   - node-image-sweeper-serviceaccount.yaml
   - node-image-sweeper-daemonset.yaml
   - image-sweeper-cronjob.yaml
-
+images:
+  - name: registry.bstein.dev/bstein/ariadne
+    newTag: 0.1.0-59 # {"$imagepolicy": "maintenance:ariadne:tag"}
 configMapGenerator:
   - name: disable-k3s-traefik-script
     namespace: maintenance

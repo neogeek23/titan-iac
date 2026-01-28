@@ -169,6 +169,8 @@ spec:
               value: "trace"
             - name: GITEA__service__REQUIRE_SIGNIN_VIEW
               value: "false"
+            - name: GITEA__webhook__ALLOWED_HOST_LIST
+              value: "ci.bstein.dev"
             - name: GITEA__server__PROXY_HEADERS
               value: "X-Forwarded-For, X-Forwarded-Proto, X-Forwarded-Host"
             - name: GITEA__session__COOKIE_SECURE

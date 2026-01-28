@@ -39,7 +39,7 @@ spec:
         node-role.kubernetes.io/worker: "true"
       containers:
         - name: vaultwarden
-          image: vaultwarden/server:1.33.2
+          image: vaultwarden/server:1.35.2
           command: ["/bin/sh", "-c"]
           args:
             - >-

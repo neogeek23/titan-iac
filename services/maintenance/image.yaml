@@ -1,0 +1,23 @@
+# services/maintenance/image.yaml
+apiVersion: image.toolkit.fluxcd.io/v1beta2
+kind: ImageRepository
+metadata:
+  name: ariadne
+  namespace: maintenance
+spec:
+  image: registry.bstein.dev/bstein/ariadne
+  interval: 1m0s
+  secretRef:
+    name: harbor-regcred
+---
+apiVersion: image.toolkit.fluxcd.io/v1beta2
+kind: ImagePolicy
+metadata:
+  name: ariadne
+  namespace: maintenance
+spec:
+  imageRepositoryRef:
+    name: ariadne
+  policy:
+    semver:
+      range: ">=0.1.0-0"

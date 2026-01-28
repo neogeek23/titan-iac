@@ -6,6 +6,7 @@ metadata:
   namespace: logging
 spec:
   schedule: "23 3 * * *"
+  suspend: true
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 1
   failedJobsHistoryLimit: 3
