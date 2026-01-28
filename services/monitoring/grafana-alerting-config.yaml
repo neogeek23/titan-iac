@@ -175,7 +175,7 @@ data:
                         type: last
                       type: query
             noDataState: NoData
-            execErrState: NoData
+            execErrState: OK
             annotations:
               summary: "{{ $labels.node }} CPU >90% for 10m"
             labels:
