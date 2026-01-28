@@ -243,7 +243,7 @@ def gpu_requests_by_namespace_node(scope_var):
         "sum by (namespace,node) ("
         f'kube_pod_container_resource_requests{{resource=~"nvidia.com/gpu.*",{scope_var}}} '
         "* on(namespace,pod) group_left(node) kube_pod_info "
-        f"* on(node) group_left() {gpu_node_labels()}"
+        f"* on(node) group_left() ({gpu_node_labels()})"
         ")"
     )
 
@@ -254,7 +254,7 @@ def gpu_usage_by_namespace(scope_var):
     return (
         "sum by (namespace) ("
         f"({requests_by_ns}) / clamp_min({total_by_node}, 1) "
-        f"* on(node) group_left() {gpu_util_by_node()}"
+        f"* on(node) group_left() ({gpu_util_by_node()})"
         ")"
     )
 
