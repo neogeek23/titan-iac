@@ -72,7 +72,7 @@ data:
               template: "{{ user.name }}"
             email:
               action: force
-              template: "{{ user.email }}"
+              template: "{{ user.mailu_email }}"
 
     policy:
       data:

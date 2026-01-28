@@ -39,12 +39,12 @@ def _run_sync_blocking() -> int:
             sync_done.set()
 
 
-def _trigger_sync_async() -> bool:
+def _trigger_sync_async(force: bool = False) -> bool:
     with lock:
         now = time()
         if sync_running:
             return False
-        if now - last_run < MIN_INTERVAL_SECONDS:
+        if not force and now - last_run < MIN_INTERVAL_SECONDS:
             return False
 
     thread = threading.Thread(target=_run_sync_blocking, daemon=True)
@@ -64,15 +64,17 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return
 
         wait = False
+        force = False
         if isinstance(payload, dict):
             wait = bool(payload.get("wait"))
+            force = bool(payload.get("force"))
 
         if wait:
             with lock:
                 already_running = sync_running
 
             if not already_running:
-                _trigger_sync_async()
+                _trigger_sync_async(force=force)
 
             sync_done.wait(timeout=WAIT_TIMEOUT_SECONDS)
             with lock:
@@ -87,7 +89,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.end_headers()
             return
 
-        _trigger_sync_async()
+        _trigger_sync_async(force=force)
         self.send_response(202)
         self.end_headers()
 

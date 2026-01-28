@@ -13,9 +13,8 @@ resources:
   - unbound-configmap.yaml
   - serverstransport.yaml
   - ingressroute.yaml
-  - mailu-sync-job.yaml
+  - oneoffs/mailu-sync-job.yaml
   - mailu-sync-cronjob.yaml
-  - mailu-sync-listener.yaml
   - front-lb.yaml
 
 configMapGenerator:
@@ -31,10 +30,6 @@ configMapGenerator:
       - sync.py=scripts/mailu_sync.py
     options:
       disableNameSuffixHash: true
-  - name: mailu-sync-listener
-    namespace: mailu-mailserver
-    files:
-      - listener.py=scripts/mailu_sync_listener.py
   - name: mailu-vault-entrypoint
     namespace: mailu-mailserver
     files:

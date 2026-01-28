@@ -14,6 +14,7 @@ resources:
   - guest-register-deployment.yaml
   - guest-register-service.yaml
   - atlasbot-deployment.yaml
+  - atlasbot-service.yaml
   - wellknown.yaml
   - atlasbot-rbac.yaml
   - mas-secrets-ensure-rbac.yaml
@@ -21,23 +22,24 @@ resources:
   - mas-db-ensure-rbac.yaml
   - synapse-signingkey-ensure-rbac.yaml
   - vault-sync-deployment.yaml
-  - mas-admin-client-secret-ensure-job.yaml
-  - mas-db-ensure-job.yaml
-  - comms-secrets-ensure-job.yaml
-  - synapse-signingkey-ensure-job.yaml
-  - synapse-seeder-admin-ensure-job.yaml
-  - synapse-user-seed-job.yaml
-  - mas-local-users-ensure-job.yaml
+  - oneoffs/mas-admin-client-secret-ensure-job.yaml
+  - oneoffs/mas-db-ensure-job.yaml
+  - oneoffs/comms-secrets-ensure-job.yaml
+  - oneoffs/synapse-admin-ensure-job.yaml
+  - oneoffs/synapse-signingkey-ensure-job.yaml
+  - oneoffs/synapse-seeder-admin-ensure-job.yaml
+  - oneoffs/synapse-user-seed-job.yaml
+  - oneoffs/mas-local-users-ensure-job.yaml
   - mas-deployment.yaml
   - livekit-token-deployment.yaml
   - livekit.yaml
   - coturn.yaml
   - seed-othrys-room.yaml
   - guest-name-job.yaml
-  - othrys-kick-numeric-job.yaml
+  - oneoffs/othrys-kick-numeric-job.yaml
   - pin-othrys-job.yaml
   - reset-othrys-room-job.yaml
-  - bstein-force-leave-job.yaml
+  - oneoffs/bstein-force-leave-job.yaml
   - livekit-ingress.yaml
   - livekit-middlewares.yaml
   - matrix-ingress.yaml
@@ -73,5 +75,6 @@ configMapGenerator:
       - INDEX.md=knowledge/INDEX.md
       - atlas.json=knowledge/catalog/atlas.json
       - atlas-summary.json=knowledge/catalog/atlas-summary.json
+      - metrics.json=knowledge/catalog/metrics.json
       - runbooks.json=knowledge/catalog/runbooks.json
       - atlas-http.mmd=knowledge/diagrams/atlas-http.mmd

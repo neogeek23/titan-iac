@@ -14,7 +14,7 @@ resources:
   - grafana-dashboard-network.yaml
   - grafana-dashboard-gpu.yaml
   - grafana-dashboard-mail.yaml
-  - grafana-dashboard-testing.yaml
+  - grafana-dashboard-jobs.yaml
   - dcgm-exporter.yaml
   - jetson-tegrastats-exporter.yaml
   - postmark-exporter-service.yaml
@@ -23,7 +23,8 @@ resources:
   - grafana-alerting-config.yaml
   - grafana-folders.yaml
   - helmrelease.yaml
-  - grafana-org-bootstrap.yaml
+  - oneoffs/grafana-org-bootstrap.yaml
+  - oneoffs/grafana-user-dedupe-job.yaml
 
 configMapGenerator:
   - name: postmark-exporter-script

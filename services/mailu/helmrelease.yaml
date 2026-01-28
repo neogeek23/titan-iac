@@ -219,6 +219,8 @@ spec:
       overrides:
         postfix.cf: |
           mynetworks = 127.0.0.0/8 [::1]/128 10.42.0.0/16 10.43.0.0/16 192.168.22.0/24
+          recipient_canonical_maps = regexp:/overrides/recipient_canonical, socketmap:unix:/tmp/podop.socket:recipientmap
+          recipient_canonical_classes = envelope_recipient,header_recipient
           smtpd_delay_reject = yes
           smtpd_helo_required = yes
           smtpd_helo_restrictions = reject_invalid_helo_hostname, reject_non_fqdn_helo_hostname, reject_unknown_helo_hostname
@@ -238,8 +240,10 @@ spec:
           smtpd_client_message_rate_limit = 100
           smtpd_client_recipient_rate_limit = 200
           smtpd_recipient_limit = 100
+        recipient_canonical: |
+          /^double-bounce@mail\.bstein\.dev$/ double-bounce@bstein.dev
       podAnnotations:
-        bstein.dev/restarted-at: "2026-01-06T00:00:00Z"
+        bstein.dev/restarted-at: "2026-01-20T04:35:00Z"
     redis:
       enabled: true
       architecture: standalone
@@ -335,8 +339,15 @@ spec:
                         export INITIAL_ADMIN_PW="{{ .Data.data.password }}"
                         {{ end }}
                         {{ with secret "kv/data/atlas/shared/postmark-relay" }}
+                        {{- $access := index .Data.data "accesskey" -}}
+                        {{- $secret := index .Data.data "secretkey" -}}
+                        {{- if and $access $secret }}
+                        export RELAYUSER="{{ $access }}"
+                        export RELAYPASSWORD="{{ $secret }}"
+                        {{- else }}
                         export RELAYUSER="{{ index .Data.data "apikey" }}"
                         export RELAYPASSWORD="{{ index .Data.data "apikey" }}"
+                        {{- end }}
                         {{ end }}
                   spec:
                     serviceAccountName: mailu-vault-sync
@@ -397,8 +408,15 @@ spec:
                         export INITIAL_ADMIN_PW="{{ .Data.data.password }}"
                         {{ end }}
                         {{ with secret "kv/data/atlas/shared/postmark-relay" }}
+                        {{- $access := index .Data.data "accesskey" -}}
+                        {{- $secret := index .Data.data "secretkey" -}}
+                        {{- if and $access $secret }}
+                        export RELAYUSER="{{ $access }}"
+                        export RELAYPASSWORD="{{ $secret }}"
+                        {{- else }}
                         export RELAYUSER="{{ index .Data.data "apikey" }}"
                         export RELAYPASSWORD="{{ index .Data.data "apikey" }}"
+                        {{- end }}
                         {{ end }}
                   spec:
                     serviceAccountName: mailu-vault-sync
@@ -441,6 +459,8 @@ spec:
               metadata:
                 name: mailu-postfix
               spec:
+                strategy:
+                  type: Recreate
                 template:
                   metadata:
                     annotations:
@@ -459,8 +479,15 @@ spec:
                         export INITIAL_ADMIN_PW="{{ .Data.data.password }}"
                         {{ end }}
                         {{ with secret "kv/data/atlas/shared/postmark-relay" }}
+                        {{- $access := index .Data.data "accesskey" -}}
+                        {{- $secret := index .Data.data "secretkey" -}}
+                        {{- if and $access $secret }}
+                        export RELAYUSER="{{ $access }}"
+                        export RELAYPASSWORD="{{ $secret }}"
+                        {{- else }}
                         export RELAYUSER="{{ index .Data.data "apikey" }}"
                         export RELAYPASSWORD="{{ index .Data.data "apikey" }}"
+                        {{- end }}
                         {{ end }}
                   spec:
                     serviceAccountName: mailu-vault-sync
@@ -521,8 +548,15 @@ spec:
                         export INITIAL_ADMIN_PW="{{ .Data.data.password }}"
                         {{ end }}
                         {{ with secret "kv/data/atlas/shared/postmark-relay" }}
+                        {{- $access := index .Data.data "accesskey" -}}
+                        {{- $secret := index .Data.data "secretkey" -}}
+                        {{- if and $access $secret }}
+                        export RELAYUSER="{{ $access }}"
+                        export RELAYPASSWORD="{{ $secret }}"
+                        {{- else }}
                         export RELAYUSER="{{ index .Data.data "apikey" }}"
                         export RELAYPASSWORD="{{ index .Data.data "apikey" }}"
+                        {{- end }}
                         {{ end }}
                   spec:
                     serviceAccountName: mailu-vault-sync
@@ -583,8 +617,15 @@ spec:
                         export INITIAL_ADMIN_PW="{{ .Data.data.password }}"
                         {{ end }}
                         {{ with secret "kv/data/atlas/shared/postmark-relay" }}
+                        {{- $access := index .Data.data "accesskey" -}}
+                        {{- $secret := index .Data.data "secretkey" -}}
+                        {{- if and $access $secret }}
+                        export RELAYUSER="{{ $access }}"
+                        export RELAYPASSWORD="{{ $secret }}"
+                        {{- else }}
                         export RELAYUSER="{{ index .Data.data "apikey" }}"
                         export RELAYPASSWORD="{{ index .Data.data "apikey" }}"
+                        {{- end }}
                         {{ end }}
                   spec:
                     serviceAccountName: mailu-vault-sync
@@ -645,8 +686,15 @@ spec:
                         export INITIAL_ADMIN_PW="{{ .Data.data.password }}"
                         {{ end }}
                         {{ with secret "kv/data/atlas/shared/postmark-relay" }}
+                        {{- $access := index .Data.data "accesskey" -}}
+                        {{- $secret := index .Data.data "secretkey" -}}
+                        {{- if and $access $secret }}
+                        export RELAYUSER="{{ $access }}"
+                        export RELAYPASSWORD="{{ $secret }}"
+                        {{- else }}
                         export RELAYUSER="{{ index .Data.data "apikey" }}"
                         export RELAYPASSWORD="{{ index .Data.data "apikey" }}"
+                        {{- end }}
                         {{ end }}
                   spec:
                     serviceAccountName: mailu-vault-sync

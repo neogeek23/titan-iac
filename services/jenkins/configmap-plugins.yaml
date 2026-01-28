@@ -6,12 +6,17 @@ metadata:
   namespace: jenkins
 data:
   plugins.txt: |
-    kubernetes
-    workflow-aggregator
-    git
-    pipeline-utility-steps
-    configuration-as-code
-    configuration-as-code-support
-    oic-auth
-    job-dsl
-    simple-theme-plugin
+    kubernetes:4416.v2ea_b_5372da_a_e
+    workflow-aggregator:608.v67378e9d3db_1
+    git:5.8.1
+    pipeline-utility-steps:2.20.0
+    configuration-as-code:2031.veb_a_fdda_b_3ffd
+    oic-auth:4.609.v9de140f63d01
+    job-dsl:1.93
+    simple-theme-plugin:230.v8b_fd91b_b_800c
+    workflow-multibranch:821.vc3b_4ea_780798
+    branch-api:2.1268.v044a_87612da_8
+    scm-api:724.v7d839074eb_5c
+    gitea:268.v75e47974c01d
+    gitea-checks:603.621.vc708da_fb_371d
+    multibranch-scan-webhook-trigger:1.0.11

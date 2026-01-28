@@ -17,6 +17,7 @@ spec:
       annotations:
         prometheus.io/scrape: "true"
         prometheus.io/port: "9100"
+        monitoring.bstein.dev/restart-rev: "7"
     spec:
       serviceAccountName: default
       hostPID: true
@@ -44,6 +45,10 @@ spec:
           env:
             - name: JETSON_EXPORTER_PORT
               value: "9100"
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
           volumeMounts:
             - name: script
               mountPath: /etc/tegrastats-exporter

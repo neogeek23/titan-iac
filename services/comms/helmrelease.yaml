@@ -140,6 +140,7 @@ spec:
       autocreate_auto_join_rooms: true
       default_room_version: "11"
       experimental_features:
+        msc4108_enabled: true
         msc3266_enabled: true
         msc4143_enabled: true
         msc4222_enabled: true
