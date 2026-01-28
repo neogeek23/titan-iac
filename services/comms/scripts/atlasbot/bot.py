@@ -2614,7 +2614,7 @@ def _candidate_note(candidate: dict[str, Any]) -> str:
 
 def _ensure_scores(answer: str) -> str:
     text = answer.strip()
-    lines = [line for line in text.splitlines() if line.strip()]
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
     has_relevance = any(line.lower().startswith("relevance") for line in lines)
     has_satisfaction = any(line.lower().startswith("satisfaction") for line in lines)
     has_confidence = any(line.lower().startswith("confidence") for line in lines)
