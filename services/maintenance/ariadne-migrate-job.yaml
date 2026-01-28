@@ -7,6 +7,7 @@ metadata:
   annotations:
     kustomize.toolkit.fluxcd.io/force: "true"
 spec:
+  suspend: true
   backoffLimit: 1
   ttlSecondsAfterFinished: 3600
   template:
@@ -15,6 +16,7 @@ spec:
         app: ariadne-migrate
       annotations:
         vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/agent-pre-populate-only: "true"
         vault.hashicorp.com/role: "maintenance"
         vault.hashicorp.com/agent-inject-secret-ariadne-env.sh: "kv/data/atlas/maintenance/ariadne-db"
         vault.hashicorp.com/agent-inject-template-ariadne-env.sh: |
