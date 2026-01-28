@@ -2724,6 +2724,14 @@ def _insight_score(
     return base
 
 
+def _score_insight(insight: dict[str, Any], preference: str) -> float:
+    relevance = _normalize_fraction(insight.get("relevance"), default=0.6)
+    novelty = _normalize_fraction(insight.get("novelty"), default=0.5)
+    if preference == "novelty":
+        return novelty * 0.6 + relevance * 0.4
+    return relevance * 0.6 + novelty * 0.4
+
+
 def _select_diverse_insights(
     candidates: list[dict[str, Any]],
     *,
