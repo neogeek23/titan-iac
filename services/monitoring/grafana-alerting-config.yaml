@@ -286,7 +286,7 @@ data:
               summary: "node-image-sweeper not fully ready"
             labels:
               severity: warning
-          - uid: maint-ariadne-image-sweeper-stale
+          - uid: maint-cron-stale
             title: "Ariadne image sweeper stale (>8d since success)"
             condition: C
             for: "5m"
