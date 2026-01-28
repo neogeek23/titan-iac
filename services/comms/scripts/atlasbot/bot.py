@@ -3967,6 +3967,8 @@ def _open_ended_fast(
     )
     selected_meta = _fact_pack_meta(selected_lines)
     selected_pack = _fact_pack_text(selected_lines, selected_meta)
+    if _is_quantitative_prompt(prompt) or not selected_lines:
+        selected_pack = fact_pack
     if state:
         state.total_steps = _open_ended_total_steps("fast")
     return _open_ended_fast_single(
