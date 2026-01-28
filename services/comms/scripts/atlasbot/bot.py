@@ -2945,6 +2945,7 @@ def _open_ended_system() -> str:
         "If the question is ambiguous, pick a reasonable interpretation and state it briefly. "
         "Avoid repeating the exact same observation as the last response if possible; vary across metrics, workload, or hardware details. "
         "Always include at least one substantive answer sentence before the score lines. "
+        "Do not mention fact IDs or internal labels (e.g., F1/F2) in your response. "
         "When the fact pack includes hottest_cpu/ram/net/io lines, use them to answer hottest/busiest node questions. "
         "When the fact pack includes postgres_hottest_db, use it for questions about the busiest database. "
         "Do not invent numbers or facts. "
@@ -4091,6 +4092,7 @@ def _non_cluster_reply(prompt: str, *, history_lines: list[str], mode: str) -> s
         system_override=system,
         model=model,
     )
+    reply = re.sub(r"\\bconfidence\\s*:\\s*(high|medium|low)\\b\\.?\\s*", "", reply, flags=re.IGNORECASE).strip()
     return _ensure_scores(reply)
 
 
