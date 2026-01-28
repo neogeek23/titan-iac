@@ -4,6 +4,8 @@ kind: ServiceAccount
 metadata:
   name: atlasbot
   namespace: comms
+imagePullSecrets:
+  - name: harbor-regcred
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
@@ -44,4 +46,3 @@ subjects:
   - kind: ServiceAccount
     name: atlasbot
     namespace: comms
-
