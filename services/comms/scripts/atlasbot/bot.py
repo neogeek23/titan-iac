@@ -17,6 +17,7 @@ ROOM_ALIAS = "#othrys:live.bstein.dev"
 
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "https://chat.ai.bstein.dev/")
 MODEL = os.environ.get("OLLAMA_MODEL", "qwen2.5-coder:7b-instruct-q4_0")
+FALLBACK_MODEL = os.environ.get("OLLAMA_FALLBACK_MODEL", "")
 API_KEY = os.environ.get("CHAT_API_KEY", "")
 OLLAMA_TIMEOUT_SEC = float(os.environ.get("OLLAMA_TIMEOUT_SEC", "480"))
 ATLASBOT_HTTP_PORT = int(os.environ.get("ATLASBOT_HTTP_PORT", "8090"))
@@ -3133,14 +3134,23 @@ def _ollama_call(
     if lock:
         lock.acquire()
     try:
-        with request.urlopen(r, timeout=OLLAMA_TIMEOUT_SEC) as resp:
-            data = json.loads(resp.read().decode())
-            msg = data.get("message") if isinstance(data, dict) else None
-            if isinstance(msg, dict):
-                raw_reply = msg.get("content")
+        try:
+            with request.urlopen(r, timeout=OLLAMA_TIMEOUT_SEC) as resp:
+                data = json.loads(resp.read().decode())
+        except error.HTTPError as exc:
+            if exc.code == 404 and FALLBACK_MODEL and FALLBACK_MODEL != payload["model"]:
+                payload["model"] = FALLBACK_MODEL
+                r = request.Request(endpoint, data=json.dumps(payload).encode(), headers=headers)
+                with request.urlopen(r, timeout=OLLAMA_TIMEOUT_SEC) as resp:
+                    data = json.loads(resp.read().decode())
             else:
-                raw_reply = data.get("response") or data.get("reply") or data
-            reply = _normalize_reply(raw_reply) or "I'm here to help."
+                raise
+        msg = data.get("message") if isinstance(data, dict) else None
+        if isinstance(msg, dict):
+            raw_reply = msg.get("content")
+        else:
+            raw_reply = data.get("response") or data.get("reply") or data
+        reply = _normalize_reply(raw_reply) or "I'm here to help."
         if use_history:
             history[hist_key].append(f"Atlas: {reply}")
         return reply
