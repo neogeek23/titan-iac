@@ -58,12 +58,12 @@ spec:
         hardware: rpi5
       containers:
         - name: atlasbot
-          image: python:3.11-slim
+          image: registry.bstein.dev/bstein/atlasbot:0.1.0-0
           command: ["/bin/sh","-c"]
           args:
             - |
               . /vault/scripts/comms_vault_env.sh
-              exec python /app/bot.py
+              exec python -m atlasbot.main
           env:
             - name: MATRIX_BASE
               value: http://othrys-synapse-matrix-synapse:8008
@@ -78,25 +78,41 @@ spec:
             - name: BOT_USER
               value: atlasbot
             - name: BOT_MENTIONS
-              value: atlasbot,aatlasbot,atlas_quick,atlas_smart
+              value: atlasbot,aatlasbot,atlas-quick,atlas-smart
             - name: OLLAMA_URL
               value: http://ollama.ai.svc.cluster.local:11434
             - name: OLLAMA_MODEL
               value: qwen2.5:14b-instruct
             - name: ATLASBOT_MODEL_FAST
               value: qwen2.5:14b-instruct-q4_0
-            - name: ATLASBOT_MODEL_DEEP
+            - name: ATLASBOT_MODEL_SMART
               value: qwen2.5:14b-instruct
             - name: OLLAMA_FALLBACK_MODEL
               value: qwen2.5:14b-instruct-q4_0
             - name: OLLAMA_TIMEOUT_SEC
               value: "600"
             - name: ATLASBOT_THINKING_INTERVAL_SEC
-              value: "120"
+              value: "30"
             - name: ATLASBOT_SNAPSHOT_TTL_SEC
               value: "30"
             - name: ATLASBOT_HTTP_PORT
               value: "8090"
+            - name: ATLASBOT_QUEUE_ENABLED
+              value: "true"
+            - name: ATLASBOT_NATS_URL
+              value: nats://nats.nats.svc.cluster.local:4222
+            - name: ATLASBOT_NATS_STREAM
+              value: atlasbot
+            - name: ATLASBOT_NATS_SUBJECT
+              value: atlasbot.requests
+            - name: ATLASBOT_FAST_MAX_ANGLES
+              value: "2"
+            - name: ATLASBOT_SMART_MAX_ANGLES
+              value: "5"
+            - name: ATLASBOT_FAST_MAX_CANDIDATES
+              value: "2"
+            - name: ATLASBOT_SMART_MAX_CANDIDATES
+              value: "6"
           ports:
             - name: http
               containerPort: 8090
@@ -108,9 +124,6 @@ spec:
               cpu: 500m
               memory: 512Mi
           volumeMounts:
-            - name: code
-              mountPath: /app/bot.py
-              subPath: bot.py
             - name: kb
               mountPath: /kb
               readOnly: true
@@ -118,9 +131,6 @@ spec:
               mountPath: /vault/scripts
               readOnly: true
       volumes:
-        - name: code
-          configMap:
-            name: atlasbot
         - name: kb
           configMap:
             name: atlas-kb

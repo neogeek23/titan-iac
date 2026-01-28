@@ -4,6 +4,7 @@ kind: Kustomization
 namespace: comms
 resources:
   - namespace.yaml
+  - image.yaml
   - serviceaccount.yaml
   - secretproviderclass.yaml
   - mas-configmap.yaml
@@ -44,6 +45,10 @@ resources:
   - livekit-middlewares.yaml
   - matrix-ingress.yaml
 
+images:
+  - name: registry.bstein.dev/bstein/atlasbot
+    newTag: 0.1.0-0 # {"$imagepolicy": "comms:atlasbot:tag"}
+
 configMapGenerator:
   - name: comms-vault-env
     files:
@@ -58,11 +63,6 @@ configMapGenerator:
   - name: matrix-guest-register
     files:
       - server.py=scripts/guest-register/server.py
-    options:
-      disableNameSuffixHash: true
-  - name: atlasbot
-    files:
-      - bot.py=scripts/atlasbot/bot.py
     options:
       disableNameSuffixHash: true
   - name: othrys-element-host-config
