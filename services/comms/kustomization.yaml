@@ -44,11 +44,9 @@ resources:
   - livekit-ingress.yaml
   - livekit-middlewares.yaml
   - matrix-ingress.yaml
-
 images:
   - name: registry.bstein.dev/bstein/atlasbot
-    newTag: 0.1.0-0 # {"$imagepolicy": "comms:atlasbot:tag"}
-
+    newTag: 0.1.0-1 # {"$imagepolicy": "comms:atlasbot:tag"}
 configMapGenerator:
   - name: comms-vault-env
     files:
