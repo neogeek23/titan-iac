@@ -9,7 +9,7 @@ metadata:
   name: synapse-admin-ensure-14
   namespace: comms
 spec:
-  suspend: false
+  suspend: true
   backoffLimit: 0
   ttlSecondsAfterFinished: 3600
   template:
