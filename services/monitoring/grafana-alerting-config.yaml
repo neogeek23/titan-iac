@@ -287,7 +287,7 @@ data:
             labels:
               severity: warning
           - uid: maint-ariadne-image-sweeper-stale
-            title: "Ariadne image sweeper stale (>8d since success)"
+            title: "Ariadne image sweeper stale (schedule >8d)"
             condition: C
             for: "5m"
             data:
