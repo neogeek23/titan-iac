@@ -9,7 +9,7 @@ metadata:
   name: keycloak-portal-e2e-execute-actions-email-18
   namespace: sso
 spec:
-  suspend: false
+  suspend: true
   backoffLimit: 3
   template:
     metadata:
