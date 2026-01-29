@@ -9,7 +9,7 @@ metadata:
   name: keycloak-realm-settings-37
   namespace: sso
 spec:
-  suspend: false
+  suspend: true
   backoffLimit: 0
   template:
     metadata:
