@@ -103,6 +103,8 @@ spec:
               value: atlas-quick
             - name: BOT_USER_SMART
               value: atlas-smart
+            - name: BOT_USER_GENIUS
+              value: atlas-genius
           command:
             - /bin/sh
             - -c
@@ -245,8 +247,10 @@ spec:
               token = admin_token()
               bot_quick = os.environ.get("BOT_USER_QUICK", "")
               bot_smart = os.environ.get("BOT_USER_SMART", "")
+              bot_genius = os.environ.get("BOT_USER_GENIUS", "")
               bot_quick_pass = os.environ.get("BOT_PASS_QUICK", "")
               bot_smart_pass = os.environ.get("BOT_PASS_SMART", "")
+              bot_genius_pass = os.environ.get("BOT_PASS_GENIUS", "") or bot_smart_pass
 
               ensure_user(token, os.environ["SEEDER_USER"], os.environ["SEEDER_PASS"])
               ensure_user(token, os.environ["BOT_USER"], os.environ["BOT_PASS"])
@@ -254,4 +258,6 @@ spec:
                   ensure_user(token, bot_quick, bot_quick_pass)
               if bot_smart and bot_smart_pass:
                   ensure_user(token, bot_smart, bot_smart_pass)
+              if bot_genius and bot_genius_pass:
+                  ensure_user(token, bot_genius, bot_genius_pass)
               PY
