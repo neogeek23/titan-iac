@@ -24,8 +24,12 @@ export LIVEKIT_SECRET="${LIVEKIT_API_SECRET}"
 export BOT_PASS="$(read_secret bot-pass)"
 export BOT_PASS_QUICK="$(read_optional bot-quick-pass)"
 export BOT_PASS_SMART="$(read_optional bot-smart-pass)"
+export BOT_PASS_GENIUS="$(read_optional bot-genius-pass)"
 if [ -z "${BOT_PASS_SMART}" ]; then
   export BOT_PASS_SMART="${BOT_PASS}"
+fi
+if [ -z "${BOT_PASS_GENIUS}" ]; then
+  export BOT_PASS_GENIUS="${BOT_PASS_SMART}"
 fi
 export SEEDER_PASS="$(read_secret seeder-pass)"
 
