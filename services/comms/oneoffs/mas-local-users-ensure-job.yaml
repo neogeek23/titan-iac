@@ -9,7 +9,7 @@ metadata:
   name: mas-local-users-ensure-18
   namespace: comms
 spec:
-  suspend: true
+  suspend: false
   backoffLimit: 1
   ttlSecondsAfterFinished: 3600
   template:
