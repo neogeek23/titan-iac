@@ -67,7 +67,7 @@ spec:
         hardware: rpi5
       containers:
         - name: atlasbot
-          image: registry.bstein.dev/bstein/atlasbot:0.1.0-44
+          image: registry.bstein.dev/bstein/atlasbot:0.1.0-45
           command: ["/bin/sh","-c"]
           args:
             - |
