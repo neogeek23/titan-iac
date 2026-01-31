@@ -113,7 +113,7 @@ spec:
             - name: ATLASBOT_HTTP_PORT
               value: "8090"
             - name: ATLASBOT_QUEUE_ENABLED
-              value: "true"
+              value: "false"
             - name: ATLASBOT_DEBUG_PIPELINE
               value: "true"
             - name: ATLASBOT_NATS_URL
