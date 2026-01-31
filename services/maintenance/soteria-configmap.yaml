@@ -1,0 +1,12 @@
+# services/maintenance/soteria-configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: soteria
+  namespace: maintenance
+data:
+  SOTERIA_RESTIC_REPOSITORY: "s3:s3.us-west-004.backblazeb2.com/atlas-soteria"
+  SOTERIA_S3_ENDPOINT: "s3.us-west-004.backblazeb2.com"
+  SOTERIA_S3_REGION: "us-west-004"
+  SOTERIA_RESTIC_BACKUP_ARGS: ""
+  SOTERIA_RESTIC_FORGET_ARGS: ""
