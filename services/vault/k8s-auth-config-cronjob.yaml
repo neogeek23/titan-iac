@@ -43,6 +43,8 @@ spec:
                   value: /var/run/secrets/vault-token-reviewer/token
                 - name: VAULT_K8S_ROLE_TTL
                   value: 1h
+                - name: VAULT_K8S_BOUND_AUDIENCES
+                  value: https://kubernetes.default.svc.cluster.local,k3s
               volumeMounts:
                 - name: k8s-auth-config-script
                   mountPath: /scripts
