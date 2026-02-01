@@ -41,14 +41,14 @@ spec:
                       key: root_token
                 - name: VAULT_K8S_TOKEN_REVIEWER_JWT_FILE
                   value: /var/run/secrets/vault-token-reviewer/token
-            - name: VAULT_K8S_ROLE_TTL
-              value: 1h
-            - name: VAULT_K8S_BOUND_AUDIENCES
-              value: https://kubernetes.default.svc.cluster.local,k3s
-            - name: VAULT_K8S_ISSUER
-              value: https://kubernetes.default.svc.cluster.local
-            - name: VAULT_K8S_DISABLE_ISS_VALIDATION
-              value: "false"
+                - name: VAULT_K8S_ROLE_TTL
+                  value: 1h
+                - name: VAULT_K8S_BOUND_AUDIENCES
+                  value: https://kubernetes.default.svc.cluster.local,k3s
+                - name: VAULT_K8S_ISSUER
+                  value: https://kubernetes.default.svc.cluster.local
+                - name: VAULT_K8S_DISABLE_ISS_VALIDATION
+                  value: "false"
               volumeMounts:
                 - name: k8s-auth-config-script
                   mountPath: /scripts
