@@ -68,7 +68,7 @@ spec:
             - name: AI_CHAT_TIMEOUT_SEC
               value: "480"
             - name: AI_ATLASBOT_ENDPOINT
-              value: http://atlasbot.comms.svc.cluster.local:8090/v1/answer
+              value: http://atlasbot.ai.svc.cluster.local:8090/v1/answer
             - name: AI_ATLASBOT_MODEL_FAST
               value: qwen2.5:14b-instruct-q4_0
             - name: AI_ATLASBOT_MODEL_SMART

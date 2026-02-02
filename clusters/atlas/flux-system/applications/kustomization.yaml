@@ -7,6 +7,8 @@ resources:
   - vaultwarden/kustomization.yaml
   - comms/kustomization.yaml
   - comms/image-automation.yaml
+  - atlasbot/kustomization.yaml
+  - atlasbot/image-automation.yaml
   - crypto/kustomization.yaml
   - monerod/kustomization.yaml
   - pegasus/kustomization.yaml
