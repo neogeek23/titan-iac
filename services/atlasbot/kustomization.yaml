@@ -6,6 +6,8 @@ resources:
   - atlasbot-deployment.yaml
   - atlasbot-service.yaml
   - atlasbot-rbac.yaml
+  - secretproviderclass.yaml
+  - vault-sync-deployment.yaml
   - image.yaml
 images:
   - name: registry.bstein.dev/bstein/atlasbot
