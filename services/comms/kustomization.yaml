@@ -46,7 +46,7 @@ resources:
   - matrix-ingress.yaml
 images:
   - name: registry.bstein.dev/bstein/atlasbot
-    newTag: 0.1.0-101 # {"$imagepolicy": "comms:atlasbot:tag"}
+    newTag: 0.1.0-102 # {"$imagepolicy": "comms:atlasbot:tag"}
 configMapGenerator:
   - name: comms-vault-env
     files:
