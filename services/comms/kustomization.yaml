@@ -4,7 +4,6 @@ kind: Kustomization
 namespace: comms
 resources:
   - namespace.yaml
-  - image.yaml
   - serviceaccount.yaml
   - secretproviderclass.yaml
   - mas-configmap.yaml
@@ -14,10 +13,7 @@ resources:
   - element-call-deployment.yaml
   - guest-register-deployment.yaml
   - guest-register-service.yaml
-  - atlasbot-deployment.yaml
-  - atlasbot-service.yaml
   - wellknown.yaml
-  - atlasbot-rbac.yaml
   - mas-secrets-ensure-rbac.yaml
   - comms-secrets-ensure-rbac.yaml
   - mas-db-ensure-rbac.yaml
@@ -44,9 +40,6 @@ resources:
   - livekit-ingress.yaml
   - livekit-middlewares.yaml
   - matrix-ingress.yaml
-images:
-  - name: registry.bstein.dev/bstein/atlasbot
-    newTag: 0.1.0-104 # {"$imagepolicy": "comms:atlasbot:tag"}
 configMapGenerator:
   - name: comms-vault-env
     files:
@@ -68,11 +61,3 @@ configMapGenerator:
       - 20-host-config.sh=scripts/element-host-config.sh
     options:
       disableNameSuffixHash: true
-  - name: atlas-kb
-    files:
-      - INDEX.md=knowledge/INDEX.md
-      - atlas.json=knowledge/catalog/atlas.json
-      - atlas-summary.json=knowledge/catalog/atlas-summary.json
-      - metrics.json=knowledge/catalog/metrics.json
-      - runbooks.json=knowledge/catalog/runbooks.json
-      - atlas-http.mmd=knowledge/diagrams/atlas-http.mmd
