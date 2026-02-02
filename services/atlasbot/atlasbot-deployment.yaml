@@ -115,7 +115,7 @@ spec:
             - name: ATLASBOT_STATE_DB
               value: /data/atlasbot_state.db
             - name: ATLASBOT_QUEUE_ENABLED
-              value: "true"
+              value: "false"
             - name: ATLASBOT_DEBUG_PIPELINE
               value: "true"
             - name: ATLASBOT_NATS_URL
