@@ -9,7 +9,7 @@ resources:
   - image.yaml
 images:
   - name: registry.bstein.dev/bstein/atlasbot
-    newTag: 0.1.0-104 # {"$imagepolicy": "ai:atlasbot:tag"}
+    newTag: 0.1.0-105 # {"$imagepolicy": "ai:atlasbot:tag"}
 configMapGenerator:
   - name: atlasbot-vault-env
     files:
