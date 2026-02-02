@@ -9,6 +9,7 @@ resources:
   - secretproviderclass.yaml
   - vault-sync-deployment.yaml
   - image.yaml
+  - image-automation.yaml
 images:
   - name: registry.bstein.dev/bstein/atlasbot
     newTag: 0.1.0-139 # {"$imagepolicy": "ai:atlasbot:tag"}
