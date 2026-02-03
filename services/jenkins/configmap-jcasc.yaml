@@ -108,7 +108,7 @@ data:
                       url('https://scm.bstein.dev/bstein/ci-demo.git')
                       credentials('gitea-pat')
                     }
-                    branches('*/master')
+                    branches('*/main')
                   }
                 }
                 scriptPath('Jenkinsfile')
