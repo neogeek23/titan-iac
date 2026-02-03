@@ -132,6 +132,12 @@ spec:
               value: "2"
             - name: ATLASBOT_SMART_MAX_CANDIDATES
               value: "6"
+            - name: ATLASBOT_FAST_LLM_CALLS_MAX
+              value: "24"
+            - name: ATLASBOT_SMART_LLM_CALLS_MAX
+              value: "48"
+            - name: ATLASBOT_GENIUS_LLM_CALLS_MAX
+              value: "96"
           ports:
             - name: http
               containerPort: 8090
