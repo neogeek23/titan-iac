@@ -102,6 +102,8 @@ spec:
               value: qwen2.5:14b-instruct-q4_0
             - name: ATLASBOT_MODEL_SMART
               value: qwen2.5:14b-instruct-q4_0
+            - name: ATLASBOT_MODEL_GENIUS
+              value: qwen2.5:14b-instruct-q4_0
             - name: OLLAMA_FALLBACK_MODEL
               value: qwen2.5:14b-instruct-q4_0
             - name: OLLAMA_TIMEOUT_SEC
