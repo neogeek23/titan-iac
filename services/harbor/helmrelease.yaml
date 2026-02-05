@@ -249,7 +249,7 @@ spec:
           - name: REGISTRY_NOTIFICATIONS_ENDPOINTS_0_NAME
             value: harbor-core
           - name: REGISTRY_NOTIFICATIONS_ENDPOINTS_0_URL
-            value: http://harbor-core:8080/service/notifications
+            value: http://harbor-core/service/notifications
           - name: REGISTRY_NOTIFICATIONS_ENDPOINTS_0_TIMEOUT
             value: 5s
           - name: REGISTRY_NOTIFICATIONS_ENDPOINTS_0_THRESHOLD
@@ -478,7 +478,7 @@ spec:
                           - name: REGISTRY_NOTIFICATIONS_ENDPOINTS_0_NAME
                             value: harbor-core
                           - name: REGISTRY_NOTIFICATIONS_ENDPOINTS_0_URL
-                            value: http://harbor-core:8080/service/notifications
+                            value: http://harbor-core/service/notifications
                           - name: REGISTRY_NOTIFICATIONS_ENDPOINTS_0_TIMEOUT
                             value: 5s
                           - name: REGISTRY_NOTIFICATIONS_ENDPOINTS_0_THRESHOLD
