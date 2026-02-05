@@ -18,7 +18,7 @@ spec:
       serviceAccountName: soteria
       containers:
         - name: soteria
-          image: registry.bstein.dev/infra/soteria:latest
+          image: registry.bstein.dev/bstein/soteria:latest
           imagePullPolicy: Always
           ports:
             - name: http
