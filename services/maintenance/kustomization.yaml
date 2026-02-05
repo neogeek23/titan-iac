@@ -31,7 +31,7 @@ resources:
   - soteria-service.yaml
 images:
   - name: registry.bstein.dev/bstein/ariadne
-    newTag: 0.1.0-90 # {"$imagepolicy": "maintenance:ariadne:tag"}
+    newTag: 0.1.0-21 # {"$imagepolicy": "maintenance:ariadne:tag"}
   - name: registry.bstein.dev/bstein/soteria
     newTag: 0.1.0-7 # {"$imagepolicy": "maintenance:soteria:tag"}
 configMapGenerator:
