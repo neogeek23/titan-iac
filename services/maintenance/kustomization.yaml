@@ -32,7 +32,7 @@ resources:
 images:
   - name: registry.bstein.dev/bstein/ariadne
     newTag: 0.1.0-90 # {"$imagepolicy": "maintenance:ariadne:tag"}
-  - name: registry.bstein.dev/infra/soteria
+  - name: registry.bstein.dev/bstein/soteria
     newTag: 0.1.0-0 # {"$imagepolicy": "maintenance:soteria:tag"}
 configMapGenerator:
   - name: disable-k3s-traefik-script

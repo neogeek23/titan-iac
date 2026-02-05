@@ -28,7 +28,7 @@ metadata:
   name: soteria
   namespace: maintenance
 spec:
-  image: registry.bstein.dev/infra/soteria
+  image: registry.bstein.dev/bstein/soteria
   interval: 1m0s
   secretRef:
     name: harbor-regcred
