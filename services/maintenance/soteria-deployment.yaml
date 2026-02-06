@@ -44,15 +44,6 @@ spec:
           envFrom:
             - configMapRef:
                 name: soteria
-          env:
-            - name: SOTERIA_SECRET_NAMESPACE
-              value: "maintenance"
-            - name: SOTERIA_RESTIC_SECRET_NAME
-              value: "soteria-restic"
-            - name: SOTERIA_JOB_TTL_SECONDS
-              value: "86400"
-            - name: SOTERIA_JOB_NODE_SELECTOR
-              value: "kubernetes.io/arch=arm64,node-role.kubernetes.io/worker=true"
           livenessProbe:
             httpGet:
               path: /healthz
