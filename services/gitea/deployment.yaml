@@ -123,6 +123,9 @@ spec:
               - key: hardware
                 operator: In
                 values: ["rpi4","rpi5"]
+              - key: longhorn
+                operator: NotIn
+                values: ["true"]
           preferredDuringSchedulingIgnoredDuringExecution:
             - weight: 50
               preference:
