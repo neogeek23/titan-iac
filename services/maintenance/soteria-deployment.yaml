@@ -52,7 +52,7 @@ spec:
             - name: SOTERIA_JOB_TTL_SECONDS
               value: "86400"
             - name: SOTERIA_JOB_NODE_SELECTOR
-              value: "kubernetes.io/hostname=titan-24"
+              value: "kubernetes.io/arch=arm64,node-role.kubernetes.io/worker=true"
           livenessProbe:
             httpGet:
               path: /healthz
