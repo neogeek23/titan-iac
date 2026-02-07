@@ -186,6 +186,10 @@ spec:
                           if "admin" not in cols:
                               raise RuntimeError("users.admin column missing")
                           cur.execute(
+                              "UPDATE users SET admin = TRUE WHERE name = %s",
+                              (user_id,),
+                          )
+                          cur.execute(
                               """
                               SELECT token FROM access_tokens
                               WHERE user_id = %s AND valid_until_ms IS NULL
