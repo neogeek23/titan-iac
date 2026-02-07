@@ -138,7 +138,7 @@ spec:
                 matchExpressions:
                 - key: hardware
                   operator: In
-                  values: ["rpi4"]
+                  values: ["rpi5"]
       containers:
         - name: gitea
           image: gitea/gitea:1.23
