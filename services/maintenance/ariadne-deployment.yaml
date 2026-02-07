@@ -151,8 +151,6 @@ spec:
               value: "10"
             - name: ARIADNE_RUN_MIGRATIONS
               value: "false"
-            - name: VAULT_K8S_ROLE
-              value: maintenance
             - name: PORTAL_ADMIN_USERS
               value: bstein
             - name: PORTAL_ADMIN_GROUPS
@@ -220,7 +218,7 @@ spec:
             - name: VAULT_ADDR
               value: http://vault.vault.svc.cluster.local:8200
             - name: VAULT_K8S_ROLE
-              value: vault-admin
+              value: maintenance
             - name: VAULT_K8S_ROLE_TTL
               value: 1h
             - name: COMMS_NAMESPACE
