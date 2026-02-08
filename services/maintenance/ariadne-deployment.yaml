@@ -218,7 +218,7 @@ spec:
             - name: VAULT_ADDR
               value: http://vault.vault.svc.cluster.local:8200
             - name: VAULT_K8S_ROLE
-              value: maintenance
+              value: vault-admin
             - name: VAULT_K8S_ROLE_TTL
               value: 1h
             - name: COMMS_NAMESPACE
