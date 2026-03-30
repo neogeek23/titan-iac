@@ -1,12 +1,12 @@
 # services/comms/oneoffs/synapse-user-seed-job.yaml
-# One-off job for comms/synapse-user-seed-8.
-# Purpose: synapse user seed 8 (see container args/env in this file).
+# One-off job for comms/synapse-user-seed-9.
+# Purpose: synapse user seed 9 (see container args/env in this file).
 # Run by setting spec.suspend to false, reconcile, then set it back to true.
 # Safe to delete the finished Job/pod; it should not run continuously.
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: synapse-user-seed-8
+  name: synapse-user-seed-9
   namespace: comms
 spec:
   suspend: true
