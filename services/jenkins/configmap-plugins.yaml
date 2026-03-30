@@ -10,7 +10,7 @@ data:
     workflow-aggregator:608.v67378e9d3db_1
     git:5.8.1
     pipeline-utility-steps:2.20.0
-    configuration-as-code:2031.veb_a_fdda_b_3ffd
+    configuration-as-code:2036.v0b_c2de701dcb_
     oic-auth:4.609.v9de140f63d01
     job-dsl:1.93
     simple-theme-plugin:230.v8b_fd91b_b_800c
