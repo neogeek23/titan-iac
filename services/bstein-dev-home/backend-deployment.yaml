@@ -73,6 +73,8 @@ spec:
               value: qwen2.5:14b-instruct-q4_0
             - name: AI_ATLASBOT_MODEL_SMART
               value: qwen2.5:14b-instruct
+            - name: AI_ATLASBOT_MODEL_GENIUS
+              value: qwen2.5:14b-instruct
             - name: AI_ATLASBOT_TIMEOUT_SEC
               value: "30"
             - name: AI_NODE_NAME
