@@ -25,3 +25,4 @@ spec:
       name: jenkins
       namespace: jenkins
   wait: false
+  timeout: 20m
