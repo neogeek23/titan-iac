@@ -99,7 +99,7 @@ spec:
             - name: OLLAMA_MODEL
               value: qwen2.5:14b-instruct-q4_0
             - name: ATLASBOT_MODEL_FAST
-              value: qwen2.5:14b-instruct-q4_0
+              value: qwen2.5-coder:7b-instruct-q4_0
             - name: ATLASBOT_MODEL_SMART
               value: qwen2.5:14b-instruct-q4_0
             - name: ATLASBOT_MODEL_GENIUS
