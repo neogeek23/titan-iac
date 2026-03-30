@@ -70,7 +70,7 @@ spec:
             - name: AI_ATLASBOT_ENDPOINT
               value: http://atlasbot.ai.svc.cluster.local:8090/v1/answer
             - name: AI_ATLASBOT_MODEL_FAST
-              value: qwen2.5:14b-instruct-q4_0
+              value: qwen2.5-coder:7b-instruct-q4_0
             - name: AI_ATLASBOT_MODEL_SMART
               value: qwen2.5:14b-instruct
             - name: AI_ATLASBOT_MODEL_GENIUS
