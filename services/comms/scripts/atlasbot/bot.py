@@ -2715,6 +2715,11 @@ def _append_history_context(context: str, history_lines: list[str]) -> str:
     return combined
 
 
+def _merge_context_blocks(*blocks: str) -> str:
+    parts = [block.strip() for block in blocks if isinstance(block, str) and block.strip()]
+    return "\n\n".join(parts)
+
+
 class ThoughtState:
     def __init__(self, total_steps: int = 0):
         self._lock = threading.Lock()
@@ -3072,6 +3077,7 @@ def _ollama_call_safe(
     fallback: str,
     system_override: str | None = None,
     model: str | None = None,
+    timeout: float | None = None,
 ) -> str:
     try:
         return _ollama_call(
@@ -3081,6 +3087,7 @@ def _ollama_call_safe(
             use_history=False,
             system_override=system_override,
             model=model,
+            timeout=timeout,
         )
     except Exception:
         return fallback
@@ -4226,6 +4233,7 @@ def _open_ended_fast_single(
     prompt: str,
     *,
     context: str,
+    fallback_context: str | None = None,
     history_lines: list[str] | None = None,
     state: ThoughtState | None = None,
     model: str,
@@ -4233,26 +4241,26 @@ def _open_ended_fast_single(
     if state:
         state.update("drafting", step=1, note="summarizing")
     working_context = _append_history_context(context, history_lines or []) if history_lines else context
-    reply = _ollama_call(
+    reply = _ollama_call_safe(
         ("atlasbot_fast", "atlasbot_fast"),
         prompt,
         context=working_context,
-        use_history=False,
+        fallback="",
         system_override=_open_ended_system(),
         model=model,
         timeout=_mode_ollama_timeout_sec("fast"),
     )
     if not _has_body_lines(reply):
-        reply = _ollama_call(
+        reply = _ollama_call_safe(
             ("atlasbot_fast", "atlasbot_fast"),
             prompt + " Provide one clear sentence before the score lines.",
             context=working_context,
-            use_history=False,
+            fallback="",
             system_override=_open_ended_system(),
             model=model,
             timeout=_mode_ollama_timeout_sec("fast"),
         )
-    fallback = _fallback_fact_answer(prompt, context)
+    fallback = _fallback_fact_answer(prompt, fallback_context or context)
     if fallback and (_is_quantitative_prompt(prompt) or not _has_body_lines(reply)):
         reply = fallback
     if not _has_body_lines(reply):
@@ -4269,6 +4277,7 @@ def _open_ended_fast(
     fact_lines: list[str],
     fact_meta: dict[str, dict[str, Any]],
     history_lines: list[str],
+    extra_context: str = "",
     state: ThoughtState | None = None,
 ) -> str:
     model = _model_for_mode("fast")
@@ -4289,6 +4298,7 @@ def _open_ended_fast(
     selected_pack = _fact_pack_text(selected_lines, selected_meta)
     if _needs_full_fact_pack(prompt) or not selected_lines:
         selected_pack = fact_pack
+    model_context = _merge_context_blocks(selected_pack, extra_context)
     if not subjective and _needs_full_fact_pack(prompt):
         fallback = _fallback_fact_answer(prompt, fact_pack)
         if fallback:
@@ -4297,7 +4307,8 @@ def _open_ended_fast(
         state.total_steps = _open_ended_total_steps("fast")
     return _open_ended_fast_single(
         prompt,
-        context=selected_pack,
+        context=model_context,
+        fallback_context=selected_pack,
         history_lines=history_lines,
         state=state,
         model=model,
@@ -4312,6 +4323,7 @@ def _open_ended_deep(
     fact_meta: dict[str, dict[str, Any]],
     history_lines: list[str],
     mode: str,
+    extra_context: str = "",
     state: ThoughtState | None = None,
 ) -> str:
     normalized = _normalize_mode(mode)
@@ -4336,17 +4348,18 @@ def _open_ended_deep(
     if _needs_full_fact_pack(prompt) or not selected_lines or normalized == "genius":
         selected_pack = fact_pack
     fallback = _fallback_fact_answer(prompt, selected_pack)
+    model_context = _merge_context_blocks(selected_pack, extra_context)
     if not subjective and fallback:
         if state:
             state.update("done", step=_open_ended_total_steps(normalized))
         return _ensure_scores(fallback)
     if state:
         state.update("drafting", step=1, note="synthesizing")
-    reply = _ollama_call(
+    reply = _ollama_call_safe(
         ("atlasbot_deep", "atlasbot_deep"),
         prompt,
-        context=_append_history_context(selected_pack, history_lines),
-        use_history=False,
+        context=_append_history_context(model_context, history_lines),
+        fallback="",
         system_override=_open_ended_system(),
         model=model,
         timeout=_mode_ollama_timeout_sec(normalized),
@@ -4369,6 +4382,7 @@ def open_ended_answer(
     history_lines: list[str],
     mode: str,
     allow_tools: bool,
+    context: str = "",
     state: ThoughtState | None = None,
 ) -> str:
     lines = _fact_pack_lines(prompt, inventory=inventory, snapshot=snapshot, workloads=workloads)
@@ -4393,6 +4407,7 @@ def open_ended_answer(
             fact_lines=lines,
             fact_meta=fact_meta,
             history_lines=history_lines,
+            extra_context=context,
             state=state,
         )
     return _open_ended_deep(
@@ -4401,6 +4416,7 @@ def open_ended_answer(
         fact_lines=lines,
         fact_meta=fact_meta,
         history_lines=history_lines,
+        extra_context=context,
         mode=normalized,
         state=state,
     )
@@ -4512,6 +4528,7 @@ class _AtlasbotHandler(BaseHTTPRequestHandler):
                 history_lines=history_lines,
                 mode=mode,
                 allow_tools=True,
+                context=context,
                 state=None,
             )
         else:
@@ -4880,16 +4897,18 @@ def ollama_reply_with_thinking(
     done = threading.Event()
 
     def worker():
-        result["reply"] = ollama_reply(
-            hist_key,
-            prompt,
-            context=context,
-            fallback=fallback,
-            use_history=use_history,
-            model=model,
-            timeout=timeout,
-        )
-        done.set()
+        try:
+            result["reply"] = ollama_reply(
+                hist_key,
+                prompt,
+                context=context,
+                fallback=fallback,
+                use_history=use_history,
+                model=model,
+                timeout=timeout,
+            )
+        finally:
+            done.set()
 
     thread = threading.Thread(target=worker, daemon=True)
     thread.start()
@@ -4921,6 +4940,7 @@ def open_ended_with_thinking(
     history_lines: list[str],
     mode: str,
     allow_tools: bool,
+    context: str = "",
 ) -> str:
     result: dict[str, str] = {"reply": ""}
     done = threading.Event()
@@ -4928,17 +4948,20 @@ def open_ended_with_thinking(
     state = ThoughtState(total_steps=total_steps)
 
     def worker():
-        result["reply"] = open_ended_answer(
-            prompt,
-            inventory=inventory,
-            snapshot=snapshot,
-            workloads=workloads,
-            history_lines=history_lines,
-            mode=mode,
-            allow_tools=allow_tools,
-            state=state,
-        )
-        done.set()
+        try:
+            result["reply"] = open_ended_answer(
+                prompt,
+                inventory=inventory,
+                snapshot=snapshot,
+                workloads=workloads,
+                history_lines=history_lines,
+                mode=mode,
+                allow_tools=allow_tools,
+                context=context,
+                state=state,
+            )
+        finally:
+            done.set()
 
     thread = threading.Thread(target=worker, daemon=True)
     thread.start()
@@ -5077,6 +5100,7 @@ def sync_loop(token: str, room_id: str, *, account_user: str, default_mode: str)
                         history_lines=history[hist_key],
                         mode=_normalize_mode(mode),
                         allow_tools=allow_tools,
+                        context=context,
                     )
                 else:
                     reply = _non_cluster_reply(
