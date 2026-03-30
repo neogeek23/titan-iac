@@ -17,3 +17,4 @@ spec:
     - name: crypto
     - name: monerod
   wait: true
+  timeout: 30m
