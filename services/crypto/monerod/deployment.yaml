@@ -29,12 +29,18 @@ spec:
                 operator: In
                 values: ["rpi4","rpi5"]
           preferredDuringSchedulingIgnoredDuringExecution:
-            - weight: 50
+            - weight: 80
               preference:
                 matchExpressions:
                 - key: hardware
                   operator: In
-                  values: ["rpi4"]
+                  values: ["rpi5"]
+            - weight: 60
+              preference:
+                matchExpressions:
+                - key: kubernetes.io/hostname
+                  operator: NotIn
+                  values: ["titan-12","titan-13","titan-15","titan-17","titan-19"]
       containers:
       - name: monerod
         image: registry.bstein.dev/crypto/monerod:0.18.4.1
@@ -69,14 +75,14 @@ spec:
           httpGet: { path: /get_info, port: 18081 }
           initialDelaySeconds: 120
           periodSeconds: 10
-          timeoutSeconds: 3
-          failureThreshold: 6
+          timeoutSeconds: 10
+          failureThreshold: 12
         livenessProbe:
           httpGet: { path: /get_info, port: 18081 }
           initialDelaySeconds: 300
           periodSeconds: 20
-          timeoutSeconds: 3
-          failureThreshold: 6
+          timeoutSeconds: 10
+          failureThreshold: 12
         terminationGracePeriodSeconds: 120
         lifecycle:
           preStop:
