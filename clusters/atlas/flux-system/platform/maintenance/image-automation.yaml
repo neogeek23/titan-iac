@@ -13,14 +13,14 @@ spec:
   git:
     checkout:
       ref:
-        branch: master
+        branch: main
     commit:
       author:
         email: ops@bstein.dev
         name: flux-bot
       messageTemplate: "chore(maintenance): automated image update"
     push:
-      branch: master
+      branch: main
   update:
     strategy: Setters
     path: services/maintenance
