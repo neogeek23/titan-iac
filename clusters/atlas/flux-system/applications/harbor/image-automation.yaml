@@ -14,14 +14,14 @@ spec:
   git:
     checkout:
       ref:
-        branch: feature/ci-gitops
+        branch: master
     commit:
       author:
         email: ops@bstein.dev
         name: flux-bot
       messageTemplate: "chore(harbor): apply image updates"
     push:
-      branch: feature/ci-gitops
+      branch: master
   update:
     strategy: Setters
     path: ./services/harbor
