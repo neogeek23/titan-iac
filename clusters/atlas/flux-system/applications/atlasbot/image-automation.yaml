@@ -13,14 +13,14 @@ spec:
   git:
     checkout:
       ref:
-        branch: main
+        branch: feature/atlasbot
     commit:
       author:
         email: ops@bstein.dev
         name: flux-bot
       messageTemplate: "chore(atlasbot): automated image update"
     push:
-      branch: main
+      branch: feature/atlasbot
   update:
     strategy: Setters
     path: services/atlasbot
