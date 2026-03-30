@@ -162,3 +162,32 @@ class AtlasbotModeTests(TestCase):
 
         self.assertIn("worker nodes", reply.lower())
         self.assertIn("Confidence:", reply)
+
+    def test_longhorn_rpi4_subset_beats_generic_rpi4_list(self):
+        fact_lines = [
+            "rpi4: titan-12, titan-13, titan-14, titan-15, titan-17, titan-18, titan-19",
+            "rpi4 armbian longhorn: titan-13/15/17/19",
+        ]
+
+        with (
+            mock.patch.object(self.bot, "_fact_pack_lines", return_value=fact_lines),
+            mock.patch.object(self.bot, "_ollama_call", side_effect=AssertionError("LLM should not be called")),
+        ):
+            reply = self.bot.open_ended_answer(
+                "which nodes in titan are the rpi4 longhorn nodes?",
+                inventory=[],
+                snapshot=None,
+                workloads=[],
+                history_lines=[],
+                mode="smart",
+                allow_tools=True,
+            )
+
+        self.assertIn("titan-13", reply)
+        self.assertIn("titan-15", reply)
+        self.assertIn("titan-17", reply)
+        self.assertIn("titan-19", reply)
+        self.assertNotIn("titan-12", reply)
+        self.assertNotIn("titan-14", reply)
+        self.assertNotIn("titan-18", reply)
+        self.assertIn("Confidence:", reply)
