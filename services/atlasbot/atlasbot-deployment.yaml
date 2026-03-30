@@ -110,6 +110,12 @@ spec:
               value: "600"
             - name: ATLASBOT_THINKING_INTERVAL_SEC
               value: "30"
+            - name: ATLASBOT_QUICK_TIME_BUDGET_SEC
+              value: "15"
+            - name: ATLASBOT_SMART_TIME_BUDGET_SEC
+              value: "45"
+            - name: ATLASBOT_GENIUS_TIME_BUDGET_SEC
+              value: "180"
             - name: ATLASBOT_SNAPSHOT_TTL_SEC
               value: "30"
             - name: ATLASBOT_HTTP_PORT
@@ -135,11 +141,11 @@ spec:
             - name: ATLASBOT_SMART_MAX_CANDIDATES
               value: "6"
             - name: ATLASBOT_FAST_LLM_CALLS_MAX
-              value: "24"
+              value: "8"
             - name: ATLASBOT_SMART_LLM_CALLS_MAX
-              value: "48"
+              value: "24"
             - name: ATLASBOT_GENIUS_LLM_CALLS_MAX
-              value: "96"
+              value: "72"
           ports:
             - name: http
               containerPort: 8090
