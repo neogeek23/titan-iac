@@ -33,7 +33,7 @@ spec:
               args:
                 - |
                   set -euo pipefail
-                  token="$(tr -d '\n' < /host/var/lib/rancher/k3s/server/node-token)"
+                  token="$(tr -d '\n' < /host/var/lib/rancher/k3s/server/token)"
                   kubectl -n maintenance create secret generic metis-runtime \
                     --from-literal=k3s_token="${token}" \
                     --dry-run=client -o yaml | kubectl apply -f -
