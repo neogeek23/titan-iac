@@ -12,6 +12,7 @@ data:
   METIS_FLASH_HOSTS: titan-22
   METIS_LOCAL_HOST: titan-22
   METIS_ALLOWED_GROUPS: admin,maintenance,maintainer
+  METIS_ALLOWED_USERS: brad.stein@gmail.com,brad@bstein.dev,bstein
   METIS_MAX_DEVICE_BYTES: "300000000000"
   METIS_SENTINEL_PUSH_URL: http://metis.maintenance.svc.cluster.local/internal/sentinel/snapshot
   METIS_SENTINEL_INTERVAL_SEC: "1800"
