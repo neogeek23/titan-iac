@@ -40,27 +40,26 @@ spec:
         discovery.type: single-node
         plugins.security.disabled: true
         node.store.allow_mmap: false
-    affinity:
-      nodeAffinity:
-        requiredDuringSchedulingIgnoredDuringExecution:
-          nodeSelectorTerms:
-            - matchExpressions:
-                - key: jetson
-                  operator: In
-                  values:
-                    - "true"
-            - matchExpressions:
-                - key: hardware
-                  operator: In
-                  values:
-                    - rpi5
-        preferredDuringSchedulingIgnoredDuringExecution:
-          - weight: 100
-            preference:
-              matchExpressions:
-                - key: jetson
-                  operator: In
-                  values:
-                    - "true"
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: jetson
+                operator: In
+                values:
+                  - "true"
+          - matchExpressions:
+              - key: hardware
+                operator: In
+                values:
+                  - rpi5
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          preference:
+            matchExpressions:
+              - key: jetson
+                operator: In
+                values:
+                  - "true"
     sysctlInit:
       enabled: true
