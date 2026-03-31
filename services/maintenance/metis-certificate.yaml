@@ -1,0 +1,13 @@
+# services/maintenance/metis-certificate.yaml
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: sentinel-tls
+  namespace: maintenance
+spec:
+  secretName: sentinel-tls
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt
+  dnsNames:
+    - sentinel.bstein.dev
