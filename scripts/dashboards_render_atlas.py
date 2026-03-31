@@ -419,16 +419,17 @@ ARIADNE_SCHEDULE_LAST_ERROR_RANGE_HOURS = (
     "(time() - max_over_time(ariadne_schedule_last_error_timestamp_seconds[$__range])) / 3600"
 )
 ARIADNE_ACCESS_REQUESTS = "ariadne_access_requests_total"
-ARIADNE_CI_COVERAGE = 'ariadne_ci_coverage_percent{repo="ariadne"}'
-ARIADNE_CI_TESTS = 'ariadne_ci_tests_total{repo="ariadne"}'
-ARIADNE_TEST_SUCCESS_RATE = (
+TEST_REPO_SELECTOR = 'repo=~"ariadne|metis"'
+TEST_CI_COVERAGE = f'ariadne_ci_coverage_percent{{{TEST_REPO_SELECTOR}}}'
+TEST_CI_TESTS = f'ariadne_ci_tests_total{{{TEST_REPO_SELECTOR}}}'
+TEST_SUCCESS_RATE = (
     "100 * "
-    'sum(max_over_time(ariadne_ci_tests_total{repo="ariadne",result="passed"}[30d])) '
+    f'sum(max_over_time(ariadne_ci_tests_total{{{TEST_REPO_SELECTOR},result="passed"}}[30d])) '
     "/ clamp_min("
-    'sum(max_over_time(ariadne_ci_tests_total{repo="ariadne",result=~"passed|failed|error"}[30d])), 1)'
+    f'sum(max_over_time(ariadne_ci_tests_total{{{TEST_REPO_SELECTOR},result=~"passed|failed|error"}}[30d])), 1)'
 )
-ARIADNE_TEST_FAILURES_24H = (
-    'sum by (result) (max_over_time(ariadne_ci_tests_total{repo="ariadne",result=~"failed|error"}[24h]))'
+TEST_FAILURES_24H = (
+    f'sum by (result) (max_over_time(ariadne_ci_tests_total{{{TEST_REPO_SELECTOR},result=~"failed|error"}}[24h]))'
 )
 POSTGRES_CONN_USED = (
     'label_replace(sum(pg_stat_activity_count), "conn", "used", "__name__", ".*") '
@@ -1293,8 +1294,8 @@ def build_overview():
     panels.append(
         timeseries_panel(
             42,
-            "Ariadne Test Success Rate",
-            ARIADNE_TEST_SUCCESS_RATE,
+            "Ariadne + Metis Test Success Rate",
+            TEST_SUCCESS_RATE,
             {"h": 6, "w": 6, "x": 12, "y": 14},
             unit="percent",
             max_value=100,
@@ -1305,8 +1306,8 @@ def build_overview():
     panels.append(
         bargauge_panel(
             43,
-            "Tests with Failures (24h)",
-            ARIADNE_TEST_FAILURES_24H,
+            "Ariadne + Metis Tests with Failures (24h)",
+            TEST_FAILURES_24H,
             {"h": 6, "w": 6, "x": 18, "y": 14},
             unit="none",
             instant=True,
@@ -2652,8 +2653,8 @@ def build_jobs_dashboard():
     panels.append(
         stat_panel(
             17,
-            "Ariadne CI Coverage (%)",
-            ARIADNE_CI_COVERAGE,
+            "Ariadne + Metis CI Coverage (%)",
+            TEST_CI_COVERAGE,
             {"h": 6, "w": 4, "x": 8, "y": 11},
             unit="percent",
             decimals=1,
@@ -2664,8 +2665,8 @@ def build_jobs_dashboard():
     panels.append(
         table_panel(
             18,
-            "Ariadne CI Tests (latest)",
-            ARIADNE_CI_TESTS,
+            "Ariadne + Metis CI Tests (latest)",
+            TEST_CI_TESTS,
             {"h": 6, "w": 12, "x": 12, "y": 11},
             unit="none",
             transformations=[{"id": "labelsToFields", "options": {}}, {"id": "sortBy", "options": {"fields": ["Value"], "order": "desc"}}],
