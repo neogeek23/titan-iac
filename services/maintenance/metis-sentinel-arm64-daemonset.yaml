@@ -1,19 +1,19 @@
-# services/maintenance/metis-sentinel-daemonset.yaml
+# services/maintenance/metis-sentinel-arm64-daemonset.yaml
 apiVersion: apps/v1
 kind: DaemonSet
 metadata:
-  name: metis-sentinel
+  name: metis-sentinel-arm64
   namespace: maintenance
 spec:
   selector:
     matchLabels:
-      app: metis-sentinel
+      app: metis-sentinel-arm64
   updateStrategy:
     type: RollingUpdate
   template:
     metadata:
       labels:
-        app: metis-sentinel
+        app: metis-sentinel-arm64
     spec:
       automountServiceAccountToken: false
       hostPID: true
@@ -26,9 +26,10 @@ spec:
           effect: NoSchedule
       nodeSelector:
         kubernetes.io/os: linux
+        kubernetes.io/arch: arm64
       containers:
         - name: metis-sentinel
-          image: registry.bstein.dev/bstein/metis-sentinel:latest
+          image: registry.bstein.dev/bstein/metis-sentinel:0.1.0-0-arm64
           imagePullPolicy: Always
           envFrom:
             - configMapRef:

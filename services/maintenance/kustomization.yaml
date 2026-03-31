@@ -26,7 +26,8 @@ resources:
   - disable-k3s-traefik-daemonset.yaml
   - oneoffs/k3s-traefik-cleanup-job.yaml
   - node-nofile-daemonset.yaml
-  - metis-sentinel-daemonset.yaml
+  - metis-sentinel-amd64-daemonset.yaml
+  - metis-sentinel-arm64-daemonset.yaml
   - metis-k3s-token-sync-cronjob.yaml
   - k3s-agent-restart-daemonset.yaml
   - pod-cleaner-cronjob.yaml
@@ -39,9 +40,7 @@ images:
   - name: registry.bstein.dev/bstein/ariadne
     newTag: 0.1.0-22 # {"$imagepolicy": "maintenance:ariadne:tag"}
   - name: registry.bstein.dev/bstein/metis
-    newTag: 0.1.0-0 # {"$imagepolicy": "maintenance:metis:tag"}
-  - name: registry.bstein.dev/bstein/metis-sentinel
-    newTag: 0.1.0-0 # {"$imagepolicy": "maintenance:metis-sentinel:tag"}
+    newTag: 0.1.0-0-amd64
 configMapGenerator:
   - name: disable-k3s-traefik-script
     namespace: maintenance
