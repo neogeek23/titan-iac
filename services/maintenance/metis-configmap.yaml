@@ -5,12 +5,16 @@ metadata:
   name: metis
   namespace: maintenance
 data:
-  METIS_DEFAULT_FLASH_NODE: titan-22
-  METIS_UI_BASE_URL: https://metis.bstein.dev
-  METIS_METRICS_PORT: "8080"
-  METIS_METRICS_PATH: /metrics
-  METIS_SENTINEL_PUSH_URL: http://metis.maintenance.svc.cluster.local/api/internal/sentinel/snapshots
-  METIS_SENTINEL_PUSH_TIMEOUT_SEC: "10"
-  METIS_SENTINEL_PUSH_INTERVAL_SEC: "120"
-  METIS_SENTINEL_OUT: /var/run/metis-sentinel
-  METIS_SENTINEL_INTERVAL_SEC: "120"
+  METIS_BIND_ADDR: :8080
+  METIS_INVENTORY_PATH: /app/inventory.titan-rpi4.yaml
+  METIS_DATA_DIR: /var/lib/metis
+  METIS_DEFAULT_FLASH_HOST: titan-22
+  METIS_FLASH_HOSTS: titan-22
+  METIS_LOCAL_HOST: titan-22
+  METIS_ALLOWED_GROUPS: admin,maintainer
+  METIS_MAX_DEVICE_BYTES: "300000000000"
+  METIS_SENTINEL_PUSH_URL: http://metis.maintenance.svc.cluster.local/internal/sentinel/snapshot
+  METIS_SENTINEL_INTERVAL_SEC: "1800"
+  METIS_SENTINEL_NSENTER: "1"
+  METIS_IMAGE_RPI4_ARMBIAN_LONGHORN: https://armbian.chi.auroradev.org/dl/rpi4b/archive/Armbian_26.2.1_Rpi4b_noble_current_6.18.9_minimal.img.xz
+  METIS_IMAGE_RPI4_ARMBIAN_LONGHORN_SHA256: sha256:c450687adf4cc6a59725c43aefd58baf42ec71bdd379227d403cdde281768e46
