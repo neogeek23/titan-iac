@@ -35,6 +35,7 @@ resources:
   - node-image-sweeper-daemonset.yaml
   - image-sweeper-cronjob.yaml
   - metis-service.yaml
+  - oauth2-proxy-metis.yaml
   - metis-certificate.yaml
   - metis-ingress.yaml
 images:
