@@ -37,15 +37,25 @@ spec:
       limits:
         cpu: "200m"
         memory: "512Mi"
-    nodeSelector:
-      node-role.kubernetes.io/worker: "true"
-      hardware: rpi5
     affinity:
       nodeAffinity:
         requiredDuringSchedulingIgnoredDuringExecution:
           nodeSelectorTerms:
             - matchExpressions:
+                - key: jetson
+                  operator: In
+                  values:
+                    - "true"
+            - matchExpressions:
                 - key: hardware
                   operator: In
                   values:
                     - rpi5
+        preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            preference:
+              matchExpressions:
+                - key: jetson
+                  operator: In
+                  values:
+                    - "true"

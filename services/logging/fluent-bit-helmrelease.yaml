@@ -51,7 +51,7 @@ spec:
       service: |
         [SERVICE]
             Flush 1
-            Log_Level info
+            Log_Level warn
             Daemon Off
             Parsers_File parsers.conf
             Parsers_File custom_parsers.conf
@@ -74,7 +74,7 @@ spec:
             Refresh_Interval 10
             Rotate_Wait 30
             Inotify_Watcher false
-            Read_from_Head On
+            Read_from_Head Off
             DB /var/lib/fluent-bit/kube.db
             storage.type filesystem
 
@@ -82,7 +82,7 @@ spec:
             Name systemd
             Tag journald.*
             Path /var/log/journal
-            Read_From_Tail Off
+            Read_From_Tail On
             DB /var/lib/fluent-bit/systemd.db
             storage.type filesystem
       filters: |
@@ -107,7 +107,7 @@ spec:
             Logstash_Prefix kube
             Replace_Dots On
             Suppress_Type_Name On
-            Retry_Limit False
+            Retry_Limit 10
 
         [OUTPUT]
             Name es
@@ -119,4 +119,4 @@ spec:
             Logstash_Prefix journald
             Replace_Dots On
             Suppress_Type_Name On
-            Retry_Limit False
+            Retry_Limit 10

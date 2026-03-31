@@ -303,8 +303,56 @@ data:
               summary: "node-image-sweeper not fully ready"
             labels:
               severity: warning
+          - uid: logging-node-log-rotation-not-ready
+            title: "Node log rotation guardrails not ready"
+            condition: C
+            for: "10m"
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: atlas-vm
+                model:
+                  intervalMs: 60000
+                  maxDataPoints: 43200
+                  expr: kube_daemonset_status_number_ready{namespace="logging",daemonset="node-log-rotation"} / on(namespace,daemonset) kube_daemonset_status_desired_number_scheduled{namespace="logging",daemonset="node-log-rotation"}
+                  legendFormat: '{{daemonset}}'
+                  datasource:
+                    type: prometheus
+                    uid: atlas-vm
+              - refId: B
+                datasourceUid: __expr__
+                model:
+                  expression: A
+                  intervalMs: 60000
+                  maxDataPoints: 43200
+                  reducer: last
+                  type: reduce
+              - refId: C
+                datasourceUid: __expr__
+                model:
+                  expression: B
+                  intervalMs: 60000
+                  maxDataPoints: 43200
+                  type: threshold
+                  conditions:
+                    - evaluator:
+                        params: [1]
+                        type: lt
+                      operator:
+                        type: and
+                      reducer:
+                        type: last
+                      type: query
+            noDataState: NoData
+            execErrState: Error
+            annotations:
+              summary: "node-log-rotation is not fully ready"
+            labels:
+              severity: warning
           - uid: maint-ariadne-image-sweeper-stale
-            title: "Ariadne image sweeper stale (schedule >8d)"
+            title: "Ariadne image sweeper stale (schedule >24h)"
             condition: C
             for: "5m"
             data:
@@ -338,7 +386,7 @@ data:
                   type: threshold
                   conditions:
                     - evaluator:
-                        params: [691200]
+                        params: [86400]
                         type: gt
                       operator:
                         type: and
@@ -348,7 +396,7 @@ data:
             noDataState: OK
             execErrState: Error
             annotations:
-              summary: "Ariadne image sweeper stale >8d since last success"
+              summary: "Ariadne image sweeper stale >24h since last success"
             labels:
               severity: warning
           - uid: maint-cron-stale

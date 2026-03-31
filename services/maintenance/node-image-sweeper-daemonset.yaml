@@ -33,17 +33,15 @@ spec:
           command: ["/bin/sh", "/scripts/node_image_sweeper.sh"]
           env:
             - name: SWEEP_INTERVAL_SEC
-              value: "21600"
+              value: "7200"
             - name: HIGH_USAGE_PERCENT
               value: "70"
             - name: EMERGENCY_USAGE_PERCENT
               value: "80"
-            - name: BASE_THRESHOLD_DAYS
-              value: "14"
-            - name: HIGH_USAGE_THRESHOLD_DAYS
-              value: "3"
             - name: LOG_RETENTION_DAYS
               value: "7"
+            - name: ORPHAN_POD_RETENTION_DAYS
+              value: "3"
             - name: JOURNAL_MAX_SIZE
               value: "200M"
           securityContext:

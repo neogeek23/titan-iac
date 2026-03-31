@@ -1,5 +1,19 @@
 # Metis (node recovery)
 
+## Fast path (SD/media failure)
+1. Run `scripts/node_recover.sh <node> --yes --delete-node` from `titan-iac`.
+2. Reimage/reprovision the replacement host.
+3. Rejoin the replacement node to k3s.
+4. Reapply labels and taints from generated artifacts:
+   - `artifacts/node-recovery/<node>-<timestamp>/restore-labels.sh`
+   - `artifacts/node-recovery/<node>-<timestamp>/restore-taints.sh`
+5. Verify workloads, then uncordon the replacement node.
+
+### Notes
+- `node_recover.sh` snapshots node labels/taints and current pod placement before drain.
+- Use `--skip-drain` for a dead/unreachable node where only artifact capture is possible.
+- Use `--delete-node` after drain (or for hard-dead nodes) so replacement join is clean.
+
 ## Node classes (current map)
 - rpi5 Ubuntu workers: titan-04,05,06,07,08,09,10,11,20,21 (Ubuntu 24.04.3, k3s agent)
 - rpi5 control-plane: titan-0a/0b/0c (Ubuntu 24.04.1, k3s server, control-plane taint)
