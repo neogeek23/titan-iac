@@ -8,11 +8,15 @@ resources:
   - vault-sync-deployment.yaml
   - helmrelease.yaml
   - longhorn-settings-ensure-job.yaml
+  - longhorn-disk-tags-ensure-job.yaml
 
 configMapGenerator:
   - name: longhorn-settings-ensure-script
     files:
       - longhorn_settings_ensure.sh=scripts/longhorn_settings_ensure.sh
+  - name: longhorn-disk-tags-ensure-script
+    files:
+      - longhorn_disk_tags_ensure.py=scripts/longhorn_disk_tags_ensure.py
 
 generatorOptions:
   disableNameSuffixHash: true
