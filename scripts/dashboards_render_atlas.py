@@ -1295,48 +1295,53 @@ def build_overview():
             },
         }
     )
-    panels.append(
-        timeseries_panel(
-            42,
-            "Ariadne + Metis Test Success Rate",
-            TEST_SUCCESS_RATE,
-            {"h": 6, "w": 6, "x": 12, "y": 14},
-            unit="percent",
-            max_value=100,
-            legend=None,
-            legend_display="list",
-        )
+    test_success = timeseries_panel(
+        42,
+        "Platform Test Success Rate",
+        TEST_SUCCESS_RATE,
+        {"h": 6, "w": 6, "x": 12, "y": 14},
+        unit="percent",
+        max_value=100,
+        legend=None,
+        legend_display="list",
     )
-    panels.append(
-        bargauge_panel(
-            43,
-            "Ariadne + Metis Tests with Failures (24h)",
-            TEST_FAILURES_24H,
-            {"h": 6, "w": 6, "x": 18, "y": 14},
-            unit="none",
-            instant=True,
-            legend="{{result}}",
-            overrides=[
-                {
-                    "matcher": {"id": "byName", "options": "error"},
-                    "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "yellow"}}],
-                },
-                {
-                    "matcher": {"id": "byName", "options": "failed"},
-                    "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "red"}}],
-                },
-            ],
-            thresholds={
-                "mode": "absolute",
-                "steps": [
-                    {"color": "green", "value": None},
-                    {"color": "yellow", "value": 1},
-                    {"color": "orange", "value": 5},
-                    {"color": "red", "value": 10},
-                ],
+    test_success["description"] = (
+        "Atlas Overview mirrors the Atlas Jobs internal dashboard for automation test health. "
+        "Add new test series there first so they roll up here."
+    )
+    panels.append(test_success)
+    test_failures = bargauge_panel(
+        43,
+        "Platform Tests with Failures (24h)",
+        TEST_FAILURES_24H,
+        {"h": 6, "w": 6, "x": 18, "y": 14},
+        unit="none",
+        instant=True,
+        legend="{{result}}",
+        overrides=[
+            {
+                "matcher": {"id": "byName", "options": "error"},
+                "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "yellow"}}],
             },
-        )
+            {
+                "matcher": {"id": "byName", "options": "failed"},
+                "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "red"}}],
+            },
+        ],
+        thresholds={
+            "mode": "absolute",
+            "steps": [
+                {"color": "green", "value": None},
+                {"color": "yellow", "value": 1},
+                {"color": "orange", "value": 5},
+                {"color": "red", "value": 10},
+            ],
+        },
     )
+    test_failures["description"] = (
+        "This summary is sourced from the Atlas Jobs internal dashboard rather than a separate overview-only query."
+    )
+    panels.append(test_failures)
 
     cpu_scope = "$namespace_scope_cpu"
     gpu_scope = "$namespace_scope_gpu"
@@ -2654,29 +2659,31 @@ def build_jobs_dashboard():
             legend="{{status}}",
         )
     )
-    panels.append(
-        stat_panel(
-            17,
-            "Ariadne + Metis CI Coverage (%)",
-            TEST_CI_COVERAGE,
-            {"h": 6, "w": 4, "x": 8, "y": 11},
-            unit="percent",
-            decimals=1,
-            instant=True,
-            legend="{{branch}}",
-        )
+    coverage_panel = stat_panel(
+        17,
+        "Platform CI Coverage (%)",
+        TEST_CI_COVERAGE,
+        {"h": 6, "w": 4, "x": 8, "y": 11},
+        unit="percent",
+        decimals=1,
+        instant=True,
+        legend="{{branch}}",
     )
-    panels.append(
-        table_panel(
-            18,
-            "Ariadne + Metis CI Tests (latest)",
-            TEST_CI_TESTS,
-            {"h": 6, "w": 12, "x": 12, "y": 11},
-            unit="none",
-            transformations=[{"id": "labelsToFields", "options": {}}, {"id": "sortBy", "options": {"fields": ["Value"], "order": "desc"}}],
-            instant=True,
-        )
+    coverage_panel["description"] = "Internal source panel for Atlas Overview automation test rollups."
+    panels.append(coverage_panel)
+    tests_panel = table_panel(
+        18,
+        "Platform CI Tests (latest)",
+        TEST_CI_TESTS,
+        {"h": 6, "w": 12, "x": 12, "y": 11},
+        unit="none",
+        transformations=[{"id": "labelsToFields", "options": {}}, {"id": "sortBy", "options": {"fields": ["Value"], "order": "desc"}}],
+        instant=True,
     )
+    tests_panel["description"] = (
+        "Atlas Overview test panels depend on these internal repo-tagged CI series."
+    )
+    panels.append(tests_panel)
 
     return {
         "uid": "atlas-jobs",
