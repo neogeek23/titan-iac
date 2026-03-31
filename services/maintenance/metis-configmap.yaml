@@ -13,6 +13,14 @@ data:
   METIS_LOCAL_HOST: titan-22
   METIS_ALLOWED_GROUPS: admin,maintenance,maintainer
   METIS_MAX_DEVICE_BYTES: "300000000000"
+  METIS_NAMESPACE: maintenance
+  METIS_RUNNER_IMAGE_AMD64: registry.bstein.dev/bstein/metis:0.1.0-7-amd64
+  METIS_RUNNER_IMAGE_ARM64: registry.bstein.dev/bstein/metis:0.1.0-7-arm64
+  METIS_HARBOR_REGISTRY: registry.bstein.dev
+  METIS_HARBOR_PROJECT: metis
+  METIS_HARBOR_API_BASE: https://registry.bstein.dev/api/v2.0
+  METIS_HARBOR_USERNAME: admin
+  METIS_HOST_TMP_DIR: /tmp/metis-flash-test
   METIS_SENTINEL_PUSH_URL: http://metis.maintenance.svc.cluster.local/internal/sentinel/snapshot
   METIS_SENTINEL_INTERVAL_SEC: "1800"
   METIS_SENTINEL_NSENTER: "1"
