@@ -42,7 +42,7 @@ images:
   - name: registry.bstein.dev/bstein/ariadne
     newTag: 0.1.0-22 # {"$imagepolicy": "maintenance:ariadne:tag"}
   - name: registry.bstein.dev/bstein/metis
-    newTag: 0.1.0-8-amd64
+    newTag: 0.1.0-9-amd64
 configMapGenerator:
   - name: disable-k3s-traefik-script
     namespace: maintenance
