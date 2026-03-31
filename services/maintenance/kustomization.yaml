@@ -5,7 +5,6 @@ resources:
   - namespace.yaml
   - image.yaml
   - secretproviderclass.yaml
-  - soteria-configmap.yaml
   - metis-configmap.yaml
   - metis-data-pvc.yaml
   - vault-serviceaccount.yaml
@@ -20,13 +19,10 @@ resources:
   - metis-token-sync-rbac.yaml
   - node-nofile-serviceaccount.yaml
   - pod-cleaner-rbac.yaml
-  - soteria-serviceaccount.yaml
-  - soteria-rbac.yaml
   - ariadne-deployment.yaml
   - metis-deployment.yaml
   - oneoffs/ariadne-migrate-job.yaml
   - ariadne-service.yaml
-  - soteria-deployment.yaml
   - disable-k3s-traefik-daemonset.yaml
   - oneoffs/k3s-traefik-cleanup-job.yaml
   - node-nofile-daemonset.yaml
@@ -39,7 +35,6 @@ resources:
   - image-sweeper-cronjob.yaml
   - metis-service.yaml
   - metis-ingress.yaml
-  - soteria-service.yaml
 images:
   - name: registry.bstein.dev/bstein/ariadne
     newTag: 0.1.0-22 # {"$imagepolicy": "maintenance:ariadne:tag"}
@@ -47,8 +42,6 @@ images:
     newTag: 0.1.0-0 # {"$imagepolicy": "maintenance:metis:tag"}
   - name: registry.bstein.dev/bstein/metis-sentinel
     newTag: 0.1.0-0 # {"$imagepolicy": "maintenance:metis-sentinel:tag"}
-  - name: registry.bstein.dev/bstein/soteria
-    newTag: 0.1.0-11 # {"$imagepolicy": "maintenance:soteria:tag"}
 configMapGenerator:
   - name: disable-k3s-traefik-script
     namespace: maintenance
