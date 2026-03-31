@@ -79,8 +79,11 @@ spec:
             - --scope=openid profile email groups
             - --email-domain=*
             - --allowed-group=admin
+            - --allowed-group=/admin
             - --allowed-group=maintenance
+            - --allowed-group=/maintenance
             - --allowed-group=maintainer
+            - --allowed-group=/maintainer
             - --set-xauthrequest=true
             - --pass-access-token=true
             - --set-authorization-header=true
