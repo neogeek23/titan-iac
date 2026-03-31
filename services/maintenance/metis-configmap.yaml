@@ -1,0 +1,12 @@
+# services/maintenance/metis-configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: metis
+  namespace: maintenance
+data:
+  METIS_DEFAULT_FLASH_NODE: titan-22
+  METIS_METRICS_PORT: "8080"
+  METIS_METRICS_PATH: /metrics
+  METIS_SENTINEL_OUT: /var/run/metis-sentinel
+  METIS_SENTINEL_INTERVAL_SEC: "300"
