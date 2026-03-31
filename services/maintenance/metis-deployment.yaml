@@ -27,11 +27,13 @@ spec:
         node-role.kubernetes.io/accelerator: "true"
       containers:
         - name: metis
-          image: registry.bstein.dev/bstein/metis:0.1.0-6-amd64
+          image: registry.bstein.dev/bstein/metis:0.1.0-7-amd64
           imagePullPolicy: Always
           envFrom:
             - configMapRef:
                 name: metis
+            - secretRef:
+                name: metis-harbor
           env:
             - name: METIS_K3S_TOKEN
               valueFrom:
@@ -59,14 +61,6 @@ spec:
           volumeMounts:
             - name: metis-data
               mountPath: /var/lib/metis
-            - name: host-dev
-              mountPath: /dev
-            - name: host-sys
-              mountPath: /sys
-              readOnly: true
-            - name: host-udev
-              mountPath: /run/udev
-              readOnly: true
           resources:
             requests:
               cpu: 250m
@@ -74,19 +68,7 @@ spec:
             limits:
               cpu: "2"
               memory: 4Gi
-          securityContext:
-            privileged: true
-            runAsUser: 0
       volumes:
         - name: metis-data
           persistentVolumeClaim:
             claimName: metis-data
-        - name: host-dev
-          hostPath:
-            path: /dev
-        - name: host-sys
-          hostPath:
-            path: /sys
-        - name: host-udev
-          hostPath:
-            path: /run/udev
