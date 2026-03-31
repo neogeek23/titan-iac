@@ -13,10 +13,20 @@ metadata:
 spec:
   ingressClassName: traefik
   tls:
-    - hosts: ["metis.bstein.dev"]
+    - hosts: ["metis.bstein.dev", "sentinel.bstein.dev"]
       secretName: metis-tls
   rules:
     - host: metis.bstein.dev
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: metis
+                port:
+                  number: 80
+    - host: sentinel.bstein.dev
       http:
         paths:
           - path: /

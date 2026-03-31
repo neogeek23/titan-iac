@@ -1189,7 +1189,7 @@
     {
       "id": 18,
       "type": "table",
-      "title": "Platform CI Tests (latest)",
+      "title": "Platform CI Tests (Ariadne + Metis)",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -1235,7 +1235,7 @@
           }
         }
       ],
-      "description": "Atlas Overview test panels depend on these internal repo-tagged CI series."
+      "description": "Atlas Overview test panels depend on these internal repo-tagged CI series from Ariadne and Metis."
     }
   ],
   "time": {
