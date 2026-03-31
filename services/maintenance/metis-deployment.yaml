@@ -21,23 +21,9 @@ spec:
     spec:
       serviceAccountName: metis
       nodeSelector:
+        kubernetes.io/hostname: titan-22
         kubernetes.io/arch: amd64
         node-role.kubernetes.io/worker: "true"
-      affinity:
-        nodeAffinity:
-          preferredDuringSchedulingIgnoredDuringExecution:
-            - weight: 100
-              preference:
-                matchExpressions:
-                  - key: kubernetes.io/hostname
-                    operator: In
-                    values: ["titan-22"]
-            - weight: 25
-              preference:
-                matchExpressions:
-                  - key: kubernetes.io/hostname
-                    operator: In
-                    values: ["titan-24"]
       containers:
         - name: metis
           image: registry.bstein.dev/bstein/metis:latest

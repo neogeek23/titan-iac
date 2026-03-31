@@ -33,6 +33,7 @@ resources:
   - node-image-sweeper-daemonset.yaml
   - image-sweeper-cronjob.yaml
   - metis-service.yaml
+  - metis-ingress.yaml
   - soteria-service.yaml
 images:
   - name: registry.bstein.dev/bstein/ariadne
