@@ -1303,7 +1303,7 @@ def build_overview():
     )
     test_success["description"] = (
         "Atlas Overview mirrors the Atlas Jobs internal dashboard for automation test health. "
-        "Add new test series there first so they roll up here."
+        "This panel rolls up the shared Ariadne and Metis CI metrics from that internal dashboard."
     )
     panels.append(test_success)
     test_failures = bargauge_panel(
@@ -2669,7 +2669,7 @@ def build_jobs_dashboard():
     panels.append(coverage_panel)
     tests_panel = table_panel(
         18,
-        "Platform CI Tests (latest)",
+        "Platform CI Tests (Ariadne + Metis)",
         TEST_CI_TESTS,
         {"h": 6, "w": 12, "x": 12, "y": 11},
         unit="none",
@@ -2677,7 +2677,7 @@ def build_jobs_dashboard():
         instant=True,
     )
     tests_panel["description"] = (
-        "Atlas Overview test panels depend on these internal repo-tagged CI series."
+        "Atlas Overview test panels depend on these internal repo-tagged CI series from Ariadne and Metis."
     )
     panels.append(tests_panel)
 

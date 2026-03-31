@@ -122,14 +122,20 @@ spec:
             - matchExpressions:
               - key: hardware
                 operator: In
-                values: ["rpi4","rpi5"]
+                values: ["rpi5"]
           preferredDuringSchedulingIgnoredDuringExecution:
-            - weight: 50
+            - weight: 100
               preference:
                 matchExpressions:
                 - key: hardware
                   operator: In
-                  values: ["rpi4"]
+                  values: ["rpi5"]
+            - weight: 100
+              preference:
+                matchExpressions:
+                - key: kubernetes.io/hostname
+                  operator: In
+                  values: ["titan-20","titan-21"]
       containers:
         - name: gitea
           image: gitea/gitea:1.23
