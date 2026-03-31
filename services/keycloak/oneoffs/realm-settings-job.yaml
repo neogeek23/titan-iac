@@ -1,15 +1,15 @@
 # services/keycloak/oneoffs/realm-settings-job.yaml
-# One-off job for sso/keycloak-realm-settings-36.
-# Purpose: keycloak realm settings 36 (see container args/env in this file).
-# Run by setting spec.suspend to false, reconcile, then set it back to true.
+# One-off job for sso/keycloak-realm-settings-37.
+# Purpose: keycloak realm settings 37 (see container args/env in this file).
+# This revision runs once to ensure the maintenance group exists for Metis access.
 # Safe to delete the finished Job/pod; it should not run continuously.
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: keycloak-realm-settings-36
+  name: keycloak-realm-settings-37
   namespace: sso
 spec:
-  suspend: true
+  suspend: false
   backoffLimit: 0
   template:
     metadata:
@@ -336,6 +336,7 @@ spec:
               # Ensure basic realm groups exist for provisioning.
               ensure_group("dev")
               ensure_group("admin")
+              ensure_group("maintenance")
               ensure_group("demo")
               ensure_group("test")
               ensure_group("vaultwarden_grandfathered")
