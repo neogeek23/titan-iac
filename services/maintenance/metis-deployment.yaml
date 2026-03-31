@@ -20,10 +20,11 @@ spec:
         prometheus.io/path: "/metrics"
     spec:
       serviceAccountName: metis
+      terminationGracePeriodSeconds: 30
       nodeSelector:
         kubernetes.io/hostname: titan-22
         kubernetes.io/arch: amd64
-        node-role.kubernetes.io/worker: "true"
+        node-role.kubernetes.io/accelerator: "true"
       containers:
         - name: metis
           image: registry.bstein.dev/bstein/metis:latest
@@ -31,17 +32,61 @@ spec:
           envFrom:
             - configMapRef:
                 name: metis
+          env:
+            - name: METIS_K3S_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: metis-runtime
+                  key: k3s_token
+                  optional: true
           ports:
             - name: http
               containerPort: 8080
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 2
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 2
+          volumeMounts:
+            - name: metis-data
+              mountPath: /var/lib/metis
+            - name: host-dev
+              mountPath: /dev
+            - name: host-sys
+              mountPath: /sys
+              readOnly: true
+            - name: host-udev
+              mountPath: /run/udev
+              readOnly: true
           resources:
             requests:
-              cpu: 100m
-              memory: 128Mi
+              cpu: 150m
+              memory: 256Mi
             limits:
-              cpu: 500m
-              memory: 512Mi
+              cpu: "1"
+              memory: 1Gi
           securityContext:
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop: ["ALL"]
+            privileged: true
+            runAsUser: 0
+      volumes:
+        - name: metis-data
+          persistentVolumeClaim:
+            claimName: metis-data
+        - name: host-dev
+          hostPath:
+            path: /dev
+        - name: host-sys
+          hostPath:
+            path: /sys
+        - name: host-udev
+          hostPath:
+            path: /run/udev
