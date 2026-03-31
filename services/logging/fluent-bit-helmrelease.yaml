@@ -6,7 +6,15 @@ metadata:
   namespace: logging
 spec:
   interval: 15m
-  timeout: 10m
+  timeout: 15m
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+      strategy: rollback
   chart:
     spec:
       chart: fluent-bit
