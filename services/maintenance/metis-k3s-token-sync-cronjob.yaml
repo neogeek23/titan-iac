@@ -15,9 +15,7 @@ spec:
         spec:
           serviceAccountName: metis-token-sync
           restartPolicy: OnFailure
-          nodeSelector:
-            kubernetes.io/arch: arm64
-            node-role.kubernetes.io/control-plane: "true"
+          nodeName: titan-0a
           tolerations:
             - key: node-role.kubernetes.io/control-plane
               operator: Exists
