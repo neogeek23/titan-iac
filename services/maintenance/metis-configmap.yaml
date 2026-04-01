@@ -14,8 +14,8 @@ data:
   METIS_ALLOWED_GROUPS: admin,maintenance
   METIS_MAX_DEVICE_BYTES: "300000000000"
   METIS_NAMESPACE: maintenance
-  METIS_RUNNER_IMAGE_AMD64: registry.bstein.dev/bstein/metis:0.1.0-18-amd64
-  METIS_RUNNER_IMAGE_ARM64: registry.bstein.dev/bstein/metis:0.1.0-18-arm64
+  METIS_RUNNER_IMAGE_AMD64: registry.bstein.dev/bstein/metis:0.1.0-19-amd64
+  METIS_RUNNER_IMAGE_ARM64: registry.bstein.dev/bstein/metis:0.1.0-19-arm64
   METIS_HARBOR_REGISTRY: registry.bstein.dev
   METIS_HARBOR_PROJECT: metis
   METIS_HARBOR_API_BASE: https://registry.bstein.dev/api/v2.0
@@ -28,3 +28,7 @@ data:
   METIS_IMAGE_RPI4_ARMBIAN_LONGHORN_SHA256: sha256:c450687adf4cc6a59725c43aefd58baf42ec71bdd379227d403cdde281768e46
   METIS_IMAGE_RPI5_UBUNTU_WORKER: https://cdimage.ubuntu.com/releases/24.04.3/release/ubuntu-24.04.3-preinstalled-server-arm64+raspi.img.xz
   METIS_IMAGE_RPI5_UBUNTU_WORKER_SHA256: sha256:9bb1799cee8965e6df0234c1c879dd35be1d87afe39b84951f278b6bd0433e56
+  METIS_IMAGE_RPI5_UBUNTU_CONTROL: https://cdimage.ubuntu.com/releases/24.04.3/release/ubuntu-24.04.3-preinstalled-server-arm64+raspi.img.xz
+  METIS_IMAGE_RPI5_UBUNTU_CONTROL_SHA256: sha256:9bb1799cee8965e6df0234c1c879dd35be1d87afe39b84951f278b6bd0433e56
+  METIS_IMAGE_JETSON_UBUNTU_ACCELERATOR: https://developer.download.nvidia.com/embedded/L4T/r35_Release_v5.0/JP513-xnx-sd-card-image_b29.zip
+  METIS_IMAGE_JETSON_UBUNTU_ACCELERATOR_SHA256: md5:f50c8a481dbaaf206a3933e085cd6cbd
