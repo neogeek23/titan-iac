@@ -27,7 +27,7 @@ spec:
         node-role.kubernetes.io/accelerator: "true"
       containers:
         - name: metis
-          image: registry.bstein.dev/bstein/metis:0.1.0-13-amd64
+          image: registry.bstein.dev/bstein/metis:0.1.0-14-amd64
           imagePullPolicy: Always
           envFrom:
             - configMapRef:
