@@ -2982,6 +2982,17 @@ def build_power_dashboard():
         "Future climate collector panel: fan RPM by position (inside inlet, outside inlet, outlet, interior)."
     )
     panels.append(climate_fan_panel)
+    status_panel = table_panel(
+        15,
+        "UPS Status Snapshot (OL/OB/LB)",
+        f"max by (instance, source, status, target) ({HECATE_UPS_RUNTIME_BY_SOURCE})",
+        {"h": 6, "w": 24, "x": 0, "y": 32},
+        unit="s",
+        transformations=[{"id": "labelsToFields", "options": {}}, {"id": "sortBy", "options": {"fields": ["instance"], "order": "asc"}}],
+        instant=True,
+    )
+    status_panel["description"] = "NUT status flags: OL=on line (utility), OB=on battery, LB=low battery."
+    panels.append(status_panel)
 
     return {
         "uid": "atlas-power",
