@@ -440,9 +440,39 @@ HECATE_UPS_RUNTIME_HEADROOM_PERCENT = (
     f"clamp_min(max(hecate_ups_threshold_seconds{{{HECATE_SELECTOR}}}), 1)"
 )
 HECATE_UPS_TRIGGER_COUNT_1D = f"increase(hecate_shutdown_triggers_total{{{HECATE_SELECTOR}}}[1d]) or on() vector(0)"
+HECATE_UPS_RUNTIME_DB = (
+    f'max(hecate_ups_runtime_seconds{{{HECATE_SELECTOR},instance="titan-db"}}) or on() vector(0)'
+)
+HECATE_UPS_RUNTIME_TETHYS = (
+    f'max(hecate_ups_runtime_seconds{{{HECATE_SELECTOR},instance="titan-24"}}) or on() vector(0)'
+)
+HECATE_UPS_ON_BATTERY_DB = (
+    f'max(hecate_ups_on_battery{{{HECATE_SELECTOR},instance="titan-db"}}) or on() vector(0)'
+)
+HECATE_UPS_ON_BATTERY_TETHYS = (
+    f'max(hecate_ups_on_battery{{{HECATE_SELECTOR},instance="titan-24"}}) or on() vector(0)'
+)
+HECATE_UPS_BATTERY_CHARGE_DB = (
+    f'max(hecate_ups_battery_charge_percent{{{HECATE_SELECTOR},instance="titan-db"}}) or on() vector(0)'
+)
+HECATE_UPS_BATTERY_CHARGE_TETHYS = (
+    f'max(hecate_ups_battery_charge_percent{{{HECATE_SELECTOR},instance="titan-24"}}) or on() vector(0)'
+)
+HECATE_UPS_LOAD_DB = (
+    f'max(hecate_ups_load_percent{{{HECATE_SELECTOR},instance="titan-db"}}) or on() vector(0)'
+)
+HECATE_UPS_LOAD_TETHYS = (
+    f'max(hecate_ups_load_percent{{{HECATE_SELECTOR},instance="titan-24"}}) or on() vector(0)'
+)
+HECATE_UPS_RUNTIME_BY_SOURCE = f"hecate_ups_runtime_seconds{{{HECATE_SELECTOR}}}"
+HECATE_UPS_LOAD_BY_SOURCE = f"hecate_ups_load_percent{{{HECATE_SELECTOR}}}"
+HECATE_UPS_CHARGE_BY_SOURCE = f"hecate_ups_battery_charge_percent{{{HECATE_SELECTOR}}}"
+HECATE_UPS_TRIGGER_BY_SOURCE = f"hecate_ups_trigger_active{{{HECATE_SELECTOR}}}"
 CLIMATE_SENSOR_COUNT = "count(atlas_climate_temperature_celsius) or on() vector(0)"
 CLIMATE_TEMP_MAX = "max(atlas_climate_temperature_celsius) or on() vector(0)"
 CLIMATE_HUMIDITY_MAX = "max(atlas_climate_humidity_percent) or on() vector(0)"
+CLIMATE_TEMP_SERIES = "atlas_climate_temperature_celsius"
+CLIMATE_FAN_SERIES = "atlas_climate_fan_rpm"
 POSTGRES_CONN_USED = (
     'label_replace(sum(pg_stat_activity_count), "conn", "used", "__name__", ".*") '
     'or label_replace(max(pg_settings_max_connections), "conn", "max", "__name__", ".*")'
@@ -1151,17 +1181,19 @@ def build_overview():
     panels.append(
         stat_panel(
             40,
-            "UPS Sources On Battery",
-            HECATE_UPS_ON_BATTERY,
+            "titan-db UPS Runtime",
+            HECATE_UPS_RUNTIME_DB,
             {"h": 3, "w": 6, "x": 0, "y": 11},
-            unit="none",
+            unit="s",
+            decimals=0,
             instant=True,
             thresholds={
                 "mode": "absolute",
                 "steps": [
-                    {"color": "green", "value": None},
-                    {"color": "yellow", "value": 1},
-                    {"color": "red", "value": 2},
+                    {"color": "red", "value": None},
+                    {"color": "orange", "value": 600},
+                    {"color": "yellow", "value": 1200},
+                    {"color": "green", "value": 1800},
                 ],
             },
             links=link_to("atlas-power"),
@@ -1170,8 +1202,8 @@ def build_overview():
     panels.append(
         stat_panel(
             41,
-            "Lowest UPS Runtime",
-            HECATE_UPS_RUNTIME_MIN,
+            "tethys UPS Runtime",
+            HECATE_UPS_RUNTIME_TETHYS,
             {"h": 3, "w": 6, "x": 6, "y": 11},
             unit="s",
             decimals=0,
@@ -1190,33 +1222,32 @@ def build_overview():
     panels.append(
         stat_panel(
             42,
-            "UPS Runtime Headroom",
-            HECATE_UPS_RUNTIME_HEADROOM_PERCENT,
+            "UPS Sources On Battery",
+            HECATE_UPS_ON_BATTERY,
             {"h": 3, "w": 6, "x": 12, "y": 11},
-            unit="percent",
-            decimals=1,
+            unit="none",
+            instant=True,
             links=link_to("atlas-power"),
             thresholds={
                 "mode": "absolute",
                 "steps": [
-                    {"color": "red", "value": None},
-                    {"color": "orange", "value": 100},
-                    {"color": "yellow", "value": 110},
-                    {"color": "green", "value": 140},
+                    {"color": "green", "value": None},
+                    {"color": "yellow", "value": 1},
+                    {"color": "red", "value": 2},
                 ],
             },
         )
     )
     climate_panel = stat_panel(
         43,
-        "Climate Sensors Reporting",
-        CLIMATE_SENSOR_COUNT,
+        "Current Tent Temperature",
+        CLIMATE_TEMP_MAX,
         {"h": 3, "w": 6, "x": 18, "y": 11},
-        unit="none",
-        decimals=0,
+        unit="celsius",
+        decimals=1,
         links=link_to("atlas-power"),
     )
-    climate_panel["description"] = "Climate metrics are reserved for future tent monitoring instrumentation."
+    climate_panel["description"] = "Future climate collector metric (will read 0/no data until instrumentation is live)."
     panels.append(climate_panel)
 
     panels.append(
@@ -2746,12 +2777,11 @@ def build_jobs_dashboard():
 
 def build_power_dashboard():
     panels = []
-    power_count_thresholds = {
+    on_battery_thresholds = {
         "mode": "absolute",
         "steps": [
             {"color": "green", "value": None},
-            {"color": "yellow", "value": 1},
-            {"color": "red", "value": 2},
+            {"color": "red", "value": 1},
         ],
     }
     runtime_thresholds = {
@@ -2763,43 +2793,52 @@ def build_power_dashboard():
             {"color": "green", "value": 1800},
         ],
     }
-    headroom_thresholds = {
+    charge_thresholds = {
         "mode": "absolute",
         "steps": [
             {"color": "red", "value": None},
-            {"color": "orange", "value": 100},
-            {"color": "yellow", "value": 110},
-            {"color": "green", "value": 140},
+            {"color": "orange", "value": 25},
+            {"color": "yellow", "value": 45},
+            {"color": "green", "value": 65},
+        ],
+    }
+    load_thresholds = {
+        "mode": "absolute",
+        "steps": [
+            {"color": "green", "value": None},
+            {"color": "yellow", "value": 55},
+            {"color": "orange", "value": 75},
+            {"color": "red", "value": 90},
         ],
     }
 
     panels.append(
         stat_panel(
             1,
-            "UPS Sources On Battery",
-            HECATE_UPS_ON_BATTERY,
+            "titan-db UPS Status (On Battery)",
+            HECATE_UPS_ON_BATTERY_DB,
             {"h": 4, "w": 6, "x": 0, "y": 0},
             unit="none",
             instant=True,
-            thresholds=power_count_thresholds,
+            thresholds=on_battery_thresholds,
         )
     )
     panels.append(
         stat_panel(
             2,
-            "UPS Sources Low Battery",
-            HECATE_UPS_LOW_BATTERY,
+            "tethys UPS Status (On Battery)",
+            HECATE_UPS_ON_BATTERY_TETHYS,
             {"h": 4, "w": 6, "x": 6, "y": 0},
             unit="none",
             instant=True,
-            thresholds=power_count_thresholds,
+            thresholds=on_battery_thresholds,
         )
     )
     panels.append(
         stat_panel(
             3,
-            "Lowest Runtime Remaining",
-            HECATE_UPS_RUNTIME_MIN,
+            "titan-db Runtime Remaining",
+            HECATE_UPS_RUNTIME_DB,
             {"h": 4, "w": 6, "x": 12, "y": 0},
             unit="s",
             decimals=0,
@@ -2810,21 +2849,69 @@ def build_power_dashboard():
     panels.append(
         stat_panel(
             4,
-            "Runtime Headroom",
-            HECATE_UPS_RUNTIME_HEADROOM_PERCENT,
+            "tethys Runtime Remaining",
+            HECATE_UPS_RUNTIME_TETHYS,
             {"h": 4, "w": 6, "x": 18, "y": 0},
+            unit="s",
+            decimals=0,
+            instant=True,
+            thresholds=runtime_thresholds,
+        )
+    )
+    panels.append(
+        stat_panel(
+            5,
+            "titan-db Battery Charge",
+            HECATE_UPS_BATTERY_CHARGE_DB,
+            {"h": 4, "w": 6, "x": 0, "y": 4},
             unit="percent",
             decimals=1,
             instant=True,
-            thresholds=headroom_thresholds,
+            thresholds=charge_thresholds,
+        )
+    )
+    panels.append(
+        stat_panel(
+            6,
+            "tethys Battery Charge",
+            HECATE_UPS_BATTERY_CHARGE_TETHYS,
+            {"h": 4, "w": 6, "x": 6, "y": 4},
+            unit="percent",
+            decimals=1,
+            instant=True,
+            thresholds=charge_thresholds,
+        )
+    )
+    panels.append(
+        stat_panel(
+            7,
+            "titan-db UPS Load",
+            HECATE_UPS_LOAD_DB,
+            {"h": 4, "w": 6, "x": 12, "y": 4},
+            unit="percent",
+            decimals=1,
+            instant=True,
+            thresholds=load_thresholds,
+        )
+    )
+    panels.append(
+        stat_panel(
+            8,
+            "tethys UPS Load",
+            HECATE_UPS_LOAD_TETHYS,
+            {"h": 4, "w": 6, "x": 18, "y": 4},
+            unit="percent",
+            decimals=1,
+            instant=True,
+            thresholds=load_thresholds,
         )
     )
     panels.append(
         timeseries_panel(
-            5,
+            9,
             "UPS Runtime by Source",
-            "hecate_ups_runtime_seconds",
-            {"h": 8, "w": 12, "x": 0, "y": 4},
+            HECATE_UPS_RUNTIME_BY_SOURCE,
+            {"h": 8, "w": 12, "x": 0, "y": 8},
             unit="s",
             legend="{{instance}}/{{source}}",
             legend_display="table",
@@ -2833,49 +2920,68 @@ def build_power_dashboard():
     )
     panels.append(
         timeseries_panel(
-            6,
+            10,
+            "UPS Load % by Source",
+            HECATE_UPS_LOAD_BY_SOURCE,
+            {"h": 8, "w": 12, "x": 12, "y": 8},
+            unit="percent",
+            legend="{{instance}}/{{source}}",
+            legend_display="table",
+            legend_placement="right",
+        )
+    )
+    panels.append(
+        timeseries_panel(
+            11,
+            "UPS Battery Charge % by Source",
+            HECATE_UPS_CHARGE_BY_SOURCE,
+            {"h": 8, "w": 12, "x": 0, "y": 16},
+            unit="percent",
+            legend="{{instance}}/{{source}}",
+            legend_display="table",
+            legend_placement="right",
+        )
+    )
+    panels.append(
+        timeseries_panel(
+            12,
             "UPS Trigger Activity by Source",
-            "hecate_ups_trigger_active",
-            {"h": 8, "w": 12, "x": 12, "y": 4},
+            HECATE_UPS_TRIGGER_BY_SOURCE,
+            {"h": 8, "w": 12, "x": 12, "y": 16},
             unit="none",
             legend="{{instance}}/{{source}}",
             legend_display="table",
             legend_placement="right",
         )
     )
-    climate_panel = stat_panel(
-        7,
-        "Climate Sensors Reporting",
-        CLIMATE_SENSOR_COUNT,
-        {"h": 4, "w": 8, "x": 0, "y": 12},
-        unit="none",
-        decimals=0,
-        instant=True,
+    climate_temp_panel = timeseries_panel(
+        13,
+        "Climate Temperature Over Time",
+        CLIMATE_TEMP_SERIES,
+        {"h": 8, "w": 12, "x": 0, "y": 24},
+        unit="celsius",
+        legend="{{sensor}}",
+        legend_display="table",
+        legend_placement="right",
     )
-    climate_panel["description"] = "Reserved for tent climate telemetry wiring."
-    panels.append(climate_panel)
-    panels.append(
-        stat_panel(
-            8,
-            "Max Tent Temperature",
-            CLIMATE_TEMP_MAX,
-            {"h": 4, "w": 8, "x": 8, "y": 12},
-            unit="celsius",
-            decimals=1,
-            instant=True,
-        )
+    climate_temp_panel["description"] = (
+        "Future climate collector panel: temperature probes (inside inlet, outside inlet, outlet, interior)."
     )
-    panels.append(
-        stat_panel(
-            9,
-            "Max Tent Humidity",
-            CLIMATE_HUMIDITY_MAX,
-            {"h": 4, "w": 8, "x": 16, "y": 12},
-            unit="percent",
-            decimals=1,
-            instant=True,
-        )
+    panels.append(climate_temp_panel)
+    climate_fan_panel = timeseries_panel(
+        14,
+        "Climate Fan Speed Over Time",
+        CLIMATE_FAN_SERIES,
+        {"h": 8, "w": 12, "x": 12, "y": 24},
+        unit="rpm",
+        legend="{{position}}",
+        legend_display="table",
+        legend_placement="right",
     )
+    climate_fan_panel["description"] = (
+        "Future climate collector panel: fan RPM by position (inside inlet, outside inlet, outlet, interior)."
+    )
+    panels.append(climate_fan_panel)
 
     return {
         "uid": "atlas-power",

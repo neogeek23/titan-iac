@@ -1073,7 +1073,7 @@
     {
       "id": 40,
       "type": "stat",
-      "title": "UPS Sources On Battery",
+      "title": "titan-db UPS Runtime",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -1086,7 +1086,7 @@
       },
       "targets": [
         {
-          "expr": "sum(hecate_ups_on_battery{job=\"hecate-power\"}) or on() vector(0)",
+          "expr": "max(hecate_ups_runtime_seconds{job=\"hecate-power\",instance=\"titan-db\"}) or on() vector(0)",
           "refId": "A",
           "instant": true
         }
@@ -1101,23 +1101,28 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "red",
                 "value": null
               },
               {
-                "color": "yellow",
-                "value": 1
+                "color": "orange",
+                "value": 600
               },
               {
-                "color": "red",
-                "value": 2
+                "color": "yellow",
+                "value": 1200
+              },
+              {
+                "color": "green",
+                "value": 1800
               }
             ]
           },
-          "unit": "none",
+          "unit": "s",
           "custom": {
             "displayMode": "auto"
-          }
+          },
+          "decimals": 0
         },
         "overrides": []
       },
@@ -1145,7 +1150,7 @@
     {
       "id": 41,
       "type": "stat",
-      "title": "Lowest UPS Runtime",
+      "title": "tethys UPS Runtime",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -1158,7 +1163,7 @@
       },
       "targets": [
         {
-          "expr": "min(hecate_ups_runtime_seconds{job=\"hecate-power\"}) or on() vector(0)",
+          "expr": "max(hecate_ups_runtime_seconds{job=\"hecate-power\",instance=\"titan-24\"}) or on() vector(0)",
           "refId": "A"
         }
       ],
@@ -1221,7 +1226,7 @@
     {
       "id": 42,
       "type": "stat",
-      "title": "UPS Runtime Headroom",
+      "title": "UPS Sources On Battery",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -1234,8 +1239,9 @@
       },
       "targets": [
         {
-          "expr": "100 * min(hecate_ups_runtime_seconds{job=\"hecate-power\"}) / clamp_min(max(hecate_ups_threshold_seconds{job=\"hecate-power\"}), 1)",
-          "refId": "A"
+          "expr": "sum(hecate_ups_on_battery{job=\"hecate-power\"}) or on() vector(0)",
+          "refId": "A",
+          "instant": true
         }
       ],
       "fieldConfig": {
@@ -1248,28 +1254,23 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
+                "color": "green",
                 "value": null
               },
               {
-                "color": "orange",
-                "value": 100
-              },
-              {
                 "color": "yellow",
-                "value": 110
+                "value": 1
               },
               {
-                "color": "green",
-                "value": 140
+                "color": "red",
+                "value": 2
               }
             ]
           },
-          "unit": "percent",
+          "unit": "none",
           "custom": {
             "displayMode": "auto"
-          },
-          "decimals": 1
+          }
         },
         "overrides": []
       },
@@ -1297,7 +1298,7 @@
     {
       "id": 43,
       "type": "stat",
-      "title": "Climate Sensors Reporting",
+      "title": "Current Tent Temperature",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -1310,7 +1311,7 @@
       },
       "targets": [
         {
-          "expr": "count(atlas_climate_temperature_celsius) or on() vector(0)",
+          "expr": "max(atlas_climate_temperature_celsius) or on() vector(0)",
           "refId": "A"
         }
       ],
@@ -1333,11 +1334,11 @@
               }
             ]
           },
-          "unit": "none",
+          "unit": "celsius",
           "custom": {
             "displayMode": "auto"
           },
-          "decimals": 0
+          "decimals": 1
         },
         "overrides": []
       },
@@ -1361,7 +1362,7 @@
           "targetBlank": true
         }
       ],
-      "description": "Climate metrics are reserved for future tent monitoring instrumentation."
+      "description": "Future climate collector metric (will read 0/no data until instrumentation is live)."
     },
     {
       "id": 44,

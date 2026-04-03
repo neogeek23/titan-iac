@@ -490,6 +490,14 @@ spec:
             editable: true
             options:
               path: /var/lib/grafana/dashboards/jobs
+          - name: power
+            orgId: 1
+            folder: Atlas Internal
+            type: file
+            disableDeletion: false
+            editable: true
+            options:
+              path: /var/lib/grafana/dashboards/power
     dashboardsConfigMaps:
       overview: grafana-dashboard-overview
       overview-public: grafana-dashboard-overview
@@ -500,6 +508,7 @@ spec:
       network: grafana-dashboard-network
       mail: grafana-dashboard-mail
       jobs: grafana-dashboard-jobs
+      power: grafana-dashboard-power
     extraConfigmapMounts:
       - name: grafana-folders
         mountPath: /etc/grafana/provisioning/folders
