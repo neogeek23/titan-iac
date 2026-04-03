@@ -13,6 +13,7 @@ resources:
   - grafana-dashboard-storage.yaml
   - grafana-dashboard-network.yaml
   - grafana-dashboard-gpu.yaml
+  - grafana-dashboard-power.yaml
   - grafana-dashboard-mail.yaml
   - grafana-dashboard-jobs.yaml
   - dcgm-exporter.yaml

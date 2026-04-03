@@ -224,6 +224,16 @@ spec:
                   target_label: instance
                   replacement: titan-jh
 
+            # --- Hecate power telemetry (host-level daemon on UPS hosts) ---
+            - job_name: "hecate-power"
+              static_configs:
+                - targets: ["192.168.22.10:9560"]
+                  labels:
+                    instance: titan-db
+                - targets: ["192.168.22.26:9560"]
+                  labels:
+                    instance: titan-24
+
             # --- cert-manager (pods expose on 9402) ---
             - job_name: "cert-manager"
               kubernetes_sd_configs: [{ role: pod }]
