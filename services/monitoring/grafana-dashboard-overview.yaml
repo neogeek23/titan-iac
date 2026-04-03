@@ -1095,7 +1095,7 @@ data:
           },
           "targets": [
             {
-              "expr": "sum(hecate_ups_on_battery) or on() vector(0)",
+              "expr": "sum(hecate_ups_on_battery{job=\"hecate-power\"}) or on() vector(0)",
               "refId": "A",
               "instant": true
             }
@@ -1167,7 +1167,7 @@ data:
           },
           "targets": [
             {
-              "expr": "min(hecate_ups_runtime_seconds) or on() vector(0)",
+              "expr": "min(hecate_ups_runtime_seconds{job=\"hecate-power\"}) or on() vector(0)",
               "refId": "A"
             }
           ],
@@ -1243,7 +1243,7 @@ data:
           },
           "targets": [
             {
-              "expr": "100 * min(hecate_ups_runtime_seconds) / clamp_min(max(hecate_ups_threshold_seconds), 1)",
+              "expr": "100 * min(hecate_ups_runtime_seconds{job=\"hecate-power\"}) / clamp_min(max(hecate_ups_threshold_seconds{job=\"hecate-power\"}), 1)",
               "refId": "A"
             }
           ],
