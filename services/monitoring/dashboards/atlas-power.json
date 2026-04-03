@@ -7,21 +7,52 @@
     {
       "id": 1,
       "type": "stat",
-      "title": "titan-db UPS Status (On Battery)",
+      "title": "UPS Current Load",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
       },
       "gridPos": {
-        "h": 4,
-        "w": 6,
+        "h": 8,
+        "w": 12,
         "x": 0,
         "y": 0
       },
       "targets": [
         {
-          "expr": "max(hecate_ups_on_battery{job=\"hecate-power\",instance=\"titan-db\"}) or on() vector(0)",
           "refId": "A",
+          "expr": "max((hecate_ups_load_percent{job=\"hecate-power\",instance=\"titan-db\"} * hecate_ups_power_nominal_watts{job=\"hecate-power\",instance=\"titan-db\"}) / 100) or on() vector(0)",
+          "legendFormat": "titan-db Draw (W)",
+          "instant": true
+        },
+        {
+          "refId": "B",
+          "expr": "max(hecate_ups_runtime_seconds{job=\"hecate-power\",instance=\"titan-db\"}) or on() vector(0)",
+          "legendFormat": "titan-db Discharge ETA",
+          "instant": true
+        },
+        {
+          "refId": "C",
+          "expr": "max(hecate_ups_on_battery{job=\"hecate-power\",instance=\"titan-db\"}) or on() vector(0)",
+          "legendFormat": "titan-db Status",
+          "instant": true
+        },
+        {
+          "refId": "D",
+          "expr": "max((hecate_ups_load_percent{job=\"hecate-power\",instance=\"titan-24\"} * hecate_ups_power_nominal_watts{job=\"hecate-power\",instance=\"titan-24\"}) / 100) or on() vector(0)",
+          "legendFormat": "tethys Draw (W)",
+          "instant": true
+        },
+        {
+          "refId": "E",
+          "expr": "max(hecate_ups_runtime_seconds{job=\"hecate-power\",instance=\"titan-24\"}) or on() vector(0)",
+          "legendFormat": "tethys Discharge ETA",
+          "instant": true
+        },
+        {
+          "refId": "F",
+          "expr": "max(hecate_ups_on_battery{job=\"hecate-power\",instance=\"titan-24\"}) or on() vector(0)",
+          "legendFormat": "tethys Status",
           "instant": true
         }
       ],
@@ -35,11 +66,11 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "rgba(115, 115, 115, 1)",
                 "value": null
               },
               {
-                "color": "red",
+                "color": "green",
                 "value": 1
               }
             ]
@@ -47,9 +78,107 @@
           "unit": "none",
           "custom": {
             "displayMode": "auto"
-          }
+          },
+          "decimals": 1
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "titan-db Draw (W)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "watt"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "tethys Draw (W)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "watt"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "titan-db Discharge ETA"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "tethys Discharge ETA"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "titan-db Status"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "\u26a1 Charging"
+                      },
+                      "1": {
+                        "text": "\ud83d\udd0b Discharging"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "tethys Status"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "\u26a1 Charging"
+                      },
+                      "1": {
+                        "text": "\ud83d\udd0b Discharging"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "colorMode": "value",
@@ -62,88 +191,83 @@
           "fields": "",
           "values": false
         },
-        "textMode": "value"
-      }
+        "textMode": "name_and_value"
+      },
+      "description": "Per-UPS live snapshot: current draw in watts, estimated battery runtime if discharge started now, and charging/discharging status."
     },
     {
       "id": 2,
-      "type": "stat",
-      "title": "tethys UPS Status (On Battery)",
+      "type": "timeseries",
+      "title": "UPS History (Power Draw)",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
       },
       "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 6,
+        "h": 8,
+        "w": 12,
+        "x": 12,
         "y": 0
       },
       "targets": [
         {
-          "expr": "max(hecate_ups_on_battery{job=\"hecate-power\",instance=\"titan-24\"}) or on() vector(0)",
           "refId": "A",
-          "instant": true
+          "expr": "((hecate_ups_load_percent{job=\"hecate-power\",instance=\"titan-db\"} * hecate_ups_power_nominal_watts{job=\"hecate-power\",instance=\"titan-db\"}) / 100)",
+          "legendFormat": "titan-db"
+        },
+        {
+          "refId": "B",
+          "expr": "((hecate_ups_load_percent{job=\"hecate-power\",instance=\"titan-24\"} * hecate_ups_power_nominal_watts{job=\"hecate-power\",instance=\"titan-24\"}) / 100)",
+          "legendFormat": "tethys"
+        },
+        {
+          "refId": "C",
+          "expr": "sum((hecate_ups_load_percent{job=\"hecate-power\"} * hecate_ups_power_nominal_watts{job=\"hecate-power\"}) / 100)",
+          "legendFormat": "combined"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 1
-              }
-            ]
-          },
-          "unit": "none",
-          "custom": {
-            "displayMode": "auto"
-          }
+          "unit": "watt"
         },
         "overrides": []
       },
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
+        "legend": {
+          "displayMode": "table",
+          "placement": "right"
         },
-        "textMode": "value"
-      }
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "Historical UPS power consumption in watts for titan-db, tethys, and combined load."
     },
     {
       "id": 3,
       "type": "stat",
-      "title": "titan-db Runtime Remaining",
+      "title": "Current Climate",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
       },
       "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 12,
-        "y": 0
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
       },
       "targets": [
         {
-          "expr": "max(hecate_ups_runtime_seconds{job=\"hecate-power\",instance=\"titan-db\"}) or on() vector(0)",
           "refId": "A",
+          "expr": "max(atlas_climate_tent_temperature_celsius) or max(atlas_climate_temperature_celsius) or on() vector(0)",
+          "legendFormat": "Tent Temp (\u00b0C)",
+          "instant": true
+        },
+        {
+          "refId": "B",
+          "expr": "max(atlas_climate_tent_pressure_kpa) or max(atlas_climate_pressure_kpa) or on() vector(0)",
+          "legendFormat": "Tent Pressure (kPa)",
           "instant": true
         }
       ],
@@ -157,30 +281,47 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
+                "color": "rgba(115, 115, 115, 1)",
                 "value": null
               },
               {
-                "color": "orange",
-                "value": 600
-              },
-              {
-                "color": "yellow",
-                "value": 1200
-              },
-              {
                 "color": "green",
-                "value": 1800
+                "value": 1
               }
             ]
           },
-          "unit": "s",
+          "unit": "none",
           "custom": {
             "displayMode": "auto"
           },
-          "decimals": 0
+          "decimals": 2
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Tent Temp (\u00b0C)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "celsius"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Tent Pressure (kPa)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "colorMode": "value",
@@ -193,400 +334,14 @@
           "fields": "",
           "values": false
         },
-        "textMode": "value"
-      }
+        "textMode": "name_and_value"
+      },
+      "description": "Current tent temperature and air pressure. These render once climate telemetry is online."
     },
     {
       "id": 4,
-      "type": "stat",
-      "title": "tethys Runtime Remaining",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "atlas-vm"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 18,
-        "y": 0
-      },
-      "targets": [
-        {
-          "expr": "max(hecate_ups_runtime_seconds{job=\"hecate-power\",instance=\"titan-24\"}) or on() vector(0)",
-          "refId": "A",
-          "instant": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "red",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 600
-              },
-              {
-                "color": "yellow",
-                "value": 1200
-              },
-              {
-                "color": "green",
-                "value": 1800
-              }
-            ]
-          },
-          "unit": "s",
-          "custom": {
-            "displayMode": "auto"
-          },
-          "decimals": 0
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "value"
-      }
-    },
-    {
-      "id": 5,
-      "type": "stat",
-      "title": "titan-db Battery Charge",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "atlas-vm"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 0,
-        "y": 4
-      },
-      "targets": [
-        {
-          "expr": "max(hecate_ups_battery_charge_percent{job=\"hecate-power\",instance=\"titan-db\"}) or on() vector(0)",
-          "refId": "A",
-          "instant": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "red",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 25
-              },
-              {
-                "color": "yellow",
-                "value": 45
-              },
-              {
-                "color": "green",
-                "value": 65
-              }
-            ]
-          },
-          "unit": "percent",
-          "custom": {
-            "displayMode": "auto"
-          },
-          "decimals": 1
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "value"
-      }
-    },
-    {
-      "id": 6,
-      "type": "stat",
-      "title": "tethys Battery Charge",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "atlas-vm"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 6,
-        "y": 4
-      },
-      "targets": [
-        {
-          "expr": "max(hecate_ups_battery_charge_percent{job=\"hecate-power\",instance=\"titan-24\"}) or on() vector(0)",
-          "refId": "A",
-          "instant": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "red",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 25
-              },
-              {
-                "color": "yellow",
-                "value": 45
-              },
-              {
-                "color": "green",
-                "value": 65
-              }
-            ]
-          },
-          "unit": "percent",
-          "custom": {
-            "displayMode": "auto"
-          },
-          "decimals": 1
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "value"
-      }
-    },
-    {
-      "id": 7,
-      "type": "stat",
-      "title": "titan-db UPS Load",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "atlas-vm"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 12,
-        "y": 4
-      },
-      "targets": [
-        {
-          "expr": "max(hecate_ups_load_percent{job=\"hecate-power\",instance=\"titan-db\"}) or on() vector(0)",
-          "refId": "A",
-          "instant": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "yellow",
-                "value": 55
-              },
-              {
-                "color": "orange",
-                "value": 75
-              },
-              {
-                "color": "red",
-                "value": 90
-              }
-            ]
-          },
-          "unit": "percent",
-          "custom": {
-            "displayMode": "auto"
-          },
-          "decimals": 1
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "value"
-      }
-    },
-    {
-      "id": 8,
-      "type": "stat",
-      "title": "tethys UPS Load",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "atlas-vm"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 18,
-        "y": 4
-      },
-      "targets": [
-        {
-          "expr": "max(hecate_ups_load_percent{job=\"hecate-power\",instance=\"titan-24\"}) or on() vector(0)",
-          "refId": "A",
-          "instant": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "yellow",
-                "value": 55
-              },
-              {
-                "color": "orange",
-                "value": 75
-              },
-              {
-                "color": "red",
-                "value": 90
-              }
-            ]
-          },
-          "unit": "percent",
-          "custom": {
-            "displayMode": "auto"
-          },
-          "decimals": 1
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "value"
-      }
-    },
-    {
-      "id": 9,
       "type": "timeseries",
-      "title": "UPS Runtime by Source",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "atlas-vm"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 8
-      },
-      "targets": [
-        {
-          "expr": "hecate_ups_runtime_seconds{job=\"hecate-power\"}",
-          "refId": "A",
-          "legendFormat": "{{instance}}/{{source}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s"
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "right"
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      }
-    },
-    {
-      "id": 10,
-      "type": "timeseries",
-      "title": "UPS Load % by Source",
+      "title": "Climate History",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -599,127 +354,46 @@
       },
       "targets": [
         {
-          "expr": "hecate_ups_load_percent{job=\"hecate-power\"}",
           "refId": "A",
-          "legendFormat": "{{instance}}/{{source}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent"
+          "expr": "(atlas_climate_tent_temperature_celsius or atlas_climate_temperature_celsius)",
+          "legendFormat": "Temperature (\u00b0C)"
         },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "right"
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      }
-    },
-    {
-      "id": 11,
-      "type": "timeseries",
-      "title": "UPS Battery Charge % by Source",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "atlas-vm"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 16
-      },
-      "targets": [
         {
-          "expr": "hecate_ups_battery_charge_percent{job=\"hecate-power\"}",
-          "refId": "A",
-          "legendFormat": "{{instance}}/{{source}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent"
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "right"
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      }
-    },
-    {
-      "id": 12,
-      "type": "timeseries",
-      "title": "UPS Trigger Activity by Source",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "atlas-vm"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 16
-      },
-      "targets": [
-        {
-          "expr": "hecate_ups_trigger_active{job=\"hecate-power\"}",
-          "refId": "A",
-          "legendFormat": "{{instance}}/{{source}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "none"
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "right"
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      }
-    },
-    {
-      "id": 13,
-      "type": "timeseries",
-      "title": "Climate Temperature Over Time",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "atlas-vm"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 24
-      },
-      "targets": [
-        {
-          "expr": "atlas_climate_temperature_celsius",
-          "refId": "A",
-          "legendFormat": "{{sensor}}"
+          "refId": "B",
+          "expr": "(atlas_climate_tent_pressure_kpa or atlas_climate_pressure_kpa)",
+          "legendFormat": "Pressure (kPa)"
         }
       ],
       "fieldConfig": {
         "defaults": {
           "unit": "celsius"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pressure (kPa)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "kPa"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -730,12 +404,98 @@
           "mode": "multi"
         }
       },
-      "description": "Future climate collector panel: temperature probes (inside inlet, outside inlet, outlet, interior)."
+      "description": "Two-axis chart: tent temperature (left axis) and tent pressure in kPa (right axis)."
     },
     {
-      "id": 14,
+      "id": 5,
+      "type": "stat",
+      "title": "Fan Activity",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-vm"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(atlas_climate_fan_activity_level{fan_group=\"outlet\"}) or max(atlas_climate_fan_activity_level{position=\"outlet\"}) or on() vector(0)",
+          "legendFormat": "Outlet",
+          "instant": true
+        },
+        {
+          "refId": "B",
+          "expr": "max(atlas_climate_fan_activity_level{fan_group=\"inside_inlet\"}) or max(atlas_climate_fan_activity_level{position=\"inside_inlet\"}) or on() vector(0)",
+          "legendFormat": "Inside Inlet",
+          "instant": true
+        },
+        {
+          "refId": "C",
+          "expr": "max(atlas_climate_fan_activity_level{fan_group=\"outside_inlet\"}) or max(atlas_climate_fan_activity_level{position=\"outside_inlet\"}) or on() vector(0)",
+          "legendFormat": "Outside Inlet",
+          "instant": true
+        },
+        {
+          "refId": "D",
+          "expr": "max(atlas_climate_fan_activity_level{fan_group=\"interior\"}) or max(atlas_climate_fan_activity_level{position=\"interior\"}) or on() vector(0)",
+          "legendFormat": "Interior",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 7
+              },
+              {
+                "color": "red",
+                "value": 9
+              }
+            ]
+          },
+          "unit": "none",
+          "custom": {
+            "displayMode": "auto"
+          },
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "name_and_value"
+      },
+      "description": "Current fan activity levels (0-10): outlet, inside inlet, outside inlet, and interior."
+    },
+    {
+      "id": 6,
       "type": "timeseries",
-      "title": "Climate Fan Speed Over Time",
+      "title": "Fan History (0-10)",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -744,18 +504,34 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 24
+        "y": 16
       },
       "targets": [
         {
-          "expr": "atlas_climate_fan_rpm",
           "refId": "A",
-          "legendFormat": "{{position}}"
+          "expr": "(atlas_climate_fan_activity_level{fan_group=\"outlet\"} or atlas_climate_fan_activity_level{position=\"outlet\"})",
+          "legendFormat": "Outlet"
+        },
+        {
+          "refId": "B",
+          "expr": "(atlas_climate_fan_activity_level{fan_group=\"inside_inlet\"} or atlas_climate_fan_activity_level{position=\"inside_inlet\"})",
+          "legendFormat": "Inside Inlet"
+        },
+        {
+          "refId": "C",
+          "expr": "(atlas_climate_fan_activity_level{fan_group=\"outside_inlet\"} or atlas_climate_fan_activity_level{position=\"outside_inlet\"})",
+          "legendFormat": "Outside Inlet"
+        },
+        {
+          "refId": "D",
+          "expr": "(atlas_climate_fan_activity_level{fan_group=\"interior\"} or atlas_climate_fan_activity_level{position=\"interior\"})",
+          "legendFormat": "Interior"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "rpm"
+          "unit": "none",
+          "max": 10
         },
         "overrides": []
       },
@@ -768,58 +544,7 @@
           "mode": "multi"
         }
       },
-      "description": "Future climate collector panel: fan RPM by position (inside inlet, outside inlet, outlet, interior)."
-    },
-    {
-      "id": 15,
-      "type": "table",
-      "title": "UPS Status Snapshot (OL/OB/LB)",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "atlas-vm"
-      },
-      "gridPos": {
-        "h": 6,
-        "w": 24,
-        "x": 0,
-        "y": 32
-      },
-      "targets": [
-        {
-          "expr": "max by (instance, source, status, target) (hecate_ups_runtime_seconds{job=\"hecate-power\"})",
-          "refId": "A",
-          "instant": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "custom": {
-            "filterable": true
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "showHeader": true,
-        "columnFilters": false
-      },
-      "transformations": [
-        {
-          "id": "labelsToFields",
-          "options": {}
-        },
-        {
-          "id": "sortBy",
-          "options": {
-            "fields": [
-              "instance"
-            ],
-            "order": "asc"
-          }
-        }
-      ],
-      "description": "NUT status flags: OL=on line (utility), OB=on battery, LB=low battery."
+      "description": "Historical fan activity for all four fan groups (0-10 scale)."
     }
   ],
   "time": {
