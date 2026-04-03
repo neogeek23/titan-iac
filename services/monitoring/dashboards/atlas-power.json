@@ -769,6 +769,57 @@
         }
       },
       "description": "Future climate collector panel: fan RPM by position (inside inlet, outside inlet, outlet, interior)."
+    },
+    {
+      "id": 15,
+      "type": "table",
+      "title": "UPS Status Snapshot (OL/OB/LB)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-vm"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 32
+      },
+      "targets": [
+        {
+          "expr": "max by (instance, source, status, target) (hecate_ups_runtime_seconds{job=\"hecate-power\"})",
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "filterable": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "columnFilters": false
+      },
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {}
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": [
+              "instance"
+            ],
+            "order": "asc"
+          }
+        }
+      ],
+      "description": "NUT status flags: OL=on line (utility), OB=on battery, LB=low battery."
     }
   ],
   "time": {
