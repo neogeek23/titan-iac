@@ -1320,7 +1320,7 @@ data:
           },
           "targets": [
             {
-              "expr": "max(atlas_climate_temperature_celsius) or on() vector(0)",
+              "expr": "max(atlas_climate_tent_temperature_celsius) or max(atlas_climate_temperature_celsius) or on() vector(0)",
               "refId": "A"
             }
           ],
