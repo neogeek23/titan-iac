@@ -419,17 +419,28 @@ ARIADNE_SCHEDULE_LAST_ERROR_RANGE_HOURS = (
     "(time() - max_over_time(ariadne_schedule_last_error_timestamp_seconds[$__range])) / 3600"
 )
 ARIADNE_ACCESS_REQUESTS = "ariadne_access_requests_total"
-TEST_REPO_SELECTOR = 'repo=~"ariadne|metis"'
-TEST_CI_COVERAGE = f'ariadne_ci_coverage_percent{{{TEST_REPO_SELECTOR}}}'
-TEST_CI_TESTS = f'ariadne_ci_tests_total{{{TEST_REPO_SELECTOR}}}'
-TEST_SUCCESS_RATE = (
-    "100 * "
-    f'sum(max_over_time(ariadne_ci_tests_total{{{TEST_REPO_SELECTOR},result="passed"}}[30d])) '
-    "/ clamp_min("
-    f'sum(max_over_time(ariadne_ci_tests_total{{{TEST_REPO_SELECTOR},result=~"passed|failed|error"}}[30d])), 1)'
+PLATFORM_TEST_SUCCESS_EVENTS_30D = (
+    '(sum(increase(ariadne_task_runs_total{status="ok"}[30d])) or on() vector(0)) + '
+    '(sum(increase(metis_builds_total{status="ok"}[30d])) or on() vector(0)) + '
+    '(sum(increase(metis_flashes_total{status="ok"}[30d])) or on() vector(0))'
 )
-TEST_FAILURES_24H = (
-    f'sum by (result) (max_over_time(ariadne_ci_tests_total{{{TEST_REPO_SELECTOR},result=~"failed|error"}}[24h]))'
+PLATFORM_TEST_TOTAL_EVENTS_30D = (
+    "(sum(increase(ariadne_task_runs_total[30d])) or on() vector(0)) + "
+    "(sum(increase(metis_builds_total[30d])) or on() vector(0)) + "
+    "(sum(increase(metis_flashes_total[30d])) or on() vector(0))"
+)
+TEST_SUCCESS_RATE = (
+    f"100 * ({PLATFORM_TEST_SUCCESS_EVENTS_30D}) / clamp_min(({PLATFORM_TEST_TOTAL_EVENTS_30D}), 1)"
+)
+TEST_FAILURES_24H_TOTAL = (
+    '(sum(increase(ariadne_task_runs_total{status!="ok"}[24h])) or on() vector(0)) + '
+    '(sum(increase(metis_builds_total{status="error"}[24h])) or on() vector(0)) + '
+    '(sum(increase(metis_flashes_total{status="error"}[24h])) or on() vector(0))'
+)
+PLATFORM_TEST_ACTIVITY_30D = (
+    'label_replace(sum by (status) (increase(ariadne_task_runs_total[30d])), "source", "ariadne", "__name__", ".*") '
+    'or label_replace(sum by (status) (increase(metis_builds_total[30d])), "source", "metis-build", "__name__", ".*") '
+    'or label_replace(sum by (status) (increase(metis_flashes_total[30d])), "source", "metis-flash", "__name__", ".*")'
 )
 HECATE_SELECTOR = 'job="hecate-power"'
 HECATE_UPS_ON_BATTERY = f"sum(hecate_ups_on_battery{{{HECATE_SELECTOR}}}) or on() vector(0)"
@@ -1267,7 +1278,7 @@ def build_overview():
             40,
             "UPS Current Load",
             None,
-            {"h": 5, "w": 8, "x": 0, "y": 11},
+            {"h": 6, "w": 4, "x": 0, "y": 11},
             unit="none",
             decimals=1,
             text_mode="name_and_value",
@@ -1296,15 +1307,15 @@ def build_overview():
             41,
             "UPS History (Power Draw)",
             None,
-            {"h": 5, "w": 8, "x": 8, "y": 11},
+            {"h": 6, "w": 4, "x": 4, "y": 11},
             unit="watt",
             targets=[
                 {"refId": "A", "expr": HECATE_UPS_DRAW_WATTS_DB_SERIES, "legendFormat": "titan-db"},
                 {"refId": "B", "expr": HECATE_UPS_DRAW_WATTS_TETHYS_SERIES, "legendFormat": "tethys"},
                 {"refId": "C", "expr": HECATE_UPS_DRAW_WATTS_TOTAL_SERIES, "legendFormat": "combined"},
             ],
-            legend_display="table",
-            legend_placement="right",
+            legend_display="list",
+            legend_placement="bottom",
             links=link_to("atlas-power"),
         )
     )
@@ -1313,7 +1324,7 @@ def build_overview():
             42,
             "Current Climate",
             None,
-            {"h": 5, "w": 8, "x": 16, "y": 11},
+            {"h": 6, "w": 4, "x": 8, "y": 11},
             unit="none",
             decimals=2,
             text_mode="name_and_value",
@@ -1334,7 +1345,7 @@ def build_overview():
             43,
             "Climate History",
             None,
-            {"h": 5, "w": 8, "x": 0, "y": 16},
+            {"h": 6, "w": 4, "x": 12, "y": 11},
             unit="celsius",
             targets=[
                 {"refId": "A", "expr": CLIMATE_TEMP_SERIES, "legendFormat": "Temperature (°C)"},
@@ -1351,8 +1362,8 @@ def build_overview():
                     ],
                 }
             ],
-            legend_display="table",
-            legend_placement="right",
+            legend_display="list",
+            legend_placement="bottom",
             links=link_to("atlas-power"),
         )
     )
@@ -1361,7 +1372,7 @@ def build_overview():
             140,
             "Fan Activity",
             None,
-            {"h": 5, "w": 8, "x": 8, "y": 16},
+            {"h": 6, "w": 4, "x": 16, "y": 11},
             unit="none",
             decimals=1,
             text_mode="name_and_value",
@@ -1387,7 +1398,7 @@ def build_overview():
             141,
             "Fan History (0-10)",
             None,
-            {"h": 5, "w": 8, "x": 16, "y": 16},
+            {"h": 6, "w": 4, "x": 20, "y": 11},
             unit="none",
             max_value=10,
             targets=[
@@ -1396,22 +1407,26 @@ def build_overview():
                 {"refId": "C", "expr": CLIMATE_FAN_OUTSIDE_INLET_SERIES, "legendFormat": "Outside Inlet"},
                 {"refId": "D", "expr": CLIMATE_FAN_INTERIOR_SERIES, "legendFormat": "Interior"},
             ],
-            legend_display="table",
-            legend_placement="right",
+            legend_display="list",
+            legend_placement="bottom",
             links=link_to("atlas-power"),
         )
     )
 
     panels.append(
-        stat_panel(
+        table_panel(
             44,
             "One-off Job Pods >1h",
-            f"sum(({ONEOFF_JOB_POD_AGE_HOURS}) > bool 1) or on() vector(0)",
-            {"h": 3, "w": 6, "x": 0, "y": 21},
-            unit="none",
+            f"({ONEOFF_JOB_POD_AGE_HOURS}) > 1",
+            {"h": 3, "w": 6, "x": 0, "y": 17},
+            unit="h",
             instant=True,
-            thresholds=count_thresholds,
-            links=link_to("atlas-jobs"),
+            transformations=[
+                {"id": "labelsToFields", "options": {}},
+                {"id": "organize", "options": {"excludeByName": {"Time": True}}},
+                {"id": "sortBy", "options": {"fields": ["Value"], "order": "desc"}},
+            ],
+            options={"showHeader": True, "cellHeight": "sm"},
         )
     )
     panels.append(
@@ -1419,7 +1434,7 @@ def build_overview():
             45,
             "Ariadne Attempts (24h)",
             "sum(increase(ariadne_task_runs_total[24h]))",
-            {"h": 3, "w": 6, "x": 6, "y": 21},
+            {"h": 3, "w": 6, "x": 6, "y": 17},
             unit="none",
             decimals=0,
             links=link_to("atlas-jobs"),
@@ -1429,7 +1444,7 @@ def build_overview():
         46,
         "Platform Test Success Rate",
         TEST_SUCCESS_RATE,
-        {"h": 3, "w": 6, "x": 12, "y": 21},
+        {"h": 3, "w": 6, "x": 12, "y": 17},
         unit="percent",
         decimals=2,
         thresholds={
@@ -1451,8 +1466,8 @@ def build_overview():
     test_failures = stat_panel(
         47,
         "Platform Test Failures (24h)",
-        "sum(max_over_time(ariadne_ci_tests_total{repo=~\"ariadne|metis\",result=~\"failed|error\"}[24h]))",
-        {"h": 3, "w": 6, "x": 18, "y": 21},
+        TEST_FAILURES_24H_TOTAL,
+        {"h": 3, "w": 6, "x": 18, "y": 17},
         unit="none",
         decimals=0,
         instant=True,
@@ -1469,7 +1484,7 @@ def build_overview():
             30,
             "Mail Sent (1d)",
             'max(postmark_outbound_sent{window="1d"})',
-            {"h": 3, "w": 4, "x": 0, "y": 24},
+            {"h": 3, "w": 4, "x": 0, "y": 20},
             unit="none",
             links=link_to("atlas-mail"),
         )
@@ -1480,7 +1495,7 @@ def build_overview():
             "type": "stat",
             "title": "Mail Bounces (1d)",
             "datasource": PROM_DS,
-            "gridPos": {"h": 3, "w": 4, "x": 8, "y": 24},
+            "gridPos": {"h": 3, "w": 4, "x": 8, "y": 20},
             "targets": [
                 {
                     "expr": 'max(postmark_outbound_bounce_rate{window="1d"})',
@@ -1526,7 +1541,7 @@ def build_overview():
             32,
             "Mail Success Rate (1d)",
             'clamp_min(100 - max(postmark_outbound_bounce_rate{window="1d"}), 0)',
-            {"h": 3, "w": 4, "x": 4, "y": 24},
+            {"h": 3, "w": 4, "x": 4, "y": 20},
             unit="percent",
             thresholds=mail_success_thresholds,
             decimals=1,
@@ -1538,7 +1553,7 @@ def build_overview():
             33,
             "Mail Limit Used (30d)",
             "max(postmark_sending_limit_used_percent)",
-            {"h": 3, "w": 4, "x": 12, "y": 24},
+            {"h": 3, "w": 4, "x": 12, "y": 20},
             unit="percent",
             thresholds=mail_limit_thresholds,
             decimals=1,
@@ -1550,7 +1565,7 @@ def build_overview():
             34,
             "Postgres Connections Used",
             POSTGRES_CONN_USED,
-            {"h": 3, "w": 4, "x": 16, "y": 24},
+            {"h": 3, "w": 4, "x": 16, "y": 20},
             decimals=0,
             text_mode="name_and_value",
             legend="{{conn}}",
@@ -1562,7 +1577,7 @@ def build_overview():
             35,
             "Postgres Hottest Connections",
             POSTGRES_CONN_HOTTEST,
-            {"h": 3, "w": 4, "x": 20, "y": 24},
+            {"h": 3, "w": 4, "x": 20, "y": 20},
             unit="none",
             decimals=0,
             text_mode="name_and_value",
@@ -1580,7 +1595,7 @@ def build_overview():
             11,
             "Namespace CPU Share",
             namespace_cpu_share_expr(cpu_scope),
-            {"h": 9, "w": 8, "x": 0, "y": 27},
+            {"h": 9, "w": 8, "x": 0, "y": 23},
             links=namespace_scope_links("namespace_scope_cpu"),
             description="Shares are normalized within the selected filter. Switching scope changes the denominator.",
         )
@@ -1590,7 +1605,7 @@ def build_overview():
             12,
             "Namespace GPU Share",
             namespace_gpu_share_expr(gpu_scope),
-            {"h": 9, "w": 8, "x": 8, "y": 27},
+            {"h": 9, "w": 8, "x": 8, "y": 23},
             links=namespace_scope_links("namespace_scope_gpu"),
             description="Shares are normalized within the selected filter. Switching scope changes the denominator.",
         )
@@ -1600,7 +1615,7 @@ def build_overview():
             13,
             "Namespace RAM Share",
             namespace_ram_share_expr(ram_scope),
-            {"h": 9, "w": 8, "x": 16, "y": 27},
+            {"h": 9, "w": 8, "x": 16, "y": 23},
             links=namespace_scope_links("namespace_scope_ram"),
             description="Shares are normalized within the selected filter. Switching scope changes the denominator.",
         )
@@ -1612,7 +1627,7 @@ def build_overview():
             14,
             "Worker Node CPU",
             node_cpu_expr(worker_filter),
-            {"h": 12, "w": 12, "x": 0, "y": 43},
+            {"h": 12, "w": 12, "x": 0, "y": 39},
             unit="percent",
             legend="{{node}}",
             legend_calcs=["last"],
@@ -1626,7 +1641,7 @@ def build_overview():
             15,
             "Worker Node RAM",
             node_mem_expr(worker_filter),
-            {"h": 12, "w": 12, "x": 12, "y": 43},
+            {"h": 12, "w": 12, "x": 12, "y": 39},
             unit="percent",
             legend="{{node}}",
             legend_calcs=["last"],
@@ -1641,7 +1656,7 @@ def build_overview():
             16,
             "Control plane CPU",
             node_cpu_expr(CONTROL_ALL_REGEX),
-            {"h": 10, "w": 12, "x": 0, "y": 55},
+            {"h": 10, "w": 12, "x": 0, "y": 51},
             unit="percent",
             legend="{{node}}",
             legend_display="table",
@@ -1653,7 +1668,7 @@ def build_overview():
             17,
             "Control plane RAM",
             node_mem_expr(CONTROL_ALL_REGEX),
-            {"h": 10, "w": 12, "x": 12, "y": 55},
+            {"h": 10, "w": 12, "x": 12, "y": 51},
             unit="percent",
             legend="{{node}}",
             legend_display="table",
@@ -1666,7 +1681,7 @@ def build_overview():
             28,
             "Node Pod Share",
             '(sum(kube_pod_info{pod!="" , node!=""}) by (node) / clamp_min(sum(kube_pod_info{pod!="" , node!=""}), 1)) * 100',
-            {"h": 10, "w": 12, "x": 0, "y": 65},
+            {"h": 10, "w": 12, "x": 0, "y": 61},
         )
     )
     panels.append(
@@ -1674,7 +1689,7 @@ def build_overview():
             29,
             "Top Nodes by Pod Count",
             'topk(12, sum(kube_pod_info{pod!="" , node!=""}) by (node))',
-            {"h": 10, "w": 12, "x": 12, "y": 65},
+            {"h": 10, "w": 12, "x": 12, "y": 61},
             unit="none",
             limit=12,
             decimals=0,
@@ -1696,7 +1711,7 @@ def build_overview():
             18,
             "Cluster Ingress Throughput",
             NET_INGRESS_EXPR,
-            {"h": 7, "w": 8, "x": 0, "y": 36},
+            {"h": 7, "w": 8, "x": 0, "y": 32},
             unit="Bps",
             legend="Ingress (Traefik)",
             legend_display="list",
@@ -1709,7 +1724,7 @@ def build_overview():
             19,
             "Cluster Egress Throughput",
             NET_EGRESS_EXPR,
-            {"h": 7, "w": 8, "x": 8, "y": 36},
+            {"h": 7, "w": 8, "x": 8, "y": 32},
             unit="Bps",
             legend="Egress (Traefik)",
             legend_display="list",
@@ -1722,7 +1737,7 @@ def build_overview():
             20,
             "Intra-Cluster Throughput",
             NET_INTERNAL_EXPR,
-            {"h": 7, "w": 8, "x": 16, "y": 36},
+            {"h": 7, "w": 8, "x": 16, "y": 32},
             unit="Bps",
             legend="Internal traffic",
             legend_display="list",
@@ -1736,7 +1751,7 @@ def build_overview():
             21,
             "Root Filesystem Usage",
             root_usage_expr(),
-            {"h": 16, "w": 12, "x": 0, "y": 75},
+            {"h": 16, "w": 12, "x": 0, "y": 71},
             unit="percent",
             legend="{{node}}",
             legend_calcs=["last"],
@@ -1751,7 +1766,7 @@ def build_overview():
             22,
             "Nodes Closest to Full Root Disks",
             f"topk(12, {root_usage_expr()})",
-            {"h": 16, "w": 12, "x": 12, "y": 75},
+            {"h": 16, "w": 12, "x": 12, "y": 71},
             unit="percent",
             thresholds=PERCENT_THRESHOLDS,
             links=link_to("atlas-storage"),
@@ -2889,27 +2904,26 @@ def build_jobs_dashboard():
     )
     coverage_panel = stat_panel(
         17,
-        "Platform CI Coverage (%)",
-        TEST_CI_COVERAGE,
+        "Platform Test Success Rate (30d)",
+        TEST_SUCCESS_RATE,
         {"h": 6, "w": 4, "x": 8, "y": 11},
         unit="percent",
-        decimals=1,
+        decimals=2,
         instant=True,
-        legend="{{branch}}",
     )
-    coverage_panel["description"] = "Internal source panel for Atlas Overview automation test rollups."
+    coverage_panel["description"] = "Internal rollup across Ariadne task runs and Metis build/flash outcomes."
     panels.append(coverage_panel)
     tests_panel = table_panel(
         18,
-        "Platform CI Tests (Ariadne + Metis)",
-        TEST_CI_TESTS,
+        "Platform Test Activity (30d)",
+        PLATFORM_TEST_ACTIVITY_30D,
         {"h": 6, "w": 12, "x": 12, "y": 11},
         unit="none",
         transformations=[{"id": "labelsToFields", "options": {}}, {"id": "sortBy", "options": {"fields": ["Value"], "order": "desc"}}],
         instant=True,
     )
     tests_panel["description"] = (
-        "Atlas Overview test panels depend on these internal repo-tagged CI series from Ariadne and Metis."
+        "Atlas Overview test panels depend on this internal activity table sourced from Ariadne and Metis counters."
     )
     panels.append(tests_panel)
 

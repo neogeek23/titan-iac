@@ -1125,7 +1125,7 @@
     {
       "id": 17,
       "type": "stat",
-      "title": "Platform CI Coverage (%)",
+      "title": "Platform Test Success Rate (30d)",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -1138,9 +1138,8 @@
       },
       "targets": [
         {
-          "expr": "ariadne_ci_coverage_percent{repo=~\"ariadne|metis\"}",
+          "expr": "100 * ((sum(increase(ariadne_task_runs_total{status=\"ok\"}[30d])) or on() vector(0)) + (sum(increase(metis_builds_total{status=\"ok\"}[30d])) or on() vector(0)) + (sum(increase(metis_flashes_total{status=\"ok\"}[30d])) or on() vector(0))) / clamp_min(((sum(increase(ariadne_task_runs_total[30d])) or on() vector(0)) + (sum(increase(metis_builds_total[30d])) or on() vector(0)) + (sum(increase(metis_flashes_total[30d])) or on() vector(0))), 1)",
           "refId": "A",
-          "legendFormat": "{{branch}}",
           "instant": true
         }
       ],
@@ -1167,7 +1166,7 @@
           "custom": {
             "displayMode": "auto"
           },
-          "decimals": 1
+          "decimals": 2
         },
         "overrides": []
       },
@@ -1184,12 +1183,12 @@
         },
         "textMode": "value"
       },
-      "description": "Internal source panel for Atlas Overview automation test rollups."
+      "description": "Internal rollup across Ariadne task runs and Metis build/flash outcomes."
     },
     {
       "id": 18,
       "type": "table",
-      "title": "Platform CI Tests (Ariadne + Metis)",
+      "title": "Platform Test Activity (30d)",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -1202,7 +1201,7 @@
       },
       "targets": [
         {
-          "expr": "ariadne_ci_tests_total{repo=~\"ariadne|metis\"}",
+          "expr": "label_replace(sum by (status) (increase(ariadne_task_runs_total[30d])), \"source\", \"ariadne\", \"__name__\", \".*\") or label_replace(sum by (status) (increase(metis_builds_total[30d])), \"source\", \"metis-build\", \"__name__\", \".*\") or label_replace(sum by (status) (increase(metis_flashes_total[30d])), \"source\", \"metis-flash\", \"__name__\", \".*\")",
           "refId": "A",
           "instant": true
         }
@@ -1235,7 +1234,7 @@
           }
         }
       ],
-      "description": "Atlas Overview test panels depend on these internal repo-tagged CI series from Ariadne and Metis."
+      "description": "Atlas Overview test panels depend on this internal activity table sourced from Ariadne and Metis counters."
     }
   ],
   "time": {
