@@ -1088,37 +1088,37 @@
         {
           "refId": "A",
           "expr": "max((hecate_ups_load_percent{job=\"hecate-power\",instance=\"titan-db\"} * hecate_ups_power_nominal_watts{job=\"hecate-power\",instance=\"titan-db\"}) / 100) or on() vector(0)",
-          "legendFormat": "titan-db Draw (W)",
+          "legendFormat": "Pyrphoros Draw (W)",
           "instant": true
         },
         {
           "refId": "B",
           "expr": "max(hecate_ups_runtime_seconds{job=\"hecate-power\",instance=\"titan-db\"}) or on() vector(0)",
-          "legendFormat": "titan-db Discharge ETA",
+          "legendFormat": "Pyrphoros Discharge ETA",
           "instant": true
         },
         {
           "refId": "C",
           "expr": "max(hecate_ups_on_battery{job=\"hecate-power\",instance=\"titan-db\"}) or on() vector(0)",
-          "legendFormat": "titan-db Status",
+          "legendFormat": "Pyrphoros Status",
           "instant": true
         },
         {
           "refId": "D",
           "expr": "max((hecate_ups_load_percent{job=\"hecate-power\",instance=\"titan-24\"} * hecate_ups_power_nominal_watts{job=\"hecate-power\",instance=\"titan-24\"}) / 100) or on() vector(0)",
-          "legendFormat": "tethys Draw (W)",
+          "legendFormat": "Statera Draw (W)",
           "instant": true
         },
         {
           "refId": "E",
           "expr": "max(hecate_ups_runtime_seconds{job=\"hecate-power\",instance=\"titan-24\"}) or on() vector(0)",
-          "legendFormat": "tethys Discharge ETA",
+          "legendFormat": "Statera Discharge ETA",
           "instant": true
         },
         {
           "refId": "F",
           "expr": "max(hecate_ups_on_battery{job=\"hecate-power\",instance=\"titan-24\"}) or on() vector(0)",
-          "legendFormat": "tethys Status",
+          "legendFormat": "Statera Status",
           "instant": true
         }
       ],
@@ -1151,55 +1151,71 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "titan-db Draw (W)"
+              "options": "Pyrphoros Draw (W)"
             },
             "properties": [
               {
                 "id": "unit",
                 "value": "watt"
+              },
+              {
+                "id": "description",
+                "value": "Attached node: titan-db"
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "tethys Draw (W)"
+              "options": "Statera Draw (W)"
             },
             "properties": [
               {
                 "id": "unit",
                 "value": "watt"
+              },
+              {
+                "id": "description",
+                "value": "Attached node: titan-24"
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "titan-db Discharge ETA"
+              "options": "Pyrphoros Discharge ETA"
             },
             "properties": [
               {
                 "id": "unit",
                 "value": "s"
+              },
+              {
+                "id": "description",
+                "value": "Attached node: titan-db"
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "tethys Discharge ETA"
+              "options": "Statera Discharge ETA"
             },
             "properties": [
               {
                 "id": "unit",
                 "value": "s"
+              },
+              {
+                "id": "description",
+                "value": "Attached node: titan-24"
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "titan-db Status"
+              "options": "Pyrphoros Status"
             },
             "properties": [
               {
@@ -1217,13 +1233,17 @@
                     }
                   }
                 ]
+              },
+              {
+                "id": "description",
+                "value": "Attached node: titan-db"
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "tethys Status"
+              "options": "Statera Status"
             },
             "properties": [
               {
@@ -1241,6 +1261,10 @@
                     }
                   }
                 ]
+              },
+              {
+                "id": "description",
+                "value": "Attached node: titan-24"
               }
             ]
           }
@@ -1286,12 +1310,12 @@
         {
           "refId": "A",
           "expr": "((hecate_ups_load_percent{job=\"hecate-power\",instance=\"titan-db\"} * hecate_ups_power_nominal_watts{job=\"hecate-power\",instance=\"titan-db\"}) / 100)",
-          "legendFormat": "titan-db"
+          "legendFormat": "Pyrphoros"
         },
         {
           "refId": "B",
           "expr": "((hecate_ups_load_percent{job=\"hecate-power\",instance=\"titan-24\"} * hecate_ups_power_nominal_watts{job=\"hecate-power\",instance=\"titan-24\"}) / 100)",
-          "legendFormat": "tethys"
+          "legendFormat": "Statera"
         },
         {
           "refId": "C",
