@@ -1082,246 +1082,53 @@ data:
         {
           "id": 40,
           "type": "stat",
-          "title": "titan-db UPS Runtime",
+          "title": "UPS Current Load",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 3,
-            "w": 6,
+            "h": 5,
+            "w": 8,
             "x": 0,
             "y": 11
           },
           "targets": [
             {
+              "refId": "A",
+              "expr": "max((hecate_ups_load_percent{job=\"hecate-power\",instance=\"titan-db\"} * hecate_ups_power_nominal_watts{job=\"hecate-power\",instance=\"titan-db\"}) / 100) or on() vector(0)",
+              "legendFormat": "titan-db Draw (W)",
+              "instant": true
+            },
+            {
+              "refId": "B",
               "expr": "max(hecate_ups_runtime_seconds{job=\"hecate-power\",instance=\"titan-db\"}) or on() vector(0)",
-              "refId": "A",
+              "legendFormat": "titan-db Discharge ETA",
               "instant": true
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "thresholds"
-              },
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "red",
-                    "value": null
-                  },
-                  {
-                    "color": "orange",
-                    "value": 600
-                  },
-                  {
-                    "color": "yellow",
-                    "value": 1200
-                  },
-                  {
-                    "color": "green",
-                    "value": 1800
-                  }
-                ]
-              },
-              "unit": "s",
-              "custom": {
-                "displayMode": "auto"
-              },
-              "decimals": 0
             },
-            "overrides": []
-          },
-          "options": {
-            "colorMode": "value",
-            "graphMode": "area",
-            "justifyMode": "center",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
+            {
+              "refId": "C",
+              "expr": "max(hecate_ups_on_battery{job=\"hecate-power\",instance=\"titan-db\"}) or on() vector(0)",
+              "legendFormat": "titan-db Status",
+              "instant": true
             },
-            "textMode": "value"
-          },
-          "links": [
             {
-              "title": "Open atlas-power dashboard",
-              "url": "/d/atlas-power",
-              "targetBlank": true
-            }
-          ]
-        },
-        {
-          "id": 41,
-          "type": "stat",
-          "title": "tethys UPS Runtime",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "atlas-vm"
-          },
-          "gridPos": {
-            "h": 3,
-            "w": 6,
-            "x": 6,
-            "y": 11
-          },
-          "targets": [
+              "refId": "D",
+              "expr": "max((hecate_ups_load_percent{job=\"hecate-power\",instance=\"titan-24\"} * hecate_ups_power_nominal_watts{job=\"hecate-power\",instance=\"titan-24\"}) / 100) or on() vector(0)",
+              "legendFormat": "tethys Draw (W)",
+              "instant": true
+            },
             {
+              "refId": "E",
               "expr": "max(hecate_ups_runtime_seconds{job=\"hecate-power\",instance=\"titan-24\"}) or on() vector(0)",
-              "refId": "A"
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "thresholds"
-              },
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "red",
-                    "value": null
-                  },
-                  {
-                    "color": "orange",
-                    "value": 600
-                  },
-                  {
-                    "color": "yellow",
-                    "value": 1200
-                  },
-                  {
-                    "color": "green",
-                    "value": 1800
-                  }
-                ]
-              },
-              "unit": "s",
-              "custom": {
-                "displayMode": "auto"
-              },
-              "decimals": 0
-            },
-            "overrides": []
-          },
-          "options": {
-            "colorMode": "value",
-            "graphMode": "area",
-            "justifyMode": "center",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "textMode": "value"
-          },
-          "links": [
-            {
-              "title": "Open atlas-power dashboard",
-              "url": "/d/atlas-power",
-              "targetBlank": true
-            }
-          ]
-        },
-        {
-          "id": 42,
-          "type": "stat",
-          "title": "UPS Sources On Battery",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "atlas-vm"
-          },
-          "gridPos": {
-            "h": 3,
-            "w": 6,
-            "x": 12,
-            "y": 11
-          },
-          "targets": [
-            {
-              "expr": "sum(hecate_ups_on_battery{job=\"hecate-power\"}) or on() vector(0)",
-              "refId": "A",
+              "legendFormat": "tethys Discharge ETA",
               "instant": true
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "thresholds"
-              },
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
-                  },
-                  {
-                    "color": "yellow",
-                    "value": 1
-                  },
-                  {
-                    "color": "red",
-                    "value": 2
-                  }
-                ]
-              },
-              "unit": "none",
-              "custom": {
-                "displayMode": "auto"
-              }
             },
-            "overrides": []
-          },
-          "options": {
-            "colorMode": "value",
-            "graphMode": "area",
-            "justifyMode": "center",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "textMode": "value"
-          },
-          "links": [
             {
-              "title": "Open atlas-power dashboard",
-              "url": "/d/atlas-power",
-              "targetBlank": true
-            }
-          ]
-        },
-        {
-          "id": 43,
-          "type": "stat",
-          "title": "Current Tent Temperature",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "atlas-vm"
-          },
-          "gridPos": {
-            "h": 3,
-            "w": 6,
-            "x": 18,
-            "y": 11
-          },
-          "targets": [
-            {
-              "expr": "max(atlas_climate_tent_temperature_celsius) or max(atlas_climate_temperature_celsius) or on() vector(0)",
-              "refId": "A"
+              "refId": "F",
+              "expr": "max(hecate_ups_on_battery{job=\"hecate-power\",instance=\"titan-24\"}) or on() vector(0)",
+              "legendFormat": "tethys Status",
+              "instant": true
             }
           ],
           "fieldConfig": {
@@ -1343,7 +1150,427 @@ data:
                   }
                 ]
               },
-              "unit": "celsius",
+              "unit": "none",
+              "custom": {
+                "displayMode": "auto"
+              },
+              "decimals": 1
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "titan-db Draw (W)"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "watt"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "tethys Draw (W)"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "watt"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "titan-db Discharge ETA"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "s"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "tethys Discharge ETA"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "s"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "titan-db Status"
+                },
+                "properties": [
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "0": {
+                            "text": "\u26a1 Charging"
+                          },
+                          "1": {
+                            "text": "\ud83d\udd0b Discharging"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "tethys Status"
+                },
+                "properties": [
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "0": {
+                            "text": "\u26a1 Charging"
+                          },
+                          "1": {
+                            "text": "\ud83d\udd0b Discharging"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "name_and_value"
+          },
+          "links": [
+            {
+              "title": "Open atlas-power dashboard",
+              "url": "/d/atlas-power",
+              "targetBlank": true
+            }
+          ],
+          "description": "Per-UPS live snapshot: current draw, discharge ETA, and charging/discharging status."
+        },
+        {
+          "id": 41,
+          "type": "timeseries",
+          "title": "UPS History (Power Draw)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-vm"
+          },
+          "gridPos": {
+            "h": 5,
+            "w": 8,
+            "x": 8,
+            "y": 11
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "((hecate_ups_load_percent{job=\"hecate-power\",instance=\"titan-db\"} * hecate_ups_power_nominal_watts{job=\"hecate-power\",instance=\"titan-db\"}) / 100)",
+              "legendFormat": "titan-db"
+            },
+            {
+              "refId": "B",
+              "expr": "((hecate_ups_load_percent{job=\"hecate-power\",instance=\"titan-24\"} * hecate_ups_power_nominal_watts{job=\"hecate-power\",instance=\"titan-24\"}) / 100)",
+              "legendFormat": "tethys"
+            },
+            {
+              "refId": "C",
+              "expr": "sum((hecate_ups_load_percent{job=\"hecate-power\"} * hecate_ups_power_nominal_watts{job=\"hecate-power\"}) / 100)",
+              "legendFormat": "combined"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "watt"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "links": [
+            {
+              "title": "Open atlas-power dashboard",
+              "url": "/d/atlas-power",
+              "targetBlank": true
+            }
+          ]
+        },
+        {
+          "id": 42,
+          "type": "stat",
+          "title": "Current Climate",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-vm"
+          },
+          "gridPos": {
+            "h": 5,
+            "w": 8,
+            "x": 16,
+            "y": 11
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "max(atlas_climate_tent_temperature_celsius) or max(atlas_climate_temperature_celsius) or on() vector(0)",
+              "legendFormat": "Tent Temp (\u00b0C)",
+              "instant": true
+            },
+            {
+              "refId": "B",
+              "expr": "max(atlas_climate_tent_pressure_kpa) or max(atlas_climate_pressure_kpa) or on() vector(0)",
+              "legendFormat": "Tent Pressure (kPa)",
+              "instant": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "rgba(115, 115, 115, 1)",
+                    "value": null
+                  },
+                  {
+                    "color": "green",
+                    "value": 1
+                  }
+                ]
+              },
+              "unit": "none",
+              "custom": {
+                "displayMode": "auto"
+              },
+              "decimals": 2
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Tent Temp (\u00b0C)"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "celsius"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Tent Pressure (kPa)"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "none"
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "name_and_value"
+          },
+          "links": [
+            {
+              "title": "Open atlas-power dashboard",
+              "url": "/d/atlas-power",
+              "targetBlank": true
+            }
+          ],
+          "description": "Current tent temperature and pressure."
+        },
+        {
+          "id": 43,
+          "type": "timeseries",
+          "title": "Climate History",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-vm"
+          },
+          "gridPos": {
+            "h": 5,
+            "w": 8,
+            "x": 0,
+            "y": 16
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "(atlas_climate_tent_temperature_celsius or atlas_climate_temperature_celsius)",
+              "legendFormat": "Temperature (\u00b0C)"
+            },
+            {
+              "refId": "B",
+              "expr": "(atlas_climate_tent_pressure_kpa or atlas_climate_pressure_kpa)",
+              "legendFormat": "Pressure (kPa)"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "celsius"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Pressure (kPa)"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "none"
+                  },
+                  {
+                    "id": "custom.axisPlacement",
+                    "value": "right"
+                  },
+                  {
+                    "id": "custom.axisLabel",
+                    "value": "kPa"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "links": [
+            {
+              "title": "Open atlas-power dashboard",
+              "url": "/d/atlas-power",
+              "targetBlank": true
+            }
+          ]
+        },
+        {
+          "id": 140,
+          "type": "stat",
+          "title": "Fan Activity",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-vm"
+          },
+          "gridPos": {
+            "h": 5,
+            "w": 8,
+            "x": 8,
+            "y": 16
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "max(atlas_climate_fan_activity_level{fan_group=\"outlet\"}) or max(atlas_climate_fan_activity_level{position=\"outlet\"}) or on() vector(0)",
+              "legendFormat": "Outlet",
+              "instant": true
+            },
+            {
+              "refId": "B",
+              "expr": "max(atlas_climate_fan_activity_level{fan_group=\"inside_inlet\"}) or max(atlas_climate_fan_activity_level{position=\"inside_inlet\"}) or on() vector(0)",
+              "legendFormat": "Inside Inlet",
+              "instant": true
+            },
+            {
+              "refId": "C",
+              "expr": "max(atlas_climate_fan_activity_level{fan_group=\"outside_inlet\"}) or max(atlas_climate_fan_activity_level{position=\"outside_inlet\"}) or on() vector(0)",
+              "legendFormat": "Outside Inlet",
+              "instant": true
+            },
+            {
+              "refId": "D",
+              "expr": "max(atlas_climate_fan_activity_level{fan_group=\"interior\"}) or max(atlas_climate_fan_activity_level{position=\"interior\"}) or on() vector(0)",
+              "legendFormat": "Interior",
+              "instant": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 7
+                  },
+                  {
+                    "color": "red",
+                    "value": 9
+                  }
+                ]
+              },
+              "unit": "none",
               "custom": {
                 "displayMode": "auto"
               },
@@ -1362,7 +1589,7 @@ data:
               "fields": "",
               "values": false
             },
-            "textMode": "value"
+            "textMode": "name_and_value"
           },
           "links": [
             {
@@ -1370,8 +1597,67 @@ data:
               "url": "/d/atlas-power",
               "targetBlank": true
             }
+          ]
+        },
+        {
+          "id": 141,
+          "type": "timeseries",
+          "title": "Fan History (0-10)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-vm"
+          },
+          "gridPos": {
+            "h": 5,
+            "w": 8,
+            "x": 16,
+            "y": 16
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "(atlas_climate_fan_activity_level{fan_group=\"outlet\"} or atlas_climate_fan_activity_level{position=\"outlet\"})",
+              "legendFormat": "Outlet"
+            },
+            {
+              "refId": "B",
+              "expr": "(atlas_climate_fan_activity_level{fan_group=\"inside_inlet\"} or atlas_climate_fan_activity_level{position=\"inside_inlet\"})",
+              "legendFormat": "Inside Inlet"
+            },
+            {
+              "refId": "C",
+              "expr": "(atlas_climate_fan_activity_level{fan_group=\"outside_inlet\"} or atlas_climate_fan_activity_level{position=\"outside_inlet\"})",
+              "legendFormat": "Outside Inlet"
+            },
+            {
+              "refId": "D",
+              "expr": "(atlas_climate_fan_activity_level{fan_group=\"interior\"} or atlas_climate_fan_activity_level{position=\"interior\"})",
+              "legendFormat": "Interior"
+            }
           ],
-          "description": "Future climate collector metric (will read 0/no data until instrumentation is live)."
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "max": 10
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "links": [
+            {
+              "title": "Open atlas-power dashboard",
+              "url": "/d/atlas-power",
+              "targetBlank": true
+            }
+          ]
         },
         {
           "id": 44,
@@ -1385,7 +1671,7 @@ data:
             "h": 3,
             "w": 6,
             "x": 0,
-            "y": 14
+            "y": 21
           },
           "targets": [
             {
@@ -1461,7 +1747,7 @@ data:
             "h": 3,
             "w": 6,
             "x": 6,
-            "y": 14
+            "y": 21
           },
           "targets": [
             {
@@ -1529,7 +1815,7 @@ data:
             "h": 3,
             "w": 6,
             "x": 12,
-            "y": 14
+            "y": 21
           },
           "targets": [
             {
@@ -1606,7 +1892,7 @@ data:
             "h": 3,
             "w": 6,
             "x": 18,
-            "y": 14
+            "y": 21
           },
           "targets": [
             {
@@ -1684,7 +1970,7 @@ data:
             "h": 3,
             "w": 4,
             "x": 0,
-            "y": 17
+            "y": 24
           },
           "targets": [
             {
@@ -1751,7 +2037,7 @@ data:
             "h": 3,
             "w": 4,
             "x": 8,
-            "y": 17
+            "y": 24
           },
           "targets": [
             {
@@ -1856,7 +2142,7 @@ data:
             "h": 3,
             "w": 4,
             "x": 4,
-            "y": 17
+            "y": 24
           },
           "targets": [
             {
@@ -1932,7 +2218,7 @@ data:
             "h": 3,
             "w": 4,
             "x": 12,
-            "y": 17
+            "y": 24
           },
           "targets": [
             {
@@ -2008,7 +2294,7 @@ data:
             "h": 3,
             "w": 4,
             "x": 16,
-            "y": 17
+            "y": 24
           },
           "targets": [
             {
@@ -2071,7 +2357,7 @@ data:
             "h": 3,
             "w": 4,
             "x": 20,
-            "y": 17
+            "y": 24
           },
           "targets": [
             {
@@ -2134,7 +2420,7 @@ data:
             "h": 9,
             "w": 8,
             "x": 0,
-            "y": 20
+            "y": 27
           },
           "targets": [
             {
@@ -2203,7 +2489,7 @@ data:
             "h": 9,
             "w": 8,
             "x": 8,
-            "y": 20
+            "y": 27
           },
           "targets": [
             {
@@ -2272,7 +2558,7 @@ data:
             "h": 9,
             "w": 8,
             "x": 16,
-            "y": 20
+            "y": 27
           },
           "targets": [
             {
@@ -2341,7 +2627,7 @@ data:
             "h": 12,
             "w": 12,
             "x": 0,
-            "y": 36
+            "y": 43
           },
           "targets": [
             {
@@ -2388,7 +2674,7 @@ data:
             "h": 12,
             "w": 12,
             "x": 12,
-            "y": 36
+            "y": 43
           },
           "targets": [
             {
@@ -2435,7 +2721,7 @@ data:
             "h": 10,
             "w": 12,
             "x": 0,
-            "y": 48
+            "y": 55
           },
           "targets": [
             {
@@ -2472,7 +2758,7 @@ data:
             "h": 10,
             "w": 12,
             "x": 12,
-            "y": 48
+            "y": 55
           },
           "targets": [
             {
@@ -2509,7 +2795,7 @@ data:
             "h": 10,
             "w": 12,
             "x": 0,
-            "y": 58
+            "y": 65
           },
           "targets": [
             {
@@ -2560,7 +2846,7 @@ data:
             "h": 10,
             "w": 12,
             "x": 12,
-            "y": 58
+            "y": 65
           },
           "targets": [
             {
@@ -2641,7 +2927,7 @@ data:
             "h": 7,
             "w": 8,
             "x": 0,
-            "y": 29
+            "y": 36
           },
           "targets": [
             {
@@ -2685,7 +2971,7 @@ data:
             "h": 7,
             "w": 8,
             "x": 8,
-            "y": 29
+            "y": 36
           },
           "targets": [
             {
@@ -2729,7 +3015,7 @@ data:
             "h": 7,
             "w": 8,
             "x": 16,
-            "y": 29
+            "y": 36
           },
           "targets": [
             {
@@ -2773,7 +3059,7 @@ data:
             "h": 16,
             "w": 12,
             "x": 0,
-            "y": 68
+            "y": 75
           },
           "targets": [
             {
@@ -2821,7 +3107,7 @@ data:
             "h": 16,
             "w": 12,
             "x": 12,
-            "y": 68
+            "y": 75
           },
           "targets": [
             {
