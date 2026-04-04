@@ -47,6 +47,7 @@ spec:
     spec:
       nodeSelector:
         hardware: rpi5
+        node-role.kubernetes.io/worker: "true"
       securityContext:
         fsGroup: 33
         runAsUser: 33
