@@ -1091,7 +1091,7 @@ data:
             "h": 6,
             "w": 4,
             "x": 0,
-            "y": 11
+            "y": 14
           },
           "targets": [
             {
@@ -1289,7 +1289,7 @@ data:
             "h": 6,
             "w": 4,
             "x": 4,
-            "y": 11
+            "y": 14
           },
           "targets": [
             {
@@ -1343,7 +1343,7 @@ data:
             "h": 6,
             "w": 4,
             "x": 8,
-            "y": 11
+            "y": 14
           },
           "targets": [
             {
@@ -1422,7 +1422,8 @@ data:
               "fields": "",
               "values": false
             },
-            "textMode": "name_and_value"
+            "textMode": "value",
+            "orientation": "vertical"
           },
           "links": [
             {
@@ -1445,7 +1446,7 @@ data:
             "h": 6,
             "w": 4,
             "x": 12,
-            "y": 11
+            "y": 14
           },
           "targets": [
             {
@@ -1519,7 +1520,7 @@ data:
             "h": 6,
             "w": 4,
             "x": 16,
-            "y": 11
+            "y": 14
           },
           "targets": [
             {
@@ -1574,7 +1575,7 @@ data:
               "custom": {
                 "displayMode": "auto"
               },
-              "decimals": 1
+              "decimals": 0
             },
             "overrides": []
           },
@@ -1611,7 +1612,7 @@ data:
             "h": 6,
             "w": 4,
             "x": 20,
-            "y": 11
+            "y": 14
           },
           "targets": [
             {
@@ -1671,7 +1672,7 @@ data:
             "h": 3,
             "w": 6,
             "x": 0,
-            "y": 17
+            "y": 11
           },
           "targets": [
             {
@@ -1730,7 +1731,7 @@ data:
             "h": 3,
             "w": 6,
             "x": 6,
-            "y": 17
+            "y": 11
           },
           "targets": [
             {
@@ -1798,7 +1799,7 @@ data:
             "h": 3,
             "w": 6,
             "x": 12,
-            "y": 17
+            "y": 11
           },
           "targets": [
             {
@@ -1875,7 +1876,7 @@ data:
             "h": 3,
             "w": 6,
             "x": 18,
-            "y": 17
+            "y": 11
           },
           "targets": [
             {
