@@ -1405,7 +1405,7 @@ data:
                 "properties": [
                   {
                     "id": "unit",
-                    "value": "none"
+                    "value": "suffix:kPa"
                   }
                 ]
               }
@@ -1423,7 +1423,8 @@ data:
               "values": false
             },
             "textMode": "value",
-            "orientation": "vertical"
+            "orientation": "vertical",
+            "wideLayout": false
           },
           "links": [
             {
@@ -1525,25 +1526,25 @@ data:
           "targets": [
             {
               "refId": "A",
-              "expr": "max(atlas_climate_fan_activity_level{fan_group=\"outlet\"}) or max(atlas_climate_fan_activity_level{position=\"outlet\"}) or on() vector(0)",
+              "expr": "round(max(atlas_climate_fan_activity_level{fan_group=\"outlet\"}) or max(atlas_climate_fan_activity_level{position=\"outlet\"}) or on() vector(0))",
               "legendFormat": "Outlet",
               "instant": true
             },
             {
               "refId": "B",
-              "expr": "max(atlas_climate_fan_activity_level{fan_group=\"inside_inlet\"}) or max(atlas_climate_fan_activity_level{position=\"inside_inlet\"}) or on() vector(0)",
+              "expr": "round(max(atlas_climate_fan_activity_level{fan_group=\"inside_inlet\"}) or max(atlas_climate_fan_activity_level{position=\"inside_inlet\"}) or on() vector(0))",
               "legendFormat": "Inside Inlet",
               "instant": true
             },
             {
               "refId": "C",
-              "expr": "max(atlas_climate_fan_activity_level{fan_group=\"outside_inlet\"}) or max(atlas_climate_fan_activity_level{position=\"outside_inlet\"}) or on() vector(0)",
+              "expr": "round(max(atlas_climate_fan_activity_level{fan_group=\"outside_inlet\"}) or max(atlas_climate_fan_activity_level{position=\"outside_inlet\"}) or on() vector(0))",
               "legendFormat": "Outside Inlet",
               "instant": true
             },
             {
               "refId": "D",
-              "expr": "max(atlas_climate_fan_activity_level{fan_group=\"interior\"}) or max(atlas_climate_fan_activity_level{position=\"interior\"}) or on() vector(0)",
+              "expr": "round(max(atlas_climate_fan_activity_level{fan_group=\"interior\"}) or max(atlas_climate_fan_activity_level{position=\"interior\"}) or on() vector(0))",
               "legendFormat": "Interior",
               "instant": true
             }

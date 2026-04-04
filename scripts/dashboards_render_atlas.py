@@ -647,6 +647,7 @@ def stat_panel(
     field_overrides=None,
     description=None,
     orientation=None,
+    wide_layout=None,
 ):
     """Return a Grafana stat panel definition."""
     defaults = {
@@ -687,6 +688,8 @@ def stat_panel(
     }
     if orientation:
         panel["options"]["orientation"] = orientation
+    if wide_layout is not None:
+        panel["options"]["wideLayout"] = wide_layout
     if legend and len(panel["targets"]) == 1:
         panel["targets"][0]["legendFormat"] = legend
     if instant:
@@ -1337,11 +1340,12 @@ def build_overview():
             ],
             field_overrides=[
                 {"matcher": {"id": "byName", "options": "Tent Temp (°C)"}, "properties": [{"id": "unit", "value": "celsius"}]},
-                {"matcher": {"id": "byName", "options": "Tent Pressure (kPa)"}, "properties": [{"id": "unit", "value": "none"}]},
+                {"matcher": {"id": "byName", "options": "Tent Pressure (kPa)"}, "properties": [{"id": "unit", "value": "suffix:kPa"}]},
             ],
             links=link_to("atlas-power"),
             description="Current tent temperature and pressure.",
             orientation="vertical",
+            wide_layout=False,
         )
     )
     panels.append(
@@ -1381,10 +1385,10 @@ def build_overview():
             decimals=0,
             text_mode="name_and_value",
             targets=[
-                {"refId": "A", "expr": CLIMATE_FAN_OUTLET_CURRENT, "legendFormat": "Outlet", "instant": True},
-                {"refId": "B", "expr": CLIMATE_FAN_INSIDE_INLET_CURRENT, "legendFormat": "Inside Inlet", "instant": True},
-                {"refId": "C", "expr": CLIMATE_FAN_OUTSIDE_INLET_CURRENT, "legendFormat": "Outside Inlet", "instant": True},
-                {"refId": "D", "expr": CLIMATE_FAN_INTERIOR_CURRENT, "legendFormat": "Interior", "instant": True},
+                {"refId": "A", "expr": f"round({CLIMATE_FAN_OUTLET_CURRENT})", "legendFormat": "Outlet", "instant": True},
+                {"refId": "B", "expr": f"round({CLIMATE_FAN_INSIDE_INLET_CURRENT})", "legendFormat": "Inside Inlet", "instant": True},
+                {"refId": "C", "expr": f"round({CLIMATE_FAN_OUTSIDE_INLET_CURRENT})", "legendFormat": "Outside Inlet", "instant": True},
+                {"refId": "D", "expr": f"round({CLIMATE_FAN_INTERIOR_CURRENT})", "legendFormat": "Interior", "instant": True},
             ],
             thresholds={
                 "mode": "absolute",
