@@ -1079,8 +1079,8 @@
         "uid": "atlas-vm"
       },
       "gridPos": {
-        "h": 5,
-        "w": 8,
+        "h": 6,
+        "w": 4,
         "x": 0,
         "y": 11
       },
@@ -1277,9 +1277,9 @@
         "uid": "atlas-vm"
       },
       "gridPos": {
-        "h": 5,
-        "w": 8,
-        "x": 8,
+        "h": 6,
+        "w": 4,
+        "x": 4,
         "y": 11
       },
       "targets": [
@@ -1307,8 +1307,8 @@
       },
       "options": {
         "legend": {
-          "displayMode": "table",
-          "placement": "right"
+          "displayMode": "list",
+          "placement": "bottom"
         },
         "tooltip": {
           "mode": "multi"
@@ -1331,9 +1331,9 @@
         "uid": "atlas-vm"
       },
       "gridPos": {
-        "h": 5,
-        "w": 8,
-        "x": 16,
+        "h": 6,
+        "w": 4,
+        "x": 8,
         "y": 11
       },
       "targets": [
@@ -1433,10 +1433,10 @@
         "uid": "atlas-vm"
       },
       "gridPos": {
-        "h": 5,
-        "w": 8,
-        "x": 0,
-        "y": 16
+        "h": 6,
+        "w": 4,
+        "x": 12,
+        "y": 11
       },
       "targets": [
         {
@@ -1483,8 +1483,8 @@
       },
       "options": {
         "legend": {
-          "displayMode": "table",
-          "placement": "right"
+          "displayMode": "list",
+          "placement": "bottom"
         },
         "tooltip": {
           "mode": "multi"
@@ -1507,10 +1507,10 @@
         "uid": "atlas-vm"
       },
       "gridPos": {
-        "h": 5,
-        "w": 8,
-        "x": 8,
-        "y": 16
+        "h": 6,
+        "w": 4,
+        "x": 16,
+        "y": 11
       },
       "targets": [
         {
@@ -1599,10 +1599,10 @@
         "uid": "atlas-vm"
       },
       "gridPos": {
-        "h": 5,
-        "w": 8,
-        "x": 16,
-        "y": 16
+        "h": 6,
+        "w": 4,
+        "x": 20,
+        "y": 11
       },
       "targets": [
         {
@@ -1635,8 +1635,8 @@
       },
       "options": {
         "legend": {
-          "displayMode": "table",
-          "placement": "right"
+          "displayMode": "list",
+          "placement": "bottom"
         },
         "tooltip": {
           "mode": "multi"
@@ -1652,7 +1652,7 @@
     },
     {
       "id": 44,
-      "type": "stat",
+      "type": "table",
       "title": "One-off Job Pods >1h",
       "datasource": {
         "type": "prometheus",
@@ -1662,67 +1662,50 @@
         "h": 3,
         "w": 6,
         "x": 0,
-        "y": 21
+        "y": 17
       },
       "targets": [
         {
-          "expr": "sum((((time() - kube_pod_start_time{pod!=\"\"}) / 3600) * on(namespace,pod) group_left(owner_name) (kube_pod_owner{owner_kind=\"Job\"} unless on(namespace, owner_name) label_replace(kube_job_owner{owner_kind=\"CronJob\"}, \"owner_name\", \"$1\", \"job_name\", \"(.*)\")) * on(namespace,pod) group_left(phase) max by (namespace,pod,phase) (kube_pod_status_phase{phase=~\"Running|Succeeded\"})) > bool 1) or on() vector(0)",
+          "expr": "(((time() - kube_pod_start_time{pod!=\"\"}) / 3600) * on(namespace,pod) group_left(owner_name) (kube_pod_owner{owner_kind=\"Job\"} unless on(namespace, owner_name) label_replace(kube_job_owner{owner_kind=\"CronJob\"}, \"owner_name\", \"$1\", \"job_name\", \"(.*)\")) * on(namespace,pod) group_left(phase) max by (namespace,pod,phase) (kube_pod_status_phase{phase=~\"Running|Succeeded\"})) > 1",
           "refId": "A",
           "instant": true
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "yellow",
-                "value": 1
-              },
-              {
-                "color": "orange",
-                "value": 2
-              },
-              {
-                "color": "red",
-                "value": 3
-              }
-            ]
-          },
-          "unit": "none",
+          "unit": "h",
           "custom": {
-            "displayMode": "auto"
+            "filterable": true
           }
         },
         "overrides": []
       },
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "value"
+        "showHeader": true,
+        "columnFilters": false,
+        "cellHeight": "sm"
       },
-      "links": [
+      "transformations": [
         {
-          "title": "Open atlas-jobs dashboard",
-          "url": "/d/atlas-jobs",
-          "targetBlank": true
+          "id": "labelsToFields",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": [
+              "Value"
+            ],
+            "order": "desc"
+          }
         }
       ]
     },
@@ -1738,7 +1721,7 @@
         "h": 3,
         "w": 6,
         "x": 6,
-        "y": 21
+        "y": 17
       },
       "targets": [
         {
@@ -1806,11 +1789,11 @@
         "h": 3,
         "w": 6,
         "x": 12,
-        "y": 21
+        "y": 17
       },
       "targets": [
         {
-          "expr": "100 * sum(max_over_time(ariadne_ci_tests_total{repo=~\"ariadne|metis\",result=\"passed\"}[30d])) / clamp_min(sum(max_over_time(ariadne_ci_tests_total{repo=~\"ariadne|metis\",result=~\"passed|failed|error\"}[30d])), 1)",
+          "expr": "100 * ((sum(increase(ariadne_task_runs_total{status=\"ok\"}[30d])) or on() vector(0)) + (sum(increase(metis_builds_total{status=\"ok\"}[30d])) or on() vector(0)) + (sum(increase(metis_flashes_total{status=\"ok\"}[30d])) or on() vector(0))) / clamp_min(((sum(increase(ariadne_task_runs_total[30d])) or on() vector(0)) + (sum(increase(metis_builds_total[30d])) or on() vector(0)) + (sum(increase(metis_flashes_total[30d])) or on() vector(0))), 1)",
           "refId": "A"
         }
       ],
@@ -1883,11 +1866,11 @@
         "h": 3,
         "w": 6,
         "x": 18,
-        "y": 21
+        "y": 17
       },
       "targets": [
         {
-          "expr": "sum(max_over_time(ariadne_ci_tests_total{repo=~\"ariadne|metis\",result=~\"failed|error\"}[24h]))",
+          "expr": "(sum(increase(ariadne_task_runs_total{status!=\"ok\"}[24h])) or on() vector(0)) + (sum(increase(metis_builds_total{status=\"error\"}[24h])) or on() vector(0)) + (sum(increase(metis_flashes_total{status=\"error\"}[24h])) or on() vector(0))",
           "refId": "A",
           "instant": true
         }
@@ -1961,7 +1944,7 @@
         "h": 3,
         "w": 4,
         "x": 0,
-        "y": 24
+        "y": 20
       },
       "targets": [
         {
@@ -2028,7 +2011,7 @@
         "h": 3,
         "w": 4,
         "x": 8,
-        "y": 24
+        "y": 20
       },
       "targets": [
         {
@@ -2133,7 +2116,7 @@
         "h": 3,
         "w": 4,
         "x": 4,
-        "y": 24
+        "y": 20
       },
       "targets": [
         {
@@ -2209,7 +2192,7 @@
         "h": 3,
         "w": 4,
         "x": 12,
-        "y": 24
+        "y": 20
       },
       "targets": [
         {
@@ -2285,7 +2268,7 @@
         "h": 3,
         "w": 4,
         "x": 16,
-        "y": 24
+        "y": 20
       },
       "targets": [
         {
@@ -2348,7 +2331,7 @@
         "h": 3,
         "w": 4,
         "x": 20,
-        "y": 24
+        "y": 20
       },
       "targets": [
         {
@@ -2411,7 +2394,7 @@
         "h": 9,
         "w": 8,
         "x": 0,
-        "y": 27
+        "y": 23
       },
       "targets": [
         {
@@ -2480,7 +2463,7 @@
         "h": 9,
         "w": 8,
         "x": 8,
-        "y": 27
+        "y": 23
       },
       "targets": [
         {
@@ -2549,7 +2532,7 @@
         "h": 9,
         "w": 8,
         "x": 16,
-        "y": 27
+        "y": 23
       },
       "targets": [
         {
@@ -2618,7 +2601,7 @@
         "h": 12,
         "w": 12,
         "x": 0,
-        "y": 43
+        "y": 39
       },
       "targets": [
         {
@@ -2665,7 +2648,7 @@
         "h": 12,
         "w": 12,
         "x": 12,
-        "y": 43
+        "y": 39
       },
       "targets": [
         {
@@ -2712,7 +2695,7 @@
         "h": 10,
         "w": 12,
         "x": 0,
-        "y": 55
+        "y": 51
       },
       "targets": [
         {
@@ -2749,7 +2732,7 @@
         "h": 10,
         "w": 12,
         "x": 12,
-        "y": 55
+        "y": 51
       },
       "targets": [
         {
@@ -2786,7 +2769,7 @@
         "h": 10,
         "w": 12,
         "x": 0,
-        "y": 65
+        "y": 61
       },
       "targets": [
         {
@@ -2837,7 +2820,7 @@
         "h": 10,
         "w": 12,
         "x": 12,
-        "y": 65
+        "y": 61
       },
       "targets": [
         {
@@ -2918,7 +2901,7 @@
         "h": 7,
         "w": 8,
         "x": 0,
-        "y": 36
+        "y": 32
       },
       "targets": [
         {
@@ -2962,7 +2945,7 @@
         "h": 7,
         "w": 8,
         "x": 8,
-        "y": 36
+        "y": 32
       },
       "targets": [
         {
@@ -3006,7 +2989,7 @@
         "h": 7,
         "w": 8,
         "x": 16,
-        "y": 36
+        "y": 32
       },
       "targets": [
         {
@@ -3050,7 +3033,7 @@
         "h": 16,
         "w": 12,
         "x": 0,
-        "y": 75
+        "y": 71
       },
       "targets": [
         {
@@ -3098,7 +3081,7 @@
         "h": 16,
         "w": 12,
         "x": 12,
-        "y": 75
+        "y": 71
       },
       "targets": [
         {
