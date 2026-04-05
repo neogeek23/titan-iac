@@ -16,7 +16,6 @@ resources:
   - metis-serviceaccount.yaml
   - metis-rbac.yaml
   - metis-token-sync-serviceaccount.yaml
-  - metis-token-sync-rbac.yaml
   - node-nofile-serviceaccount.yaml
   - pod-cleaner-rbac.yaml
   - ariadne-deployment.yaml
@@ -42,7 +41,7 @@ images:
   - name: registry.bstein.dev/bstein/ariadne
     newTag: 0.1.0-22 # {"$imagepolicy": "maintenance:ariadne:tag"}
   - name: registry.bstein.dev/bstein/metis
-    newTag: 0.1.0-21-amd64
+    newTag: 0.1.0-22-amd64
 configMapGenerator:
   - name: disable-k3s-traefik-script
     namespace: maintenance
