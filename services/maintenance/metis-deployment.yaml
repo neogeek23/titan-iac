@@ -18,7 +18,7 @@ spec:
         prometheus.io/scrape: "true"
         prometheus.io/port: "8080"
         prometheus.io/path: "/metrics"
-        metis.bstein.dev/config-rev: "2026-04-02-02"
+        metis.bstein.dev/config-rev: "2026-04-05-01"
     spec:
       serviceAccountName: metis
       terminationGracePeriodSeconds: 30
@@ -47,6 +47,12 @@ spec:
                 secretKeyRef:
                   name: metis-ssh-keys
                   key: brad_pub
+                  optional: true
+            - name: METIS_SSH_KEY_BASTION
+              valueFrom:
+                secretKeyRef:
+                  name: metis-ssh-keys
+                  key: bastion_pub
                   optional: true
             - name: METIS_SSH_KEY_HECATE_TETHYS
               valueFrom:
