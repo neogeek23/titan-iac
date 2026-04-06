@@ -54,11 +54,28 @@ restart_k3s() {
   chroot "${host_root}" /bin/systemctl restart k3s
 }
 
-ensure_disable_flag
-remove_manifest
+cleanup_cluster_objects() {
+  kubectl -n kube-system delete addon traefik --ignore-not-found --wait=false >/dev/null 2>&1 || true
+  kubectl -n kube-system delete helmchart traefik traefik-crd --ignore-not-found --wait=false >/dev/null 2>&1 || true
+  kubectl -n kube-system delete job helm-install-traefik helm-install-traefik-crd --ignore-not-found --wait=false >/dev/null 2>&1 || true
+  kubectl -n kube-system delete deployment traefik --ignore-not-found --wait=false >/dev/null 2>&1 || true
+  kubectl -n kube-system delete service traefik --ignore-not-found --wait=false >/dev/null 2>&1 || true
+  kubectl -n kube-system delete serviceaccount traefik helm-traefik helm-traefik-crd --ignore-not-found --wait=false >/dev/null 2>&1 || true
+  kubectl delete clusterrole traefik-ingress-controller traefik-kube-system --ignore-not-found --wait=false >/dev/null 2>&1 || true
+  kubectl delete clusterrolebinding helm-kube-system-traefik helm-kube-system-traefik-crd traefik-ingress-controller traefik-kube-system --ignore-not-found --wait=false >/dev/null 2>&1 || true
+}
 
-if [ "${changed}" -eq 1 ]; then
-  restart_k3s
-fi
+while true; do
+  changed=0
+  ensure_disable_flag
+  remove_manifest
 
-sleep infinity
+  if [ "${changed}" -eq 1 ]; then
+    restart_k3s
+    sleep 15
+    remove_manifest
+  fi
+
+  cleanup_cluster_objects
+  sleep 300
+done

@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+kubectl -n kube-system delete addon traefik --ignore-not-found --wait=false
 kubectl -n kube-system delete helmchart traefik traefik-crd --ignore-not-found --wait=false
+kubectl -n kube-system delete job helm-install-traefik helm-install-traefik-crd --ignore-not-found --wait=false
 kubectl -n kube-system delete deployment traefik --ignore-not-found --wait=false
 kubectl -n kube-system delete service traefik --ignore-not-found --wait=false
 kubectl -n kube-system delete serviceaccount traefik helm-traefik helm-traefik-crd --ignore-not-found --wait=false

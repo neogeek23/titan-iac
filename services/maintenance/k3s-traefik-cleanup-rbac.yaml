@@ -12,8 +12,14 @@ kind: ClusterRole
 metadata:
   name: k3s-traefik-cleanup
 rules:
+  - apiGroups: ["k3s.cattle.io"]
+    resources: ["addons"]
+    verbs: ["get", "list", "watch", "delete"]
   - apiGroups: ["helm.cattle.io"]
     resources: ["helmcharts", "helmchartconfigs"]
+    verbs: ["get", "list", "watch", "delete"]
+  - apiGroups: ["batch"]
+    resources: ["jobs"]
     verbs: ["get", "list", "watch", "delete"]
   - apiGroups: [""]
     resources: ["services", "serviceaccounts"]

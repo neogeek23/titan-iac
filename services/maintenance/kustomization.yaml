@@ -12,6 +12,7 @@ resources:
   - ariadne-serviceaccount.yaml
   - ariadne-rbac.yaml
   - disable-k3s-traefik-serviceaccount.yaml
+  - disable-k3s-traefik-rbac.yaml
   - k3s-traefik-cleanup-rbac.yaml
   - metis-serviceaccount.yaml
   - metis-rbac.yaml
