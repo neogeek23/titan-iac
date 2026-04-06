@@ -5,7 +5,7 @@ metadata:
   name: harbor-core
   namespace: harbor
 spec:
-  image: goharbor/harbor-core
+  image: registry.bstein.dev/infra/harbor-core
   interval: 5m0s
 ---
 apiVersion: image.toolkit.fluxcd.io/v1beta2
@@ -17,11 +17,11 @@ spec:
   imageRepositoryRef:
     name: harbor-core
   filterTags:
-    pattern: '^v(?P<version>\d+\.\d+\.\d+)$'
+    pattern: '^v(?P<version>\d+\.\d+\.\d+-arm64(\.\d+)?)$'
     extract: '$version'
   policy:
     semver:
-      range: ">=2.14.0 <2.15.0"
+      range: ">=2.14.0-0 <2.15.0-0"
 ---
 apiVersion: image.toolkit.fluxcd.io/v1beta2
 kind: ImageRepository
@@ -29,7 +29,7 @@ metadata:
   name: harbor-jobservice
   namespace: harbor
 spec:
-  image: goharbor/harbor-jobservice
+  image: registry.bstein.dev/infra/harbor-jobservice
   interval: 5m0s
 ---
 apiVersion: image.toolkit.fluxcd.io/v1beta2
@@ -41,11 +41,11 @@ spec:
   imageRepositoryRef:
     name: harbor-jobservice
   filterTags:
-    pattern: '^v(?P<version>\d+\.\d+\.\d+)$'
+    pattern: '^v(?P<version>\d+\.\d+\.\d+-arm64(\.\d+)?)$'
     extract: '$version'
   policy:
     semver:
-      range: ">=2.14.0 <2.15.0"
+      range: ">=2.14.0-0 <2.15.0-0"
 ---
 apiVersion: image.toolkit.fluxcd.io/v1beta2
 kind: ImageRepository
@@ -53,7 +53,7 @@ metadata:
   name: harbor-portal
   namespace: harbor
 spec:
-  image: goharbor/harbor-portal
+  image: registry.bstein.dev/infra/harbor-portal
   interval: 5m0s
 ---
 apiVersion: image.toolkit.fluxcd.io/v1beta2
@@ -65,11 +65,11 @@ spec:
   imageRepositoryRef:
     name: harbor-portal
   filterTags:
-    pattern: '^v(?P<version>\d+\.\d+\.\d+)$'
+    pattern: '^v(?P<version>\d+\.\d+\.\d+-arm64(\.\d+)?)$'
     extract: '$version'
   policy:
     semver:
-      range: ">=2.14.0 <2.15.0"
+      range: ">=2.14.0-0 <2.15.0-0"
 ---
 apiVersion: image.toolkit.fluxcd.io/v1beta2
 kind: ImageRepository
@@ -77,7 +77,7 @@ metadata:
   name: harbor-registry
   namespace: harbor
 spec:
-  image: goharbor/registry-photon
+  image: registry.bstein.dev/infra/harbor-registry
   interval: 5m0s
 ---
 apiVersion: image.toolkit.fluxcd.io/v1beta2
@@ -89,11 +89,11 @@ spec:
   imageRepositoryRef:
     name: harbor-registry
   filterTags:
-    pattern: '^v(?P<version>\d+\.\d+\.\d+)$'
+    pattern: '^v(?P<version>\d+\.\d+\.\d+-arm64(\.\d+)?)$'
     extract: '$version'
   policy:
     semver:
-      range: ">=2.14.0 <2.15.0"
+      range: ">=2.14.0-0 <2.15.0-0"
 ---
 apiVersion: image.toolkit.fluxcd.io/v1beta2
 kind: ImageRepository
@@ -101,7 +101,7 @@ metadata:
   name: harbor-registryctl
   namespace: harbor
 spec:
-  image: goharbor/harbor-registryctl
+  image: registry.bstein.dev/infra/harbor-registryctl
   interval: 5m0s
 ---
 apiVersion: image.toolkit.fluxcd.io/v1beta2
@@ -113,11 +113,11 @@ spec:
   imageRepositoryRef:
     name: harbor-registryctl
   filterTags:
-    pattern: '^v(?P<version>\d+\.\d+\.\d+)$'
+    pattern: '^v(?P<version>\d+\.\d+\.\d+-arm64(\.\d+)?)$'
     extract: '$version'
   policy:
     semver:
-      range: ">=2.14.0 <2.15.0"
+      range: ">=2.14.0-0 <2.15.0-0"
 ---
 apiVersion: image.toolkit.fluxcd.io/v1beta2
 kind: ImageRepository
@@ -125,7 +125,7 @@ metadata:
   name: harbor-redis
   namespace: harbor
 spec:
-  image: goharbor/redis-photon
+  image: registry.bstein.dev/infra/harbor-redis
   interval: 5m0s
 ---
 apiVersion: image.toolkit.fluxcd.io/v1beta2
@@ -137,11 +137,11 @@ spec:
   imageRepositoryRef:
     name: harbor-redis
   filterTags:
-    pattern: '^v(?P<version>\d+\.\d+\.\d+)$'
+    pattern: '^v(?P<version>\d+\.\d+\.\d+-arm64(\.\d+)?)$'
     extract: '$version'
   policy:
     semver:
-      range: ">=2.14.0 <2.15.0"
+      range: ">=2.14.0-0 <2.15.0-0"
 ---
 apiVersion: image.toolkit.fluxcd.io/v1beta2
 kind: ImageRepository
@@ -149,7 +149,7 @@ metadata:
   name: harbor-nginx
   namespace: harbor
 spec:
-  image: goharbor/nginx-photon
+  image: registry.bstein.dev/infra/harbor-nginx
   interval: 5m0s
 ---
 apiVersion: image.toolkit.fluxcd.io/v1beta2
@@ -161,11 +161,11 @@ spec:
   imageRepositoryRef:
     name: harbor-nginx
   filterTags:
-    pattern: '^v(?P<version>\d+\.\d+\.\d+)$'
+    pattern: '^v(?P<version>\d+\.\d+\.\d+-arm64(\.\d+)?)$'
     extract: '$version'
   policy:
     semver:
-      range: ">=2.14.0 <2.15.0"
+      range: ">=2.14.0-0 <2.15.0-0"
 ---
 apiVersion: image.toolkit.fluxcd.io/v1beta2
 kind: ImageRepository
@@ -173,7 +173,7 @@ metadata:
   name: harbor-prepare
   namespace: harbor
 spec:
-  image: goharbor/prepare
+  image: registry.bstein.dev/infra/harbor-prepare
   interval: 5m0s
 ---
 apiVersion: image.toolkit.fluxcd.io/v1beta2
@@ -185,8 +185,8 @@ spec:
   imageRepositoryRef:
     name: harbor-prepare
   filterTags:
-    pattern: '^v(?P<version>\d+\.\d+\.\d+)$'
+    pattern: '^v(?P<version>\d+\.\d+\.\d+-arm64(\.\d+)?)$'
     extract: '$version'
   policy:
     semver:
-      range: ">=2.14.0 <2.15.0"
+      range: ">=2.14.0-0 <2.15.0-0"
