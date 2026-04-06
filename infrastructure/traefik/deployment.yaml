@@ -72,8 +72,8 @@ items:
           node-role.kubernetes.io/worker: "true"
         restartPolicy: Always
         schedulerName: default-scheduler
-        serviceAccount: traefik-ingress-controller
-        serviceAccountName: traefik-ingress-controller
+        serviceAccount: atlas-traefik-ingress-controller
+        serviceAccountName: atlas-traefik-ingress-controller
         terminationGracePeriodSeconds: 30
 kind: List
 metadata: {}
