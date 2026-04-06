@@ -29,14 +29,14 @@ spec:
             "theme:darkMode": true
     extraEnvs:
       - name: NODE_OPTIONS
-        value: "--max-old-space-size=512"
+        value: "--max-old-space-size=768"
     resources:
       requests:
         cpu: "200m"
-        memory: "512Mi"
+        memory: "768Mi"
       limits:
         cpu: "200m"
-        memory: "512Mi"
+        memory: "1Gi"
     affinity:
       nodeAffinity:
         requiredDuringSchedulingIgnoredDuringExecution:

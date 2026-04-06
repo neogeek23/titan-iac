@@ -31,13 +31,13 @@ spec:
     singleNode: true
     replicas: 1
     minimumMasterNodes: 1
-    opensearchJavaOpts: "-Xms1g -Xmx1g"
+    opensearchJavaOpts: "-Xms1536m -Xmx1536m"
     resources:
       requests:
         cpu: "500m"
         memory: "2Gi"
       limits:
-        memory: "2Gi"
+        memory: "3Gi"
     persistence:
       enabled: true
       storageClass: asteria
