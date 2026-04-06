@@ -41,6 +41,11 @@ if [[ -z "${MODE}" || "${MODE}" == "-h" || "${MODE}" == "--help" ]]; then
 fi
 shift || true
 
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+if [[ -z "${KUBECONFIG:-}" && -f "${SCRIPT_DIR}/kubeconfig" ]]; then
+  export KUBECONFIG="${SCRIPT_DIR}/kubeconfig"
+fi
+
 if [[ "${MODE}" != "shutdown" && "${MODE}" != "startup" ]]; then
   echo "Unknown mode: ${MODE}" >&2
   usage
