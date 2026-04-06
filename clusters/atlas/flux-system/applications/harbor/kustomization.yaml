@@ -16,3 +16,6 @@ spec:
   wait: false
   dependsOn:
     - name: core
+    - name: longhorn
+    - name: vault
+    - name: postgres

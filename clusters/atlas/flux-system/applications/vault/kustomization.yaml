@@ -15,4 +15,5 @@ spec:
   prune: true
   wait: true
   dependsOn:
+    - name: longhorn
     - name: helm

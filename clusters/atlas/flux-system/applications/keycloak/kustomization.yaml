@@ -13,6 +13,7 @@ spec:
   path: ./services/keycloak
   targetNamespace: sso
   dependsOn:
+    - name: longhorn
     - name: vault
     - name: postgres
   timeout: 2m

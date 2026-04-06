@@ -73,7 +73,7 @@ spec:
       containers:
         - name: pegasus
           image: registry.bstein.dev/streaming/pegasus-vault:1.2.32 # {"$imagepolicy": "jellyfin:pegasus:tag"}
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent
           env:
             - name: PEGASUS_MEDIA_ROOT
               valueFrom: { configMapKeyRef: { name: pegasus-config, key: PEGASUS_MEDIA_ROOT } }
