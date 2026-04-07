@@ -45,33 +45,37 @@ Execute examples
 Manual remote console examples
 - Canonical operator hosts:
   - `titan-db`
-  - `titan-24`
+  - `tethys` (`titan-24`)
 - Both hosts now have:
-  - `~/hecate-tools/cluster_power_recovery.sh`
-  - `~/hecate-tools/cluster_power_console.sh`
-  - `~/hecate-tools/bootstrap/recovery-config.env`
-  - `~/hecate-tools/bootstrap/harbor-bootstrap-images.txt`
-  - `~/hecate-tools/kubeconfig`
-  - `~/hecate-cluster-power`
-  - `~/bin/hecate-cluster-power`
-  - `~/hecate-repo/{infrastructure,services,scripts}`
+  - `~/ananke-tools/cluster_power_recovery.sh`
+  - `~/ananke-tools/cluster_power_console.sh`
+  - `~/ananke-tools/bootstrap/recovery-config.env`
+  - `~/ananke-tools/bootstrap/harbor-bootstrap-images.txt`
+  - `~/ananke-tools/kubeconfig`
+  - `~/ananke-cluster-power`
+  - `~/bin/ananke-cluster-power`
+  - `~/ananke-repo/{infrastructure,services,scripts}`
 - Both hosts also keep the Harbor bootstrap bundle at:
-  - `~/.local/share/hecate/bundles/harbor-bootstrap-v2.14.1-arm64.tar.zst`
+  - `~/.local/share/ananke/bundles/harbor-bootstrap-v2.14.1-arm64.tar.zst`
 - Remote usage:
   - `ssh titan-db`
-  - `~/hecate-cluster-power status`
-  - `~/hecate-cluster-power prepare --execute`
-  - `~/hecate-cluster-power shutdown --execute`
-  - `~/hecate-cluster-power startup --execute --force-flux-branch main`
-  - `ssh titan-24`
-  - `~/hecate-cluster-power status`
-  - `~/hecate-cluster-power prepare --execute`
-  - `~/hecate-cluster-power shutdown --execute`
-  - `~/hecate-cluster-power startup --execute --force-flux-branch main`
+  - `~/ananke-cluster-power status`
+  - `~/ananke-cluster-power prepare --execute`
+  - `~/ananke-cluster-power shutdown --execute`
+  - `~/ananke-cluster-power startup --execute --force-flux-branch main`
+  - `ssh tethys`
+  - `~/ananke-cluster-power status`
+  - `~/ananke-cluster-power prepare --execute`
+  - `~/ananke-cluster-power shutdown --execute`
+  - `~/ananke-cluster-power startup --execute --force-flux-branch main`
 
 Useful options
+- `--shutdown-mode host-poweroff|cluster-only`
 - `--expected-flux-branch main`
+- `--expected-flux-url ssh://git@scm.bstein.dev:2242/bstein/titan-iac.git`
+- `--force-flux-url ssh://git@scm.bstein.dev:2242/bstein/titan-iac.git`
 - `--force-flux-branch main`
+- `--allow-flux-source-mutation` (required with `--force-flux-url`; breakglass only)
 - `--skip-local-bootstrap` (not recommended for cold-start recovery)
 - `--skip-harbor-bootstrap` (skip the Harbor recovery stage if you know Harbor should stay deferred)
 - `--skip-harbor-seed` (skip bundle import if Harbor images are already cached on the target node)
@@ -81,8 +85,12 @@ Useful options
 - `--require-ups-battery`
 - `--drain-timeout 180`
 - `--emergency-drain-timeout 45`
-- `--recovery-state-file ~/.local/share/hecate/cluster_power_recovery.state`
-- `--harbor-bundle-file ~/.local/share/hecate/bundles/harbor-bootstrap-v2.14.1-arm64.tar.zst`
+- `--flux-ready-timeout 1200`
+- `--startup-checklist-timeout 900`
+- `--startup-stability-window 180`
+- `--startup-stability-timeout 900`
+- `--recovery-state-file ~/.local/share/ananke/cluster_power_recovery.state`
+- `--harbor-bundle-file ~/.local/share/ananke/bundles/harbor-bootstrap-v2.14.1-arm64.tar.zst`
 
 Controlled drill checklist (recommended)
 - Operator host: use `titan-db` as canonical control host for the drill.
@@ -91,37 +99,48 @@ Controlled drill checklist (recommended)
   - Confirm they will manually power cluster nodes back on after shutdown completes.
   - Confirm who will announce "all nodes powered on" to resume startup.
 - Preflight on `titan-db`:
-  - `mkdir -p ~/hecate-logs`
-  - `~/hecate-cluster-power status` and verify:
+  - `mkdir -p ~/ananke-logs`
+  - `~/ananke-cluster-power status` and verify:
     - `ups_host=pyrphoros@localhost`
     - `ups_battery` is numeric
     - `flux_source_ready=True`
 - Warm helper image just before shutdown:
-  - `~/hecate-cluster-power prepare --execute`
+  - `~/ananke-cluster-power prepare --execute`
 - Run in a persistent shell and capture logs:
-  - `tmux new -s hecate-drill`
-  - `script -q -a ~/hecate-logs/hecate-drill-$(date +%Y%m%d-%H%M%S).log`
+  - `tmux new -s ananke-drill`
+  - `script -q -a ~/ananke-logs/ananke-drill-$(date +%Y%m%d-%H%M%S).log`
 - Execute controlled shutdown with telemetry enforcement:
-  - `~/hecate-cluster-power shutdown --execute --require-ups-battery`
+  - `~/ananke-cluster-power shutdown --execute --require-ups-battery`
 - After on-site power-on confirmation, execute startup:
-  - `~/hecate-cluster-power startup --execute --force-flux-branch main --require-ups-battery`
+  - `~/ananke-cluster-power startup --execute --force-flux-branch main --require-ups-battery`
 - Post-check:
-  - `~/hecate-cluster-power status`
+  - `~/ananke-cluster-power status`
   - Verify critical services (`longhorn`, `vault`, `postgres`, `gitea`, `harbor`, `pegasus`) and no widespread pull/crash failures.
 
 Operational notes
 - The flow suspends Flux Kustomizations/HelmReleases during shutdown to prevent churn.
+- Shutdown behavior is explicit:
+  - `host-poweroff` schedules host poweroff after service stop.
+  - `cluster-only` stops `k3s`/`k3s-agent` without powering hosts off.
 - Worker drain is no longer best-effort only. The script now escalates from normal drain, to `--force`, to `--disable-eviction` once the configured timeout is exhausted.
-- During startup, if Flux source is not `Ready`, local bootstrap fallback is applied first using the repo snapshot under `~/hecate-repo`.
+- Startup fails fast if Flux source URL/branch drift from expected values (unless branch override is explicitly requested with `--force-flux-branch`).
+- Flux desired-state source remains `titan-iac.git`. Ananke orchestrates runtime recovery and should not be used as the normal Flux source repo.
+- During startup, if Flux source is not `Ready`, local bootstrap fallback is applied first using the repo snapshot under `~/ananke-repo`.
 - Longhorn is reconciled before Vault/Postgres/Gitea so storage-backed services are not racing the volume layer.
 - Harbor is reconciled after the first critical stateful services.
 - Harbor bootstrap is now designed around a control-host bundle:
   - Build the Harbor bundle locally with `scripts/build_harbor_bootstrap_bundle.sh`.
-  - Stage it on the operator host at `~/.local/share/hecate/bundles/harbor-bootstrap-v2.14.1-arm64.tar.zst`.
+  - Stage it on the operator host at `~/.local/share/ananke/bundles/harbor-bootstrap-v2.14.1-arm64.tar.zst`.
   - Use `harbor-seed --execute` or a full `startup --execute` to stream/import that bundle onto `titan-05`.
-- The Harbor bundle remains arm64-only because Harbor is pinned to arm64 nodes. The node-helper image is multi-arch because Hecate uses it across both arm64 and amd64 nodes during prepare/shutdown operations.
-- Hecate uses a temporary privileged helper pod for host-side operations. The helper image is prewarmed with `prepare --execute` so later shutdown/startup steps do not stall on image pulls.
-- The script persists outage state in `~/.local/state/cluster_power_recovery.state` by default. If startup is attempted during an outage window and power becomes unstable again, rerunning startup with insufficient UPS charge will flip into the emergency shutdown path instead of continuing to bootstrap.
+- The Harbor bundle remains arm64-only because Harbor is pinned to arm64 nodes. The node-helper image is multi-arch because Ananke uses it across both arm64 and amd64 nodes during prepare/shutdown operations.
+- Ananke uses a temporary privileged helper pod for host-side operations. The helper image is prewarmed with `prepare --execute` so later shutdown/startup steps do not stall on image pulls.
+- The script persists outage state in `~/.local/share/ananke/cluster_power_recovery.state` by default. If startup is attempted during an outage window and power becomes unstable again, rerunning startup with insufficient UPS charge will flip into the emergency shutdown path instead of continuing to bootstrap.
+- Startup completion is strict now:
+  - all non-optional Flux kustomizations must be `Ready=True`
+  - external service checklist must pass (defaults include Gitea, Grafana, Harbor)
+  - generated ingress reachability checks must pass (default accepted codes: `200,301,302,307,308,401,403,404`)
+  - stability soak must pass with no crashloop/pull-failure churn
+- If Flux hits immutable one-off Job drift during reconcile, Ananke now attempts self-heal by pruning failed Flux-managed Jobs and retrying reconcile.
 - In dry-run mode, the script now skips the live API wait step so preview runs do not stall on an offline cluster.
 - Dry-run mode no longer mutates outage recovery state.
 - `harbor-seed --execute` was validated by:

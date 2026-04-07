@@ -7,11 +7,11 @@ Usage:
   scripts/cluster_power_console.sh [--repo-dir <path>] [--delegate-host <host>] [--allow-local] <prepare|status|shutdown|startup> [recovery-script-options...]
 
 Purpose:
-  Friendly manual entrypoint for running Hecate from a remote console.
+  Friendly manual entrypoint for running Ananke from a remote console.
   The canonical control host is titan-db by default so bundle/state handling stays in one place.
 
 Defaults:
-  --repo-dir       \$HOME/Development/titan-iac
+  --repo-dir       \$HOME/Development/ananke (fallback: \$HOME/Development/titan-iac)
   --delegate-host  titan-db
 
 Examples:
@@ -22,10 +22,14 @@ Examples:
 USAGE
 }
 
-REPO_DIR="${HOME}/Development/titan-iac"
+if [[ -d "${HOME}/Development/ananke" ]]; then
+  REPO_DIR="${HOME}/Development/ananke"
+else
+  REPO_DIR="${HOME}/Development/titan-iac"
+fi
 DELEGATE_HOST="titan-db"
 ALLOW_LOCAL=0
-REMOTE_REPO_DIR="${HECATE_REMOTE_REPO_DIR:-}"
+REMOTE_REPO_DIR="${ANANKE_REMOTE_REPO_DIR:-}"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -73,6 +77,6 @@ fi
 quoted_args="$(printf '%q ' "$@")"
 remote_prefix=""
 if [[ -n "${REMOTE_REPO_DIR}" ]]; then
-  remote_prefix="HECATE_REPO_DIR=$(printf '%q' "${REMOTE_REPO_DIR}") "
+  remote_prefix="ANANKE_REPO_DIR=$(printf '%q' "${REMOTE_REPO_DIR}") "
 fi
-exec ssh -o BatchMode=yes -o ConnectTimeout=8 "${DELEGATE_HOST}" "${remote_prefix}~/hecate-tools/cluster_power_recovery.sh ${quoted_args}"
+exec ssh -o BatchMode=yes -o ConnectTimeout=8 "${DELEGATE_HOST}" "${remote_prefix}~/ananke-tools/cluster_power_recovery.sh ${quoted_args}"

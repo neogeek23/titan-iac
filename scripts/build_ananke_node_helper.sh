@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-IMAGE="registry.bstein.dev/bstein/hecate-node-helper:0.1.0"
+IMAGE="registry.bstein.dev/bstein/ananke-node-helper:0.1.0"
 DOCKER_CONFIG_PATH=""
 PLATFORMS="linux/amd64,linux/arm64"
-BUILDER_NAME="hecate-node-helper-builder"
+BUILDER_NAME="ananke-node-helper-builder"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -26,7 +26,7 @@ while [[ $# -gt 0 ]]; do
       ;;
     -h|--help)
       cat <<USAGE
-Usage: scripts/build_hecate_node_helper.sh [--image <image>] [--docker-config <path>] [--platforms <csv>] [--builder <name>]
+Usage: scripts/build_ananke_node_helper.sh [--image <image>] [--docker-config <path>] [--platforms <csv>] [--builder <name>]
 USAGE
       exit 0
       ;;
@@ -50,7 +50,7 @@ fi
 docker buildx inspect --bootstrap >/dev/null
 docker buildx build \
   --platform "${PLATFORMS}" \
-  -f dockerfiles/Dockerfile.hecate-node-helper \
+  -f dockerfiles/Dockerfile.ananke-node-helper \
   -t "${IMAGE}" \
   --push \
   .
