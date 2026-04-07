@@ -1,19 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 usage() {
   cat <<'USAGE'
 Usage:
   scripts/cluster_power_console.sh [--repo-dir <path>] [--delegate-host <host>] <shutdown|startup> [recovery-script-options...]
 
 Purpose:
-  Friendly manual entrypoint for running cluster power recovery from a remote console.
-  Prefer a sibling cluster_power_recovery.sh when installed as a standalone helper.
-  Otherwise use a repo checkout if available, or delegate to another host.
+  Friendly manual entrypoint for running Ananke from a remote console.
+  Canonical control host is titan-db by default so bundle/state handling stays in one place.
 
 Defaults:
-  --repo-dir       $HOME/Development/titan-iac
-  --delegate-host  titan-24
+  --repo-dir       $HOME/Development/ananke (fallback: $HOME/Development/titan-iac)
+  --delegate-host  titan-db
 
 Examples:
   scripts/cluster_power_console.sh shutdown --execute
@@ -22,9 +23,13 @@ Examples:
 USAGE
 }
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_DIR="${HOME}/Development/titan-iac"
-DELEGATE_HOST="titan-24"
+if [[ -d "${HOME}/Development/ananke" ]]; then
+  REPO_DIR="${HOME}/Development/ananke"
+else
+  REPO_DIR="${HOME}/Development/titan-iac"
+fi
+DELEGATE_HOST="titan-db"
+REMOTE_REPO_DIR="${ANANKE_REMOTE_REPO_DIR:-}"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -71,17 +76,12 @@ if [[ -z "${DELEGATE_HOST}" ]]; then
 fi
 
 quoted_args="$(printf '%q ' "$@")"
-
-if [[ -r "${SIBLING_SCRIPT}" ]]; then
-  exec ssh -o BatchMode=yes -o ConnectTimeout=8 "${DELEGATE_HOST}" \
-    "bash -s -- ${quoted_args}" < "${SIBLING_SCRIPT}"
-fi
-
-if [[ -r "${REPO_SCRIPT}" ]]; then
-  exec ssh -o BatchMode=yes -o ConnectTimeout=8 "${DELEGATE_HOST}" \
-    "bash -s -- ${quoted_args}" < "${REPO_SCRIPT}"
-fi
-
 quoted_repo_dir="$(printf '%q' "${REPO_DIR}")"
-exec ssh -o BatchMode=yes -o ConnectTimeout=8 "${DELEGATE_HOST}" \
-  "cd ${quoted_repo_dir} && ./scripts/cluster_power_recovery.sh ${quoted_args}"
+
+remote_cmd=""
+if [[ -n "${REMOTE_REPO_DIR}" ]]; then
+  remote_cmd+="ANANKE_REPO_DIR=$(printf '%q' "${REMOTE_REPO_DIR}") "
+fi
+remote_cmd+="if [ -x ~/ananke-tools/cluster_power_recovery.sh ]; then ~/ananke-tools/cluster_power_recovery.sh ${quoted_args}; elif [ -x ${quoted_repo_dir}/scripts/cluster_power_recovery.sh ]; then ${quoted_repo_dir}/scripts/cluster_power_recovery.sh ${quoted_args}; else echo 'cluster-power-console: remote recovery script not found' >&2; exit 1; fi"
+
+exec ssh -o BatchMode=yes -o ConnectTimeout=8 "${DELEGATE_HOST}" "${remote_cmd}"
