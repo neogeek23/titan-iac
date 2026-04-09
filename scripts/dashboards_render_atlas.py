@@ -446,29 +446,32 @@ PLATFORM_TEST_ACTIVITY_30D = (
     'or label_replace(sum by (status) (increase(metis_flashes_total[30d])), "source", "metis-flash", "__name__", ".*") '
     'or label_replace(sum by (status) (increase(ananke_quality_gate_runs_total{suite="ananke"}[30d])), "source", "ananke-quality", "__name__", ".*")'
 )
-ARIADNE_SUITE_OK_INTERVAL = 'sum(increase(ariadne_task_runs_total{status="ok"}[$__interval]))'
-ARIADNE_SUITE_TOTAL_INTERVAL = 'sum(increase(ariadne_task_runs_total[$__interval]))'
+PLATFORM_TEST_ROLLING_WINDOW = "30d"
+ARIADNE_SUITE_OK_INTERVAL = f'sum(increase(ariadne_task_runs_total{{status="ok"}}[{PLATFORM_TEST_ROLLING_WINDOW}]))'
+ARIADNE_SUITE_TOTAL_INTERVAL = f'sum(increase(ariadne_task_runs_total[{PLATFORM_TEST_ROLLING_WINDOW}]))'
 METIS_SUITE_OK_INTERVAL = (
-    '(sum(increase(metis_builds_total{status="ok"}[$__interval])) + '
-    'sum(increase(metis_flashes_total{status="ok"}[$__interval])))'
+    f'(sum(increase(metis_builds_total{{status="ok"}}[{PLATFORM_TEST_ROLLING_WINDOW}])) + '
+    f'sum(increase(metis_flashes_total{{status="ok"}}[{PLATFORM_TEST_ROLLING_WINDOW}])))'
 )
 METIS_SUITE_TOTAL_INTERVAL = (
-    '(sum(increase(metis_builds_total[$__interval])) + sum(increase(metis_flashes_total[$__interval])))'
+    f'(sum(increase(metis_builds_total[{PLATFORM_TEST_ROLLING_WINDOW}])) + '
+    f'sum(increase(metis_flashes_total[{PLATFORM_TEST_ROLLING_WINDOW}])))'
 )
-ANANKE_SUITE_OK_INTERVAL = 'sum(increase(ananke_quality_gate_runs_total{suite="ananke",status="ok"}[$__interval]))'
-ANANKE_SUITE_TOTAL_INTERVAL = 'sum(increase(ananke_quality_gate_runs_total{suite="ananke"}[$__interval]))'
+ANANKE_SUITE_OK_INTERVAL = (
+    f'sum(increase(ananke_quality_gate_runs_total{{suite="ananke",status="ok"}}[{PLATFORM_TEST_ROLLING_WINDOW}]))'
+)
+ANANKE_SUITE_TOTAL_INTERVAL = (
+    f'sum(increase(ananke_quality_gate_runs_total{{suite="ananke"}}[{PLATFORM_TEST_ROLLING_WINDOW}]))'
+)
 
 PLATFORM_TEST_SUCCESS_RATE_ARIADNE_SERIES = (
-    f'(100 * ({ARIADNE_SUITE_OK_INTERVAL}) / ({ARIADNE_SUITE_TOTAL_INTERVAL})) '
-    f'and on() (({ARIADNE_SUITE_TOTAL_INTERVAL}) > 0)'
+    f'100 * ({ARIADNE_SUITE_OK_INTERVAL}) / clamp_min(({ARIADNE_SUITE_TOTAL_INTERVAL}), 1)'
 )
 PLATFORM_TEST_SUCCESS_RATE_METIS_SERIES = (
-    f'(100 * ({METIS_SUITE_OK_INTERVAL}) / ({METIS_SUITE_TOTAL_INTERVAL})) '
-    f'and on() (({METIS_SUITE_TOTAL_INTERVAL}) > 0)'
+    f'100 * ({METIS_SUITE_OK_INTERVAL}) / clamp_min(({METIS_SUITE_TOTAL_INTERVAL}), 1)'
 )
 PLATFORM_TEST_SUCCESS_RATE_ANANKE_SERIES = (
-    f'(100 * ({ANANKE_SUITE_OK_INTERVAL}) / ({ANANKE_SUITE_TOTAL_INTERVAL})) '
-    f'and on() (({ANANKE_SUITE_TOTAL_INTERVAL}) > 0)'
+    f'100 * ({ANANKE_SUITE_OK_INTERVAL}) / clamp_min(({ANANKE_SUITE_TOTAL_INTERVAL}), 1)'
 )
 
 PLATFORM_TEST_SUCCESS_RATE_SUITE_TARGETS = [
@@ -1507,7 +1510,7 @@ def build_overview():
     test_success["fieldConfig"]["defaults"]["min"] = 0
     test_success["fieldConfig"]["defaults"]["max"] = 100
     test_success["description"] = (
-        "Application-level rolling pass rate (0-100). One line per suite (ariadne, metis, ananke); idle windows are left blank rather than forced to 0%."
+        "Application-level rolling pass rate (0-100) over the last 30 days. One line per suite (ariadne, metis, ananke)."
     )
     panels.append(test_success)
     test_failures = stat_panel(
@@ -2986,7 +2989,7 @@ def build_jobs_dashboard():
     suite_panel["fieldConfig"]["defaults"]["min"] = 0
     suite_panel["fieldConfig"]["defaults"]["max"] = 100
     suite_panel["description"] = (
-        "Application-level pass percentage over time. One series per suite: ariadne, metis, ananke."
+        "Application-level rolling pass percentage over the last 30 days. One series per suite: ariadne, metis, ananke."
     )
     panels.append(suite_panel)
 
