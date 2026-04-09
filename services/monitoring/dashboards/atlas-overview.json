@@ -1946,8 +1946,8 @@
           "targetBlank": true
         }
       ],
-      "timeFrom": "30d",
-      "description": "Per-run interval pass points (0-100) for each software suite over the last 30 days. Points are connected to show trend; missing-run intervals are ignored."
+      "timeFrom": "7d",
+      "description": "Per-run interval pass points (0-100) for each software suite over the last 7 days. Points are connected to show trend; missing-run intervals are ignored."
     },
     {
       "id": 47,

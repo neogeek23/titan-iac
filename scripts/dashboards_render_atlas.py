@@ -1577,9 +1577,9 @@ def build_overview():
         "pointSize": 4,
         "spanNulls": True,
     }
-    test_success["timeFrom"] = "30d"
+    test_success["timeFrom"] = "7d"
     test_success["description"] = (
-        "Per-run interval pass points (0-100) for each software suite over the last 30 days. Points are connected to show trend; missing-run intervals are ignored."
+        "Per-run interval pass points (0-100) for each software suite over the last 7 days. Points are connected to show trend; missing-run intervals are ignored."
     )
     panels.append(test_success)
     panels.append(
