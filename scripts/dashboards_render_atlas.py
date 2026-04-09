@@ -474,11 +474,33 @@ PLATFORM_TEST_SUCCESS_RATE_ANANKE_SERIES = (
     f'100 * ({ANANKE_SUITE_OK_INTERVAL}) / clamp_min(({ANANKE_SUITE_TOTAL_INTERVAL}), 1)'
 )
 
+PLATFORM_TEST_GENERIC_SUITE_NAMES = [
+    "atlasbot",
+    "lesavka",
+    "pegasus",
+    "soteria",
+    "titan-iac",
+    "bstein-home",
+    "arcanagon",
+]
+PLATFORM_TEST_GENERIC_SUITE_TARGETS = [
+    {
+        "refId": chr(ord("D") + index),
+        "expr": (
+            f'100 * (sum(increase(platform_quality_gate_runs_total{{suite="{suite}",status=~"ok|passed|success"}}'
+            f'[{PLATFORM_TEST_ROLLING_WINDOW}]))) / '
+            f'clamp_min((sum(increase(platform_quality_gate_runs_total{{suite="{suite}"}}[{PLATFORM_TEST_ROLLING_WINDOW}]))), 1)'
+        ),
+        "legendFormat": suite,
+    }
+    for index, suite in enumerate(PLATFORM_TEST_GENERIC_SUITE_NAMES)
+]
+
 PLATFORM_TEST_SUCCESS_RATE_SUITE_TARGETS = [
     {"refId": "A", "expr": PLATFORM_TEST_SUCCESS_RATE_ARIADNE_SERIES, "legendFormat": "ariadne"},
     {"refId": "B", "expr": PLATFORM_TEST_SUCCESS_RATE_METIS_SERIES, "legendFormat": "metis"},
     {"refId": "C", "expr": PLATFORM_TEST_SUCCESS_RATE_ANANKE_SERIES, "legendFormat": "ananke"},
-]
+] + PLATFORM_TEST_GENERIC_SUITE_TARGETS
 ANANKE_SELECTOR = 'job="ananke-power"'
 ANANKE_UPS_DB_NAME = "Pyrphoros"
 ANANKE_UPS_DB_NODE = "titan-db"
@@ -1510,7 +1532,7 @@ def build_overview():
     test_success["fieldConfig"]["defaults"]["min"] = 0
     test_success["fieldConfig"]["defaults"]["max"] = 100
     test_success["description"] = (
-        "Application-level rolling pass rate (0-100) over the last 30 days. One line per suite (ariadne, metis, ananke)."
+        "Application-level rolling pass rate (0-100) over the last 30 days. Includes Ariadne/Metis/Ananke and auto-picks additional suite lines when platform_quality_gate_runs_total is emitted."
     )
     panels.append(test_success)
     test_failures = stat_panel(
@@ -2989,7 +3011,7 @@ def build_jobs_dashboard():
     suite_panel["fieldConfig"]["defaults"]["min"] = 0
     suite_panel["fieldConfig"]["defaults"]["max"] = 100
     suite_panel["description"] = (
-        "Application-level rolling pass percentage over the last 30 days. One series per suite: ariadne, metis, ananke."
+        "Application-level rolling pass percentage over the last 30 days. Existing suites: ariadne, metis, ananke; additional suites appear automatically when platform_quality_gate_runs_total is published."
     )
     panels.append(suite_panel)
 

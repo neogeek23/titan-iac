@@ -1274,6 +1274,41 @@ data:
               "refId": "C",
               "expr": "100 * (sum(increase(ananke_quality_gate_runs_total{suite=\"ananke\",status=\"ok\"}[30d]))) / clamp_min((sum(increase(ananke_quality_gate_runs_total{suite=\"ananke\"}[30d]))), 1)",
               "legendFormat": "ananke"
+            },
+            {
+              "refId": "D",
+              "expr": "100 * (sum(increase(platform_quality_gate_runs_total{suite=\"atlasbot\",status=~\"ok|passed|success\"}[30d]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=\"atlasbot\"}[30d]))), 1)",
+              "legendFormat": "atlasbot"
+            },
+            {
+              "refId": "E",
+              "expr": "100 * (sum(increase(platform_quality_gate_runs_total{suite=\"lesavka\",status=~\"ok|passed|success\"}[30d]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=\"lesavka\"}[30d]))), 1)",
+              "legendFormat": "lesavka"
+            },
+            {
+              "refId": "F",
+              "expr": "100 * (sum(increase(platform_quality_gate_runs_total{suite=\"pegasus\",status=~\"ok|passed|success\"}[30d]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=\"pegasus\"}[30d]))), 1)",
+              "legendFormat": "pegasus"
+            },
+            {
+              "refId": "G",
+              "expr": "100 * (sum(increase(platform_quality_gate_runs_total{suite=\"soteria\",status=~\"ok|passed|success\"}[30d]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=\"soteria\"}[30d]))), 1)",
+              "legendFormat": "soteria"
+            },
+            {
+              "refId": "H",
+              "expr": "100 * (sum(increase(platform_quality_gate_runs_total{suite=\"titan-iac\",status=~\"ok|passed|success\"}[30d]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=\"titan-iac\"}[30d]))), 1)",
+              "legendFormat": "titan-iac"
+            },
+            {
+              "refId": "I",
+              "expr": "100 * (sum(increase(platform_quality_gate_runs_total{suite=\"bstein-home\",status=~\"ok|passed|success\"}[30d]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=\"bstein-home\"}[30d]))), 1)",
+              "legendFormat": "bstein-home"
+            },
+            {
+              "refId": "J",
+              "expr": "100 * (sum(increase(platform_quality_gate_runs_total{suite=\"arcanagon\",status=~\"ok|passed|success\"}[30d]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=\"arcanagon\"}[30d]))), 1)",
+              "legendFormat": "arcanagon"
             }
           ],
           "fieldConfig": {
@@ -1293,7 +1328,7 @@ data:
               "mode": "multi"
             }
           },
-          "description": "Application-level rolling pass percentage over the last 30 days. One series per suite: ariadne, metis, ananke."
+          "description": "Application-level rolling pass percentage over the last 30 days. Existing suites: ariadne, metis, ananke; additional suites appear automatically when platform_quality_gate_runs_total is published."
         }
       ],
       "time": {
