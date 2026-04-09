@@ -441,13 +441,22 @@ TEST_FAILURES_24H_TOTAL = (
     '(sum(increase(ananke_quality_gate_runs_total{suite="ananke",status="failed"}[24h])) or on() vector(0)) + '
     '(sum(increase(platform_quality_gate_runs_total{status!~"ok|passed|success"}[24h])) or on() vector(0))'
 )
+PLATFORM_TEST_FAILURES_24H_BY_SUITE = (
+    'sort_desc(sum by (suite) ('
+    'label_replace(increase(ariadne_task_runs_total{status!="ok"}[24h]), "suite", "ariadne", "__name__", ".*") '
+    'or label_replace(increase(metis_builds_total{status="error"}[24h]), "suite", "metis", "__name__", ".*") '
+    'or label_replace(increase(metis_flashes_total{status="error"}[24h]), "suite", "metis", "__name__", ".*") '
+    'or label_replace(increase(ananke_quality_gate_runs_total{suite="ananke",status="failed"}[24h]), "suite", "ananke", "__name__", ".*") '
+    'or increase(platform_quality_gate_runs_total{status!~"ok|passed|success"}[24h])'
+    '))'
+)
 PLATFORM_TEST_ACTIVITY_30D = (
     'label_replace(sum by (status) (increase(ariadne_task_runs_total[30d])), "source", "ariadne", "__name__", ".*") '
     'or label_replace(sum by (status) (increase(metis_builds_total[30d])), "source", "metis-build", "__name__", ".*") '
     'or label_replace(sum by (status) (increase(metis_flashes_total[30d])), "source", "metis-flash", "__name__", ".*") '
     'or label_replace(sum by (status) (increase(ananke_quality_gate_runs_total{suite="ananke"}[30d])), "source", "ananke-quality", "__name__", ".*")'
 )
-PLATFORM_TEST_POINT_WINDOW = "$__interval"
+PLATFORM_TEST_POINT_WINDOW = "1h"
 ARIADNE_SUITE_OK_INTERVAL = f'sum(increase(ariadne_task_runs_total{{status="ok"}}[{PLATFORM_TEST_POINT_WINDOW}]))'
 ARIADNE_SUITE_TOTAL_INTERVAL = f'sum(increase(ariadne_task_runs_total[{PLATFORM_TEST_POINT_WINDOW}]))'
 METIS_SUITE_OK_INTERVAL = (
@@ -1554,7 +1563,7 @@ def build_overview():
         targets=PLATFORM_TEST_SUCCESS_RATE_SUITE_TARGETS,
         legend_display="table",
         legend_placement="right",
-        legend_calcs=["last"],
+        legend_calcs=["lastNotNull"],
         links=link_to("atlas-jobs"),
     )
     test_success["fieldConfig"]["defaults"]["min"] = 0
@@ -1573,19 +1582,25 @@ def build_overview():
         "Per-run interval pass points (0-100) for each software suite over the last 30 days. Points are connected to show trend; missing-run intervals are ignored."
     )
     panels.append(test_success)
-    test_failures = stat_panel(
-        47,
-        "Platform Test Failures (24h)",
-        TEST_FAILURES_24H_TOTAL,
-        {"h": 5, "w": 6, "x": 18, "y": 7},
-        unit="none",
-        decimals=0,
-        instant=True,
-        thresholds=count_thresholds,
-        links=link_to("atlas-jobs"),
+    panels.append(
+        table_panel(
+            47,
+            "Platform Test Failures (24h)",
+            PLATFORM_TEST_FAILURES_24H_BY_SUITE,
+            {"h": 5, "w": 6, "x": 18, "y": 7},
+            unit="none",
+            instant=True,
+            transformations=[
+                {"id": "labelsToFields", "options": {}},
+                {"id": "organize", "options": {"excludeByName": {"Time": True}}},
+                {"id": "sortBy", "options": {"fields": ["Value"], "order": "desc"}},
+            ],
+            options={"showHeader": True, "cellHeight": "sm"},
+            footer={"show": False},
+        )
     )
-    test_failures["description"] = "Total failed test events in the last 24h across Ariadne, Metis, Ananke, and any suites publishing platform_quality_gate_runs_total."
-    panels.append(test_failures)
+    panels[-1]["links"] = link_to("atlas-jobs")
+    panels[-1]["description"] = "Failures by suite in the last 24 hours. This is a per-suite breakdown, not a single opaque total."
 
     panels.append(
         stat_panel(
