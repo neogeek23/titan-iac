@@ -23,6 +23,7 @@ resources:
   - platform-quality-gateway-pvc.yaml
   - platform-quality-gateway-service.yaml
   - platform-quality-gateway-deployment.yaml
+  - platform-quality-suite-probe-cronjob.yaml
   - vault-sync-deployment.yaml
   - grafana-alerting-config.yaml
   - grafana-folders.yaml
@@ -47,5 +48,11 @@ configMapGenerator:
     namespace: monitoring
     files:
       - scripts/vault-entrypoint.sh
+    options:
+      disableNameSuffixHash: true
+  - name: platform-quality-suite-probe-script
+    namespace: monitoring
+    files:
+      - platform_quality_suite_probe.sh=scripts/platform_quality_suite_probe.sh
     options:
       disableNameSuffixHash: true
