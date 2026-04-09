@@ -422,12 +422,14 @@ ARIADNE_ACCESS_REQUESTS = "ariadne_access_requests_total"
 PLATFORM_TEST_SUCCESS_EVENTS_30D = (
     '(sum(increase(ariadne_task_runs_total{status="ok"}[30d])) or on() vector(0)) + '
     '(sum(increase(metis_builds_total{status="ok"}[30d])) or on() vector(0)) + '
-    '(sum(increase(metis_flashes_total{status="ok"}[30d])) or on() vector(0))'
+    '(sum(increase(metis_flashes_total{status="ok"}[30d])) or on() vector(0)) + '
+    '(sum(increase(ananke_quality_gate_runs_total{suite="ananke",status="ok"}[30d])) or on() vector(0))'
 )
 PLATFORM_TEST_TOTAL_EVENTS_30D = (
     "(sum(increase(ariadne_task_runs_total[30d])) or on() vector(0)) + "
     "(sum(increase(metis_builds_total[30d])) or on() vector(0)) + "
-    "(sum(increase(metis_flashes_total[30d])) or on() vector(0))"
+    "(sum(increase(metis_flashes_total[30d])) or on() vector(0)) + "
+    "(sum(increase(ananke_quality_gate_runs_total{suite=\"ananke\"}[30d])) or on() vector(0))"
 )
 TEST_SUCCESS_RATE = (
     f"100 * ({PLATFORM_TEST_SUCCESS_EVENTS_30D}) / clamp_min(({PLATFORM_TEST_TOTAL_EVENTS_30D}), 1)"
@@ -435,12 +437,14 @@ TEST_SUCCESS_RATE = (
 TEST_FAILURES_24H_TOTAL = (
     '(sum(increase(ariadne_task_runs_total{status!="ok"}[24h])) or on() vector(0)) + '
     '(sum(increase(metis_builds_total{status="error"}[24h])) or on() vector(0)) + '
-    '(sum(increase(metis_flashes_total{status="error"}[24h])) or on() vector(0))'
+    '(sum(increase(metis_flashes_total{status="error"}[24h])) or on() vector(0)) + '
+    '(sum(increase(ananke_quality_gate_runs_total{suite="ananke",status="failed"}[24h])) or on() vector(0))'
 )
 PLATFORM_TEST_ACTIVITY_30D = (
     'label_replace(sum by (status) (increase(ariadne_task_runs_total[30d])), "source", "ariadne", "__name__", ".*") '
     'or label_replace(sum by (status) (increase(metis_builds_total[30d])), "source", "metis-build", "__name__", ".*") '
-    'or label_replace(sum by (status) (increase(metis_flashes_total[30d])), "source", "metis-flash", "__name__", ".*")'
+    'or label_replace(sum by (status) (increase(metis_flashes_total[30d])), "source", "metis-flash", "__name__", ".*") '
+    'or label_replace(sum by (status) (increase(ananke_quality_gate_runs_total{suite="ananke"}[30d])), "source", "ananke-quality", "__name__", ".*")'
 )
 PLATFORM_TEST_SUCCESS_RATE_BY_SUITE_SERIES = (
     'label_replace(100 * (sum(increase(ariadne_task_runs_total{status="ok"}[$__interval])) or on() vector(0)) '
@@ -451,7 +455,10 @@ PLATFORM_TEST_SUCCESS_RATE_BY_SUITE_SERIES = (
     '"suite", "metis-build", "__name__", ".*") '
     'or label_replace(100 * (sum(increase(metis_flashes_total{status="ok"}[$__interval])) or on() vector(0)) '
     '/ clamp_min((sum(increase(metis_flashes_total[$__interval])) or on() vector(0)), 1), '
-    '"suite", "metis-flash", "__name__", ".*")'
+    '"suite", "metis-flash", "__name__", ".*") '
+    'or label_replace(100 * (sum(increase(ananke_quality_gate_runs_total{suite="ananke",status="ok"}[$__interval])) or on() vector(0)) '
+    '/ clamp_min((sum(increase(ananke_quality_gate_runs_total{suite="ananke"}[$__interval])) or on() vector(0)), 1), '
+    '"suite", "ananke-quality", "__name__", ".*")'
 )
 ANANKE_SELECTOR = 'job="ananke-power"'
 ANANKE_UPS_DB_NAME = "Pyrphoros"
@@ -1501,7 +1508,7 @@ def build_overview():
         links=link_to("atlas-jobs"),
     )
     test_success["description"] = (
-        "Rolling pass rate per platform suite (Ariadne task automation + Metis build/flash pipelines). "
+        "Rolling pass rate per platform suite (Ariadne task automation + Metis build/flash pipelines + Ananke quality gate). "
         "Each line tracks pass percentage over time for its suite."
     )
     panels.append(test_success)

@@ -78,6 +78,7 @@ spec:
             - --upstream=http://longhorn-frontend.longhorn-system.svc.cluster.local
             - --http-address=0.0.0.0:4180
             - --skip-provider-button=true
+            - --approval-prompt=auto
             - --skip-jwt-bearer-tokens=true
             - --oidc-groups-claim=groups
             - --cookie-domain=longhorn.bstein.dev

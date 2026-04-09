@@ -82,6 +82,7 @@ spec:
             - --upstream=http://opensearch-dashboards.logging.svc.cluster.local:5601
             - --http-address=0.0.0.0:4180
             - --skip-provider-button=true
+            - --approval-prompt=auto
             - --skip-jwt-bearer-tokens=true
             - --cookie-domain=logs.bstein.dev
           env:

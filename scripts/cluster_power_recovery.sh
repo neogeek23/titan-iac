@@ -127,6 +127,13 @@ STARTUP_INGRESS_ALLOWED_STATUSES="${STARTUP_INGRESS_ALLOWED_STATUSES:-200,301,30
 STARTUP_IGNORE_INGRESS_HOSTS_REGEX="${STARTUP_IGNORE_INGRESS_HOSTS_REGEX:-}"
 STARTUP_INGRESS_CHECK_TIMEOUT_SECONDS="${STARTUP_INGRESS_CHECK_TIMEOUT_SECONDS:-10}"
 SHUTDOWN_NAMESPACE_EXCLUDES_REGEX="${SHUTDOWN_NAMESPACE_EXCLUDES_REGEX:-^(kube-system|kube-public|kube-node-lease|flux-system|traefik|metallb-system|cert-manager|longhorn-system|vault|postgres|maintenance)$}"
+REQUIRE_NONEMPTY_REPLICA_SNAPSHOT="${REQUIRE_NONEMPTY_REPLICA_SNAPSHOT:-1}"
+STARTUP_REQUIRE_MAIL_SAFEGUARDS="${STARTUP_REQUIRE_MAIL_SAFEGUARDS:-1}"
+MAIL_STARTUP_NAMESPACE="${MAIL_STARTUP_NAMESPACE:-mailu-mailserver}"
+MAIL_STARTUP_ENDPOINT_SERVICES="${MAIL_STARTUP_ENDPOINT_SERVICES:-mailu-front,mailu-postfix,mailu-dovecot}"
+MAIL_STARTUP_HOST="${MAIL_STARTUP_HOST:-mail.bstein.dev}"
+MAIL_STARTUP_TCP_PORTS="${MAIL_STARTUP_TCP_PORTS:-25,465,587,993,995}"
+MAIL_STARTUP_TCP_TIMEOUT_SECONDS="${MAIL_STARTUP_TCP_TIMEOUT_SECONDS:-3}"
 BUNDLE_HTTP_PORT="${BUNDLE_HTTP_PORT:-8877}"
 STATE_ROOT="${HOME}/${STATE_SUBDIR:-.local/share/ananke}"
 RECOVERY_STATE_FILE="${STATE_ROOT}/cluster_power_recovery.state"
@@ -656,6 +663,46 @@ service_status_allowed() {
   return 1
 }
 
+check_mail_safeguards_once() {
+  local quiet="${1:-0}"
+  local failures=0 namespace service host port ips
+  local -a services=() ports=()
+  if [[ "${STARTUP_REQUIRE_MAIL_SAFEGUARDS}" != "1" && "${STARTUP_REQUIRE_MAIL_SAFEGUARDS}" != "true" ]]; then
+    return 0
+  fi
+
+  namespace="${MAIL_STARTUP_NAMESPACE}"
+  as_array_from_csv "${MAIL_STARTUP_ENDPOINT_SERVICES}" services
+  for service in "${services[@]}"; do
+    service="${service//[[:space:]]/}"
+    [[ -n "${service}" ]] || continue
+    ips="$(kubectl -n "${namespace}" get endpoints "${service}" -o jsonpath='{.subsets[*].addresses[*].ip}' 2>/dev/null || true)"
+    if [[ -z "${ips//[[:space:]]/}" ]]; then
+      if [[ "${quiet}" != "1" ]]; then
+        warn "startup-check mail-endpoints ${namespace}/${service}: no ready endpoints."
+      fi
+      failures=1
+    fi
+  done
+
+  host="${MAIL_STARTUP_HOST}"
+  if [[ -n "${host}" ]]; then
+    as_array_from_csv "${MAIL_STARTUP_TCP_PORTS}" ports
+    for port in "${ports[@]}"; do
+      port="${port//[[:space:]]/}"
+      [[ "${port}" =~ ^[0-9]+$ ]] || continue
+      if ! timeout "${MAIL_STARTUP_TCP_TIMEOUT_SECONDS}" bash -lc "</dev/tcp/${host}/${port}" >/dev/null 2>&1; then
+        if [[ "${quiet}" != "1" ]]; then
+          warn "startup-check mail-tcp ${host}:${port}: connect failed."
+        fi
+        failures=1
+      fi
+    done
+  fi
+
+  (( failures == 0 ))
+}
+
 check_startup_service_checklist_once() {
   local rows row name url expected body_must body_must_not insecure timeout code rc
   local body_file failures
@@ -700,6 +747,9 @@ check_startup_service_checklist_once() {
     fi
     rm -f "${body_file}"
   done <<< "${rows}"
+  if ! check_mail_safeguards_once; then
+    failures=1
+  fi
   (( failures == 0 ))
 }
 
@@ -887,7 +937,15 @@ save_workload_replica_snapshot() {
     printf '%s\t%s\t%s\t%s\n' "${ns}" "${kind}" "${name}" "${replicas}" >> "${REPLICA_SNAPSHOT_FILE}"
   done <<< "${rows}"
   log "replica-snapshot-file=${REPLICA_SNAPSHOT_FILE}"
-  log "replica-snapshot-count=$(wc -l < "${REPLICA_SNAPSHOT_FILE}" | tr -d ' ')"
+  log "replica-snapshot-count=$(replica_snapshot_count)"
+}
+
+replica_snapshot_count() {
+  if [[ -f "${REPLICA_SNAPSHOT_FILE}" ]]; then
+    wc -l < "${REPLICA_SNAPSHOT_FILE}" | tr -d ' '
+  else
+    printf '0'
+  fi
 }
 
 restore_workload_replica_snapshot() {
@@ -913,6 +971,35 @@ restore_workload_replica_snapshot() {
     run kubectl -n "${ns}" scale "${kind}" "${name}" --replicas="${desired}"
   done < "${REPLICA_SNAPSHOT_FILE}"
   mark_checkpoint startup_replicas_restored
+}
+
+restore_zero_scaled_helm_workloads() {
+  local rows ns kind name
+  local restored=0
+  rows="$(
+    {
+      kubectl get deployment -A -o custom-columns=NS:.metadata.namespace,NAME:.metadata.name,REPLICAS:.spec.replicas,HELM:.metadata.annotations.meta\\.helm\\.sh/release-name --no-headers 2>/dev/null \
+        | awk '$3 ~ /^[0-9]+$/ && $3 == 0 && $4 != "<none>" {printf "%s\tdeployment\t%s\n", $1, $2}'
+      kubectl get statefulset -A -o custom-columns=NS:.metadata.namespace,NAME:.metadata.name,REPLICAS:.spec.replicas,HELM:.metadata.annotations.meta\\.helm\\.sh/release-name --no-headers 2>/dev/null \
+        | awk '$3 ~ /^[0-9]+$/ && $3 == 0 && $4 != "<none>" {printf "%s\tstatefulset\t%s\n", $1, $2}'
+    } | sed '/^[[:space:]]*$/d'
+  )"
+  while IFS=$'\t' read -r ns kind name; do
+    [[ -n "${ns}" && -n "${kind}" && -n "${name}" ]] || continue
+    startup_workload_namespace_excluded "${ns}" && continue
+    if [[ -n "${STARTUP_IGNORE_WORKLOADS_REGEX}" ]] && [[ "${ns}/${name}" =~ ${STARTUP_IGNORE_WORKLOADS_REGEX} ]]; then
+      continue
+    fi
+    warn "Auto-heal: restoring zero-scaled Helm workload ${ns}/${kind}/${name} to replicas=1."
+    run kubectl -n "${ns}" scale "${kind}" "${name}" --replicas=1
+    restored=$((restored + 1))
+  done <<< "${rows}"
+  if (( restored > 0 )); then
+    log "Auto-heal: restored ${restored} zero-scaled Helm workloads."
+    mark_checkpoint startup_zero_scaled_helm_restored
+  else
+    log "Auto-heal: no zero-scaled Helm workloads detected."
+  fi
 }
 
 list_unhealthy_workloads() {
@@ -1548,6 +1635,7 @@ resume_flux_and_reconcile() {
 
 status_report() {
   local battery flux_ready flux_url flux_branch flux_url_drift flux_branch_drift harbor_code workers ingress_hosts_count
+  local mail_safeguards_ok
   local effective_target effective_canary
   local labeled_nodes
   battery="$(read_ups_battery || true)"
@@ -1600,6 +1688,15 @@ status_report() {
   echo "flux_source_branch_drift=${flux_branch_drift}"
   echo "flux_source_ready=${flux_ready:-unknown}"
   echo "ingress_hosts_count=${ingress_hosts_count}"
+  if check_mail_safeguards_once 1; then
+    mail_safeguards_ok=true
+  else
+    mail_safeguards_ok=false
+  fi
+  echo "mail_startup_safeguards_required=${STARTUP_REQUIRE_MAIL_SAFEGUARDS}"
+  echo "mail_startup_safeguards_ok=${mail_safeguards_ok}"
+  echo "mail_startup_host=${MAIL_STARTUP_HOST}"
+  echo "mail_startup_ports=${MAIL_STARTUP_TCP_PORTS}"
   echo "harbor_http=${harbor_code:-unknown}"
   kubectl get ingressclass traefik >/dev/null 2>&1 && echo "traefik_ingressclass=true" || echo "traefik_ingressclass=false"
   kubectl -n traefik get deploy traefik >/dev/null 2>&1 && echo "traefik_deploy=true" || echo "traefik_deploy=false"
@@ -1636,6 +1733,16 @@ planned_shutdown() {
   fi
 
   save_workload_replica_snapshot
+  if [[ "${REQUIRE_NONEMPTY_REPLICA_SNAPSHOT}" == "1" || "${REQUIRE_NONEMPTY_REPLICA_SNAPSHOT}" == "true" ]]; then
+    local replica_count
+    replica_count="$(replica_snapshot_count)"
+    if [[ ! "${replica_count}" =~ ^[0-9]+$ ]]; then
+      replica_count=0
+    fi
+    if (( replica_count == 0 )); then
+      die "Replica snapshot is empty at ${REPLICA_SNAPSHOT_FILE}; refusing shutdown to avoid startup restore deadlock."
+    fi
+  fi
   mark_checkpoint shutdown_replicas_snapshot
 
   patch_flux_suspend_all true
@@ -1772,6 +1879,7 @@ startup_flow() {
   resume_flux_and_reconcile
   wait_for_flux_kustomizations_ready
   restore_workload_replica_snapshot
+  restore_zero_scaled_helm_workloads
   wait_for_startup_workloads_ready
   wait_for_startup_service_checklist
   wait_for_startup_stability_window
