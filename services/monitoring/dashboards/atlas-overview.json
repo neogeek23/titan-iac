@@ -504,7 +504,7 @@
       },
       "gridPos": {
         "h": 2,
-        "w": 6,
+        "w": 3,
         "x": 0,
         "y": 5
       },
@@ -581,8 +581,8 @@
       },
       "gridPos": {
         "h": 2,
-        "w": 6,
-        "x": 6,
+        "w": 3,
+        "x": 3,
         "y": 5
       },
       "targets": [
@@ -658,8 +658,8 @@
       },
       "gridPos": {
         "h": 2,
-        "w": 6,
-        "x": 12,
+        "w": 3,
+        "x": 6,
         "y": 5
       },
       "targets": [
@@ -727,8 +727,8 @@
       },
       "gridPos": {
         "h": 2,
-        "w": 6,
-        "x": 18,
+        "w": 3,
+        "x": 9,
         "y": 5
       },
       "targets": [
@@ -796,9 +796,9 @@
       },
       "gridPos": {
         "h": 2,
-        "w": 6,
-        "x": 0,
-        "y": 7
+        "w": 3,
+        "x": 12,
+        "y": 5
       },
       "targets": [
         {
@@ -871,9 +871,9 @@
       },
       "gridPos": {
         "h": 2,
-        "w": 6,
-        "x": 6,
-        "y": 7
+        "w": 3,
+        "x": 15,
+        "y": 5
       },
       "targets": [
         {
@@ -946,9 +946,9 @@
       },
       "gridPos": {
         "h": 2,
-        "w": 6,
-        "x": 12,
-        "y": 7
+        "w": 3,
+        "x": 18,
+        "y": 5
       },
       "targets": [
         {
@@ -1013,9 +1013,9 @@
       },
       "gridPos": {
         "h": 2,
-        "w": 6,
-        "x": 18,
-        "y": 7
+        "w": 3,
+        "x": 21,
+        "y": 5
       },
       "targets": [
         {
@@ -1079,10 +1079,10 @@
         "uid": "atlas-vm"
       },
       "gridPos": {
-        "h": 5,
+        "h": 6,
         "w": 4,
         "x": 0,
-        "y": 13
+        "y": 12
       },
       "targets": [
         {
@@ -1301,10 +1301,10 @@
         "uid": "atlas-vm"
       },
       "gridPos": {
-        "h": 5,
+        "h": 6,
         "w": 4,
         "x": 4,
-        "y": 13
+        "y": 12
       },
       "targets": [
         {
@@ -1355,10 +1355,10 @@
         "uid": "atlas-vm"
       },
       "gridPos": {
-        "h": 5,
+        "h": 6,
         "w": 4,
         "x": 8,
-        "y": 13
+        "y": 12
       },
       "targets": [
         {
@@ -1459,10 +1459,10 @@
         "uid": "atlas-vm"
       },
       "gridPos": {
-        "h": 5,
+        "h": 6,
         "w": 4,
         "x": 12,
-        "y": 13
+        "y": 12
       },
       "targets": [
         {
@@ -1533,10 +1533,10 @@
         "uid": "atlas-vm"
       },
       "gridPos": {
-        "h": 5,
+        "h": 6,
         "w": 4,
         "x": 16,
-        "y": 13
+        "y": 12
       },
       "targets": [
         {
@@ -1548,13 +1548,13 @@
         {
           "refId": "B",
           "expr": "round(max(atlas_climate_fan_activity_level{fan_group=\"inside_inlet\"}) or max(atlas_climate_fan_activity_level{position=\"inside_inlet\"}) or on() vector(0))",
-          "legendFormat": "Inside Inlet",
+          "legendFormat": "In Inlet",
           "instant": true
         },
         {
           "refId": "C",
           "expr": "round(max(atlas_climate_fan_activity_level{fan_group=\"outside_inlet\"}) or max(atlas_climate_fan_activity_level{position=\"outside_inlet\"}) or on() vector(0))",
-          "legendFormat": "Outside Inlet",
+          "legendFormat": "Out Inlet",
           "instant": true
         },
         {
@@ -1625,10 +1625,10 @@
         "uid": "atlas-vm"
       },
       "gridPos": {
-        "h": 5,
+        "h": 6,
         "w": 4,
         "x": 20,
-        "y": 13
+        "y": 12
       },
       "targets": [
         {
@@ -1639,12 +1639,12 @@
         {
           "refId": "B",
           "expr": "(atlas_climate_fan_activity_level{fan_group=\"inside_inlet\"} or atlas_climate_fan_activity_level{position=\"inside_inlet\"})",
-          "legendFormat": "Inside Inlet"
+          "legendFormat": "In Inlet"
         },
         {
           "refId": "C",
           "expr": "(atlas_climate_fan_activity_level{fan_group=\"outside_inlet\"} or atlas_climate_fan_activity_level{position=\"outside_inlet\"})",
-          "legendFormat": "Outside Inlet"
+          "legendFormat": "Out Inlet"
         },
         {
           "refId": "D",
@@ -1685,10 +1685,10 @@
         "uid": "atlas-vm"
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 6,
         "x": 0,
-        "y": 9
+        "y": 7
       },
       "targets": [
         {
@@ -1744,10 +1744,10 @@
         "uid": "atlas-vm"
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 6,
         "x": 6,
-        "y": 9
+        "y": 7
       },
       "targets": [
         {
@@ -1808,29 +1808,27 @@
       "type": "timeseries",
       "title": "Platform Test Success Rate",
       "datasource": {
-        "type": "datasource",
-        "uid": "-- Dashboard --"
+        "type": "prometheus",
+        "uid": "atlas-vm"
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 6,
         "x": 12,
-        "y": 9
+        "y": 7
       },
       "targets": [
         {
           "refId": "A",
-          "datasource": {
-            "type": "datasource",
-            "uid": "-- Dashboard --"
-          },
-          "dashboardUid": "atlas-jobs",
-          "panelId": 19
+          "expr": "label_replace(100 * (sum by (task) (increase(ariadne_task_runs_total{status=\"ok\"}[$__interval])) / clamp_min(sum by (task) (increase(ariadne_task_runs_total[$__interval])), 1)), \"suite\", \"ariadne:${1}\", \"task\", \"(.*)\") or label_replace(100 * (sum by (node) (increase(metis_builds_total{status=\"ok\"}[$__interval])) / clamp_min(sum by (node) (increase(metis_builds_total[$__interval])), 1)), \"suite\", \"metis-build:${1}\", \"node\", \"(.*)\") or label_replace(100 * (sum by (node) (increase(metis_flashes_total{status=\"ok\"}[$__interval])) / clamp_min(sum by (node) (increase(metis_flashes_total[$__interval])), 1)), \"suite\", \"metis-flash:${1}\", \"node\", \"(.*)\") or label_replace(100 * (sum by (instance) (increase(ananke_quality_gate_runs_total{suite=\"ananke\",status=\"ok\"}[$__interval])) / clamp_min(sum by (instance) (increase(ananke_quality_gate_runs_total{suite=\"ananke\"}[$__interval])), 1)), \"suite\", \"ananke-quality:${1}\", \"instance\", \"(.*)\")",
+          "legendFormat": "{{suite}}"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "percent"
+          "unit": "percent",
+          "min": 0,
+          "max": 100
         },
         "overrides": []
       },
@@ -1853,7 +1851,7 @@
           "targetBlank": true
         }
       ],
-      "description": "Sourced directly from Atlas Jobs internal panel #19 (atlas-jobs) so Overview reuses the exact same suite-level test stream."
+      "description": "Per-test rolling pass rate (0-100) across Ariadne tasks, Metis build/flash node runs, and Ananke quality-gate runs."
     },
     {
       "id": 47,
@@ -1864,10 +1862,10 @@
         "uid": "atlas-vm"
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 6,
         "x": 18,
-        "y": 9
+        "y": 7
       },
       "targets": [
         {

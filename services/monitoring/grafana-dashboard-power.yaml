@@ -463,13 +463,13 @@ data:
             {
               "refId": "B",
               "expr": "round(max(atlas_climate_fan_activity_level{fan_group=\"inside_inlet\"}) or max(atlas_climate_fan_activity_level{position=\"inside_inlet\"}) or on() vector(0))",
-              "legendFormat": "Inside Inlet",
+              "legendFormat": "In Inlet",
               "instant": true
             },
             {
               "refId": "C",
               "expr": "round(max(atlas_climate_fan_activity_level{fan_group=\"outside_inlet\"}) or max(atlas_climate_fan_activity_level{position=\"outside_inlet\"}) or on() vector(0))",
-              "legendFormat": "Outside Inlet",
+              "legendFormat": "Out Inlet",
               "instant": true
             },
             {
@@ -548,12 +548,12 @@ data:
             {
               "refId": "B",
               "expr": "(atlas_climate_fan_activity_level{fan_group=\"inside_inlet\"} or atlas_climate_fan_activity_level{position=\"inside_inlet\"})",
-              "legendFormat": "Inside Inlet"
+              "legendFormat": "In Inlet"
             },
             {
               "refId": "C",
               "expr": "(atlas_climate_fan_activity_level{fan_group=\"outside_inlet\"} or atlas_climate_fan_activity_level{position=\"outside_inlet\"})",
-              "legendFormat": "Outside Inlet"
+              "legendFormat": "Out Inlet"
             },
             {
               "refId": "D",
