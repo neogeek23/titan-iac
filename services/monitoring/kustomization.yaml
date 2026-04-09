@@ -20,6 +20,9 @@ resources:
   - jetson-tegrastats-exporter.yaml
   - postmark-exporter-service.yaml
   - postmark-exporter-deployment.yaml
+  - platform-quality-gateway-pvc.yaml
+  - platform-quality-gateway-service.yaml
+  - platform-quality-gateway-deployment.yaml
   - vault-sync-deployment.yaml
   - grafana-alerting-config.yaml
   - grafana-folders.yaml
