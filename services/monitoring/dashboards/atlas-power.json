@@ -28,7 +28,7 @@
         {
           "refId": "B",
           "expr": "max(ananke_ups_runtime_seconds{job=\"ananke-power\",source=\"Pyrphoros\"}) or on() vector(0)",
-          "legendFormat": "Pyrphoros Discharge ETA",
+          "legendFormat": "Pyrphoros Discharge",
           "instant": true
         },
         {
@@ -46,7 +46,7 @@
         {
           "refId": "E",
           "expr": "max(ananke_ups_runtime_seconds{job=\"ananke-power\",source=\"Statera\"}) or on() vector(0)",
-          "legendFormat": "Statera Discharge ETA",
+          "legendFormat": "Statera Discharge",
           "instant": true
         },
         {
@@ -117,7 +117,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Pyrphoros Discharge ETA"
+              "options": "Pyrphoros Discharge"
             },
             "properties": [
               {
@@ -133,7 +133,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Statera Discharge ETA"
+              "options": "Statera Discharge"
             },
             "properties": [
               {
