@@ -515,6 +515,31 @@ PLATFORM_TEST_SUCCESS_RATE_SUITE_TARGETS = [
     {"refId": "B", "expr": PLATFORM_TEST_SUCCESS_RATE_METIS_SERIES, "legendFormat": "metis"},
     {"refId": "C", "expr": PLATFORM_TEST_SUCCESS_RATE_ANANKE_SERIES, "legendFormat": "ananke"},
 ] + PLATFORM_TEST_GENERIC_SUITE_TARGETS
+
+PLATFORM_TEST_SUCCESS_RATE_24H_NATIVE_BY_SUITE = (
+    'label_replace('
+    '(100 * (sum(increase(ariadne_task_runs_total{status="ok"}[24h]))) / clamp_min((sum(increase(ariadne_task_runs_total[24h]))), 1)) '
+    'and on() ((sum(increase(ariadne_task_runs_total[24h]))) > 0), '
+    '"suite", "ariadne", "__name__", ".*") '
+    'or label_replace('
+    '(100 * ((sum(increase(metis_builds_total{status="ok"}[24h])) + sum(increase(metis_flashes_total{status="ok"}[24h])))) '
+    '/ clamp_min(((sum(increase(metis_builds_total[24h])) + sum(increase(metis_flashes_total[24h])))), 1)) '
+    'and on() (((sum(increase(metis_builds_total[24h])) + sum(increase(metis_flashes_total[24h])))) > 0), '
+    '"suite", "metis", "__name__", ".*") '
+    'or label_replace('
+    '(100 * (sum(increase(ananke_quality_gate_runs_total{suite="ananke",status="ok"}[24h]))) '
+    '/ clamp_min((sum(increase(ananke_quality_gate_runs_total{suite="ananke"}[24h]))), 1)) '
+    'and on() ((sum(increase(ananke_quality_gate_runs_total{suite="ananke"}[24h]))) > 0), '
+    '"suite", "ananke", "__name__", ".*")'
+)
+PLATFORM_TEST_SUCCESS_RATE_24H_GENERIC_BY_SUITE = (
+    '(100 * (sum by (suite) (increase(platform_quality_gate_runs_total{status=~"ok|passed|success"}[24h]))) '
+    '/ clamp_min((sum by (suite) (increase(platform_quality_gate_runs_total[24h]))), 1)) '
+    'and on(suite) ((sum by (suite) (increase(platform_quality_gate_runs_total[24h]))) > 0)'
+)
+PLATFORM_TEST_SUCCESS_RATE_24H_BY_SUITE = (
+    f'sort_desc(({PLATFORM_TEST_SUCCESS_RATE_24H_NATIVE_BY_SUITE}) or ({PLATFORM_TEST_SUCCESS_RATE_24H_GENERIC_BY_SUITE}))'
+)
 ANANKE_SELECTOR = 'job="ananke-power"'
 ANANKE_UPS_DB_NAME = "Pyrphoros"
 ANANKE_UPS_DB_NODE = "titan-db"
@@ -1583,24 +1608,29 @@ def build_overview():
     )
     panels.append(test_success)
     panels.append(
-        table_panel(
+        bargauge_panel(
             47,
-            "Platform Test Failures (24h)",
-            PLATFORM_TEST_FAILURES_24H_BY_SUITE,
+            "Platform Suite Pass Rate (24h)",
+            PLATFORM_TEST_SUCCESS_RATE_24H_BY_SUITE,
             {"h": 5, "w": 6, "x": 18, "y": 7},
-            unit="none",
+            unit="percent",
             instant=True,
-            transformations=[
-                {"id": "labelsToFields", "options": {}},
-                {"id": "organize", "options": {"excludeByName": {"Time": True}}},
-                {"id": "sortBy", "options": {"fields": ["Value"], "order": "desc"}},
-            ],
-            options={"showHeader": True, "cellHeight": "sm"},
-            footer={"show": False},
+            legend="{{suite}}",
+            sort_order="desc",
+            thresholds={
+                "mode": "absolute",
+                "steps": [
+                    {"color": "red", "value": None},
+                    {"color": "yellow", "value": 80},
+                    {"color": "green", "value": 95},
+                ],
+            },
         )
     )
     panels[-1]["links"] = link_to("atlas-jobs")
-    panels[-1]["description"] = "Failures by suite in the last 24 hours. This is a per-suite breakdown, not a single opaque total."
+    panels[-1]["description"] = (
+        "24-hour per-suite pass-rate snapshot. This complements the 7-day trend by showing each suite's current quality posture."
+    )
 
     panels.append(
         stat_panel(
