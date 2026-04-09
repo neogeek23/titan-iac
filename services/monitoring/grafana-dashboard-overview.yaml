@@ -512,7 +512,7 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 3,
+            "h": 2,
             "w": 6,
             "x": 0,
             "y": 5
@@ -589,7 +589,7 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 3,
+            "h": 2,
             "w": 6,
             "x": 6,
             "y": 5
@@ -666,7 +666,7 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 3,
+            "h": 2,
             "w": 6,
             "x": 12,
             "y": 5
@@ -735,7 +735,7 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 3,
+            "h": 2,
             "w": 6,
             "x": 18,
             "y": 5
@@ -804,10 +804,10 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 3,
+            "h": 2,
             "w": 6,
             "x": 0,
-            "y": 8
+            "y": 7
           },
           "targets": [
             {
@@ -879,10 +879,10 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 3,
+            "h": 2,
             "w": 6,
             "x": 6,
-            "y": 8
+            "y": 7
           },
           "targets": [
             {
@@ -954,10 +954,10 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 3,
+            "h": 2,
             "w": 6,
             "x": 12,
-            "y": 8
+            "y": 7
           },
           "targets": [
             {
@@ -1021,10 +1021,10 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 3,
+            "h": 2,
             "w": 6,
             "x": 18,
-            "y": 8
+            "y": 7
           },
           "targets": [
             {
@@ -1088,10 +1088,10 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 6,
+            "h": 5,
             "w": 4,
             "x": 0,
-            "y": 14
+            "y": 13
           },
           "targets": [
             {
@@ -1310,10 +1310,10 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 6,
+            "h": 5,
             "w": 4,
             "x": 4,
-            "y": 14
+            "y": 13
           },
           "targets": [
             {
@@ -1364,10 +1364,10 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 6,
+            "h": 5,
             "w": 4,
             "x": 8,
-            "y": 14
+            "y": 13
           },
           "targets": [
             {
@@ -1468,10 +1468,10 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 6,
+            "h": 5,
             "w": 4,
             "x": 12,
-            "y": 14
+            "y": 13
           },
           "targets": [
             {
@@ -1542,10 +1542,10 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 6,
+            "h": 5,
             "w": 4,
             "x": 16,
-            "y": 14
+            "y": 13
           },
           "targets": [
             {
@@ -1634,10 +1634,10 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 6,
+            "h": 5,
             "w": 4,
             "x": 20,
-            "y": 14
+            "y": 13
           },
           "targets": [
             {
@@ -1694,10 +1694,10 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 3,
+            "h": 4,
             "w": 6,
             "x": 0,
-            "y": 11
+            "y": 9
           },
           "targets": [
             {
@@ -1753,10 +1753,10 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 3,
+            "h": 4,
             "w": 6,
             "x": 6,
-            "y": 11
+            "y": 9
           },
           "targets": [
             {
@@ -1817,20 +1817,24 @@ data:
           "type": "timeseries",
           "title": "Platform Test Success Rate",
           "datasource": {
-            "type": "prometheus",
-            "uid": "atlas-vm"
+            "type": "datasource",
+            "uid": "-- Dashboard --"
           },
           "gridPos": {
-            "h": 3,
+            "h": 4,
             "w": 6,
             "x": 12,
-            "y": 11
+            "y": 9
           },
           "targets": [
             {
               "refId": "A",
-              "expr": "label_replace(100 * (sum(increase(ariadne_task_runs_total{status=\"ok\"}[$__interval])) or on() vector(0)) / clamp_min((sum(increase(ariadne_task_runs_total[$__interval])) or on() vector(0)), 1), \"suite\", \"ariadne\", \"__name__\", \".*\") or label_replace(100 * (sum(increase(metis_builds_total{status=\"ok\"}[$__interval])) or on() vector(0)) / clamp_min((sum(increase(metis_builds_total[$__interval])) or on() vector(0)), 1), \"suite\", \"metis-build\", \"__name__\", \".*\") or label_replace(100 * (sum(increase(metis_flashes_total{status=\"ok\"}[$__interval])) or on() vector(0)) / clamp_min((sum(increase(metis_flashes_total[$__interval])) or on() vector(0)), 1), \"suite\", \"metis-flash\", \"__name__\", \".*\") or label_replace(100 * (sum(increase(ananke_quality_gate_runs_total{suite=\"ananke\",status=\"ok\"}[$__interval])) or on() vector(0)) / clamp_min((sum(increase(ananke_quality_gate_runs_total{suite=\"ananke\"}[$__interval])) or on() vector(0)), 1), \"suite\", \"ananke-quality\", \"__name__\", \".*\")",
-              "legendFormat": "{{suite}}"
+              "datasource": {
+                "type": "datasource",
+                "uid": "-- Dashboard --"
+              },
+              "dashboardUid": "atlas-jobs",
+              "panelId": 19
             }
           ],
           "fieldConfig": {
@@ -1841,8 +1845,11 @@ data:
           },
           "options": {
             "legend": {
-              "displayMode": "list",
-              "placement": "bottom"
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "last"
+              ]
             },
             "tooltip": {
               "mode": "multi"
@@ -1855,7 +1862,7 @@ data:
               "targetBlank": true
             }
           ],
-          "description": "Rolling pass rate per platform suite (Ariadne task automation + Metis build/flash pipelines + Ananke quality gate). Each line tracks pass percentage over time for its suite."
+          "description": "Sourced directly from Atlas Jobs internal panel #19 (atlas-jobs) so Overview reuses the exact same suite-level test stream."
         },
         {
           "id": 47,
@@ -1866,10 +1873,10 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 3,
+            "h": 4,
             "w": 6,
             "x": 18,
-            "y": 11
+            "y": 9
           },
           "targets": [
             {
@@ -1944,10 +1951,10 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 3,
+            "h": 2,
             "w": 4,
             "x": 0,
-            "y": 20
+            "y": 18
           },
           "targets": [
             {
@@ -2011,10 +2018,10 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 3,
+            "h": 2,
             "w": 4,
             "x": 8,
-            "y": 20
+            "y": 18
           },
           "targets": [
             {
@@ -2116,10 +2123,10 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 3,
+            "h": 2,
             "w": 4,
             "x": 4,
-            "y": 20
+            "y": 18
           },
           "targets": [
             {
@@ -2192,10 +2199,10 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 3,
+            "h": 2,
             "w": 4,
             "x": 12,
-            "y": 20
+            "y": 18
           },
           "targets": [
             {
@@ -2268,10 +2275,10 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 3,
+            "h": 2,
             "w": 4,
             "x": 16,
-            "y": 20
+            "y": 18
           },
           "targets": [
             {
@@ -2331,10 +2338,10 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 3,
+            "h": 2,
             "w": 4,
             "x": 20,
-            "y": 20
+            "y": 18
           },
           "targets": [
             {
