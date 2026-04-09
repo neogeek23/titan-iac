@@ -224,8 +224,8 @@ spec:
                   target_label: instance
                   replacement: titan-jh
 
-            # --- Hecate power telemetry (host-level daemon on UPS hosts) ---
-            - job_name: "hecate-power"
+            # --- Ananke power telemetry (host-level daemon on UPS hosts) ---
+            - job_name: "ananke-power"
               static_configs:
                 - targets: ["192.168.22.10:9560"]
                   labels:
