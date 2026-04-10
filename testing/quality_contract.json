@@ -6,10 +6,6 @@
       "description": "Top-level repository handbook."
     },
     {
-      "path": "AGENTS.md",
-      "description": "Shared repository operating instructions."
-    },
-    {
       "path": "Jenkinsfile",
       "description": "Top-level Jenkins mirror for multibranch discovery."
     },
