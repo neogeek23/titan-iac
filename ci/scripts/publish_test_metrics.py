@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Publish titan-iac Jenkins glue test results to Pushgateway."""
+"""Publish titan-iac quality-gate results to Pushgateway."""
 
 from __future__ import annotations
 
 import json
 import os
-import re
+from glob import glob
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -63,12 +63,29 @@ def _parse_junit(path: str) -> dict[str, int]:
     return totals
 
 
+def _collect_junit_totals(pattern: str) -> dict[str, int]:
+    totals = {"tests": 0, "failures": 0, "errors": 0, "skipped": 0}
+    for path in sorted(glob(pattern)):
+        parsed = _parse_junit(path)
+        for key in totals:
+            totals[key] += parsed[key]
+    return totals
+
+
 def _read_exit_code(path: str) -> int:
     try:
         with open(path, "r", encoding="utf-8") as handle:
             return int(handle.read().strip())
     except (FileNotFoundError, ValueError):
         return 1
+
+
+def _load_summary(path: str) -> dict:
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            return json.load(handle)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {}
 
 
 def _fetch_existing_counter(pushgateway_url: str, metric: str, labels: dict[str, str]) -> float:
@@ -96,6 +113,7 @@ def _build_payload(
     failed_count: int,
     branch: str,
     build_number: str,
+    summary: dict | None = None,
 ) -> str:
     passed = max(tests["tests"] - tests["failures"] - tests["errors"] - tests["skipped"], 0)
     build_labels = _label_str(
@@ -120,6 +138,17 @@ def _build_payload(
         "# TYPE titan_iac_quality_gate_build_info gauge",
         f"titan_iac_quality_gate_build_info{build_labels} 1",
     ]
+    results = summary.get("results", []) if isinstance(summary, dict) else []
+    if results:
+        lines.append("# TYPE titan_iac_quality_gate_checks_total gauge")
+        for result in results:
+            check_name = result.get("name")
+            check_status = result.get("status")
+            if not check_name or not check_status:
+                continue
+            lines.append(
+                f'titan_iac_quality_gate_checks_total{{suite="{suite}",check="{_escape_label(str(check_name))}",result="{_escape_label(str(check_status))}"}} 1'
+            )
     return "\n".join(lines) + "\n"
 
 
@@ -127,14 +156,16 @@ def main() -> int:
     suite = os.getenv("SUITE_NAME", "titan-iac")
     pushgateway_url = os.getenv("PUSHGATEWAY_URL", "http://platform-quality-gateway.monitoring.svc.cluster.local:9091")
     job_name = os.getenv("QUALITY_GATE_JOB_NAME", "platform-quality-ci")
-    junit_path = os.getenv("JUNIT_PATH", "build/junit-glue.xml")
-    exit_code_path = os.getenv("GLUE_EXIT_CODE_PATH", "build/glue.rc")
+    junit_glob = os.getenv("JUNIT_GLOB", os.getenv("JUNIT_PATH", "build/junit-*.xml"))
+    exit_code_path = os.getenv("QUALITY_GATE_EXIT_CODE_PATH", os.getenv("GLUE_EXIT_CODE_PATH", "build/quality-gate.rc"))
+    summary_path = os.getenv("QUALITY_GATE_SUMMARY_PATH", "build/quality-gate-summary.json")
     branch = os.getenv("BRANCH_NAME", os.getenv("GIT_BRANCH", ""))
     build_number = os.getenv("BUILD_NUMBER", "")
 
-    tests = _parse_junit(junit_path)
+    tests = _collect_junit_totals(junit_glob)
     exit_code = _read_exit_code(exit_code_path)
     status = "ok" if exit_code == 0 else "failed"
+    summary = _load_summary(summary_path)
 
     ok_count = int(
         _fetch_existing_counter(
@@ -163,6 +194,7 @@ def main() -> int:
         failed_count=failed_count,
         branch=branch,
         build_number=build_number,
+        summary=summary,
     )
     push_url = f"{pushgateway_url.rstrip('/')}/metrics/job/{job_name}/suite/{suite}"
     _post_text(push_url, payload)
@@ -176,6 +208,7 @@ def main() -> int:
         "tests_skipped": tests["skipped"],
         "ok_count": ok_count,
         "failed_count": failed_count,
+        "checks_recorded": len(summary.get("results", [])) if isinstance(summary, dict) else 0,
     }
     print(json.dumps(summary, sort_keys=True))
     return 0

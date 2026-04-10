@@ -36,16 +36,16 @@ spec:
         sh 'pip install --no-cache-dir -r ci/requirements.txt'
       }
     }
-    stage('Glue tests') {
+    stage('Run quality gate') {
       steps {
         sh '''
           set -eu
           mkdir -p build
           set +e
-          pytest -q ci/tests/glue --junitxml=build/junit-glue.xml
-          glue_rc=$?
+          python3 -m testing.quality_gate --profile jenkins --build-dir build
+          quality_gate_rc=$?
           set -e
-          printf '%s\n' "${glue_rc}" > build/glue.rc
+          printf '%s\n' "${quality_gate_rc}" > build/quality-gate.rc
         '''
       }
     }
@@ -53,15 +53,18 @@ spec:
       steps {
         sh '''
           set -eu
+          export JUNIT_GLOB='build/junit-*.xml'
+          export QUALITY_GATE_EXIT_CODE_PATH='build/quality-gate.rc'
+          export QUALITY_GATE_SUMMARY_PATH='build/quality-gate-summary.json'
           python3 ci/scripts/publish_test_metrics.py
         '''
       }
     }
-    stage('Enforce glue tests') {
+    stage('Enforce quality gate') {
       steps {
         sh '''
           set -eu
-          test "$(cat build/glue.rc 2>/dev/null || echo 1)" -eq 0
+          test "$(cat build/quality-gate.rc 2>/dev/null || echo 1)" -eq 0
         '''
       }
     }
@@ -102,9 +105,9 @@ spec:
   post {
     always {
       script {
-        if (fileExists('build/junit-glue.xml')) {
+        if (fileExists('build/junit-unit.xml') || fileExists('build/junit-glue.xml')) {
           try {
-            junit allowEmptyResults: true, testResults: 'build/junit-glue.xml'
+            junit allowEmptyResults: true, testResults: 'build/junit-*.xml'
           } catch (Throwable err) {
             echo "junit step unavailable: ${err.class.simpleName}"
           }
