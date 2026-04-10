@@ -572,8 +572,8 @@ EOF
               ref_host="$(echo "${HARBOR_REPO}" | cut -d/ -f1)"
               "${ORAS_BIN}" login "${ref_host}" -u "${HARBOR_USERNAME}" -p "${HARBOR_PASSWORD}"
               artifact="${WORKDIR}/artifact/OIDC_Authentication_${PLUGIN_VERSION}-net9.zip"
-              "${ORAS_BIN}" push "${HARBOR_REPO}:${JELLYFIN_VERSION}" "${artifact}:application/zip" --artifact-type application/zip
-              "${ORAS_BIN}" push "${HARBOR_REPO}:latest" "${artifact}:application/zip" --artifact-type application/zip
+              "${ORAS_BIN}" push "${HARBOR_REPO}:${JELLYFIN_VERSION}" "${artifact}:application/zip" --artifact-type application/zip --disable-path-validation
+              "${ORAS_BIN}" push "${HARBOR_REPO}:latest" "${artifact}:application/zip" --artifact-type application/zip --disable-path-validation
             '''
           }
         }
@@ -588,7 +588,9 @@ EOF
       container('dotnet') {
         sh '''
           set -eu
-          python - <<'PY'
+          apt-get update >/dev/null 2>&1
+          apt-get install -y --no-install-recommends python3 >/dev/null 2>&1
+          python3 - <<'PY'
 import os
 import urllib.request
 from pathlib import Path
