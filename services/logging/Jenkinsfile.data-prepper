@@ -110,7 +110,7 @@ EOF
           fetch_counter() {
             status="$1"
             line="$(curl -fsS "${gateway}/metrics" 2>/dev/null | awk -v suite="${suite}" -v status="${status}" '
-              /^platform_quality_gate_runs_total\{/ {
+              /^platform_quality_gate_runs_total{/ {
                 if (index($0, "job=\\"platform-quality-ci\\"") && index($0, "suite=\\"" suite "\\"") && index($0, "status=\\"" status "\\"")) {
                   print $2
                   exit
@@ -140,7 +140,7 @@ METRICS
           fetch_counter() {
             status="$1"
             line="$(curl -fsS "${gateway}/metrics" 2>/dev/null | awk -v suite="${suite}" -v status="${status}" '
-              /^platform_quality_gate_runs_total\{/ {
+              /^platform_quality_gate_runs_total{/ {
                 if (index($0, "job=\\"platform-quality-ci\\"") && index($0, "suite=\\"" suite "\\"") && index($0, "status=\\"" status "\\"")) {
                   print $2
                   exit
