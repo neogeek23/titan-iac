@@ -419,75 +419,10 @@ ARIADNE_SCHEDULE_LAST_ERROR_RANGE_HOURS = (
     "(time() - max_over_time(ariadne_schedule_last_error_timestamp_seconds[$__range])) / 3600"
 )
 ARIADNE_ACCESS_REQUESTS = "ariadne_access_requests_total"
-PLATFORM_TEST_SUCCESS_EVENTS_30D = (
-    '(sum(increase(ariadne_task_runs_total{status="ok"}[30d])) or on() vector(0)) + '
-    '(sum(increase(metis_builds_total{status="ok"}[30d])) or on() vector(0)) + '
-    '(sum(increase(metis_flashes_total{status="ok"}[30d])) or on() vector(0)) + '
-    '(sum(increase(ananke_quality_gate_runs_total{suite="ananke",status="ok"}[30d])) or on() vector(0))'
-)
-PLATFORM_TEST_TOTAL_EVENTS_30D = (
-    "(sum(increase(ariadne_task_runs_total[30d])) or on() vector(0)) + "
-    "(sum(increase(metis_builds_total[30d])) or on() vector(0)) + "
-    "(sum(increase(metis_flashes_total[30d])) or on() vector(0)) + "
-    "(sum(increase(ananke_quality_gate_runs_total{suite=\"ananke\"}[30d])) or on() vector(0))"
-)
-TEST_SUCCESS_RATE = (
-    f"100 * ({PLATFORM_TEST_SUCCESS_EVENTS_30D}) / clamp_min(({PLATFORM_TEST_TOTAL_EVENTS_30D}), 1)"
-)
-TEST_FAILURES_24H_TOTAL = (
-    '(sum(increase(ariadne_task_runs_total{status!="ok"}[24h])) or on() vector(0)) + '
-    '(sum(increase(metis_builds_total{status="error"}[24h])) or on() vector(0)) + '
-    '(sum(increase(metis_flashes_total{status="error"}[24h])) or on() vector(0)) + '
-    '(sum(increase(ananke_quality_gate_runs_total{suite="ananke",status="failed"}[24h])) or on() vector(0)) + '
-    '(sum(increase(platform_quality_gate_runs_total{status!~"ok|passed|success"}[24h])) or on() vector(0))'
-)
-PLATFORM_TEST_FAILURES_24H_BY_SUITE = (
-    'sort_desc(sum by (suite) ('
-    'label_replace(increase(ariadne_task_runs_total{status!="ok"}[24h]), "suite", "ariadne", "__name__", ".*") '
-    'or label_replace(increase(metis_builds_total{status="error"}[24h]), "suite", "metis", "__name__", ".*") '
-    'or label_replace(increase(metis_flashes_total{status="error"}[24h]), "suite", "metis", "__name__", ".*") '
-    'or label_replace(increase(ananke_quality_gate_runs_total{suite="ananke",status="failed"}[24h]), "suite", "ananke", "__name__", ".*") '
-    'or increase(platform_quality_gate_runs_total{status!~"ok|passed|success"}[24h])'
-    '))'
-)
-PLATFORM_TEST_ACTIVITY_30D = (
-    'label_replace(sum by (status) (increase(ariadne_task_runs_total[30d])), "source", "ariadne", "__name__", ".*") '
-    'or label_replace(sum by (status) (increase(metis_builds_total[30d])), "source", "metis-build", "__name__", ".*") '
-    'or label_replace(sum by (status) (increase(metis_flashes_total[30d])), "source", "metis-flash", "__name__", ".*") '
-    'or label_replace(sum by (status) (increase(ananke_quality_gate_runs_total{suite="ananke"}[30d])), "source", "ananke-quality", "__name__", ".*")'
-)
-PLATFORM_TEST_POINT_WINDOW = "1h"
-ARIADNE_SUITE_OK_INTERVAL = f'sum(increase(ariadne_task_runs_total{{status="ok"}}[{PLATFORM_TEST_POINT_WINDOW}]))'
-ARIADNE_SUITE_TOTAL_INTERVAL = f'sum(increase(ariadne_task_runs_total[{PLATFORM_TEST_POINT_WINDOW}]))'
-METIS_SUITE_OK_INTERVAL = (
-    f'(sum(increase(metis_builds_total{{status="ok"}}[{PLATFORM_TEST_POINT_WINDOW}])) + '
-    f'sum(increase(metis_flashes_total{{status="ok"}}[{PLATFORM_TEST_POINT_WINDOW}])))'
-)
-METIS_SUITE_TOTAL_INTERVAL = (
-    f'(sum(increase(metis_builds_total[{PLATFORM_TEST_POINT_WINDOW}])) + '
-    f'sum(increase(metis_flashes_total[{PLATFORM_TEST_POINT_WINDOW}])))'
-)
-ANANKE_SUITE_OK_INTERVAL = (
-    f'sum(increase(ananke_quality_gate_runs_total{{suite="ananke",status="ok"}}[{PLATFORM_TEST_POINT_WINDOW}]))'
-)
-ANANKE_SUITE_TOTAL_INTERVAL = (
-    f'sum(increase(ananke_quality_gate_runs_total{{suite="ananke"}}[{PLATFORM_TEST_POINT_WINDOW}]))'
-)
-
-PLATFORM_TEST_SUCCESS_RATE_ARIADNE_SERIES = (
-    f'(100 * ({ARIADNE_SUITE_OK_INTERVAL}) / clamp_min(({ARIADNE_SUITE_TOTAL_INTERVAL}), 1)) '
-    f'and on() (({ARIADNE_SUITE_TOTAL_INTERVAL}) > 0)'
-)
-PLATFORM_TEST_SUCCESS_RATE_METIS_SERIES = (
-    f'(100 * ({METIS_SUITE_OK_INTERVAL}) / clamp_min(({METIS_SUITE_TOTAL_INTERVAL}), 1)) '
-    f'and on() (({METIS_SUITE_TOTAL_INTERVAL}) > 0)'
-)
-PLATFORM_TEST_SUCCESS_RATE_ANANKE_SERIES = (
-    f'(100 * ({ANANKE_SUITE_OK_INTERVAL}) / clamp_min(({ANANKE_SUITE_TOTAL_INTERVAL}), 1)) '
-    f'and on() (({ANANKE_SUITE_TOTAL_INTERVAL}) > 0)'
-)
-
-PLATFORM_TEST_GENERIC_SUITE_NAMES = [
+PLATFORM_TEST_SUITE_NAMES = [
+    "ariadne",
+    "metis",
+    "ananke",
     "atlasbot",
     "lesavka",
     "pegasus",
@@ -495,51 +430,45 @@ PLATFORM_TEST_GENERIC_SUITE_NAMES = [
     "titan-iac",
     "bstein-home",
     "arcanagon",
+    "data-prepper",
 ]
-PLATFORM_TEST_GENERIC_CI_SELECTOR = 'exported_job="platform-quality-ci"'
-PLATFORM_TEST_GENERIC_SUITE_TARGETS = [
+PLATFORM_TEST_SUITE_MATCHER = "|".join(PLATFORM_TEST_SUITE_NAMES)
+PLATFORM_TEST_SUCCESS_EVENTS_30D = (
+    f'(sum(increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",status=~"ok|passed|success"}}[30d])) or on() vector(0))'
+)
+PLATFORM_TEST_TOTAL_EVENTS_30D = (
+    f'(sum(increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}"}}[30d])) or on() vector(0))'
+)
+TEST_SUCCESS_RATE = (
+    f"100 * ({PLATFORM_TEST_SUCCESS_EVENTS_30D}) / clamp_min(({PLATFORM_TEST_TOTAL_EVENTS_30D}), 1)"
+)
+TEST_FAILURES_24H_TOTAL = (
+    f'(sum(increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",status!~"ok|passed|success"}}[24h])) or on() vector(0))'
+)
+PLATFORM_TEST_FAILURES_24H_BY_SUITE = (
+    f'sort_desc(sum by (suite) (increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",status!~"ok|passed|success"}}[24h])))'
+)
+PLATFORM_TEST_ACTIVITY_30D = (
+    f'sum by (suite, status) (increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}"}}[30d]))'
+)
+PLATFORM_TEST_POINT_WINDOW = "1h"
+PLATFORM_TEST_SUCCESS_RATE_SUITE_TARGETS = [
     {
-        "refId": chr(ord("D") + index),
+        "refId": chr(ord("A") + index),
         "expr": (
-            f'(100 * (sum(increase(platform_quality_gate_runs_total{{{PLATFORM_TEST_GENERIC_CI_SELECTOR},suite="{suite}",status=~"ok|passed|success"}}'
+            f'(100 * (sum(increase(platform_quality_gate_runs_total{{suite="{suite}",status=~"ok|passed|success"}}'
             f'[{PLATFORM_TEST_POINT_WINDOW}]))) / '
-            f'clamp_min((sum(increase(platform_quality_gate_runs_total{{{PLATFORM_TEST_GENERIC_CI_SELECTOR},suite="{suite}"}}[{PLATFORM_TEST_POINT_WINDOW}]))), 1)) '
-            f'and on() ((sum(increase(platform_quality_gate_runs_total{{{PLATFORM_TEST_GENERIC_CI_SELECTOR},suite="{suite}"}}[{PLATFORM_TEST_POINT_WINDOW}]))) > 0)'
+            f'clamp_min((sum(increase(platform_quality_gate_runs_total{{suite="{suite}"}}[{PLATFORM_TEST_POINT_WINDOW}]))), 1)) '
+            f'and on() ((sum(increase(platform_quality_gate_runs_total{{suite="{suite}"}}[{PLATFORM_TEST_POINT_WINDOW}]))) > 0)'
         ),
         "legendFormat": suite,
     }
-    for index, suite in enumerate(PLATFORM_TEST_GENERIC_SUITE_NAMES)
+    for index, suite in enumerate(PLATFORM_TEST_SUITE_NAMES)
 ]
-
-PLATFORM_TEST_SUCCESS_RATE_SUITE_TARGETS = [
-    {"refId": "A", "expr": PLATFORM_TEST_SUCCESS_RATE_ARIADNE_SERIES, "legendFormat": "ariadne"},
-    {"refId": "B", "expr": PLATFORM_TEST_SUCCESS_RATE_METIS_SERIES, "legendFormat": "metis"},
-    {"refId": "C", "expr": PLATFORM_TEST_SUCCESS_RATE_ANANKE_SERIES, "legendFormat": "ananke"},
-] + PLATFORM_TEST_GENERIC_SUITE_TARGETS
-
-PLATFORM_TEST_SUCCESS_RATE_24H_NATIVE_BY_SUITE = (
-    'label_replace('
-    '(100 * (sum(increase(ariadne_task_runs_total{status="ok"}[24h]))) / clamp_min((sum(increase(ariadne_task_runs_total[24h]))), 1)) '
-    'and on() ((sum(increase(ariadne_task_runs_total[24h]))) > 0), '
-    '"suite", "ariadne", "__name__", ".*") '
-    'or label_replace('
-    '(100 * ((sum(increase(metis_builds_total{status="ok"}[24h])) + sum(increase(metis_flashes_total{status="ok"}[24h])))) '
-    '/ clamp_min(((sum(increase(metis_builds_total[24h])) + sum(increase(metis_flashes_total[24h])))), 1)) '
-    'and on() (((sum(increase(metis_builds_total[24h])) + sum(increase(metis_flashes_total[24h])))) > 0), '
-    '"suite", "metis", "__name__", ".*") '
-    'or label_replace('
-    '(100 * (sum(increase(ananke_quality_gate_runs_total{suite="ananke",status="ok"}[24h]))) '
-    '/ clamp_min((sum(increase(ananke_quality_gate_runs_total{suite="ananke"}[24h]))), 1)) '
-    'and on() ((sum(increase(ananke_quality_gate_runs_total{suite="ananke"}[24h]))) > 0), '
-    '"suite", "ananke", "__name__", ".*")'
-)
-PLATFORM_TEST_SUCCESS_RATE_24H_GENERIC_BY_SUITE = (
-    '(100 * (sum by (suite) (increase(platform_quality_gate_runs_total{exported_job="platform-quality-ci",status=~"ok|passed|success"}[24h]))) '
-    '/ clamp_min((sum by (suite) (increase(platform_quality_gate_runs_total{exported_job="platform-quality-ci"}[24h]))), 1)) '
-    'and on(suite) ((sum by (suite) (increase(platform_quality_gate_runs_total{exported_job="platform-quality-ci"}[24h]))) > 0)'
-)
 PLATFORM_TEST_SUCCESS_RATE_24H_BY_SUITE = (
-    f'sort_desc(({PLATFORM_TEST_SUCCESS_RATE_24H_NATIVE_BY_SUITE}) or ({PLATFORM_TEST_SUCCESS_RATE_24H_GENERIC_BY_SUITE}))'
+    f'sort_desc((100 * (sum by (suite) (increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",status=~"ok|passed|success"}}[24h]))) '
+    f'/ clamp_min((sum by (suite) (increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}"}}[24h]))), 1)) '
+    f'and on(suite) ((sum by (suite) (increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}"}}[24h]))) > 0))'
 )
 ANANKE_SELECTOR = 'job="ananke-power"'
 ANANKE_UPS_DB_NAME = "Pyrphoros"
