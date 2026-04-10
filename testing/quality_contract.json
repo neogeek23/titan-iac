@@ -1,4 +1,5 @@
 {
+  "scope_note": "Quality-gate LOC/naming/coverage checks apply to managed automation and testing modules only, not broad Flux/Kubernetes manifest trees.",
   "required_docs": [
     {
       "path": "README.md",
