@@ -27,6 +27,8 @@ spec:
     ORAS_VERSION = "1.2.0"
     DOTNET_CLI_TELEMETRY_OPTOUT = "1"
     DOTNET_SKIP_FIRST_TIME_EXPERIENCE = "1"
+    SUITE_NAME = "jellyfin-oidc-plugin"
+    PUSHGATEWAY_URL = "http://platform-quality-gateway.monitoring.svc.cluster.local:9091"
   }
   stages {
     stage('Checkout') {
@@ -538,6 +540,29 @@ EOF
         }
       }
     }
+    stage('Quality gate smoke tests') {
+      steps {
+        container('dotnet') {
+          sh '''
+            set -euo pipefail
+            apt-get update
+            apt-get install -y --no-install-recommends unzip
+            WORKDIR="$(pwd)/build"
+            ARTIFACT="${WORKDIR}/artifact/OIDC_Authentication_${PLUGIN_VERSION}-net9.zip"
+            test -s "${ARTIFACT}"
+            unzip -l "${ARTIFACT}" > "${WORKDIR}/artifact-list.txt"
+            grep -q 'JellyfinOIDCPlugin.v2.dll' "${WORKDIR}/artifact-list.txt"
+            cat > "${WORKDIR}/quality-summary.env" <<'EOF'
+tests=1
+passed=1
+failed=0
+errors=0
+skipped=0
+EOF
+          '''
+        }
+      }
+    }
     stage('Push to Harbor') {
       steps {
         container('dotnet') {
@@ -560,8 +585,99 @@ EOF
   }
   post {
     always {
+      script {
+        env.QUALITY_STATUS = currentBuild.currentResult == 'SUCCESS' ? 'ok' : 'failed'
+      }
       container('dotnet') {
-        archiveArtifacts artifacts: 'build/artifact/*.zip', allowEmptyArchive: true
+        sh '''
+          set -euo pipefail
+          python - <<'PY'
+import os
+import urllib.request
+from pathlib import Path
+
+suite = os.getenv("SUITE_NAME", "jellyfin-oidc-plugin")
+status = os.getenv("QUALITY_STATUS", "failed")
+gateway = os.getenv("PUSHGATEWAY_URL", "http://platform-quality-gateway.monitoring.svc.cluster.local:9091").rstrip("/")
+summary_path = Path("build/quality-summary.env")
+
+totals = {"tests": 1, "passed": 0, "failed": 1, "errors": 0, "skipped": 0}
+if summary_path.exists():
+    for raw in summary_path.read_text(encoding="utf-8").splitlines():
+        if "=" not in raw:
+            continue
+        key, value = raw.split("=", 1)
+        key = key.strip()
+        if key in totals:
+            try:
+                totals[key] = int(float(value.strip()))
+            except ValueError:
+                pass
+if status != "ok":
+    totals["failed"] = max(totals["failed"], 1)
+    totals["passed"] = 0
+
+def read_metrics() -> str:
+    try:
+        with urllib.request.urlopen(f"{gateway}/metrics", timeout=10) as resp:
+            return resp.read().decode("utf-8", errors="replace")
+    except Exception:
+        return ""
+
+def read_counter(text: str, counter_status: str) -> float:
+    for line in text.splitlines():
+        if not line.startswith("platform_quality_gate_runs_total{"):
+            continue
+        if 'job="platform-quality-ci"' not in line:
+            continue
+        if f'suite="{suite}"' not in line:
+            continue
+        if f'status="{counter_status}"' not in line:
+            continue
+        parts = line.split()
+        if len(parts) < 2:
+            continue
+        try:
+            return float(parts[1])
+        except ValueError:
+            return 0.0
+    return 0.0
+
+metrics = read_metrics()
+ok_count = read_counter(metrics, "ok")
+failed_count = read_counter(metrics, "failed")
+if status == "ok":
+    ok_count += 1
+else:
+    failed_count += 1
+
+payload = "\n".join(
+    [
+        "# TYPE platform_quality_gate_runs_total counter",
+        f'platform_quality_gate_runs_total{{suite="{suite}",status="ok"}} {ok_count:.0f}',
+        f'platform_quality_gate_runs_total{{suite="{suite}",status="failed"}} {failed_count:.0f}',
+        "# TYPE jellyfin_oidc_quality_gate_tests_total gauge",
+        f'jellyfin_oidc_quality_gate_tests_total{{suite="{suite}",result="passed"}} {totals["passed"]}',
+        f'jellyfin_oidc_quality_gate_tests_total{{suite="{suite}",result="failed"}} {totals["failed"]}',
+        f'jellyfin_oidc_quality_gate_tests_total{{suite="{suite}",result="error"}} {totals["errors"]}',
+        f'jellyfin_oidc_quality_gate_tests_total{{suite="{suite}",result="skipped"}} {totals["skipped"]}',
+    ]
+) + "\n"
+
+req = urllib.request.Request(
+    f"{gateway}/metrics/job/platform-quality-ci/suite/{suite}",
+    data=payload.encode("utf-8"),
+    method="POST",
+    headers={"Content-Type": "text/plain"},
+)
+with urllib.request.urlopen(req, timeout=10) as resp:
+    if resp.status >= 400:
+        raise RuntimeError(f"push failed: {resp.status}")
+PY
+        '''
+      }
+      container('dotnet') {
+        archiveArtifacts artifacts: 'build/artifact/*.zip,build/artifact-list.txt,build/quality-summary.env', allowEmptyArchive: true
       }
     }
   }
