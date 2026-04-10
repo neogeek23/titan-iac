@@ -7,6 +7,7 @@ pipeline {
 apiVersion: v1
 kind: Pod
 spec:
+  serviceAccountName: "jenkins"
   nodeSelector:
     hardware: rpi5
     kubernetes.io/arch: arm64
@@ -25,6 +26,7 @@ spec:
     PYTHONUNBUFFERED = '1'
     SUITE_NAME = 'titan-iac'
     PUSHGATEWAY_URL = 'http://platform-quality-gateway.monitoring.svc.cluster.local:9091'
+    VM_URL = 'http://victoria-metrics-single-server.monitoring.svc.cluster.local:8428'
   }
   stages {
     stage('Checkout') {
