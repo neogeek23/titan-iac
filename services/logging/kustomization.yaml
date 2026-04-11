@@ -18,7 +18,6 @@ resources:
   - oneoffs/opensearch-ism-job.yaml
   - oneoffs/opensearch-dashboards-setup-job.yaml
   - oneoffs/opensearch-observability-setup-job.yaml
-  - opensearch-prune-cronjob.yaml
   - fluent-bit-helmrelease.yaml
   - node-log-rotation-daemonset.yaml
   - node-image-gc-rpi4-daemonset.yaml
@@ -44,12 +43,6 @@ configMapGenerator:
     namespace: logging
     files:
       - node_image_prune_rpi5.sh=scripts/node_image_prune_rpi5.sh
-    options:
-      disableNameSuffixHash: true
-  - name: opensearch-prune-script
-    namespace: logging
-    files:
-      - prune.py=scripts/opensearch_prune.py
     options:
       disableNameSuffixHash: true
   - name: opensearch-observability-script

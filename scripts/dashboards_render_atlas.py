@@ -400,6 +400,11 @@ ARIADNE_ALL_SCHEDULE_TASKS = [
     "schedule.comms_pin_invite",
     "schedule.comms_reset_room",
     "schedule.comms_seed_room",
+    "schedule.pod_cleaner",
+    "schedule.opensearch_prune",
+    "schedule.image_sweeper",
+    "schedule.metis_k3s_token_sync",
+    "schedule.platform_quality_suite_probe",
 ]
 ARIADNE_FAST_SCHEDULE_TASKS = [
     task
@@ -414,6 +419,10 @@ ARIADNE_SCHEDULE_HEALTH_TASKS = [
     "schedule.firefly_user_sync",
     "schedule.comms_guest_name",
     "schedule.comms_seed_room",
+    "schedule.pod_cleaner",
+    "schedule.image_sweeper",
+    "schedule.metis_k3s_token_sync",
+    "schedule.platform_quality_suite_probe",
 ]
 ARIADNE_ALL_SCHEDULE_FILTER = f'task=~"^({promql_task_regex(ARIADNE_ALL_SCHEDULE_TASKS)})$"'
 ARIADNE_FAST_SCHEDULE_FILTER = f'task=~"^({promql_task_regex(ARIADNE_FAST_SCHEDULE_TASKS)})$"'
