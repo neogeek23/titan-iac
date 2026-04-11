@@ -377,25 +377,75 @@ NAMESPACE_SCOPE_WORKLOAD = f'namespace!~"{INFRA_REGEX}"'
 NAMESPACE_SCOPE_ALL = 'namespace=~".*"'
 NAMESPACE_SCOPE_INFRA = f'namespace=~"{INFRA_REGEX}"'
 NAMESPACE_SCOPE_VARS = ["namespace_scope_cpu", "namespace_scope_gpu", "namespace_scope_ram"]
-GLUE_LABEL = 'label_atlas_bstein_dev_glue="true"'
-GLUE_JOBS = f"kube_cronjob_labels{{{GLUE_LABEL}}}"
-GLUE_FILTER = f"and on(namespace,cronjob) {GLUE_JOBS}"
-GLUE_LAST_SUCCESS = f"(kube_cronjob_status_last_successful_time {GLUE_FILTER})"
-GLUE_LAST_SCHEDULE = f"(kube_cronjob_status_last_schedule_time {GLUE_FILTER})"
-GLUE_SUSPENDED = f"(kube_cronjob_spec_suspend {GLUE_FILTER}) == 1"
-GLUE_ACTIVE = f"(kube_cronjob_status_active {GLUE_FILTER})"
-GLUE_LAST_SUCCESS_AGE = f"(time() - {GLUE_LAST_SUCCESS})"
-GLUE_LAST_SCHEDULE_AGE = f"(time() - {GLUE_LAST_SCHEDULE})"
-GLUE_LAST_SUCCESS_AGE_HOURS = f"({GLUE_LAST_SUCCESS_AGE}) / 3600"
-GLUE_LAST_SCHEDULE_AGE_HOURS = f"({GLUE_LAST_SCHEDULE_AGE}) / 3600"
-GLUE_STALE_WINDOW_SEC = 36 * 3600
-GLUE_STALE = f"({GLUE_LAST_SUCCESS_AGE} > bool {GLUE_STALE_WINDOW_SEC})"
-GLUE_MISSING = f"({GLUE_JOBS} unless on(namespace,cronjob) kube_cronjob_status_last_successful_time)"
-GLUE_STALE_ACTIVE = f"({GLUE_STALE} unless on(namespace,cronjob) {GLUE_SUSPENDED})"
-GLUE_MISSING_ACTIVE = f"({GLUE_MISSING} unless on(namespace,cronjob) {GLUE_SUSPENDED})"
-GLUE_STALE_COUNT = f"(sum({GLUE_STALE_ACTIVE}) + count({GLUE_MISSING_ACTIVE})) or on() vector(0)"
-GLUE_MISSING_COUNT = f"count({GLUE_MISSING_ACTIVE}) or on() vector(0)"
-GLUE_SUSPENDED_COUNT = f"sum({GLUE_SUSPENDED}) or on() vector(0)"
+
+
+def promql_task_regex(tasks):
+    """Return a PromQL-safe regex alternation for the provided task names."""
+    return "|".join(tasks)
+
+
+ARIADNE_ALL_SCHEDULE_TASKS = [
+    "schedule.mailu_sync",
+    "schedule.nextcloud_sync",
+    "schedule.nextcloud_cron",
+    "schedule.nextcloud_maintenance",
+    "schedule.vaultwarden_sync",
+    "schedule.wger_user_sync",
+    "schedule.wger_admin",
+    "schedule.firefly_user_sync",
+    "schedule.firefly_cron",
+    "schedule.vault_k8s_auth",
+    "schedule.vault_oidc",
+    "schedule.comms_guest_name",
+    "schedule.comms_pin_invite",
+    "schedule.comms_reset_room",
+    "schedule.comms_seed_room",
+]
+ARIADNE_FAST_SCHEDULE_TASKS = [
+    task
+    for task in ARIADNE_ALL_SCHEDULE_TASKS
+    if task not in {"schedule.comms_pin_invite", "schedule.comms_reset_room"}
+]
+ARIADNE_SCHEDULE_HEALTH_TASKS = [
+    "schedule.nextcloud_sync",
+    "schedule.nextcloud_cron",
+    "schedule.vaultwarden_sync",
+    "schedule.wger_user_sync",
+    "schedule.firefly_user_sync",
+    "schedule.comms_guest_name",
+    "schedule.comms_seed_room",
+]
+ARIADNE_ALL_SCHEDULE_FILTER = f'task=~"^({promql_task_regex(ARIADNE_ALL_SCHEDULE_TASKS)})$"'
+ARIADNE_FAST_SCHEDULE_FILTER = f'task=~"^({promql_task_regex(ARIADNE_FAST_SCHEDULE_TASKS)})$"'
+ARIADNE_SCHEDULE_HEALTH_FILTER = f'task=~"^({promql_task_regex(ARIADNE_SCHEDULE_HEALTH_TASKS)})$"'
+ARIADNE_ALL_SCHEDULE_NEXT_RUN = f"ariadne_schedule_next_run_timestamp_seconds{{{ARIADNE_ALL_SCHEDULE_FILTER}}}"
+ARIADNE_ALL_SCHEDULE_LAST_SUCCESS = (
+    f"ariadne_schedule_last_success_timestamp_seconds{{{ARIADNE_ALL_SCHEDULE_FILTER}}}"
+)
+ARIADNE_ALL_SCHEDULE_LAST_ERROR = f"ariadne_schedule_last_error_timestamp_seconds{{{ARIADNE_ALL_SCHEDULE_FILTER}}}"
+ARIADNE_ALL_SCHEDULE_LAST_STATUS = f"ariadne_schedule_last_status{{{ARIADNE_ALL_SCHEDULE_FILTER}}}"
+ARIADNE_FAST_SCHEDULE_LAST_SUCCESS = (
+    f"ariadne_schedule_last_success_timestamp_seconds{{{ARIADNE_FAST_SCHEDULE_FILTER}}}"
+)
+ARIADNE_FAST_SCHEDULE_LAST_ERROR = f"ariadne_schedule_last_error_timestamp_seconds{{{ARIADNE_FAST_SCHEDULE_FILTER}}}"
+ARIADNE_FAST_SCHEDULE_LAST_STATUS = f"ariadne_schedule_last_status{{{ARIADNE_FAST_SCHEDULE_FILTER}}}"
+ARIADNE_HEALTH_SCHEDULE_LAST_SUCCESS = (
+    f"ariadne_schedule_last_success_timestamp_seconds{{{ARIADNE_SCHEDULE_HEALTH_FILTER}}}"
+)
+ARIADNE_HEALTH_SCHEDULE_LAST_STATUS = f"ariadne_schedule_last_status{{{ARIADNE_SCHEDULE_HEALTH_FILTER}}}"
+ARIADNE_SCHEDULE_LAST_SUCCESS_AGE = f"(time() - {ARIADNE_HEALTH_SCHEDULE_LAST_SUCCESS})"
+ARIADNE_SCHEDULE_LAST_ERROR_AGE = f"(time() - {ARIADNE_ALL_SCHEDULE_LAST_ERROR})"
+ARIADNE_SCHEDULE_LAST_SUCCESS_AGE_HOURS = f"({ARIADNE_SCHEDULE_LAST_SUCCESS_AGE}) / 3600"
+ARIADNE_SCHEDULE_LAST_ERROR_AGE_HOURS = f"({ARIADNE_SCHEDULE_LAST_ERROR_AGE}) / 3600"
+ARIADNE_SCHEDULE_STALE_WINDOW_SEC = 36 * 3600
+ARIADNE_SCHEDULE_STALE = f"(({ARIADNE_SCHEDULE_LAST_SUCCESS_AGE}) > bool {ARIADNE_SCHEDULE_STALE_WINDOW_SEC})"
+ARIADNE_SCHEDULE_MISSING = (
+    f"({ARIADNE_ALL_SCHEDULE_NEXT_RUN} unless on(task) {ARIADNE_HEALTH_SCHEDULE_LAST_SUCCESS})"
+)
+ARIADNE_SCHEDULE_FAILED = f"((1 - {ARIADNE_HEALTH_SCHEDULE_LAST_STATUS}) > bool 0)"
+ARIADNE_SCHEDULE_STALE_COUNT = f"sum({ARIADNE_SCHEDULE_STALE}) or on() vector(0)"
+ARIADNE_SCHEDULE_MISSING_COUNT = f"count({ARIADNE_SCHEDULE_MISSING}) or on() vector(0)"
+ARIADNE_SCHEDULE_FAILED_COUNT = f"sum({ARIADNE_SCHEDULE_FAILED}) or on() vector(0)"
 ARIADNE_TASK_ERRORS_RANGE = 'sum by (task) (increase(ariadne_task_runs_total{status="error"}[$__range]))'
 ARIADNE_TASK_ERRORS_24H = 'sum by (task) (increase(ariadne_task_runs_total{status="error"}[24h]))'
 ARIADNE_TASK_ERRORS_1H = 'sum by (task) (increase(ariadne_task_runs_total{status="error"}[1h]))'
@@ -410,14 +460,18 @@ ARIADNE_TASK_FAILURES_SERIES = 'sum(increase(ariadne_task_runs_total{status="err
 ARIADNE_TASK_WARNINGS_SERIES = (
     'sum(increase(ariadne_task_runs_total{status!~"ok|error"}[$__interval])) or on() vector(0)'
 )
-ARIADNE_SCHEDULE_LAST_SUCCESS_HOURS = "(time() - ariadne_schedule_last_success_timestamp_seconds) / 3600"
-ARIADNE_SCHEDULE_LAST_ERROR_HOURS = "(time() - ariadne_schedule_last_error_timestamp_seconds) / 3600"
+ARIADNE_SCHEDULE_LAST_SUCCESS_HOURS = f"(time() - {ARIADNE_ALL_SCHEDULE_LAST_SUCCESS}) / 3600"
+ARIADNE_SCHEDULE_LAST_ERROR_HOURS = f"(time() - {ARIADNE_ALL_SCHEDULE_LAST_ERROR}) / 3600"
 ARIADNE_SCHEDULE_LAST_SUCCESS_RANGE_HOURS = (
-    "(time() - max_over_time(ariadne_schedule_last_success_timestamp_seconds[$__range])) / 3600"
+    f"(time() - max_over_time({ARIADNE_ALL_SCHEDULE_LAST_SUCCESS}[$__range])) / 3600"
 )
 ARIADNE_SCHEDULE_LAST_ERROR_RANGE_HOURS = (
-    "(time() - max_over_time(ariadne_schedule_last_error_timestamp_seconds[$__range])) / 3600"
+    f"(time() - max_over_time({ARIADNE_ALL_SCHEDULE_LAST_ERROR}[$__range])) / 3600"
 )
+ARIADNE_FAST_SCHEDULE_LAST_SUCCESS_RANGE_HOURS = (
+    f"(time() - max_over_time({ARIADNE_FAST_SCHEDULE_LAST_SUCCESS}[$__range])) / 3600"
+)
+ARIADNE_FAST_SCHEDULE_NEXT_RUN_HOURS = f"(({ARIADNE_ALL_SCHEDULE_NEXT_RUN} - time()) / 3600)"
 ARIADNE_ACCESS_REQUESTS = "ariadne_access_requests_total"
 PLATFORM_TEST_SUITE_NAMES = [
     "ariadne",
@@ -593,8 +647,6 @@ ONEOFF_JOB_POD_AGE_HOURS = (
     '* on(namespace,pod) group_left(phase) '
     'max by (namespace,pod,phase) (kube_pod_status_phase{phase=~"Running|Succeeded"})'
 )
-GLUE_LAST_SUCCESS_RANGE_HOURS = f"(time() - max_over_time({GLUE_LAST_SUCCESS}[$__range])) / 3600"
-GLUE_LAST_SCHEDULE_RANGE_HOURS = f"(time() - max_over_time({GLUE_LAST_SCHEDULE}[$__range])) / 3600"
 GPU_NODES = ["titan-20", "titan-21", "titan-22", "titan-24"]
 GPU_NODE_REGEX = "|".join(GPU_NODES)
 TRAEFIK_ROUTER_EXPR = "sum by (router) (rate(traefik_router_requests_total[5m]))"
@@ -2838,8 +2890,8 @@ def build_jobs_dashboard():
     panels.append(
         stat_panel(
             4,
-            "Glue Jobs Stale (>36h)",
-            GLUE_STALE_COUNT,
+            "Ariadne Schedules Stale (>36h)",
+            ARIADNE_SCHEDULE_STALE_COUNT,
             {"h": 4, "w": 4, "x": 0, "y": 7},
             unit="none",
             thresholds={
@@ -2856,8 +2908,8 @@ def build_jobs_dashboard():
     panels.append(
         stat_panel(
             5,
-            "Glue Jobs Missing Success",
-            GLUE_MISSING_COUNT,
+            "Ariadne Schedules Missing Success",
+            ARIADNE_SCHEDULE_MISSING_COUNT,
             {"h": 4, "w": 4, "x": 4, "y": 7},
             unit="none",
         )
@@ -2865,8 +2917,8 @@ def build_jobs_dashboard():
     panels.append(
         stat_panel(
             6,
-            "Glue Jobs Suspended",
-            GLUE_SUSPENDED_COUNT,
+            "Ariadne Schedules Failed Last Run",
+            ARIADNE_SCHEDULE_FAILED_COUNT,
             {"h": 4, "w": 4, "x": 8, "y": 7},
             unit="none",
         )
@@ -2927,12 +2979,12 @@ def build_jobs_dashboard():
     panels.append(
         bargauge_panel(
             12,
-            "Glue Jobs Last Success (hours ago)",
-            GLUE_LAST_SUCCESS_RANGE_HOURS,
+            "Ariadne Fast Schedule Last Success (hours ago)",
+            ARIADNE_FAST_SCHEDULE_LAST_SUCCESS_RANGE_HOURS,
             {"h": 6, "w": 12, "x": 0, "y": 23},
             unit="h",
             instant=True,
-            legend="{{namespace}}/{{cronjob}}",
+            legend="{{task}}",
             thresholds=age_thresholds,
             decimals=2,
         )
@@ -2940,12 +2992,12 @@ def build_jobs_dashboard():
     panels.append(
         bargauge_panel(
             13,
-            "Glue Jobs Last Schedule (hours ago)",
-            GLUE_LAST_SCHEDULE_RANGE_HOURS,
+            "Ariadne Fast Schedule Next Run (hours from now)",
+            ARIADNE_FAST_SCHEDULE_NEXT_RUN_HOURS,
             {"h": 6, "w": 12, "x": 12, "y": 23},
             unit="h",
             instant=True,
-            legend="{{namespace}}/{{cronjob}}",
+            legend="{{task}}",
             thresholds=age_thresholds,
             decimals=2,
         )
@@ -3045,7 +3097,7 @@ def build_jobs_dashboard():
         "annotations": {"list": []},
         "schemaVersion": 39,
         "style": "dark",
-        "tags": ["atlas", "jobs", "glue"],
+        "tags": ["atlas", "jobs", "ariadne"],
     }
 
 

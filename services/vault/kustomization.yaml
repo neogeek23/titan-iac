@@ -10,21 +10,9 @@ resources:
   - rbac.yaml
   - configmap.yaml
   - statefulset.yaml
-  - k8s-auth-config-cronjob.yaml
-  - oidc-config-cronjob.yaml
   - service.yaml
   - ingress.yaml
   - certificate.yaml
   - serverstransport.yaml
 generatorOptions:
   disableNameSuffixHash: true
-configMapGenerator:
-  - name: vault-oidc-config-script
-    files:
-      - vault_oidc_configure.sh=scripts/vault_oidc_configure.sh
-  - name: vault-k8s-auth-config-script
-    files:
-      - vault_k8s_auth_configure.sh=scripts/vault_k8s_auth_configure.sh
-  - name: vault-entrypoint
-    files:
-      - vault-entrypoint.sh=scripts/vault-entrypoint.sh

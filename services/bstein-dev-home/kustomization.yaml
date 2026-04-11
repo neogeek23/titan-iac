@@ -15,7 +15,6 @@ resources:
   - frontend-service.yaml
   - backend-deployment.yaml
   - backend-service.yaml
-  - vaultwarden-cred-sync-cronjob.yaml
   - oneoffs/portal-onboarding-e2e-test-job.yaml
   - ingress.yaml
 images:
@@ -28,12 +27,6 @@ configMapGenerator:
     namespace: bstein-dev-home
     files:
       - gateway.py=scripts/gateway.py
-    options:
-      disableNameSuffixHash: true
-  - name: vaultwarden-cred-sync-script
-    namespace: bstein-dev-home
-    files:
-      - vaultwarden_cred_sync.py=scripts/vaultwarden_cred_sync.py
     options:
       disableNameSuffixHash: true
   - name: portal-onboarding-e2e-tests
