@@ -17,6 +17,8 @@ data:
     # One-time bootstrap for new sticks that ship exfat/fat32.
     USB_SCRATCH_AUTO_FORMAT_REMOVABLE=true
     USB_SCRATCH_AUTO_FORMAT_LABEL=astraios
+    # Keep this false to avoid long rsync hangs on k3s runtime trees.
+    USB_SCRATCH_SEED_K3S_AGENT_DIRS=false
     # Keep /tmp in RAM to reduce SD-card writes.
     USB_SCRATCH_ENFORCE_TMPFS_TMP=true
     USB_SCRATCH_REQUIRED_FREE_GIB=20
