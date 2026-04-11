@@ -35,6 +35,7 @@ data:
 PROM_DS = {"type": "prometheus", "uid": "atlas-vm"}
 PUBLIC_FOLDER = "overview"
 PRIVATE_FOLDER = "atlas-internal"
+ASTRAIOS_MOUNTPOINT = "/mnt/astraios"
 
 PERCENT_THRESHOLDS = {
     "mode": "absolute",
@@ -154,6 +155,10 @@ def filesystem_usage_expr(mount, scope=""):
 
 def root_usage_expr(scope=""):
     return filesystem_usage_expr("/", scope)
+
+
+def astraios_usage_expr(scope=""):
+    return filesystem_usage_expr(ASTRAIOS_MOUNTPOINT, scope)
 
 
 def astreae_usage_expr(mount):
@@ -470,6 +475,7 @@ PLATFORM_TEST_SUCCESS_RATE_24H_BY_SUITE = (
     f'/ clamp_min((sum by (suite) (increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}"}}[24h]))), 1)) '
     f'and on(suite) ((sum by (suite) (increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}"}}[24h]))) > 0))'
 )
+PVC_BACKUP_AGE_HOURS_BY_PVC = "sort_desc(max by (namespace, pvc) (pvc_backup_age_hours))"
 ANANKE_SELECTOR = 'job="ananke-power"'
 ANANKE_UPS_DB_NAME = "Pyrphoros"
 ANANKE_UPS_DB_NODE = "titan-db"
@@ -1540,26 +1546,27 @@ def build_overview():
     panels.append(
         bargauge_panel(
             47,
-            "Platform Suite Pass Rate (24h)",
-            PLATFORM_TEST_SUCCESS_RATE_24H_BY_SUITE,
+            "PVC Backup Health / Age",
+            PVC_BACKUP_AGE_HOURS_BY_PVC,
             {"h": 5, "w": 6, "x": 18, "y": 7},
-            unit="percent",
+            unit="h",
             instant=True,
-            legend="{{suite}}",
+            legend="{{namespace}}/{{pvc}}",
             sort_order="desc",
             thresholds={
                 "mode": "absolute",
                 "steps": [
-                    {"color": "red", "value": None},
-                    {"color": "yellow", "value": 80},
-                    {"color": "green", "value": 95},
+                    {"color": "green", "value": None},
+                    {"color": "yellow", "value": 6},
+                    {"color": "orange", "value": 12},
+                    {"color": "red", "value": 24},
                 ],
             },
         )
     )
-    panels[-1]["links"] = link_to("atlas-jobs")
+    panels[-1]["links"] = link_to("atlas-storage")
     panels[-1]["description"] = (
-        "24-hour per-suite pass-rate snapshot. This complements the 7-day trend by showing each suite's current quality posture."
+        "Oldest backup age in hours by PVC. This panel is reserved for the upcoming PVC backup health feed and will show no data until those metrics are published."
     )
 
     panels.append(
@@ -1847,8 +1854,8 @@ def build_overview():
     panels.append(
         bargauge_panel(
             22,
-            "Nodes Closest to Full Root Disks",
-            f"topk(12, {root_usage_expr()})",
+            "Nodes Closest to Full Astraios Disks",
+            f"topk(12, {astraios_usage_expr()})",
             {"h": 16, "w": 12, "x": 12, "y": 71},
             unit="percent",
             thresholds=PERCENT_THRESHOLDS,
@@ -2214,6 +2221,19 @@ def build_nodes_dashboard():
             "Root Filesystem Usage",
             root_usage_expr(),
             {"h": 9, "w": 24, "x": 0, "y": 35},
+            unit="percent",
+            legend="{{node}}",
+            legend_display="table",
+            legend_placement="right",
+            time_from="30d",
+        )
+    )
+    panels.append(
+        timeseries_panel(
+            9,
+            "Astraios Usage",
+            astraios_usage_expr(),
+            {"h": 9, "w": 24, "x": 0, "y": 44},
             unit="percent",
             legend="{{node}}",
             legend_display="table",
