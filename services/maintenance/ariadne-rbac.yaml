@@ -16,6 +16,16 @@ rules:
   - apiGroups: [""]
     resources:
       - pods
+      - persistentvolumeclaims
+      - persistentvolumes
+    verbs:
+      - get
+      - list
+      - watch
+      - delete
+  - apiGroups: ["longhorn.io"]
+    resources:
+      - volumes
     verbs:
       - get
       - list
