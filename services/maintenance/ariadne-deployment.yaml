@@ -354,7 +354,7 @@ spec:
             - name: JENKINS_WORKSPACE_CLEANUP_MIN_AGE_HOURS
               value: "24"
             - name: JENKINS_WORKSPACE_CLEANUP_DRY_RUN
-              value: "true"
+              value: "false"
             - name: JENKINS_WORKSPACE_CLEANUP_MAX_DELETIONS_PER_RUN
               value: "20"
             - name: METRICS_PATH
