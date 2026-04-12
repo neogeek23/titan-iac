@@ -1088,6 +1088,7 @@ data:
             {
               "expr": "count(ariadne_jenkins_workspace_cleanup_last_run_timestamp_seconds) or on() vector(0)",
               "refId": "A",
+              "legendFormat": "Signal",
               "instant": true
             }
           ],
@@ -1119,8 +1120,8 @@ data:
           },
           "options": {
             "colorMode": "value",
-            "graphMode": "area",
-            "justifyMode": "center",
+            "graphMode": "none",
+            "justifyMode": "auto",
             "reduceOptions": {
               "calcs": [
                 "lastNotNull"
@@ -1128,7 +1129,9 @@ data:
               "fields": "",
               "values": false
             },
-            "textMode": "value"
+            "textMode": "name_and_value",
+            "orientation": "vertical",
+            "wideLayout": true
           }
         },
         {
@@ -1149,6 +1152,7 @@ data:
             {
               "expr": "((time() - ariadne_jenkins_workspace_cleanup_last_run_timestamp_seconds) / 3600) or on() vector(999)",
               "refId": "A",
+              "legendFormat": "Last Run",
               "instant": true
             }
           ],
@@ -1189,8 +1193,8 @@ data:
           },
           "options": {
             "colorMode": "value",
-            "graphMode": "area",
-            "justifyMode": "center",
+            "graphMode": "none",
+            "justifyMode": "auto",
             "reduceOptions": {
               "calcs": [
                 "lastNotNull"
@@ -1198,7 +1202,9 @@ data:
               "fields": "",
               "values": false
             },
-            "textMode": "value"
+            "textMode": "name_and_value",
+            "orientation": "vertical",
+            "wideLayout": true
           }
         },
         {
@@ -1219,6 +1225,7 @@ data:
             {
               "expr": "((time() - ariadne_jenkins_workspace_cleanup_last_success_timestamp_seconds) / 3600) or on() vector(999)",
               "refId": "A",
+              "legendFormat": "Last Success",
               "instant": true
             }
           ],
@@ -1259,8 +1266,8 @@ data:
           },
           "options": {
             "colorMode": "value",
-            "graphMode": "area",
-            "justifyMode": "center",
+            "graphMode": "none",
+            "justifyMode": "auto",
             "reduceOptions": {
               "calcs": [
                 "lastNotNull"
@@ -1268,7 +1275,9 @@ data:
               "fields": "",
               "values": false
             },
-            "textMode": "value"
+            "textMode": "name_and_value",
+            "orientation": "vertical",
+            "wideLayout": true
           }
         },
         {
@@ -1289,6 +1298,7 @@ data:
             {
               "expr": "ariadne_jenkins_workspace_cleanup_last_planned_total or on() vector(0)",
               "refId": "A",
+              "legendFormat": "Planned",
               "instant": true
             }
           ],
@@ -1320,8 +1330,8 @@ data:
           },
           "options": {
             "colorMode": "value",
-            "graphMode": "area",
-            "justifyMode": "center",
+            "graphMode": "none",
+            "justifyMode": "auto",
             "reduceOptions": {
               "calcs": [
                 "lastNotNull"
@@ -1329,7 +1339,9 @@ data:
               "fields": "",
               "values": false
             },
-            "textMode": "value"
+            "textMode": "name_and_value",
+            "orientation": "vertical",
+            "wideLayout": true
           }
         },
         {
@@ -1350,6 +1362,7 @@ data:
             {
               "expr": "ariadne_jenkins_workspace_cleanup_last_deleted_total or on() vector(0)",
               "refId": "A",
+              "legendFormat": "Deleted",
               "instant": true
             }
           ],
@@ -1381,8 +1394,8 @@ data:
           },
           "options": {
             "colorMode": "value",
-            "graphMode": "area",
-            "justifyMode": "center",
+            "graphMode": "none",
+            "justifyMode": "auto",
             "reduceOptions": {
               "calcs": [
                 "lastNotNull"
@@ -1390,7 +1403,9 @@ data:
               "fields": "",
               "values": false
             },
-            "textMode": "value"
+            "textMode": "name_and_value",
+            "orientation": "vertical",
+            "wideLayout": true
           }
         },
         {

@@ -3254,6 +3254,8 @@ def build_jobs_dashboard():
             JENKINS_CLEANUP_SIGNAL_COUNT,
             {"h": 4, "w": 4, "x": 0, "y": 33},
             unit="none",
+            text_mode="name_and_value",
+            legend="Signal",
             instant=True,
             thresholds={
                 "mode": "absolute",
@@ -3262,6 +3264,10 @@ def build_jobs_dashboard():
                     {"color": "green", "value": 1},
                 ],
             },
+            orientation="vertical",
+            wide_layout=True,
+            graph_mode="none",
+            justify_mode="auto",
         )
     )
     panels.append(
@@ -3272,8 +3278,14 @@ def build_jobs_dashboard():
             {"h": 4, "w": 4, "x": 4, "y": 33},
             unit="h",
             decimals=2,
+            text_mode="name_and_value",
+            legend="Last Run",
             instant=True,
             thresholds=age_thresholds,
+            orientation="vertical",
+            wide_layout=True,
+            graph_mode="none",
+            justify_mode="auto",
         )
     )
     panels.append(
@@ -3284,8 +3296,14 @@ def build_jobs_dashboard():
             {"h": 4, "w": 4, "x": 8, "y": 33},
             unit="h",
             decimals=2,
+            text_mode="name_and_value",
+            legend="Last Success",
             instant=True,
             thresholds=age_thresholds,
+            orientation="vertical",
+            wide_layout=True,
+            graph_mode="none",
+            justify_mode="auto",
         )
     )
     panels.append(
@@ -3295,7 +3313,13 @@ def build_jobs_dashboard():
             JENKINS_CLEANUP_LAST_PLANNED,
             {"h": 4, "w": 4, "x": 12, "y": 33},
             unit="none",
+            text_mode="name_and_value",
+            legend="Planned",
             instant=True,
+            orientation="vertical",
+            wide_layout=True,
+            graph_mode="none",
+            justify_mode="auto",
         )
     )
     panels.append(
@@ -3305,7 +3329,13 @@ def build_jobs_dashboard():
             JENKINS_CLEANUP_LAST_DELETED,
             {"h": 4, "w": 4, "x": 16, "y": 33},
             unit="none",
+            text_mode="name_and_value",
+            legend="Deleted",
             instant=True,
+            orientation="vertical",
+            wide_layout=True,
+            graph_mode="none",
+            justify_mode="auto",
         )
     )
     panels.append(
