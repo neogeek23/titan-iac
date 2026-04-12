@@ -1079,10 +1079,10 @@
         "uid": "atlas-vm"
       },
       "gridPos": {
-        "h": 6,
-        "w": 4,
+        "h": 5,
+        "w": 6,
         "x": 0,
-        "y": 12
+        "y": 7
       },
       "targets": [
         {
@@ -1301,10 +1301,10 @@
         "uid": "atlas-vm"
       },
       "gridPos": {
-        "h": 6,
-        "w": 4,
-        "x": 4,
-        "y": 12
+        "h": 5,
+        "w": 6,
+        "x": 6,
+        "y": 7
       },
       "targets": [
         {
@@ -1331,8 +1331,8 @@
       },
       "options": {
         "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
+          "displayMode": "table",
+          "placement": "right"
         },
         "tooltip": {
           "mode": "multi"
@@ -1356,8 +1356,8 @@
       },
       "gridPos": {
         "h": 6,
-        "w": 4,
-        "x": 8,
+        "w": 6,
+        "x": 0,
         "y": 12
       },
       "targets": [
@@ -1473,9 +1473,9 @@
           "fields": "",
           "values": false
         },
-        "textMode": "value",
-        "orientation": "vertical",
-        "wideLayout": false
+        "textMode": "name_and_value",
+        "orientation": "horizontal",
+        "wideLayout": true
       },
       "links": [
         {
@@ -1496,8 +1496,8 @@
       },
       "gridPos": {
         "h": 6,
-        "w": 4,
-        "x": 12,
+        "w": 6,
+        "x": 6,
         "y": 12
       },
       "targets": [
@@ -1579,8 +1579,8 @@
       },
       "options": {
         "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
+          "displayMode": "table",
+          "placement": "right"
         },
         "tooltip": {
           "mode": "multi"
@@ -1605,8 +1605,8 @@
       },
       "gridPos": {
         "h": 6,
-        "w": 4,
-        "x": 16,
+        "w": 6,
+        "x": 12,
         "y": 12
       },
       "targets": [
@@ -1677,7 +1677,9 @@
           "fields": "",
           "values": false
         },
-        "textMode": "name_and_value"
+        "textMode": "name_and_value",
+        "orientation": "horizontal",
+        "wideLayout": true
       },
       "links": [
         {
@@ -1697,8 +1699,8 @@
       },
       "gridPos": {
         "h": 6,
-        "w": 4,
-        "x": 20,
+        "w": 6,
+        "x": 18,
         "y": 12
       },
       "targets": [
@@ -1732,8 +1734,8 @@
       },
       "options": {
         "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
+          "displayMode": "table",
+          "placement": "right"
         },
         "tooltip": {
           "mode": "multi"
@@ -1757,9 +1759,9 @@
       },
       "gridPos": {
         "h": 5,
-        "w": 6,
+        "w": 8,
         "x": 0,
-        "y": 7
+        "y": 32
       },
       "targets": [
         {
@@ -1846,7 +1848,7 @@
       "gridPos": {
         "h": 5,
         "w": 6,
-        "x": 6,
+        "x": 12,
         "y": 7
       },
       "targets": [
@@ -1926,7 +1928,7 @@
       "gridPos": {
         "h": 5,
         "w": 6,
-        "x": 12,
+        "x": 18,
         "y": 7
       },
       "targets": [
@@ -2035,9 +2037,9 @@
       },
       "gridPos": {
         "h": 5,
-        "w": 6,
-        "x": 18,
-        "y": 7
+        "w": 8,
+        "x": 16,
+        "y": 32
       },
       "targets": [
         {
@@ -2106,6 +2108,114 @@
         }
       ],
       "description": "Oldest successful backup age in hours by PVC. PVCs with missing or unhealthy backup state are forced to 999h so the red bars stay visible in the overview."
+    },
+    {
+      "id": 142,
+      "type": "stat",
+      "title": "Jenkins Build Weather (24h)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-vm"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 8,
+        "y": 32
+      },
+      "targets": [
+        {
+          "expr": "sort_desc((100 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"ariadne|metis|ananke|atlasbot|lesavka|pegasus|soteria|titan-iac|bstein-home|arcanagon|data-prepper\",status=~\"ok|passed|success\"}[24h]))) / clamp_min((sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"ariadne|metis|ananke|atlasbot|lesavka|pegasus|soteria|titan-iac|bstein-home|arcanagon|data-prepper\"}[24h]))), 1)) and on(suite) ((sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"ariadne|metis|ananke|atlasbot|lesavka|pegasus|soteria|titan-iac|bstein-home|arcanagon|data-prepper\"}[24h]))) > 0))",
+          "refId": "A",
+          "legendFormat": "{{suite}}",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "type": "range",
+              "options": {
+                "from": 95,
+                "to": 101,
+                "result": {
+                  "text": "\u2600\ufe0f Sunny"
+                }
+              }
+            },
+            {
+              "type": "range",
+              "options": {
+                "from": 80,
+                "to": 95,
+                "result": {
+                  "text": "\u26c5 Cloudy"
+                }
+              }
+            },
+            {
+              "type": "range",
+              "options": {
+                "from": 0,
+                "to": 80,
+                "result": {
+                  "text": "\u26c8\ufe0f Storm"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 80
+              },
+              {
+                "color": "green",
+                "value": 95
+              }
+            ]
+          },
+          "unit": "percent",
+          "decimals": 1,
+          "custom": {
+            "displayMode": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "name_and_value",
+        "orientation": "horizontal",
+        "wideLayout": true
+      },
+      "links": [
+        {
+          "title": "Open atlas-jobs dashboard",
+          "url": "/d/atlas-jobs",
+          "targetBlank": true
+        }
+      ],
+      "description": "24h build health by suite: sunny (>=95%), cloudy (80-95%), storm (<80%)."
     },
     {
       "id": 30,
@@ -2776,7 +2886,7 @@
         "h": 12,
         "w": 12,
         "x": 0,
-        "y": 39
+        "y": 44
       },
       "targets": [
         {
@@ -2823,7 +2933,7 @@
         "h": 12,
         "w": 12,
         "x": 12,
-        "y": 39
+        "y": 44
       },
       "targets": [
         {
@@ -2870,7 +2980,7 @@
         "h": 10,
         "w": 12,
         "x": 0,
-        "y": 51
+        "y": 56
       },
       "targets": [
         {
@@ -2907,7 +3017,7 @@
         "h": 10,
         "w": 12,
         "x": 12,
-        "y": 51
+        "y": 56
       },
       "targets": [
         {
@@ -2944,7 +3054,7 @@
         "h": 10,
         "w": 12,
         "x": 0,
-        "y": 61
+        "y": 66
       },
       "targets": [
         {
@@ -2995,7 +3105,7 @@
         "h": 10,
         "w": 12,
         "x": 12,
-        "y": 61
+        "y": 66
       },
       "targets": [
         {
@@ -3076,7 +3186,7 @@
         "h": 7,
         "w": 8,
         "x": 0,
-        "y": 32
+        "y": 37
       },
       "targets": [
         {
@@ -3120,7 +3230,7 @@
         "h": 7,
         "w": 8,
         "x": 8,
-        "y": 32
+        "y": 37
       },
       "targets": [
         {
@@ -3164,7 +3274,7 @@
         "h": 7,
         "w": 8,
         "x": 16,
-        "y": 32
+        "y": 37
       },
       "targets": [
         {
@@ -3208,7 +3318,7 @@
         "h": 16,
         "w": 12,
         "x": 0,
-        "y": 71
+        "y": 76
       },
       "targets": [
         {
@@ -3256,7 +3366,7 @@
         "h": 16,
         "w": 12,
         "x": 12,
-        "y": 71
+        "y": 76
       },
       "targets": [
         {
