@@ -1913,13 +1913,17 @@ def build_overview():
         )
     )
     panels.append(
-        bargauge_panel(
+        timeseries_panel(
             22,
             "Nodes Closest to Full Astraios Disks",
-            f"topk(12, {astraios_usage_expr()})",
+            astraios_usage_expr(),
             {"h": 16, "w": 12, "x": 12, "y": 71},
             unit="percent",
-            thresholds=PERCENT_THRESHOLDS,
+            legend="{{node}}",
+            legend_calcs=["last"],
+            legend_display="table",
+            legend_placement="right",
+            time_from="1w",
             links=link_to("atlas-storage"),
         )
     )

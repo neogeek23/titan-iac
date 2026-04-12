@@ -14,6 +14,8 @@ spec:
       labels:
         app: maintenance-vault-sync
     spec:
+      nodeSelector:
+        node-role.kubernetes.io/worker: "true"
       serviceAccountName: maintenance-vault-sync
       containers:
         - name: sync
