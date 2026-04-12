@@ -1,0 +1,13 @@
+# services/maintenance/soteria-certificate.yaml
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: backup-tls
+  namespace: maintenance
+spec:
+  secretName: backup-tls
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt
+  dnsNames:
+    - backup.bstein.dev
