@@ -1072,7 +1072,7 @@
     },
     {
       "id": 40,
-      "type": "stat",
+      "type": "table",
       "title": "UPS Current Load",
       "datasource": {
         "type": "prometheus",
@@ -1086,136 +1086,47 @@
       },
       "targets": [
         {
+          "expr": "label_replace(label_replace((max((ananke_ups_load_percent{job=\"ananke-power\",source=\"Pyrphoros\"} * ananke_ups_power_nominal_watts{job=\"ananke-power\",source=\"Pyrphoros\"}) / 100) or on() vector(0)), \"ups\", \"Pyrphoros\", \"__name__\", \".*\"), \"metric\", \"Draw (W)\", \"__name__\", \".*\") or label_replace(label_replace((max(ananke_ups_runtime_seconds{job=\"ananke-power\",source=\"Pyrphoros\"}) or on() vector(0)), \"ups\", \"Pyrphoros\", \"__name__\", \".*\"), \"metric\", \"Discharge\", \"__name__\", \".*\") or label_replace(label_replace((max(ananke_ups_on_battery{job=\"ananke-power\",source=\"Pyrphoros\"}) or on() vector(0)), \"ups\", \"Pyrphoros\", \"__name__\", \".*\"), \"metric\", \"Status\", \"__name__\", \".*\") or label_replace(label_replace((max((ananke_ups_load_percent{job=\"ananke-power\",source=\"Statera\"} * ananke_ups_power_nominal_watts{job=\"ananke-power\",source=\"Statera\"}) / 100) or on() vector(0)), \"ups\", \"Statera\", \"__name__\", \".*\"), \"metric\", \"Draw (W)\", \"__name__\", \".*\") or label_replace(label_replace((max(ananke_ups_runtime_seconds{job=\"ananke-power\",source=\"Statera\"}) or on() vector(0)), \"ups\", \"Statera\", \"__name__\", \".*\"), \"metric\", \"Discharge\", \"__name__\", \".*\") or label_replace(label_replace((max(ananke_ups_on_battery{job=\"ananke-power\",source=\"Statera\"}) or on() vector(0)), \"ups\", \"Statera\", \"__name__\", \".*\"), \"metric\", \"Status\", \"__name__\", \".*\")",
           "refId": "A",
-          "expr": "max((ananke_ups_load_percent{job=\"ananke-power\",source=\"Pyrphoros\"} * ananke_ups_power_nominal_watts{job=\"ananke-power\",source=\"Pyrphoros\"}) / 100) or on() vector(0)",
-          "legendFormat": "Pyrphoros Draw (W)",
-          "instant": true
-        },
-        {
-          "refId": "B",
-          "expr": "max(ananke_ups_runtime_seconds{job=\"ananke-power\",source=\"Pyrphoros\"}) or on() vector(0)",
-          "legendFormat": "Pyrphoros Discharge",
-          "instant": true
-        },
-        {
-          "refId": "C",
-          "expr": "max(ananke_ups_on_battery{job=\"ananke-power\",source=\"Pyrphoros\"}) or on() vector(0)",
-          "legendFormat": "Pyrphoros Status",
-          "instant": true
-        },
-        {
-          "refId": "D",
-          "expr": "max((ananke_ups_load_percent{job=\"ananke-power\",source=\"Statera\"} * ananke_ups_power_nominal_watts{job=\"ananke-power\",source=\"Statera\"}) / 100) or on() vector(0)",
-          "legendFormat": "Statera Draw (W)",
-          "instant": true
-        },
-        {
-          "refId": "E",
-          "expr": "max(ananke_ups_runtime_seconds{job=\"ananke-power\",source=\"Statera\"}) or on() vector(0)",
-          "legendFormat": "Statera Discharge",
-          "instant": true
-        },
-        {
-          "refId": "F",
-          "expr": "max(ananke_ups_on_battery{job=\"ananke-power\",source=\"Statera\"}) or on() vector(0)",
-          "legendFormat": "Statera Status",
           "instant": true
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "rgba(115, 115, 115, 1)",
-                "value": null
-              },
-              {
-                "color": "green",
-                "value": 1
-              }
-            ]
-          },
           "unit": "none",
           "custom": {
-            "displayMode": "auto"
-          },
-          "decimals": 1
+            "filterable": true
+          }
         },
         "overrides": [
           {
             "matcher": {
               "id": "byName",
-              "options": "Pyrphoros Draw (W)"
+              "options": "Draw (W)"
             },
             "properties": [
               {
                 "id": "unit",
                 "value": "watt"
-              },
-              {
-                "id": "description",
-                "value": "Attached node: titan-db"
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "Statera Draw (W)"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "watt"
-              },
-              {
-                "id": "description",
-                "value": "Attached node: titan-24"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Pyrphoros Discharge"
+              "options": "Discharge"
             },
             "properties": [
               {
                 "id": "unit",
                 "value": "s"
-              },
-              {
-                "id": "description",
-                "value": "Attached node: titan-db"
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "Statera Discharge"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "s"
-              },
-              {
-                "id": "description",
-                "value": "Attached node: titan-24"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Pyrphoros Status"
+              "options": "Status"
             },
             "properties": [
               {
@@ -1233,58 +1144,32 @@
                     }
                   }
                 ]
-              },
-              {
-                "id": "description",
-                "value": "Attached node: titan-db"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Statera Status"
-            },
-            "properties": [
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "value",
-                    "options": {
-                      "0": {
-                        "text": "\u26a1 Charging"
-                      },
-                      "1": {
-                        "text": "\ud83d\udd0b Discharging"
-                      }
-                    }
-                  }
-                ]
-              },
-              {
-                "id": "description",
-                "value": "Attached node: titan-24"
               }
             ]
           }
         ]
       },
       "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "name_and_value",
-        "orientation": "horizontal",
-        "wideLayout": false
+        "showHeader": true,
+        "columnFilters": false
       },
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns",
+            "valueLabel": "metric"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            }
+          }
+        }
+      ],
       "links": [
         {
           "title": "Open atlas-power dashboard",
@@ -1292,7 +1177,7 @@
           "targetBlank": true
         }
       ],
-      "description": "Per-UPS live snapshot: current draw, discharge, and charging/discharging status."
+      "description": "Per-UPS two-row snapshot: draw (W), discharge runtime, and status."
     },
     {
       "id": 41,
@@ -1350,7 +1235,7 @@
     },
     {
       "id": 42,
-      "type": "stat",
+      "type": "table",
       "title": "Current Climate",
       "datasource": {
         "type": "prometheus",
@@ -1364,54 +1249,17 @@
       },
       "targets": [
         {
+          "expr": "label_replace((max(max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius)) or on() vector(0)), \"metric\", \"Temp \u00b0C\", \"__name__\", \".*\") or label_replace((max((max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius)) * 9 / 5 + 32) or on() vector(0)), \"metric\", \"Temp \u00b0F\", \"__name__\", \".*\") or label_replace((max(max without (job,instance,pod,service,endpoint,namespace) (typhon_relative_humidity_percent)) or on() vector(0)), \"metric\", \"Humidity\", \"__name__\", \".*\") or label_replace((max(max without (job,instance,pod,service,endpoint,namespace) (typhon_vpd_kpa)) or on() vector(0)), \"metric\", \"Pressure\", \"__name__\", \".*\")",
           "refId": "A",
-          "expr": "max(max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius)) or on() vector(0)",
-          "legendFormat": "Temp \u00b0C",
-          "instant": true
-        },
-        {
-          "refId": "B",
-          "expr": "max((max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius)) * 9 / 5 + 32) or on() vector(0)",
-          "legendFormat": "Temp \u00b0F",
-          "instant": true
-        },
-        {
-          "refId": "C",
-          "expr": "max(max without (job,instance,pod,service,endpoint,namespace) (typhon_relative_humidity_percent)) or on() vector(0)",
-          "legendFormat": "Humidity",
-          "instant": true
-        },
-        {
-          "refId": "D",
-          "expr": "max(max without (job,instance,pod,service,endpoint,namespace) (typhon_vpd_kpa)) or on() vector(0)",
-          "legendFormat": "Pressure",
           "instant": true
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "rgba(115, 115, 115, 1)",
-                "value": null
-              },
-              {
-                "color": "green",
-                "value": 1
-              }
-            ]
-          },
           "unit": "none",
           "custom": {
-            "displayMode": "auto"
-          },
-          "decimals": 2
+            "filterable": true
+          }
         },
         "overrides": [
           {
@@ -1465,20 +1313,26 @@
         ]
       },
       "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "name_and_value",
-        "orientation": "horizontal",
-        "wideLayout": false
+        "showHeader": true,
+        "columnFilters": false
       },
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns",
+            "valueLabel": "metric"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            }
+          }
+        }
+      ],
       "links": [
         {
           "title": "Open atlas-power dashboard",
@@ -1486,7 +1340,7 @@
           "targetBlank": true
         }
       ],
-      "description": "Current tent values on one row: temperature (C/F), humidity (RH), and pressure proxy (VPD)."
+      "description": "Single-row climate snapshot: Temp \u00b0C, Temp \u00b0F, Humidity, Pressure."
     },
     {
       "id": 43,
@@ -1582,7 +1436,7 @@
     },
     {
       "id": 140,
-      "type": "stat",
+      "type": "table",
       "title": "Fan Activity",
       "datasource": {
         "type": "prometheus",
@@ -1596,83 +1450,98 @@
       },
       "targets": [
         {
+          "expr": "label_replace((round(max(max without (job,instance,pod,service,endpoint,namespace) (typhon_fan_speed_level{fan_group=\"outlet\"})) or on() vector(0))), \"metric\", \"Outlet\", \"__name__\", \".*\") or label_replace((round(max(max without (job,instance,pod,service,endpoint,namespace) (typhon_fan_speed_level{fan_group=\"inside_inlet\"})) or on() vector(0))), \"metric\", \"Inlet In\", \"__name__\", \".*\") or label_replace((round(max(max without (job,instance,pod,service,endpoint,namespace) (typhon_fan_speed_level{fan_group=\"outside_inlet\"})) or on() vector(0))), \"metric\", \"Inlet Out\", \"__name__\", \".*\") or label_replace((round(max(max without (job,instance,pod,service,endpoint,namespace) (typhon_fan_speed_level{fan_group=~\"interior|unknown\"})) or on() vector(0))), \"metric\", \"Interior\", \"__name__\", \".*\")",
           "refId": "A",
-          "expr": "round(max(max without (job,instance,pod,service,endpoint,namespace) (typhon_fan_speed_level{fan_group=\"outlet\"})) or on() vector(0))",
-          "legendFormat": "Outlet",
-          "instant": true
-        },
-        {
-          "refId": "B",
-          "expr": "round(max(max without (job,instance,pod,service,endpoint,namespace) (typhon_fan_speed_level{fan_group=\"inside_inlet\"})) or on() vector(0))",
-          "legendFormat": "Inlet In",
-          "instant": true
-        },
-        {
-          "refId": "C",
-          "expr": "round(max(max without (job,instance,pod,service,endpoint,namespace) (typhon_fan_speed_level{fan_group=\"outside_inlet\"})) or on() vector(0))",
-          "legendFormat": "Inlet Out",
-          "instant": true
-        },
-        {
-          "refId": "D",
-          "expr": "round(max(max without (job,instance,pod,service,endpoint,namespace) (typhon_fan_speed_level{fan_group=~\"interior|unknown\"})) or on() vector(0))",
-          "legendFormat": "Interior",
           "instant": true
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
+          "unit": "none",
+          "custom": {
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Outlet"
+            },
+            "properties": [
               {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "yellow",
-                "value": 7
-              },
-              {
-                "color": "red",
-                "value": 9
+                "id": "decimals",
+                "value": 0
               }
             ]
           },
-          "unit": "none",
-          "custom": {
-            "displayMode": "auto"
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Inlet In"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
           },
-          "decimals": 0
-        },
-        "overrides": []
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Inlet Out"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Interior"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
       },
       "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "name_and_value",
-        "orientation": "horizontal",
-        "wideLayout": false
+        "showHeader": true,
+        "columnFilters": false
       },
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns",
+            "valueLabel": "metric"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            }
+          }
+        }
+      ],
       "links": [
         {
           "title": "Open atlas-power dashboard",
           "url": "/d/atlas-power",
           "targetBlank": true
         }
-      ]
+      ],
+      "description": "Single-row fan snapshot: outlet, inlet in, inlet out, interior (0-10)."
     },
     {
       "id": 141,

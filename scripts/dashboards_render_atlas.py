@@ -594,6 +594,47 @@ CLIMATE_FAN_OUTSIDE_INLET_SERIES = (
 CLIMATE_FAN_INTERIOR_SERIES = (
     f'max without ({CLIMATE_DEDUP_LABELS}) (typhon_fan_speed_level{{fan_group=~"interior|unknown"}})'
 )
+
+
+def with_metric_label(expr, metric):
+    return f'label_replace(({expr}), "metric", "{metric}", "__name__", ".*")'
+
+
+def with_ups_metric_labels(expr, ups, metric):
+    return (
+        f'label_replace('
+        f'label_replace(({expr}), "ups", "{ups}", "__name__", ".*"), '
+        f'"metric", "{metric}", "__name__", ".*"'
+        f')'
+    )
+
+
+CLIMATE_CURRENT_ROW_EXPR = " or ".join(
+    [
+        with_metric_label(CLIMATE_TEMP_MAX, "Temp °C"),
+        with_metric_label(CLIMATE_TEMP_FAHRENHEIT_MAX, "Temp °F"),
+        with_metric_label(CLIMATE_HUMIDITY_MAX, "Humidity"),
+        with_metric_label(CLIMATE_PRESSURE_CURRENT, "Pressure"),
+    ]
+)
+CLIMATE_FAN_CURRENT_ROW_EXPR = " or ".join(
+    [
+        with_metric_label(f"round({CLIMATE_FAN_OUTLET_CURRENT})", "Outlet"),
+        with_metric_label(f"round({CLIMATE_FAN_INSIDE_INLET_CURRENT})", "Inlet In"),
+        with_metric_label(f"round({CLIMATE_FAN_OUTSIDE_INLET_CURRENT})", "Inlet Out"),
+        with_metric_label(f"round({CLIMATE_FAN_INTERIOR_CURRENT})", "Interior"),
+    ]
+)
+UPS_CURRENT_ROW_EXPR = " or ".join(
+    [
+        with_ups_metric_labels(ANANKE_UPS_DRAW_WATTS_DB, ANANKE_UPS_DB_NAME, "Draw (W)"),
+        with_ups_metric_labels(ANANKE_UPS_RUNTIME_DB, ANANKE_UPS_DB_NAME, "Discharge"),
+        with_ups_metric_labels(ANANKE_UPS_ON_BATTERY_DB, ANANKE_UPS_DB_NAME, "Status"),
+        with_ups_metric_labels(ANANKE_UPS_DRAW_WATTS_TETHYS, ANANKE_UPS_TETHYS_NAME, "Draw (W)"),
+        with_ups_metric_labels(ANANKE_UPS_RUNTIME_TETHYS, ANANKE_UPS_TETHYS_NAME, "Discharge"),
+        with_ups_metric_labels(ANANKE_UPS_ON_BATTERY_TETHYS, ANANKE_UPS_TETHYS_NAME, "Status"),
+    ]
+)
 POSTGRES_CONN_USED = (
     'label_replace(sum(pg_stat_activity_count), "conn", "used", "__name__", ".*") '
     'or label_replace(max(pg_settings_max_connections), "conn", "max", "__name__", ".*")'
@@ -861,6 +902,10 @@ def table_panel(
     filterable=True,
     footer=None,
     format=None,
+    targets=None,
+    field_overrides=None,
+    links=None,
+    description=None,
 ):
     """Return a Grafana table panel definition."""
     # Optional PromQL subquery helpers in expr: share(), etc.
@@ -870,21 +915,29 @@ def table_panel(
     if footer is not None:
         panel_options["footer"] = footer
     field_defaults = {"unit": unit, "custom": {"filterable": filterable}}
-    target = {"expr": expr, "refId": "A", **({"instant": True} if instant else {})}
+    target_list = targets if targets is not None else [{"expr": expr, "refId": "A"}]
+    if instant:
+        for target in target_list:
+            target.setdefault("instant", True)
     if format:
-        target["format"] = format
+        for target in target_list:
+            target.setdefault("format", format)
     panel = {
         "id": panel_id,
         "type": "table",
         "title": title,
         "datasource": PROM_DS,
         "gridPos": grid,
-        "targets": [target],
-        "fieldConfig": {"defaults": field_defaults, "overrides": []},
+        "targets": target_list,
+        "fieldConfig": {"defaults": field_defaults, "overrides": field_overrides or []},
         "options": panel_options,
     }
     if transformations:
         panel["transformations"] = transformations
+    if links:
+        panel["links"] = links
+    if description:
+        panel["description"] = description
     return panel
 
 
@@ -1344,54 +1397,23 @@ def build_overview():
     ]
 
     panels.append(
-        stat_panel(
+        table_panel(
             40,
             "UPS Current Load",
-            None,
+            UPS_CURRENT_ROW_EXPR,
             {"h": 5, "w": 6, "x": 0, "y": 7},
-            unit="none",
-            decimals=1,
-            text_mode="name_and_value",
-            targets=[
-                {"refId": "A", "expr": ANANKE_UPS_DRAW_WATTS_DB, "legendFormat": f"{ANANKE_UPS_DB_NAME} Draw (W)", "instant": True},
-                {"refId": "B", "expr": ANANKE_UPS_RUNTIME_DB, "legendFormat": f"{ANANKE_UPS_DB_NAME} Discharge", "instant": True},
-                {"refId": "C", "expr": ANANKE_UPS_ON_BATTERY_DB, "legendFormat": f"{ANANKE_UPS_DB_NAME} Status", "instant": True},
-                {"refId": "D", "expr": ANANKE_UPS_DRAW_WATTS_TETHYS, "legendFormat": f"{ANANKE_UPS_TETHYS_NAME} Draw (W)", "instant": True},
-                {"refId": "E", "expr": ANANKE_UPS_RUNTIME_TETHYS, "legendFormat": f"{ANANKE_UPS_TETHYS_NAME} Discharge", "instant": True},
-                {"refId": "F", "expr": ANANKE_UPS_ON_BATTERY_TETHYS, "legendFormat": f"{ANANKE_UPS_TETHYS_NAME} Status", "instant": True},
+            instant=True,
+            transformations=[
+                {"id": "labelsToFields", "options": {"mode": "columns", "valueLabel": "metric"}},
+                {"id": "organize", "options": {"excludeByName": {"Time": True}}},
             ],
             field_overrides=[
-                {
-                    "matcher": {"id": "byName", "options": f"{ANANKE_UPS_DB_NAME} Draw (W)"},
-                    "properties": [{"id": "unit", "value": "watt"}, {"id": "description", "value": f"Attached node: {ANANKE_UPS_DB_NODE}"}],
-                },
-                {
-                    "matcher": {"id": "byName", "options": f"{ANANKE_UPS_TETHYS_NAME} Draw (W)"},
-                    "properties": [{"id": "unit", "value": "watt"}, {"id": "description", "value": f"Attached node: {ANANKE_UPS_TETHYS_NODE}"}],
-                },
-                {
-                    "matcher": {"id": "byName", "options": f"{ANANKE_UPS_DB_NAME} Discharge"},
-                    "properties": [{"id": "unit", "value": "s"}, {"id": "description", "value": f"Attached node: {ANANKE_UPS_DB_NODE}"}],
-                },
-                {
-                    "matcher": {"id": "byName", "options": f"{ANANKE_UPS_TETHYS_NAME} Discharge"},
-                    "properties": [{"id": "unit", "value": "s"}, {"id": "description", "value": f"Attached node: {ANANKE_UPS_TETHYS_NODE}"}],
-                },
-                {
-                    "matcher": {"id": "byName", "options": f"{ANANKE_UPS_DB_NAME} Status"},
-                    "properties": [{"id": "mappings", "value": status_mapping}, {"id": "description", "value": f"Attached node: {ANANKE_UPS_DB_NODE}"}],
-                },
-                {
-                    "matcher": {"id": "byName", "options": f"{ANANKE_UPS_TETHYS_NAME} Status"},
-                    "properties": [{"id": "mappings", "value": status_mapping}, {"id": "description", "value": f"Attached node: {ANANKE_UPS_TETHYS_NODE}"}],
-                },
+                {"matcher": {"id": "byName", "options": "Draw (W)"}, "properties": [{"id": "unit", "value": "watt"}]},
+                {"matcher": {"id": "byName", "options": "Discharge"}, "properties": [{"id": "unit", "value": "s"}]},
+                {"matcher": {"id": "byName", "options": "Status"}, "properties": [{"id": "mappings", "value": status_mapping}]},
             ],
             links=link_to("atlas-power"),
-            description="Per-UPS live snapshot: current draw, discharge, and charging/discharging status.",
-            orientation="horizontal",
-            wide_layout=False,
-            graph_mode="none",
-            justify_mode="auto",
+            description="Per-UPS two-row snapshot: draw (W), discharge runtime, and status.",
         )
     )
     panels.append(
@@ -1412,19 +1434,15 @@ def build_overview():
         )
     )
     panels.append(
-        stat_panel(
+        table_panel(
             42,
             "Current Climate",
-            None,
+            CLIMATE_CURRENT_ROW_EXPR,
             {"h": 6, "w": 6, "x": 0, "y": 12},
-            unit="none",
-            decimals=2,
-            text_mode="name_and_value",
-            targets=[
-                {"refId": "A", "expr": CLIMATE_TEMP_MAX, "legendFormat": "Temp °C", "instant": True},
-                {"refId": "B", "expr": CLIMATE_TEMP_FAHRENHEIT_MAX, "legendFormat": "Temp °F", "instant": True},
-                {"refId": "C", "expr": CLIMATE_HUMIDITY_MAX, "legendFormat": "Humidity", "instant": True},
-                {"refId": "D", "expr": CLIMATE_PRESSURE_CURRENT, "legendFormat": "Pressure", "instant": True},
+            instant=True,
+            transformations=[
+                {"id": "labelsToFields", "options": {"mode": "columns", "valueLabel": "metric"}},
+                {"id": "organize", "options": {"excludeByName": {"Time": True}}},
             ],
             field_overrides=[
                 {"matcher": {"id": "byName", "options": "Temp °C"}, "properties": [{"id": "unit", "value": "celsius"}]},
@@ -1433,11 +1451,7 @@ def build_overview():
                 {"matcher": {"id": "byName", "options": "Pressure"}, "properties": [{"id": "unit", "value": "suffix:kPa"}]},
             ],
             links=link_to("atlas-power"),
-            description="Current tent values on one row: temperature (C/F), humidity (RH), and pressure proxy (VPD).",
-            orientation="horizontal",
-            wide_layout=False,
-            graph_mode="none",
-            justify_mode="auto",
+            description="Single-row climate snapshot: Temp °C, Temp °F, Humidity, Pressure.",
         )
     )
     panels.append(
@@ -1476,33 +1490,24 @@ def build_overview():
         )
     )
     panels.append(
-        stat_panel(
+        table_panel(
             140,
             "Fan Activity",
-            None,
+            CLIMATE_FAN_CURRENT_ROW_EXPR,
             {"h": 6, "w": 6, "x": 12, "y": 12},
-            unit="none",
-            decimals=0,
-            text_mode="name_and_value",
-            targets=[
-                {"refId": "A", "expr": f"round({CLIMATE_FAN_OUTLET_CURRENT})", "legendFormat": "Outlet", "instant": True},
-                {"refId": "B", "expr": f"round({CLIMATE_FAN_INSIDE_INLET_CURRENT})", "legendFormat": "Inlet In", "instant": True},
-                {"refId": "C", "expr": f"round({CLIMATE_FAN_OUTSIDE_INLET_CURRENT})", "legendFormat": "Inlet Out", "instant": True},
-                {"refId": "D", "expr": f"round({CLIMATE_FAN_INTERIOR_CURRENT})", "legendFormat": "Interior", "instant": True},
+            instant=True,
+            transformations=[
+                {"id": "labelsToFields", "options": {"mode": "columns", "valueLabel": "metric"}},
+                {"id": "organize", "options": {"excludeByName": {"Time": True}}},
             ],
-            thresholds={
-                "mode": "absolute",
-                "steps": [
-                    {"color": "green", "value": None},
-                    {"color": "yellow", "value": 7},
-                    {"color": "red", "value": 9},
-                ],
-            },
+            field_overrides=[
+                {"matcher": {"id": "byName", "options": "Outlet"}, "properties": [{"id": "decimals", "value": 0}]},
+                {"matcher": {"id": "byName", "options": "Inlet In"}, "properties": [{"id": "decimals", "value": 0}]},
+                {"matcher": {"id": "byName", "options": "Inlet Out"}, "properties": [{"id": "decimals", "value": 0}]},
+                {"matcher": {"id": "byName", "options": "Interior"}, "properties": [{"id": "decimals", "value": 0}]},
+            ],
             links=link_to("atlas-power"),
-            orientation="horizontal",
-            wide_layout=False,
-            graph_mode="none",
-            justify_mode="auto",
+            description="Single-row fan snapshot: outlet, inlet in, inlet out, interior (0-10).",
         )
     )
     panels.append(
@@ -3248,54 +3253,23 @@ def build_power_dashboard():
     ]
 
     panels.append(
-        stat_panel(
+        table_panel(
             1,
             "UPS Current Load",
-            None,
+            UPS_CURRENT_ROW_EXPR,
             {"h": 8, "w": 12, "x": 0, "y": 0},
-            unit="none",
-            decimals=1,
-            text_mode="name_and_value",
-            targets=[
-                {"refId": "A", "expr": ANANKE_UPS_DRAW_WATTS_DB, "legendFormat": f"{ANANKE_UPS_DB_NAME} Draw (W)", "instant": True},
-                {"refId": "B", "expr": ANANKE_UPS_RUNTIME_DB, "legendFormat": f"{ANANKE_UPS_DB_NAME} Discharge", "instant": True},
-                {"refId": "C", "expr": ANANKE_UPS_ON_BATTERY_DB, "legendFormat": f"{ANANKE_UPS_DB_NAME} Status", "instant": True},
-                {"refId": "D", "expr": ANANKE_UPS_DRAW_WATTS_TETHYS, "legendFormat": f"{ANANKE_UPS_TETHYS_NAME} Draw (W)", "instant": True},
-                {"refId": "E", "expr": ANANKE_UPS_RUNTIME_TETHYS, "legendFormat": f"{ANANKE_UPS_TETHYS_NAME} Discharge", "instant": True},
-                {"refId": "F", "expr": ANANKE_UPS_ON_BATTERY_TETHYS, "legendFormat": f"{ANANKE_UPS_TETHYS_NAME} Status", "instant": True},
+            instant=True,
+            transformations=[
+                {"id": "labelsToFields", "options": {"mode": "columns", "valueLabel": "metric"}},
+                {"id": "organize", "options": {"excludeByName": {"Time": True}}},
             ],
             field_overrides=[
-                {
-                    "matcher": {"id": "byName", "options": f"{ANANKE_UPS_DB_NAME} Draw (W)"},
-                    "properties": [{"id": "unit", "value": "watt"}, {"id": "description", "value": f"Attached node: {ANANKE_UPS_DB_NODE}"}],
-                },
-                {
-                    "matcher": {"id": "byName", "options": f"{ANANKE_UPS_TETHYS_NAME} Draw (W)"},
-                    "properties": [{"id": "unit", "value": "watt"}, {"id": "description", "value": f"Attached node: {ANANKE_UPS_TETHYS_NODE}"}],
-                },
-                {
-                    "matcher": {"id": "byName", "options": f"{ANANKE_UPS_DB_NAME} Discharge"},
-                    "properties": [{"id": "unit", "value": "s"}, {"id": "description", "value": f"Attached node: {ANANKE_UPS_DB_NODE}"}],
-                },
-                {
-                    "matcher": {"id": "byName", "options": f"{ANANKE_UPS_TETHYS_NAME} Discharge"},
-                    "properties": [{"id": "unit", "value": "s"}, {"id": "description", "value": f"Attached node: {ANANKE_UPS_TETHYS_NODE}"}],
-                },
-                {
-                    "matcher": {"id": "byName", "options": f"{ANANKE_UPS_DB_NAME} Status"},
-                    "properties": [{"id": "mappings", "value": status_mapping}, {"id": "description", "value": f"Attached node: {ANANKE_UPS_DB_NODE}"}],
-                },
-                {
-                    "matcher": {"id": "byName", "options": f"{ANANKE_UPS_TETHYS_NAME} Status"},
-                    "properties": [{"id": "mappings", "value": status_mapping}, {"id": "description", "value": f"Attached node: {ANANKE_UPS_TETHYS_NODE}"}],
-                },
+                {"matcher": {"id": "byName", "options": "Draw (W)"}, "properties": [{"id": "unit", "value": "watt"}]},
+                {"matcher": {"id": "byName", "options": "Discharge"}, "properties": [{"id": "unit", "value": "s"}]},
+                {"matcher": {"id": "byName", "options": "Status"}, "properties": [{"id": "mappings", "value": status_mapping}]},
             ],
-            orientation="horizontal",
-            wide_layout=False,
-            graph_mode="none",
-            justify_mode="auto",
             description=(
-                "Per-UPS live snapshot: current draw in watts, estimated battery runtime if discharge started now, and charging/discharging status."
+                "Per-UPS two-row snapshot: draw (W), discharge runtime, and charging/discharging status."
             ),
         )
     )
@@ -3317,31 +3291,23 @@ def build_power_dashboard():
         )
     )
     panels.append(
-        stat_panel(
+        table_panel(
             3,
             "Current Climate",
-            None,
+            CLIMATE_CURRENT_ROW_EXPR,
             {"h": 8, "w": 12, "x": 0, "y": 8},
-            unit="none",
-            decimals=2,
-            text_mode="name_and_value",
-            targets=[
-                {"refId": "A", "expr": CLIMATE_TEMP_MAX, "legendFormat": "Tent Temp (°C)", "instant": True},
-                {"refId": "B", "expr": CLIMATE_TEMP_FAHRENHEIT_MAX, "legendFormat": "Tent Temp (°F)", "instant": True},
-                {"refId": "C", "expr": CLIMATE_HUMIDITY_MAX, "legendFormat": "Tent RH (%)", "instant": True},
-                {"refId": "D", "expr": CLIMATE_PRESSURE_CURRENT, "legendFormat": "Tent Pressure (VPD kPa)", "instant": True},
+            instant=True,
+            transformations=[
+                {"id": "labelsToFields", "options": {"mode": "columns", "valueLabel": "metric"}},
+                {"id": "organize", "options": {"excludeByName": {"Time": True}}},
             ],
             field_overrides=[
-                {"matcher": {"id": "byName", "options": "Tent Temp (°C)"}, "properties": [{"id": "unit", "value": "celsius"}]},
-                {"matcher": {"id": "byName", "options": "Tent Temp (°F)"}, "properties": [{"id": "unit", "value": "fahrenheit"}]},
-                {"matcher": {"id": "byName", "options": "Tent RH (%)"}, "properties": [{"id": "unit", "value": "percent"}]},
-                {"matcher": {"id": "byName", "options": "Tent Pressure (VPD kPa)"}, "properties": [{"id": "unit", "value": "suffix:kPa"}]},
+                {"matcher": {"id": "byName", "options": "Temp °C"}, "properties": [{"id": "unit", "value": "celsius"}]},
+                {"matcher": {"id": "byName", "options": "Temp °F"}, "properties": [{"id": "unit", "value": "fahrenheit"}]},
+                {"matcher": {"id": "byName", "options": "Humidity"}, "properties": [{"id": "unit", "value": "percent"}]},
+                {"matcher": {"id": "byName", "options": "Pressure"}, "properties": [{"id": "unit", "value": "suffix:kPa"}]},
             ],
-            orientation="horizontal",
-            wide_layout=False,
-            graph_mode="none",
-            justify_mode="auto",
-            description="Current tent temperature in C/F, humidity, and pressure proxy (VPD kPa).",
+            description="Single-row climate snapshot: Temp °C, Temp °F, Humidity, Pressure.",
         )
     )
     panels.append(
@@ -3386,33 +3352,23 @@ def build_power_dashboard():
         )
     )
     panels.append(
-        stat_panel(
+        table_panel(
             5,
             "Fan Activity",
-            None,
+            CLIMATE_FAN_CURRENT_ROW_EXPR,
             {"h": 8, "w": 12, "x": 0, "y": 16},
-            unit="none",
-            decimals=0,
-            text_mode="name_and_value",
-            targets=[
-                {"refId": "A", "expr": f"round({CLIMATE_FAN_OUTLET_CURRENT})", "legendFormat": "Inside Outlet", "instant": True},
-                {"refId": "B", "expr": f"round({CLIMATE_FAN_INSIDE_INLET_CURRENT})", "legendFormat": "Inside Inlet", "instant": True},
-                {"refId": "C", "expr": f"round({CLIMATE_FAN_OUTSIDE_INLET_CURRENT})", "legendFormat": "Outside Inlet", "instant": True},
-                {"refId": "D", "expr": f"round({CLIMATE_FAN_INTERIOR_CURRENT})", "legendFormat": "Interior Fans", "instant": True},
+            instant=True,
+            transformations=[
+                {"id": "labelsToFields", "options": {"mode": "columns", "valueLabel": "metric"}},
+                {"id": "organize", "options": {"excludeByName": {"Time": True}}},
             ],
-            thresholds={
-                "mode": "absolute",
-                "steps": [
-                    {"color": "green", "value": None},
-                    {"color": "yellow", "value": 7},
-                    {"color": "red", "value": 9},
-                ],
-            },
-            orientation="horizontal",
-            wide_layout=False,
-            graph_mode="none",
-            justify_mode="auto",
-            description="Current fan activity levels (0-10): inside outlet, inside inlet, outside inlet, and interior fans.",
+            field_overrides=[
+                {"matcher": {"id": "byName", "options": "Outlet"}, "properties": [{"id": "decimals", "value": 0}]},
+                {"matcher": {"id": "byName", "options": "Inlet In"}, "properties": [{"id": "decimals", "value": 0}]},
+                {"matcher": {"id": "byName", "options": "Inlet Out"}, "properties": [{"id": "decimals", "value": 0}]},
+                {"matcher": {"id": "byName", "options": "Interior"}, "properties": [{"id": "decimals", "value": 0}]},
+            ],
+            description="Single-row fan snapshot: outlet, inlet in, inlet out, interior (0-10).",
         )
     )
     panels.append(
