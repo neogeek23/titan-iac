@@ -698,6 +698,8 @@ def stat_panel(
     description=None,
     orientation=None,
     wide_layout=None,
+    graph_mode="area",
+    justify_mode="center",
 ):
     """Return a Grafana stat panel definition."""
     defaults = {
@@ -730,8 +732,8 @@ def stat_panel(
         "fieldConfig": {"defaults": defaults, "overrides": field_overrides or []},
         "options": {
             "colorMode": "value",
-            "graphMode": "area",
-            "justifyMode": "center",
+            "graphMode": graph_mode,
+            "justifyMode": justify_mode,
             "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
             "textMode": text_mode,
         },
@@ -1388,6 +1390,8 @@ def build_overview():
             description="Per-UPS live snapshot: current draw, discharge, and charging/discharging status.",
             orientation="horizontal",
             wide_layout=True,
+            graph_mode="none",
+            justify_mode="auto",
         )
     )
     panels.append(
@@ -1432,6 +1436,8 @@ def build_overview():
             description="Current tent values on one row: temperature (C/F), humidity (RH), and pressure proxy (VPD).",
             orientation="horizontal",
             wide_layout=True,
+            graph_mode="none",
+            justify_mode="auto",
         )
     )
     panels.append(
@@ -1495,6 +1501,8 @@ def build_overview():
             links=link_to("atlas-power"),
             orientation="horizontal",
             wide_layout=True,
+            graph_mode="none",
+            justify_mode="auto",
         )
     )
     panels.append(
@@ -3284,6 +3292,8 @@ def build_power_dashboard():
             ],
             orientation="horizontal",
             wide_layout=True,
+            graph_mode="none",
+            justify_mode="auto",
             description=(
                 "Per-UPS live snapshot: current draw in watts, estimated battery runtime if discharge started now, and charging/discharging status."
             ),
@@ -3329,6 +3339,8 @@ def build_power_dashboard():
             ],
             orientation="horizontal",
             wide_layout=True,
+            graph_mode="none",
+            justify_mode="auto",
             description="Current tent temperature in C/F, humidity, and pressure proxy (VPD kPa).",
         )
     )
@@ -3398,6 +3410,8 @@ def build_power_dashboard():
             },
             orientation="horizontal",
             wide_layout=True,
+            graph_mode="none",
+            justify_mode="auto",
             description="Current fan activity levels (0-10): inside outlet, inside inlet, outside inlet, and interior fans.",
         )
     )

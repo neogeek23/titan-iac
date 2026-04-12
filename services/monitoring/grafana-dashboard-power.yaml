@@ -215,8 +215,8 @@ data:
           },
           "options": {
             "colorMode": "value",
-            "graphMode": "area",
-            "justifyMode": "center",
+            "graphMode": "none",
+            "justifyMode": "auto",
             "reduceOptions": {
               "calcs": [
                 "lastNotNull"
@@ -396,8 +396,8 @@ data:
           },
           "options": {
             "colorMode": "value",
-            "graphMode": "area",
-            "justifyMode": "center",
+            "graphMode": "none",
+            "justifyMode": "auto",
             "reduceOptions": {
               "calcs": [
                 "lastNotNull"
@@ -586,8 +586,8 @@ data:
           },
           "options": {
             "colorMode": "value",
-            "graphMode": "area",
-            "justifyMode": "center",
+            "graphMode": "none",
+            "justifyMode": "auto",
             "reduceOptions": {
               "calcs": [
                 "lastNotNull"
