@@ -421,7 +421,7 @@
       },
       "targets": [
         {
-          "expr": "(time() - max_over_time(ariadne_schedule_last_success_timestamp_seconds{task=~\"^schedule\\..+$\"}[$__range])) / 3600",
+          "expr": "((time() - max_over_time(ariadne_schedule_last_success_timestamp_seconds{task=~\"^schedule\\..+$\"}[$__range])) / 3600) or on(task) (0 * ariadne_schedule_next_run_timestamp_seconds{task=~\"^schedule\\..+$\"} + 999)",
           "refId": "A",
           "instant": true
         }
@@ -472,7 +472,7 @@
       },
       "targets": [
         {
-          "expr": "sort((time() - max_over_time(ariadne_schedule_last_error_timestamp_seconds{task=~\"^schedule\\..+$\"}[$__range])) / 3600)",
+          "expr": "sort(((time() - max_over_time(ariadne_schedule_last_error_timestamp_seconds{task=~\"^schedule\\..+$\"}[$__range])) / 3600) or on(task) (0 * ariadne_schedule_next_run_timestamp_seconds{task=~\"^schedule\\..+$\"} + 999))",
           "refId": "A",
           "legendFormat": "{{task}}",
           "instant": true
@@ -547,7 +547,7 @@
       },
       "targets": [
         {
-          "expr": "sort(ariadne_schedule_last_status{task=~\"^schedule\\..+$\"})",
+          "expr": "sort((ariadne_schedule_last_status{task=~\"^schedule\\..+$\"}) or on(task) (0 * ariadne_schedule_next_run_timestamp_seconds{task=~\"^schedule\\..+$\"} - 1))",
           "refId": "A",
           "legendFormat": "{{task}}",
           "instant": true
@@ -580,6 +580,9 @@
             {
               "type": "value",
               "options": {
+                "-1": {
+                  "text": "pending"
+                },
                 "0": {
                   "text": "error"
                 },
@@ -632,7 +635,7 @@
       },
       "targets": [
         {
-          "expr": "sort_desc(sum by (task) (increase(ariadne_task_runs_total{task=~\"^schedule\\..+$\"}[$__range])))",
+          "expr": "sort_desc((sum by (task) (increase(ariadne_task_runs_total{task=~\"^schedule\\..+$\"}[$__range]))) or on(task) (0 * ariadne_schedule_next_run_timestamp_seconds{task=~\"^schedule\\..+$\"}))",
           "refId": "A",
           "legendFormat": "{{task}}",
           "instant": true
@@ -695,7 +698,7 @@
       },
       "targets": [
         {
-          "expr": "sort_desc(sum by (task) (increase(ariadne_task_runs_total{status=\"error\",task=~\"^schedule\\..+$\"}[$__range])))",
+          "expr": "sort_desc((sum by (task) (increase(ariadne_task_runs_total{status=\"error\",task=~\"^schedule\\..+$\"}[$__range]))) or on(task) (0 * ariadne_schedule_next_run_timestamp_seconds{task=~\"^schedule\\..+$\"}))",
           "refId": "A",
           "legendFormat": "{{task}}",
           "instant": true

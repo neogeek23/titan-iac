@@ -431,6 +431,7 @@ ARIADNE_SCHEDULE_LAST_ERROR_RANGE_HOURS = (
 ARIADNE_SCHEDULE_NEXT_RUN_HOURS = (
     f"((ariadne_schedule_next_run_timestamp_seconds{{{ARIADNE_SCHEDULE_TASK_FILTER}}} - time()) / 3600)"
 )
+ARIADNE_SCHEDULE_TASK_INDEX = f"ariadne_schedule_next_run_timestamp_seconds{{{ARIADNE_SCHEDULE_TASK_FILTER}}}"
 ARIADNE_SCHEDULE_LAST_STATUS = f"ariadne_schedule_last_status{{{ARIADNE_SCHEDULE_TASK_FILTER}}}"
 ARIADNE_SCHEDULE_SIGNAL_COUNT = (
     f"count(ariadne_schedule_last_success_timestamp_seconds{{{ARIADNE_SCHEDULE_TASK_FILTER}}}) or on() vector(0)"
@@ -452,6 +453,21 @@ ARIADNE_SCHEDULE_RUNS_RANGE = (
 )
 ARIADNE_SCHEDULE_ERRORS_RANGE = (
     f'sum by (task) (increase(ariadne_task_runs_total{{status="error",{ARIADNE_SCHEDULE_TASK_FILTER}}}[$__range]))'
+)
+ARIADNE_SCHEDULE_LAST_SUCCESS_RANGE_HOURS_FALLBACK = (
+    f"({ARIADNE_SCHEDULE_LAST_SUCCESS_RANGE_HOURS}) or on(task) (0 * {ARIADNE_SCHEDULE_TASK_INDEX} + 999)"
+)
+ARIADNE_SCHEDULE_LAST_ERROR_RANGE_HOURS_FALLBACK = (
+    f"({ARIADNE_SCHEDULE_LAST_ERROR_RANGE_HOURS}) or on(task) (0 * {ARIADNE_SCHEDULE_TASK_INDEX} + 999)"
+)
+ARIADNE_SCHEDULE_LAST_STATUS_FALLBACK = (
+    f"({ARIADNE_SCHEDULE_LAST_STATUS}) or on(task) (0 * {ARIADNE_SCHEDULE_TASK_INDEX} - 1)"
+)
+ARIADNE_SCHEDULE_RUNS_RANGE_FALLBACK = (
+    f"({ARIADNE_SCHEDULE_RUNS_RANGE}) or on(task) (0 * {ARIADNE_SCHEDULE_TASK_INDEX})"
+)
+ARIADNE_SCHEDULE_ERRORS_RANGE_FALLBACK = (
+    f"({ARIADNE_SCHEDULE_ERRORS_RANGE}) or on(task) (0 * {ARIADNE_SCHEDULE_TASK_INDEX})"
 )
 JENKINS_CLEANUP_SIGNAL_COUNT = (
     "count(ariadne_jenkins_workspace_cleanup_last_run_timestamp_seconds) or on() vector(0)"
@@ -3072,7 +3088,7 @@ def build_jobs_dashboard():
     schedule_list_panel = table_panel(
         7,
         "Ariadne Schedules: Last Success (h, newest first)",
-        ARIADNE_SCHEDULE_LAST_SUCCESS_RANGE_HOURS,
+        ARIADNE_SCHEDULE_LAST_SUCCESS_RANGE_HOURS_FALLBACK,
         {"h": 8, "w": 12, "x": 0, "y": 4},
         unit="h",
         transformations=[
@@ -3087,7 +3103,7 @@ def build_jobs_dashboard():
         bargauge_panel(
             8,
             "Ariadne Schedule Last Error (hours ago)",
-            ARIADNE_SCHEDULE_LAST_ERROR_RANGE_HOURS,
+            ARIADNE_SCHEDULE_LAST_ERROR_RANGE_HOURS_FALLBACK,
             {"h": 8, "w": 12, "x": 12, "y": 4},
             unit="h",
             instant=True,
@@ -3100,7 +3116,7 @@ def build_jobs_dashboard():
     status_panel = bargauge_panel(
         9,
         "Ariadne Schedule Last Status",
-        ARIADNE_SCHEDULE_LAST_STATUS,
+        ARIADNE_SCHEDULE_LAST_STATUS_FALLBACK,
         {"h": 8, "w": 8, "x": 0, "y": 12},
         unit="none",
         instant=True,
@@ -3114,6 +3130,7 @@ def build_jobs_dashboard():
         {
             "type": "value",
             "options": {
+                "-1": {"text": "pending"},
                 "0": {"text": "error"},
                 "1": {"text": "ok"},
             },
@@ -3123,7 +3140,7 @@ def build_jobs_dashboard():
     schedule_runs_panel = bargauge_panel(
         10,
         "Ariadne Schedule Runs (range)",
-        ARIADNE_SCHEDULE_RUNS_RANGE,
+        ARIADNE_SCHEDULE_RUNS_RANGE_FALLBACK,
         {"h": 8, "w": 8, "x": 8, "y": 12},
         unit="none",
         instant=True,
@@ -3135,7 +3152,7 @@ def build_jobs_dashboard():
     schedule_errors_panel = bargauge_panel(
         11,
         "Ariadne Schedule Errors (range)",
-        ARIADNE_SCHEDULE_ERRORS_RANGE,
+        ARIADNE_SCHEDULE_ERRORS_RANGE_FALLBACK,
         {"h": 8, "w": 8, "x": 16, "y": 12},
         unit="none",
         instant=True,
