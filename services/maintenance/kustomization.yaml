@@ -38,6 +38,7 @@ resources:
   - node-image-sweeper-daemonset.yaml
   - metis-service.yaml
   - soteria-networkpolicy.yaml
+  - oauth2-proxy-soteria-networkpolicy.yaml
   - soteria-ingress.yaml
   - soteria-certificate.yaml
   - oauth2-proxy-soteria.yaml
