@@ -13,7 +13,6 @@ spec:
     name: flux-system
   targetNamespace: climate
   dependsOn:
-    - name: vault
     - name: vault-csi
     - name: monitoring
   healthChecks:
