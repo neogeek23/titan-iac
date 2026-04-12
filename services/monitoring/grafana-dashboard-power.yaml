@@ -300,7 +300,19 @@ data:
             {
               "refId": "B",
               "expr": "max(typhon_vpd_kpa) or on() vector(0)",
-              "legendFormat": "Tent Pressure (kPa)",
+              "legendFormat": "Tent VPD (kPa)",
+              "instant": true
+            },
+            {
+              "refId": "C",
+              "expr": "max(typhon_relative_humidity_percent) or on() vector(0)",
+              "legendFormat": "Tent RH (%)",
+              "instant": true
+            },
+            {
+              "refId": "D",
+              "expr": "(243.5 * (ln(clamp_min(max(typhon_relative_humidity_percent) / 100, 0.01)) + ((17.67 * max(typhon_temperature_celsius)) / (243.5 + max(typhon_temperature_celsius))))) / (17.67 - ln(clamp_min(max(typhon_relative_humidity_percent) / 100, 0.01)) - ((17.67 * max(typhon_temperature_celsius)) / (243.5 + max(typhon_temperature_celsius)))) or on() vector(0)",
+              "legendFormat": "Dew Point (\u00b0C)",
               "instant": true
             }
           ],
@@ -345,12 +357,36 @@ data:
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "Tent Pressure (kPa)"
+                  "options": "Tent VPD (kPa)"
                 },
                 "properties": [
                   {
                     "id": "unit",
-                    "value": "none"
+                    "value": "suffix:kPa"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Tent RH (%)"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Dew Point (\u00b0C)"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "celsius"
                   }
                 ]
               }
@@ -369,7 +405,7 @@ data:
             },
             "textMode": "name_and_value"
           },
-          "description": "Current tent temperature and air pressure. These render once climate telemetry is online."
+          "description": "Current tent temperature, VPD, humidity, and dew point. These render once climate telemetry is online."
         },
         {
           "id": 4,
@@ -393,8 +429,18 @@ data:
             },
             {
               "refId": "B",
+              "expr": "typhon_relative_humidity_percent",
+              "legendFormat": "Humidity (%)"
+            },
+            {
+              "refId": "C",
               "expr": "typhon_vpd_kpa",
-              "legendFormat": "Pressure (kPa)"
+              "legendFormat": "VPD (kPa)"
+            },
+            {
+              "refId": "D",
+              "expr": "(243.5 * (ln(clamp_min(typhon_relative_humidity_percent / 100, 0.01)) + ((17.67 * typhon_temperature_celsius) / (243.5 + typhon_temperature_celsius)))) / (17.67 - ln(clamp_min(typhon_relative_humidity_percent / 100, 0.01)) - ((17.67 * typhon_temperature_celsius) / (243.5 + typhon_temperature_celsius)))",
+              "legendFormat": "Dew Point (\u00b0C)"
             }
           ],
           "fieldConfig": {
@@ -405,7 +451,19 @@ data:
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "Pressure (kPa)"
+                  "options": "Humidity (%)"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "VPD (kPa)"
                 },
                 "properties": [
                   {
@@ -437,7 +495,7 @@ data:
               "mode": "multi"
             }
           },
-          "description": "Two-axis chart: tent temperature (left axis) and tent pressure in kPa (right axis)."
+          "description": "Two-axis chart: temperature/humidity/dew point (left axis) and VPD in kPa (right axis)."
         },
         {
           "id": 5,

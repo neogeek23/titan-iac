@@ -548,6 +548,20 @@ CLIMATE_PRESSURE_CURRENT = "max(typhon_vpd_kpa) or on() vector(0)"
 CLIMATE_HUMIDITY_MAX = "max(typhon_relative_humidity_percent) or on() vector(0)"
 CLIMATE_TEMP_SERIES = "typhon_temperature_celsius"
 CLIMATE_PRESSURE_SERIES = "typhon_vpd_kpa"
+CLIMATE_HUMIDITY_SERIES = "typhon_relative_humidity_percent"
+CLIMATE_DEW_POINT_CURRENT = (
+    "(243.5 * (ln(clamp_min(max(typhon_relative_humidity_percent) / 100, 0.01)) "
+    "+ ((17.67 * max(typhon_temperature_celsius)) / (243.5 + max(typhon_temperature_celsius))))) "
+    "/ (17.67 - ln(clamp_min(max(typhon_relative_humidity_percent) / 100, 0.01)) "
+    "- ((17.67 * max(typhon_temperature_celsius)) / (243.5 + max(typhon_temperature_celsius)))) "
+    "or on() vector(0)"
+)
+CLIMATE_DEW_POINT_SERIES = (
+    "(243.5 * (ln(clamp_min(typhon_relative_humidity_percent / 100, 0.01)) "
+    "+ ((17.67 * typhon_temperature_celsius) / (243.5 + typhon_temperature_celsius)))) "
+    "/ (17.67 - ln(clamp_min(typhon_relative_humidity_percent / 100, 0.01)) "
+    "- ((17.67 * typhon_temperature_celsius) / (243.5 + typhon_temperature_celsius)))"
+)
 CLIMATE_FAN_OUTLET_CURRENT = (
     'max(typhon_fan_speed_level{fan_group="outlet"}) or on() vector(0)'
 )
@@ -1368,14 +1382,18 @@ def build_overview():
             text_mode="value",
             targets=[
                 {"refId": "A", "expr": CLIMATE_TEMP_MAX, "legendFormat": "Tent Temp (°C)", "instant": True},
-                {"refId": "B", "expr": CLIMATE_PRESSURE_CURRENT, "legendFormat": "Tent Pressure (kPa)", "instant": True},
+                {"refId": "B", "expr": CLIMATE_PRESSURE_CURRENT, "legendFormat": "Tent VPD (kPa)", "instant": True},
+                {"refId": "C", "expr": CLIMATE_HUMIDITY_MAX, "legendFormat": "Tent RH (%)", "instant": True},
+                {"refId": "D", "expr": CLIMATE_DEW_POINT_CURRENT, "legendFormat": "Dew Point (°C)", "instant": True},
             ],
             field_overrides=[
                 {"matcher": {"id": "byName", "options": "Tent Temp (°C)"}, "properties": [{"id": "unit", "value": "celsius"}]},
-                {"matcher": {"id": "byName", "options": "Tent Pressure (kPa)"}, "properties": [{"id": "unit", "value": "suffix:kPa"}]},
+                {"matcher": {"id": "byName", "options": "Tent VPD (kPa)"}, "properties": [{"id": "unit", "value": "suffix:kPa"}]},
+                {"matcher": {"id": "byName", "options": "Tent RH (%)"}, "properties": [{"id": "unit", "value": "percent"}]},
+                {"matcher": {"id": "byName", "options": "Dew Point (°C)"}, "properties": [{"id": "unit", "value": "celsius"}]},
             ],
             links=link_to("atlas-power"),
-            description="Current tent temperature and pressure.",
+            description="Current tent temperature, VPD, humidity, and dew point.",
             orientation="vertical",
             wide_layout=False,
         )
@@ -1389,11 +1407,19 @@ def build_overview():
             unit="celsius",
             targets=[
                 {"refId": "A", "expr": CLIMATE_TEMP_SERIES, "legendFormat": "Temperature (°C)"},
-                {"refId": "B", "expr": CLIMATE_PRESSURE_SERIES, "legendFormat": "Pressure (kPa)"},
+                {"refId": "B", "expr": CLIMATE_HUMIDITY_SERIES, "legendFormat": "Humidity (%)"},
+                {"refId": "C", "expr": CLIMATE_PRESSURE_SERIES, "legendFormat": "VPD (kPa)"},
+                {"refId": "D", "expr": CLIMATE_DEW_POINT_SERIES, "legendFormat": "Dew Point (°C)"},
             ],
             field_overrides=[
                 {
-                    "matcher": {"id": "byName", "options": "Pressure (kPa)"},
+                    "matcher": {"id": "byName", "options": "Humidity (%)"},
+                    "properties": [
+                        {"id": "unit", "value": "percent"},
+                    ],
+                },
+                {
+                    "matcher": {"id": "byName", "options": "VPD (kPa)"},
                     "properties": [
                         {"id": "unit", "value": "none"},
                         {"id": "custom.axisPlacement", "value": "right"},
@@ -3149,13 +3175,17 @@ def build_power_dashboard():
             text_mode="name_and_value",
             targets=[
                 {"refId": "A", "expr": CLIMATE_TEMP_MAX, "legendFormat": "Tent Temp (°C)", "instant": True},
-                {"refId": "B", "expr": CLIMATE_PRESSURE_CURRENT, "legendFormat": "Tent Pressure (kPa)", "instant": True},
+                {"refId": "B", "expr": CLIMATE_PRESSURE_CURRENT, "legendFormat": "Tent VPD (kPa)", "instant": True},
+                {"refId": "C", "expr": CLIMATE_HUMIDITY_MAX, "legendFormat": "Tent RH (%)", "instant": True},
+                {"refId": "D", "expr": CLIMATE_DEW_POINT_CURRENT, "legendFormat": "Dew Point (°C)", "instant": True},
             ],
             field_overrides=[
                 {"matcher": {"id": "byName", "options": "Tent Temp (°C)"}, "properties": [{"id": "unit", "value": "celsius"}]},
-                {"matcher": {"id": "byName", "options": "Tent Pressure (kPa)"}, "properties": [{"id": "unit", "value": "none"}]},
+                {"matcher": {"id": "byName", "options": "Tent VPD (kPa)"}, "properties": [{"id": "unit", "value": "suffix:kPa"}]},
+                {"matcher": {"id": "byName", "options": "Tent RH (%)"}, "properties": [{"id": "unit", "value": "percent"}]},
+                {"matcher": {"id": "byName", "options": "Dew Point (°C)"}, "properties": [{"id": "unit", "value": "celsius"}]},
             ],
-            description="Current tent temperature and air pressure. These render once climate telemetry is online.",
+            description="Current tent temperature, VPD, humidity, and dew point. These render once climate telemetry is online.",
         )
     )
     panels.append(
@@ -3167,11 +3197,19 @@ def build_power_dashboard():
             unit="celsius",
             targets=[
                 {"refId": "A", "expr": CLIMATE_TEMP_SERIES, "legendFormat": "Temperature (°C)"},
-                {"refId": "B", "expr": CLIMATE_PRESSURE_SERIES, "legendFormat": "Pressure (kPa)"},
+                {"refId": "B", "expr": CLIMATE_HUMIDITY_SERIES, "legendFormat": "Humidity (%)"},
+                {"refId": "C", "expr": CLIMATE_PRESSURE_SERIES, "legendFormat": "VPD (kPa)"},
+                {"refId": "D", "expr": CLIMATE_DEW_POINT_SERIES, "legendFormat": "Dew Point (°C)"},
             ],
             field_overrides=[
                 {
-                    "matcher": {"id": "byName", "options": "Pressure (kPa)"},
+                    "matcher": {"id": "byName", "options": "Humidity (%)"},
+                    "properties": [
+                        {"id": "unit", "value": "percent"},
+                    ],
+                },
+                {
+                    "matcher": {"id": "byName", "options": "VPD (kPa)"},
                     "properties": [
                         {"id": "unit", "value": "none"},
                         {"id": "custom.axisPlacement", "value": "right"},
@@ -3182,7 +3220,7 @@ def build_power_dashboard():
             ],
             legend_display="table",
             legend_placement="right",
-            description="Two-axis chart: tent temperature (left axis) and tent pressure in kPa (right axis).",
+            description="Two-axis chart: temperature/humidity/dew point (left axis) and VPD in kPa (right axis).",
         )
     )
     panels.append(
