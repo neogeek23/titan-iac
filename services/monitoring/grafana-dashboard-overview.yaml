@@ -1292,7 +1292,7 @@ data:
             },
             "textMode": "name_and_value",
             "orientation": "horizontal",
-            "wideLayout": true
+            "wideLayout": false
           },
           "links": [
             {
@@ -1486,7 +1486,7 @@ data:
             },
             "textMode": "name_and_value",
             "orientation": "horizontal",
-            "wideLayout": true
+            "wideLayout": false
           },
           "links": [
             {
@@ -1673,7 +1673,7 @@ data:
             },
             "textMode": "name_and_value",
             "orientation": "horizontal",
-            "wideLayout": true
+            "wideLayout": false
           },
           "links": [
             {

@@ -1389,7 +1389,7 @@ def build_overview():
             links=link_to("atlas-power"),
             description="Per-UPS live snapshot: current draw, discharge, and charging/discharging status.",
             orientation="horizontal",
-            wide_layout=True,
+            wide_layout=False,
             graph_mode="none",
             justify_mode="auto",
         )
@@ -1435,7 +1435,7 @@ def build_overview():
             links=link_to("atlas-power"),
             description="Current tent values on one row: temperature (C/F), humidity (RH), and pressure proxy (VPD).",
             orientation="horizontal",
-            wide_layout=True,
+            wide_layout=False,
             graph_mode="none",
             justify_mode="auto",
         )
@@ -1500,7 +1500,7 @@ def build_overview():
             },
             links=link_to("atlas-power"),
             orientation="horizontal",
-            wide_layout=True,
+            wide_layout=False,
             graph_mode="none",
             justify_mode="auto",
         )
@@ -3291,7 +3291,7 @@ def build_power_dashboard():
                 },
             ],
             orientation="horizontal",
-            wide_layout=True,
+            wide_layout=False,
             graph_mode="none",
             justify_mode="auto",
             description=(
@@ -3338,7 +3338,7 @@ def build_power_dashboard():
                 {"matcher": {"id": "byName", "options": "Tent Pressure (VPD kPa)"}, "properties": [{"id": "unit", "value": "suffix:kPa"}]},
             ],
             orientation="horizontal",
-            wide_layout=True,
+            wide_layout=False,
             graph_mode="none",
             justify_mode="auto",
             description="Current tent temperature in C/F, humidity, and pressure proxy (VPD kPa).",
@@ -3409,7 +3409,7 @@ def build_power_dashboard():
                 ],
             },
             orientation="horizontal",
-            wide_layout=True,
+            wide_layout=False,
             graph_mode="none",
             justify_mode="auto",
             description="Current fan activity levels (0-10): inside outlet, inside inlet, outside inlet, and interior fans.",
