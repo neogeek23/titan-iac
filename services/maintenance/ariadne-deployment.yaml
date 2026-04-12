@@ -349,6 +349,8 @@ spec:
               value: "11 */6 * * *"
             - name: ARIADNE_SCHEDULE_PLATFORM_QUALITY_SUITE_PROBE
               value: "*/15 * * * *"
+            - name: ARIADNE_SCHEDULE_JENKINS_WORKSPACE_CLEANUP
+              value: "45 */6 * * *"
             - name: JENKINS_WORKSPACE_NAMESPACE
               value: jenkins
             - name: JENKINS_WORKSPACE_PVC_PREFIX
