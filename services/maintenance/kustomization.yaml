@@ -3,7 +3,6 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - namespace.yaml
-  - pi-usb-scratch-configmap.yaml
   - image.yaml
   - secretproviderclass.yaml
   - metis-configmap.yaml
@@ -19,9 +18,7 @@ resources:
   - metis-rbac.yaml
   - metis-token-sync-serviceaccount.yaml
   - node-nofile-serviceaccount.yaml
-  - pi-usb-scratch-serviceaccount.yaml
   - pod-cleaner-rbac.yaml
-  - pi-usb-scratch-rbac.yaml
   - ariadne-deployment.yaml
   - metis-deployment.yaml
   - oneoffs/ariadne-migrate-job.yaml
@@ -29,7 +26,6 @@ resources:
   - disable-k3s-traefik-daemonset.yaml
   - oneoffs/k3s-traefik-cleanup-job.yaml
   - node-nofile-daemonset.yaml
-  - pi-usb-scratch-daemonset.yaml
   - metis-sentinel-amd64-daemonset.yaml
   - metis-sentinel-arm64-daemonset.yaml
   - metis-k3s-token-sync-cronjob.yaml
@@ -76,11 +72,5 @@ configMapGenerator:
     namespace: maintenance
     files:
       - node_image_sweeper.sh=scripts/node_image_sweeper.sh
-    options:
-      disableNameSuffixHash: true
-  - name: pi-usb-scratch-script
-    namespace: maintenance
-    files:
-      - pi_usb_scratch.sh=scripts/pi_usb_scratch.sh
     options:
       disableNameSuffixHash: true
