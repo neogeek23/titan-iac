@@ -412,6 +412,8 @@ data:
                       value: "http://jenkins.jenkins.svc.cluster.local:8080/"
                 image: "jenkins/inbound-agent:3355.v388858a_47b_33-3"
                 privileged: "false"
+                runAsUser: "0"
+                runAsGroup: "0"
                 resourceLimitCpu: 512m
                 resourceLimitMemory: 512Mi
                 resourceRequestCpu: 512m
@@ -420,7 +422,7 @@ data:
                 workingDir: /home/jenkins/agent
               idleMinutes: 0
               instanceCap: 2147483647
-              label: "jenkins-jenkins-agent "
+              label: "jenkins-jenkins-agent"
               nodeUsageMode: "NORMAL"
               podRetention: Never
               serviceAccount: "jenkins"
