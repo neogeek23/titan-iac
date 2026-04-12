@@ -1,0 +1,14 @@
+# services/maintenance/soteria-configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: soteria
+  namespace: maintenance
+data:
+  SOTERIA_BACKUP_DRIVER: longhorn
+  SOTERIA_LONGHORN_URL: http://longhorn-backend.longhorn-system.svc:9500
+  SOTERIA_LONGHORN_BACKUP_MODE: incremental
+  SOTERIA_AUTH_REQUIRED: "true"
+  SOTERIA_ALLOWED_GROUPS: admin,maintenance
+  SOTERIA_BACKUP_MAX_AGE_HOURS: "24"
+  SOTERIA_METRICS_REFRESH_SECONDS: "300"

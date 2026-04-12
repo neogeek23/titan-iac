@@ -1970,7 +1970,7 @@
       },
       "targets": [
         {
-          "expr": "sort_desc(max by (namespace, pvc) (pvc_backup_age_hours))",
+          "expr": "sort_desc(max by (namespace, pvc) (pvc_backup_age_hours or on(namespace, pvc) ((1 - pvc_backup_health) * 999)))",
           "refId": "A",
           "legendFormat": "{{namespace}}/{{pvc}}",
           "instant": true
@@ -2034,7 +2034,7 @@
           "targetBlank": true
         }
       ],
-      "description": "Oldest backup age in hours by PVC. This panel is reserved for the upcoming PVC backup health feed and will show no data until those metrics are published."
+      "description": "Oldest successful backup age in hours by PVC. PVCs with missing or unhealthy backup state are forced to 999h so the red bars stay visible in the overview."
     },
     {
       "id": 30,
