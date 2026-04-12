@@ -1397,23 +1397,25 @@ def build_overview():
     ]
 
     panels.append(
-        table_panel(
+        stat_panel(
             40,
             "UPS Current Load",
             UPS_CURRENT_ROW_EXPR,
             {"h": 5, "w": 6, "x": 0, "y": 7},
+            unit="none",
+            decimals=1,
+            text_mode="name_and_value",
+            legend="{{ups}} {{metric}}",
             instant=True,
-            transformations=[
-                {"id": "labelsToFields", "options": {"mode": "columns", "valueLabel": "metric"}},
-                {"id": "organize", "options": {"excludeByName": {"Time": True}}},
-            ],
             field_overrides=[
-                {"matcher": {"id": "byName", "options": "Draw (W)"}, "properties": [{"id": "unit", "value": "watt"}]},
-                {"matcher": {"id": "byName", "options": "Discharge"}, "properties": [{"id": "unit", "value": "s"}]},
-                {"matcher": {"id": "byName", "options": "Status"}, "properties": [{"id": "mappings", "value": status_mapping}]},
+                {"matcher": {"id": "byRegexp", "options": ".*Draw \\(W\\)$"}, "properties": [{"id": "unit", "value": "watt"}]},
+                {"matcher": {"id": "byRegexp", "options": ".*Discharge$"}, "properties": [{"id": "unit", "value": "s"}]},
+                {"matcher": {"id": "byRegexp", "options": ".*Status$"}, "properties": [{"id": "mappings", "value": status_mapping}]},
             ],
             links=link_to("atlas-power"),
-            description="Per-UPS two-row snapshot: draw (W), discharge runtime, and status.",
+            description="Per-UPS live snapshot: draw, discharge runtime, and status.",
+            orientation="horizontal",
+            wide_layout=False,
         )
     )
     panels.append(
@@ -1434,16 +1436,16 @@ def build_overview():
         )
     )
     panels.append(
-        table_panel(
+        stat_panel(
             42,
             "Current Climate",
             CLIMATE_CURRENT_ROW_EXPR,
             {"h": 6, "w": 6, "x": 0, "y": 12},
+            unit="none",
+            decimals=2,
+            text_mode="name_and_value",
+            legend="{{metric}}",
             instant=True,
-            transformations=[
-                {"id": "labelsToFields", "options": {"mode": "columns", "valueLabel": "metric"}},
-                {"id": "organize", "options": {"excludeByName": {"Time": True}}},
-            ],
             field_overrides=[
                 {"matcher": {"id": "byName", "options": "Temp °C"}, "properties": [{"id": "unit", "value": "celsius"}]},
                 {"matcher": {"id": "byName", "options": "Temp °F"}, "properties": [{"id": "unit", "value": "fahrenheit"}]},
@@ -1451,7 +1453,9 @@ def build_overview():
                 {"matcher": {"id": "byName", "options": "Pressure"}, "properties": [{"id": "unit", "value": "suffix:kPa"}]},
             ],
             links=link_to("atlas-power"),
-            description="Single-row climate snapshot: Temp °C, Temp °F, Humidity, Pressure.",
+            description="Current tent values: Temp °C, Temp °F, Humidity, Pressure.",
+            orientation="horizontal",
+            wide_layout=False,
         )
     )
     panels.append(
@@ -1490,16 +1494,24 @@ def build_overview():
         )
     )
     panels.append(
-        table_panel(
+        stat_panel(
             140,
             "Fan Activity",
             CLIMATE_FAN_CURRENT_ROW_EXPR,
             {"h": 6, "w": 6, "x": 12, "y": 12},
+            unit="none",
+            decimals=0,
+            text_mode="name_and_value",
+            legend="{{metric}}",
             instant=True,
-            transformations=[
-                {"id": "labelsToFields", "options": {"mode": "columns", "valueLabel": "metric"}},
-                {"id": "organize", "options": {"excludeByName": {"Time": True}}},
-            ],
+            thresholds={
+                "mode": "absolute",
+                "steps": [
+                    {"color": "green", "value": None},
+                    {"color": "yellow", "value": 7},
+                    {"color": "red", "value": 9},
+                ],
+            },
             field_overrides=[
                 {"matcher": {"id": "byName", "options": "Outlet"}, "properties": [{"id": "decimals", "value": 0}]},
                 {"matcher": {"id": "byName", "options": "Inlet In"}, "properties": [{"id": "decimals", "value": 0}]},
@@ -1507,7 +1519,8 @@ def build_overview():
                 {"matcher": {"id": "byName", "options": "Interior"}, "properties": [{"id": "decimals", "value": 0}]},
             ],
             links=link_to("atlas-power"),
-            description="Single-row fan snapshot: outlet, inlet in, inlet out, interior (0-10).",
+            orientation="horizontal",
+            wide_layout=False,
         )
     )
     panels.append(
@@ -3253,23 +3266,25 @@ def build_power_dashboard():
     ]
 
     panels.append(
-        table_panel(
+        stat_panel(
             1,
             "UPS Current Load",
             UPS_CURRENT_ROW_EXPR,
             {"h": 8, "w": 12, "x": 0, "y": 0},
+            unit="none",
+            decimals=1,
+            text_mode="name_and_value",
+            legend="{{ups}} {{metric}}",
             instant=True,
-            transformations=[
-                {"id": "labelsToFields", "options": {"mode": "columns", "valueLabel": "metric"}},
-                {"id": "organize", "options": {"excludeByName": {"Time": True}}},
-            ],
             field_overrides=[
-                {"matcher": {"id": "byName", "options": "Draw (W)"}, "properties": [{"id": "unit", "value": "watt"}]},
-                {"matcher": {"id": "byName", "options": "Discharge"}, "properties": [{"id": "unit", "value": "s"}]},
-                {"matcher": {"id": "byName", "options": "Status"}, "properties": [{"id": "mappings", "value": status_mapping}]},
+                {"matcher": {"id": "byRegexp", "options": ".*Draw \\(W\\)$"}, "properties": [{"id": "unit", "value": "watt"}]},
+                {"matcher": {"id": "byRegexp", "options": ".*Discharge$"}, "properties": [{"id": "unit", "value": "s"}]},
+                {"matcher": {"id": "byRegexp", "options": ".*Status$"}, "properties": [{"id": "mappings", "value": status_mapping}]},
             ],
+            orientation="horizontal",
+            wide_layout=False,
             description=(
-                "Per-UPS two-row snapshot: draw (W), discharge runtime, and charging/discharging status."
+                "Per-UPS live snapshot: draw, discharge runtime, and charging/discharging status."
             ),
         )
     )
@@ -3291,23 +3306,25 @@ def build_power_dashboard():
         )
     )
     panels.append(
-        table_panel(
+        stat_panel(
             3,
             "Current Climate",
             CLIMATE_CURRENT_ROW_EXPR,
             {"h": 8, "w": 12, "x": 0, "y": 8},
+            unit="none",
+            decimals=2,
+            text_mode="name_and_value",
+            legend="{{metric}}",
             instant=True,
-            transformations=[
-                {"id": "labelsToFields", "options": {"mode": "columns", "valueLabel": "metric"}},
-                {"id": "organize", "options": {"excludeByName": {"Time": True}}},
-            ],
             field_overrides=[
                 {"matcher": {"id": "byName", "options": "Temp °C"}, "properties": [{"id": "unit", "value": "celsius"}]},
                 {"matcher": {"id": "byName", "options": "Temp °F"}, "properties": [{"id": "unit", "value": "fahrenheit"}]},
                 {"matcher": {"id": "byName", "options": "Humidity"}, "properties": [{"id": "unit", "value": "percent"}]},
                 {"matcher": {"id": "byName", "options": "Pressure"}, "properties": [{"id": "unit", "value": "suffix:kPa"}]},
             ],
-            description="Single-row climate snapshot: Temp °C, Temp °F, Humidity, Pressure.",
+            orientation="horizontal",
+            wide_layout=False,
+            description="Current tent values: Temp °C, Temp °F, Humidity, Pressure.",
         )
     )
     panels.append(
@@ -3352,23 +3369,33 @@ def build_power_dashboard():
         )
     )
     panels.append(
-        table_panel(
+        stat_panel(
             5,
             "Fan Activity",
             CLIMATE_FAN_CURRENT_ROW_EXPR,
             {"h": 8, "w": 12, "x": 0, "y": 16},
+            unit="none",
+            decimals=0,
+            text_mode="name_and_value",
+            legend="{{metric}}",
             instant=True,
-            transformations=[
-                {"id": "labelsToFields", "options": {"mode": "columns", "valueLabel": "metric"}},
-                {"id": "organize", "options": {"excludeByName": {"Time": True}}},
-            ],
+            thresholds={
+                "mode": "absolute",
+                "steps": [
+                    {"color": "green", "value": None},
+                    {"color": "yellow", "value": 7},
+                    {"color": "red", "value": 9},
+                ],
+            },
             field_overrides=[
                 {"matcher": {"id": "byName", "options": "Outlet"}, "properties": [{"id": "decimals", "value": 0}]},
                 {"matcher": {"id": "byName", "options": "Inlet In"}, "properties": [{"id": "decimals", "value": 0}]},
                 {"matcher": {"id": "byName", "options": "Inlet Out"}, "properties": [{"id": "decimals", "value": 0}]},
                 {"matcher": {"id": "byName", "options": "Interior"}, "properties": [{"id": "decimals", "value": 0}]},
             ],
-            description="Single-row fan snapshot: outlet, inlet in, inlet out, interior (0-10).",
+            orientation="horizontal",
+            wide_layout=False,
+            description="Current fan activity levels: outlet, inlet in, inlet out, interior (0-10).",
         )
     )
     panels.append(

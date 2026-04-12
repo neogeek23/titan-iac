@@ -6,7 +6,7 @@
   "panels": [
     {
       "id": 1,
-      "type": "table",
+      "type": "stat",
       "title": "UPS Current Load",
       "datasource": {
         "type": "prometheus",
@@ -22,21 +22,40 @@
         {
           "expr": "label_replace(label_replace((max((ananke_ups_load_percent{job=\"ananke-power\",source=\"Pyrphoros\"} * ananke_ups_power_nominal_watts{job=\"ananke-power\",source=\"Pyrphoros\"}) / 100) or on() vector(0)), \"ups\", \"Pyrphoros\", \"__name__\", \".*\"), \"metric\", \"Draw (W)\", \"__name__\", \".*\") or label_replace(label_replace((max(ananke_ups_runtime_seconds{job=\"ananke-power\",source=\"Pyrphoros\"}) or on() vector(0)), \"ups\", \"Pyrphoros\", \"__name__\", \".*\"), \"metric\", \"Discharge\", \"__name__\", \".*\") or label_replace(label_replace((max(ananke_ups_on_battery{job=\"ananke-power\",source=\"Pyrphoros\"}) or on() vector(0)), \"ups\", \"Pyrphoros\", \"__name__\", \".*\"), \"metric\", \"Status\", \"__name__\", \".*\") or label_replace(label_replace((max((ananke_ups_load_percent{job=\"ananke-power\",source=\"Statera\"} * ananke_ups_power_nominal_watts{job=\"ananke-power\",source=\"Statera\"}) / 100) or on() vector(0)), \"ups\", \"Statera\", \"__name__\", \".*\"), \"metric\", \"Draw (W)\", \"__name__\", \".*\") or label_replace(label_replace((max(ananke_ups_runtime_seconds{job=\"ananke-power\",source=\"Statera\"}) or on() vector(0)), \"ups\", \"Statera\", \"__name__\", \".*\"), \"metric\", \"Discharge\", \"__name__\", \".*\") or label_replace(label_replace((max(ananke_ups_on_battery{job=\"ananke-power\",source=\"Statera\"}) or on() vector(0)), \"ups\", \"Statera\", \"__name__\", \".*\"), \"metric\", \"Status\", \"__name__\", \".*\")",
           "refId": "A",
+          "legendFormat": "{{ups}} {{metric}}",
           "instant": true
         }
       ],
       "fieldConfig": {
         "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "rgba(115, 115, 115, 1)",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
           "unit": "none",
           "custom": {
-            "filterable": true
-          }
+            "displayMode": "auto"
+          },
+          "decimals": 1
         },
         "overrides": [
           {
             "matcher": {
-              "id": "byName",
-              "options": "Draw (W)"
+              "id": "byRegexp",
+              "options": ".*Draw \\(W\\)$"
             },
             "properties": [
               {
@@ -47,8 +66,8 @@
           },
           {
             "matcher": {
-              "id": "byName",
-              "options": "Discharge"
+              "id": "byRegexp",
+              "options": ".*Discharge$"
             },
             "properties": [
               {
@@ -59,8 +78,8 @@
           },
           {
             "matcher": {
-              "id": "byName",
-              "options": "Status"
+              "id": "byRegexp",
+              "options": ".*Status$"
             },
             "properties": [
               {
@@ -84,27 +103,21 @@
         ]
       },
       "options": {
-        "showHeader": true,
-        "columnFilters": false
-      },
-      "transformations": [
-        {
-          "id": "labelsToFields",
-          "options": {
-            "mode": "columns",
-            "valueLabel": "metric"
-          }
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
         },
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {
-              "Time": true
-            }
-          }
-        }
-      ],
-      "description": "Per-UPS two-row snapshot: draw (W), discharge runtime, and charging/discharging status."
+        "textMode": "name_and_value",
+        "orientation": "horizontal",
+        "wideLayout": false
+      },
+      "description": "Per-UPS live snapshot: draw, discharge runtime, and charging/discharging status."
     },
     {
       "id": 2,
@@ -156,7 +169,7 @@
     },
     {
       "id": 3,
-      "type": "table",
+      "type": "stat",
       "title": "Current Climate",
       "datasource": {
         "type": "prometheus",
@@ -172,15 +185,34 @@
         {
           "expr": "label_replace((max(max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius)) or on() vector(0)), \"metric\", \"Temp \u00b0C\", \"__name__\", \".*\") or label_replace((max((max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius)) * 9 / 5 + 32) or on() vector(0)), \"metric\", \"Temp \u00b0F\", \"__name__\", \".*\") or label_replace((max(max without (job,instance,pod,service,endpoint,namespace) (typhon_relative_humidity_percent)) or on() vector(0)), \"metric\", \"Humidity\", \"__name__\", \".*\") or label_replace((max(max without (job,instance,pod,service,endpoint,namespace) (typhon_vpd_kpa)) or on() vector(0)), \"metric\", \"Pressure\", \"__name__\", \".*\")",
           "refId": "A",
+          "legendFormat": "{{metric}}",
           "instant": true
         }
       ],
       "fieldConfig": {
         "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "rgba(115, 115, 115, 1)",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
           "unit": "none",
           "custom": {
-            "filterable": true
-          }
+            "displayMode": "auto"
+          },
+          "decimals": 2
         },
         "overrides": [
           {
@@ -234,27 +266,21 @@
         ]
       },
       "options": {
-        "showHeader": true,
-        "columnFilters": false
-      },
-      "transformations": [
-        {
-          "id": "labelsToFields",
-          "options": {
-            "mode": "columns",
-            "valueLabel": "metric"
-          }
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
         },
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {
-              "Time": true
-            }
-          }
-        }
-      ],
-      "description": "Single-row climate snapshot: Temp \u00b0C, Temp \u00b0F, Humidity, Pressure."
+        "textMode": "name_and_value",
+        "orientation": "horizontal",
+        "wideLayout": false
+      },
+      "description": "Current tent values: Temp \u00b0C, Temp \u00b0F, Humidity, Pressure."
     },
     {
       "id": 4,
@@ -360,7 +386,7 @@
     },
     {
       "id": 5,
-      "type": "table",
+      "type": "stat",
       "title": "Fan Activity",
       "datasource": {
         "type": "prometheus",
@@ -376,15 +402,38 @@
         {
           "expr": "label_replace((round(max(max without (job,instance,pod,service,endpoint,namespace) (typhon_fan_speed_level{fan_group=\"outlet\"})) or on() vector(0))), \"metric\", \"Outlet\", \"__name__\", \".*\") or label_replace((round(max(max without (job,instance,pod,service,endpoint,namespace) (typhon_fan_speed_level{fan_group=\"inside_inlet\"})) or on() vector(0))), \"metric\", \"Inlet In\", \"__name__\", \".*\") or label_replace((round(max(max without (job,instance,pod,service,endpoint,namespace) (typhon_fan_speed_level{fan_group=\"outside_inlet\"})) or on() vector(0))), \"metric\", \"Inlet Out\", \"__name__\", \".*\") or label_replace((round(max(max without (job,instance,pod,service,endpoint,namespace) (typhon_fan_speed_level{fan_group=~\"interior|unknown\"})) or on() vector(0))), \"metric\", \"Interior\", \"__name__\", \".*\")",
           "refId": "A",
+          "legendFormat": "{{metric}}",
           "instant": true
         }
       ],
       "fieldConfig": {
         "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 7
+              },
+              {
+                "color": "red",
+                "value": 9
+              }
+            ]
+          },
           "unit": "none",
           "custom": {
-            "filterable": true
-          }
+            "displayMode": "auto"
+          },
+          "decimals": 0
         },
         "overrides": [
           {
@@ -438,27 +487,21 @@
         ]
       },
       "options": {
-        "showHeader": true,
-        "columnFilters": false
-      },
-      "transformations": [
-        {
-          "id": "labelsToFields",
-          "options": {
-            "mode": "columns",
-            "valueLabel": "metric"
-          }
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
         },
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {
-              "Time": true
-            }
-          }
-        }
-      ],
-      "description": "Single-row fan snapshot: outlet, inlet in, inlet out, interior (0-10)."
+        "textMode": "name_and_value",
+        "orientation": "horizontal",
+        "wideLayout": false
+      },
+      "description": "Current fan activity levels: outlet, inlet in, inlet out, interior (0-10)."
     },
     {
       "id": 6,
