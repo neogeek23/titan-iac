@@ -1290,7 +1290,9 @@ data:
               "fields": "",
               "values": false
             },
-            "textMode": "name_and_value"
+            "textMode": "name_and_value",
+            "orientation": "horizontal",
+            "wideLayout": true
           },
           "links": [
             {
@@ -1372,14 +1374,26 @@ data:
           "targets": [
             {
               "refId": "A",
-              "expr": "max(atlas_climate_tent_temperature_celsius) or max(atlas_climate_temperature_celsius) or on() vector(0)",
+              "expr": "max(typhon_temperature_celsius) or on() vector(0)",
               "legendFormat": "Tent Temp (\u00b0C)",
               "instant": true
             },
             {
               "refId": "B",
-              "expr": "max(atlas_climate_tent_pressure_kpa) or max(atlas_climate_pressure_kpa) or on() vector(0)",
-              "legendFormat": "Tent Pressure (kPa)",
+              "expr": "max(typhon_vpd_kpa) or on() vector(0)",
+              "legendFormat": "Tent VPD (kPa)",
+              "instant": true
+            },
+            {
+              "refId": "C",
+              "expr": "max(typhon_relative_humidity_percent) or on() vector(0)",
+              "legendFormat": "Tent RH (%)",
+              "instant": true
+            },
+            {
+              "refId": "D",
+              "expr": "max((243.12 * (ln(clamp_min(typhon_relative_humidity_percent, 1) / 100) + (17.62 * typhon_temperature_celsius) / (243.12 + typhon_temperature_celsius))) / (17.62 - (ln(clamp_min(typhon_relative_humidity_percent, 1) / 100) + (17.62 * typhon_temperature_celsius) / (243.12 + typhon_temperature_celsius)))) or on() vector(0)",
+              "legendFormat": "Dew Point (\u00b0C)",
               "instant": true
             }
           ],
@@ -1424,12 +1438,36 @@ data:
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "Tent Pressure (kPa)"
+                  "options": "Tent VPD (kPa)"
                 },
                 "properties": [
                   {
                     "id": "unit",
                     "value": "suffix:kPa"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Tent RH (%)"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Dew Point (\u00b0C)"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "celsius"
                   }
                 ]
               }
@@ -1447,8 +1485,8 @@ data:
               "values": false
             },
             "textMode": "value",
-            "orientation": "vertical",
-            "wideLayout": false
+            "orientation": "horizontal",
+            "wideLayout": true
           },
           "links": [
             {
@@ -1457,7 +1495,7 @@ data:
               "targetBlank": true
             }
           ],
-          "description": "Current tent temperature and pressure."
+          "description": "Current tent temperature, humidity, VPD, and dew point."
         },
         {
           "id": 43,
@@ -1476,13 +1514,23 @@ data:
           "targets": [
             {
               "refId": "A",
-              "expr": "(atlas_climate_tent_temperature_celsius or atlas_climate_temperature_celsius)",
+              "expr": "typhon_temperature_celsius",
               "legendFormat": "Temperature (\u00b0C)"
             },
             {
               "refId": "B",
-              "expr": "(atlas_climate_tent_pressure_kpa or atlas_climate_pressure_kpa)",
-              "legendFormat": "Pressure (kPa)"
+              "expr": "typhon_relative_humidity_percent",
+              "legendFormat": "Humidity (%)"
+            },
+            {
+              "refId": "C",
+              "expr": "typhon_vpd_kpa",
+              "legendFormat": "VPD (kPa)"
+            },
+            {
+              "refId": "D",
+              "expr": "(243.12 * (ln(clamp_min(typhon_relative_humidity_percent, 1) / 100) + (17.62 * typhon_temperature_celsius) / (243.12 + typhon_temperature_celsius))) / (17.62 - (ln(clamp_min(typhon_relative_humidity_percent, 1) / 100) + (17.62 * typhon_temperature_celsius) / (243.12 + typhon_temperature_celsius)))",
+              "legendFormat": "Dew Point (\u00b0C)"
             }
           ],
           "fieldConfig": {
@@ -1493,7 +1541,19 @@ data:
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "Pressure (kPa)"
+                  "options": "Humidity (%)"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "VPD (kPa)"
                 },
                 "properties": [
                   {
@@ -1531,7 +1591,8 @@ data:
               "url": "/d/atlas-power",
               "targetBlank": true
             }
-          ]
+          ],
+          "description": "Two-axis chart: tent temperature/humidity/dew point (left axis) and VPD in kPa (right axis)."
         },
         {
           "id": 140,
@@ -1550,25 +1611,25 @@ data:
           "targets": [
             {
               "refId": "A",
-              "expr": "round(max(atlas_climate_fan_activity_level{fan_group=\"outlet\"}) or max(atlas_climate_fan_activity_level{position=\"outlet\"}) or on() vector(0))",
+              "expr": "round(max(typhon_fan_speed_level{fan_group=\"outlet\"}) or on() vector(0))",
               "legendFormat": "Inside Outlet",
               "instant": true
             },
             {
               "refId": "B",
-              "expr": "round(max(atlas_climate_fan_activity_level{fan_group=\"inside_inlet\"}) or max(atlas_climate_fan_activity_level{position=\"inside_inlet\"}) or on() vector(0))",
+              "expr": "round(max(typhon_fan_speed_level{fan_group=\"inside_inlet\"}) or on() vector(0))",
               "legendFormat": "Inside Inlet",
               "instant": true
             },
             {
               "refId": "C",
-              "expr": "round(max(atlas_climate_fan_activity_level{fan_group=\"outside_inlet\"}) or max(atlas_climate_fan_activity_level{position=\"outside_inlet\"}) or on() vector(0))",
+              "expr": "round(max(typhon_fan_speed_level{fan_group=\"outside_inlet\"}) or on() vector(0))",
               "legendFormat": "Outside Inlet",
               "instant": true
             },
             {
               "refId": "D",
-              "expr": "round(max(atlas_climate_fan_activity_level{fan_group=\"interior\"}) or max(atlas_climate_fan_activity_level{position=\"interior\"}) or on() vector(0))",
+              "expr": "round(max(typhon_fan_speed_level{fan_group=\"interior\"}) or on() vector(0))",
               "legendFormat": "Interior Fans",
               "instant": true
             }
@@ -1615,7 +1676,9 @@ data:
               "fields": "",
               "values": false
             },
-            "textMode": "name_and_value"
+            "textMode": "name_and_value",
+            "orientation": "horizontal",
+            "wideLayout": true
           },
           "links": [
             {
@@ -1642,22 +1705,22 @@ data:
           "targets": [
             {
               "refId": "A",
-              "expr": "(atlas_climate_fan_activity_level{fan_group=\"outlet\"} or atlas_climate_fan_activity_level{position=\"outlet\"})",
+              "expr": "typhon_fan_speed_level{fan_group=\"outlet\"}",
               "legendFormat": "Inside Outlet"
             },
             {
               "refId": "B",
-              "expr": "(atlas_climate_fan_activity_level{fan_group=\"inside_inlet\"} or atlas_climate_fan_activity_level{position=\"inside_inlet\"})",
+              "expr": "typhon_fan_speed_level{fan_group=\"inside_inlet\"}",
               "legendFormat": "Inside Inlet"
             },
             {
               "refId": "C",
-              "expr": "(atlas_climate_fan_activity_level{fan_group=\"outside_inlet\"} or atlas_climate_fan_activity_level{position=\"outside_inlet\"})",
+              "expr": "typhon_fan_speed_level{fan_group=\"outside_inlet\"}",
               "legendFormat": "Outside Inlet"
             },
             {
               "refId": "D",
-              "expr": "(atlas_climate_fan_activity_level{fan_group=\"interior\"} or atlas_climate_fan_activity_level{position=\"interior\"})",
+              "expr": "typhon_fan_speed_level{fan_group=\"interior\"}",
               "legendFormat": "Interior Fans"
             }
           ],
