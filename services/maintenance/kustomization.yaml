@@ -26,7 +26,7 @@ resources:
   - image-sweeper-cronjob.yaml
 images:
   - name: registry.bstein.dev/bstein/ariadne
-    newTag: 0.1.0-102 # {"$imagepolicy": "maintenance:ariadne:tag"}
+    newTag: 0.1.0-103 # {"$imagepolicy": "maintenance:ariadne:tag"}
 configMapGenerator:
   - name: disable-k3s-traefik-script
     namespace: maintenance
