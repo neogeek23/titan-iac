@@ -1290,7 +1290,9 @@ data:
               "fields": "",
               "values": false
             },
-            "textMode": "name_and_value"
+            "textMode": "name_and_value",
+            "orientation": "horizontal",
+            "wideLayout": false
           },
           "links": [
             {
@@ -1373,25 +1375,25 @@ data:
             {
               "refId": "A",
               "expr": "max(max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius)) or on() vector(0)",
-              "legendFormat": "Tent Temp (\u00b0C)",
+              "legendFormat": "\u00b0C",
               "instant": true
             },
             {
               "refId": "B",
               "expr": "max((max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius)) * 9 / 5 + 32) or on() vector(0)",
-              "legendFormat": "Tent Temp (\u00b0F)",
+              "legendFormat": "\u00b0F",
               "instant": true
             },
             {
               "refId": "C",
               "expr": "max(max without (job,instance,pod,service,endpoint,namespace) (typhon_relative_humidity_percent)) or on() vector(0)",
-              "legendFormat": "Tent RH (%)",
+              "legendFormat": "RH%",
               "instant": true
             },
             {
               "refId": "D",
               "expr": "max(max without (job,instance,pod,service,endpoint,namespace) (typhon_vpd_kpa)) or on() vector(0)",
-              "legendFormat": "Tent Pressure (VPD kPa)",
+              "legendFormat": "VPD",
               "instant": true
             }
           ],
@@ -1424,7 +1426,7 @@ data:
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "Tent Temp (\u00b0C)"
+                  "options": "\u00b0C"
                 },
                 "properties": [
                   {
@@ -1436,7 +1438,7 @@ data:
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "Tent Temp (\u00b0F)"
+                  "options": "\u00b0F"
                 },
                 "properties": [
                   {
@@ -1448,7 +1450,7 @@ data:
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "Tent RH (%)"
+                  "options": "RH%"
                 },
                 "properties": [
                   {
@@ -1460,7 +1462,7 @@ data:
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "Tent Pressure (VPD kPa)"
+                  "options": "VPD"
                 },
                 "properties": [
                   {
@@ -1493,7 +1495,7 @@ data:
               "targetBlank": true
             }
           ],
-          "description": "Current tent temperature in C/F, humidity, and pressure proxy (VPD in kPa)."
+          "description": "Current tent values on one row: temperature (C/F), humidity (RH), and pressure proxy (VPD)."
         },
         {
           "id": 43,
@@ -1513,22 +1515,22 @@ data:
             {
               "refId": "A",
               "expr": "max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius)",
-              "legendFormat": "Temperature (\u00b0C)"
+              "legendFormat": "C"
             },
             {
               "refId": "B",
               "expr": "(max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius)) * 9 / 5 + 32",
-              "legendFormat": "Temperature (\u00b0F)"
+              "legendFormat": "F"
             },
             {
               "refId": "C",
               "expr": "max without (job,instance,pod,service,endpoint,namespace) (typhon_relative_humidity_percent)",
-              "legendFormat": "Humidity (%)"
+              "legendFormat": "RH"
             },
             {
               "refId": "D",
               "expr": "max without (job,instance,pod,service,endpoint,namespace) (typhon_vpd_kpa)",
-              "legendFormat": "Pressure (VPD kPa)"
+              "legendFormat": "VPD"
             }
           ],
           "fieldConfig": {
@@ -1539,7 +1541,7 @@ data:
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "Temperature (\u00b0F)"
+                  "options": "F"
                 },
                 "properties": [
                   {
@@ -1551,7 +1553,7 @@ data:
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "Humidity (%)"
+                  "options": "RH"
                 },
                 "properties": [
                   {
@@ -1567,7 +1569,7 @@ data:
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "Pressure (VPD kPa)"
+                  "options": "VPD"
                 },
                 "properties": [
                   {
@@ -1588,8 +1590,8 @@ data:
           },
           "options": {
             "legend": {
-              "displayMode": "table",
-              "placement": "right"
+              "displayMode": "list",
+              "placement": "bottom"
             },
             "tooltip": {
               "mode": "multi"
@@ -1602,7 +1604,7 @@ data:
               "targetBlank": true
             }
           ],
-          "description": "Historical tent temperature (C/F), humidity, and pressure proxy (VPD kPa)."
+          "description": "Temperature scales on left axis, humidity and VPD on right axis."
         },
         {
           "id": 140,
@@ -1622,25 +1624,25 @@ data:
             {
               "refId": "A",
               "expr": "round(max(max without (job,instance,pod,service,endpoint,namespace) (typhon_fan_speed_level{fan_group=\"outlet\"})) or on() vector(0))",
-              "legendFormat": "Inside Outlet",
+              "legendFormat": "Outlet",
               "instant": true
             },
             {
               "refId": "B",
               "expr": "round(max(max without (job,instance,pod,service,endpoint,namespace) (typhon_fan_speed_level{fan_group=\"inside_inlet\"})) or on() vector(0))",
-              "legendFormat": "Inside Inlet",
+              "legendFormat": "Inlet In",
               "instant": true
             },
             {
               "refId": "C",
               "expr": "round(max(max without (job,instance,pod,service,endpoint,namespace) (typhon_fan_speed_level{fan_group=\"outside_inlet\"})) or on() vector(0))",
-              "legendFormat": "Outside Inlet",
+              "legendFormat": "Inlet Out",
               "instant": true
             },
             {
               "refId": "D",
               "expr": "round(max(max without (job,instance,pod,service,endpoint,namespace) (typhon_fan_speed_level{fan_group=~\"interior|unknown\"})) or on() vector(0))",
-              "legendFormat": "Interior Fans",
+              "legendFormat": "Interior",
               "instant": true
             }
           ],

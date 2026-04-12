@@ -1386,6 +1386,8 @@ def build_overview():
             ],
             links=link_to("atlas-power"),
             description="Per-UPS live snapshot: current draw, discharge, and charging/discharging status.",
+            orientation="horizontal",
+            wide_layout=False,
         )
     )
     panels.append(
@@ -1415,19 +1417,19 @@ def build_overview():
             decimals=2,
             text_mode="name_and_value",
             targets=[
-                {"refId": "A", "expr": CLIMATE_TEMP_MAX, "legendFormat": "Tent Temp (°C)", "instant": True},
-                {"refId": "B", "expr": CLIMATE_TEMP_FAHRENHEIT_MAX, "legendFormat": "Tent Temp (°F)", "instant": True},
-                {"refId": "C", "expr": CLIMATE_HUMIDITY_MAX, "legendFormat": "Tent RH (%)", "instant": True},
-                {"refId": "D", "expr": CLIMATE_PRESSURE_CURRENT, "legendFormat": "Tent Pressure (VPD kPa)", "instant": True},
+                {"refId": "A", "expr": CLIMATE_TEMP_MAX, "legendFormat": "°C", "instant": True},
+                {"refId": "B", "expr": CLIMATE_TEMP_FAHRENHEIT_MAX, "legendFormat": "°F", "instant": True},
+                {"refId": "C", "expr": CLIMATE_HUMIDITY_MAX, "legendFormat": "RH%", "instant": True},
+                {"refId": "D", "expr": CLIMATE_PRESSURE_CURRENT, "legendFormat": "VPD", "instant": True},
             ],
             field_overrides=[
-                {"matcher": {"id": "byName", "options": "Tent Temp (°C)"}, "properties": [{"id": "unit", "value": "celsius"}]},
-                {"matcher": {"id": "byName", "options": "Tent Temp (°F)"}, "properties": [{"id": "unit", "value": "fahrenheit"}]},
-                {"matcher": {"id": "byName", "options": "Tent RH (%)"}, "properties": [{"id": "unit", "value": "percent"}]},
-                {"matcher": {"id": "byName", "options": "Tent Pressure (VPD kPa)"}, "properties": [{"id": "unit", "value": "suffix:kPa"}]},
+                {"matcher": {"id": "byName", "options": "°C"}, "properties": [{"id": "unit", "value": "celsius"}]},
+                {"matcher": {"id": "byName", "options": "°F"}, "properties": [{"id": "unit", "value": "fahrenheit"}]},
+                {"matcher": {"id": "byName", "options": "RH%"}, "properties": [{"id": "unit", "value": "percent"}]},
+                {"matcher": {"id": "byName", "options": "VPD"}, "properties": [{"id": "unit", "value": "suffix:kPa"}]},
             ],
             links=link_to("atlas-power"),
-            description="Current tent temperature in C/F, humidity, and pressure proxy (VPD in kPa).",
+            description="Current tent values on one row: temperature (C/F), humidity (RH), and pressure proxy (VPD).",
             orientation="horizontal",
             wide_layout=True,
         )
@@ -1440,27 +1442,27 @@ def build_overview():
             {"h": 6, "w": 6, "x": 6, "y": 12},
             unit="celsius",
             targets=[
-                {"refId": "A", "expr": CLIMATE_TEMP_SERIES, "legendFormat": "Temperature (°C)"},
-                {"refId": "B", "expr": CLIMATE_TEMP_FAHRENHEIT_SERIES, "legendFormat": "Temperature (°F)"},
-                {"refId": "C", "expr": CLIMATE_HUMIDITY_SERIES, "legendFormat": "Humidity (%)"},
-                {"refId": "D", "expr": CLIMATE_PRESSURE_SERIES, "legendFormat": "Pressure (VPD kPa)"},
+                {"refId": "A", "expr": CLIMATE_TEMP_SERIES, "legendFormat": "C"},
+                {"refId": "B", "expr": CLIMATE_TEMP_FAHRENHEIT_SERIES, "legendFormat": "F"},
+                {"refId": "C", "expr": CLIMATE_HUMIDITY_SERIES, "legendFormat": "RH"},
+                {"refId": "D", "expr": CLIMATE_PRESSURE_SERIES, "legendFormat": "VPD"},
             ],
             field_overrides=[
                 {
-                    "matcher": {"id": "byName", "options": "Temperature (°F)"},
+                    "matcher": {"id": "byName", "options": "F"},
                     "properties": [
                         {"id": "unit", "value": "fahrenheit"},
                     ],
                 },
                 {
-                    "matcher": {"id": "byName", "options": "Humidity (%)"},
+                    "matcher": {"id": "byName", "options": "RH"},
                     "properties": [
                         {"id": "unit", "value": "percent"},
                         {"id": "custom.axisPlacement", "value": "right"},
                     ],
                 },
                 {
-                    "matcher": {"id": "byName", "options": "Pressure (VPD kPa)"},
+                    "matcher": {"id": "byName", "options": "VPD"},
                     "properties": [
                         {"id": "unit", "value": "suffix:kPa"},
                         {"id": "custom.axisPlacement", "value": "right"},
@@ -1468,10 +1470,10 @@ def build_overview():
                     ],
                 }
             ],
-            legend_display="table",
-            legend_placement="right",
+            legend_display="list",
+            legend_placement="bottom",
             links=link_to("atlas-power"),
-            description="Historical tent temperature (C/F), humidity, and pressure proxy (VPD kPa).",
+            description="Temperature scales on left axis, humidity and VPD on right axis.",
         )
     )
     panels.append(
@@ -1484,10 +1486,10 @@ def build_overview():
             decimals=0,
             text_mode="name_and_value",
             targets=[
-                {"refId": "A", "expr": f"round({CLIMATE_FAN_OUTLET_CURRENT})", "legendFormat": "Inside Outlet", "instant": True},
-                {"refId": "B", "expr": f"round({CLIMATE_FAN_INSIDE_INLET_CURRENT})", "legendFormat": "Inside Inlet", "instant": True},
-                {"refId": "C", "expr": f"round({CLIMATE_FAN_OUTSIDE_INLET_CURRENT})", "legendFormat": "Outside Inlet", "instant": True},
-                {"refId": "D", "expr": f"round({CLIMATE_FAN_INTERIOR_CURRENT})", "legendFormat": "Interior Fans", "instant": True},
+                {"refId": "A", "expr": f"round({CLIMATE_FAN_OUTLET_CURRENT})", "legendFormat": "Outlet", "instant": True},
+                {"refId": "B", "expr": f"round({CLIMATE_FAN_INSIDE_INLET_CURRENT})", "legendFormat": "Inlet In", "instant": True},
+                {"refId": "C", "expr": f"round({CLIMATE_FAN_OUTSIDE_INLET_CURRENT})", "legendFormat": "Inlet Out", "instant": True},
+                {"refId": "D", "expr": f"round({CLIMATE_FAN_INTERIOR_CURRENT})", "legendFormat": "Interior", "instant": True},
             ],
             thresholds={
                 "mode": "absolute",
