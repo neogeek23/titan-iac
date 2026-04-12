@@ -415,13 +415,25 @@ ARIADNE_TASK_FAILURES_SERIES = 'sum(increase(ariadne_task_runs_total{status="err
 ARIADNE_TASK_WARNINGS_SERIES = (
     'sum(increase(ariadne_task_runs_total{status!~"ok|error"}[$__interval])) or on() vector(0)'
 )
-ARIADNE_SCHEDULE_LAST_SUCCESS_HOURS = "(time() - ariadne_schedule_last_success_timestamp_seconds) / 3600"
-ARIADNE_SCHEDULE_LAST_ERROR_HOURS = "(time() - ariadne_schedule_last_error_timestamp_seconds) / 3600"
+ARIADNE_SCHEDULE_TASK_FILTER = 'task=~"^schedule\\..+$"'
+ARIADNE_SCHEDULE_LAST_SUCCESS_HOURS = (
+    f"(time() - ariadne_schedule_last_success_timestamp_seconds{{{ARIADNE_SCHEDULE_TASK_FILTER}}}) / 3600"
+)
+ARIADNE_SCHEDULE_LAST_ERROR_HOURS = (
+    f"(time() - ariadne_schedule_last_error_timestamp_seconds{{{ARIADNE_SCHEDULE_TASK_FILTER}}}) / 3600"
+)
 ARIADNE_SCHEDULE_LAST_SUCCESS_RANGE_HOURS = (
-    "(time() - max_over_time(ariadne_schedule_last_success_timestamp_seconds[$__range])) / 3600"
+    f"(time() - max_over_time(ariadne_schedule_last_success_timestamp_seconds{{{ARIADNE_SCHEDULE_TASK_FILTER}}}[$__range])) / 3600"
 )
 ARIADNE_SCHEDULE_LAST_ERROR_RANGE_HOURS = (
-    "(time() - max_over_time(ariadne_schedule_last_error_timestamp_seconds[$__range])) / 3600"
+    f"(time() - max_over_time(ariadne_schedule_last_error_timestamp_seconds{{{ARIADNE_SCHEDULE_TASK_FILTER}}}[$__range])) / 3600"
+)
+ARIADNE_SCHEDULE_LAST_STATUS = f"ariadne_schedule_last_status{{{ARIADNE_SCHEDULE_TASK_FILTER}}}"
+ARIADNE_SCHEDULE_RUNS_RANGE = (
+    f'sum by (task) (increase(ariadne_task_runs_total{{{ARIADNE_SCHEDULE_TASK_FILTER}}}[$__range]))'
+)
+ARIADNE_SCHEDULE_ERRORS_RANGE = (
+    f'sum by (task) (increase(ariadne_task_runs_total{{status="error",{ARIADNE_SCHEDULE_TASK_FILTER}}}[$__range]))'
 )
 ARIADNE_ACCESS_REQUESTS = "ariadne_access_requests_total"
 PLATFORM_TEST_SUITE_NAMES = [
@@ -2812,6 +2824,14 @@ def build_jobs_dashboard():
             {"color": "red", "value": 5},
         ],
     }
+    schedule_status_thresholds = {
+        "mode": "absolute",
+        "steps": [
+            {"color": "red", "value": None},
+            {"color": "yellow", "value": 0.5},
+            {"color": "green", "value": 1},
+        ],
+    }
 
     panels.append(
         bargauge_panel(
@@ -2952,12 +2972,13 @@ def build_jobs_dashboard():
     panels.append(
         bargauge_panel(
             11,
-            "Ariadne Schedule Last Success (hours ago)",
+            "Ariadne Schedule Last Success (hours ago, newest first)",
             ARIADNE_SCHEDULE_LAST_SUCCESS_RANGE_HOURS,
             {"h": 6, "w": 12, "x": 12, "y": 17},
             unit="h",
             instant=True,
             legend="{{task}}",
+            sort_order="asc",
             thresholds=age_thresholds,
             decimals=2,
         )
@@ -3072,6 +3093,53 @@ def build_jobs_dashboard():
         "Per-run interval pass points (0-100) per suite. Existing suites: ariadne, metis, ananke; additional suites appear automatically when platform_quality_gate_runs_total is published."
     )
     panels.append(suite_panel)
+    status_panel = bargauge_panel(
+        20,
+        "Ariadne Schedule Last Status",
+        ARIADNE_SCHEDULE_LAST_STATUS,
+        {"h": 8, "w": 8, "x": 0, "y": 35},
+        unit="none",
+        instant=True,
+        legend="{{task}}",
+        sort_order="asc",
+        thresholds=schedule_status_thresholds,
+        decimals=0,
+    )
+    status_panel["description"] = "1 means the last run was ok. 0 means the last run ended in error."
+    status_panel["fieldConfig"]["defaults"]["mappings"] = [
+        {
+            "type": "value",
+            "options": {
+                "0": {"text": "error"},
+                "1": {"text": "ok"},
+            },
+        }
+    ]
+    panels.append(status_panel)
+    schedule_runs_panel = bargauge_panel(
+        21,
+        "Ariadne Schedule Runs (range)",
+        ARIADNE_SCHEDULE_RUNS_RANGE,
+        {"h": 8, "w": 8, "x": 8, "y": 35},
+        unit="none",
+        instant=True,
+        legend="{{task}}",
+        thresholds={"mode": "absolute", "steps": [{"color": "green", "value": None}]},
+    )
+    schedule_runs_panel["description"] = "Number of runs by schedule task over the selected dashboard time range."
+    panels.append(schedule_runs_panel)
+    schedule_errors_panel = bargauge_panel(
+        22,
+        "Ariadne Schedule Errors (range)",
+        ARIADNE_SCHEDULE_ERRORS_RANGE,
+        {"h": 8, "w": 8, "x": 16, "y": 35},
+        unit="none",
+        instant=True,
+        legend="{{task}}",
+        thresholds=task_error_thresholds,
+    )
+    schedule_errors_panel["description"] = "Error run count by schedule task over the selected dashboard time range."
+    panels.append(schedule_errors_panel)
 
     return {
         "uid": "atlas-jobs",
