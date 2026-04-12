@@ -3282,6 +3282,8 @@ def build_power_dashboard():
                     "properties": [{"id": "mappings", "value": status_mapping}, {"id": "description", "value": f"Attached node: {ANANKE_UPS_TETHYS_NODE}"}],
                 },
             ],
+            orientation="horizontal",
+            wide_layout=True,
             description=(
                 "Per-UPS live snapshot: current draw in watts, estimated battery runtime if discharge started now, and charging/discharging status."
             ),
@@ -3325,6 +3327,8 @@ def build_power_dashboard():
                 {"matcher": {"id": "byName", "options": "Tent RH (%)"}, "properties": [{"id": "unit", "value": "percent"}]},
                 {"matcher": {"id": "byName", "options": "Tent Pressure (VPD kPa)"}, "properties": [{"id": "unit", "value": "suffix:kPa"}]},
             ],
+            orientation="horizontal",
+            wide_layout=True,
             description="Current tent temperature in C/F, humidity, and pressure proxy (VPD kPa).",
         )
     )
@@ -3392,6 +3396,8 @@ def build_power_dashboard():
                     {"color": "red", "value": 9},
                 ],
             },
+            orientation="horizontal",
+            wide_layout=True,
             description="Current fan activity levels (0-10): inside outlet, inside inlet, outside inlet, and interior fans.",
         )
     )

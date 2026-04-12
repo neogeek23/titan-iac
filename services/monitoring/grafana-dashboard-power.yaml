@@ -224,7 +224,9 @@ data:
               "fields": "",
               "values": false
             },
-            "textMode": "name_and_value"
+            "textMode": "name_and_value",
+            "orientation": "horizontal",
+            "wideLayout": true
           },
           "description": "Per-UPS live snapshot: current draw in watts, estimated battery runtime if discharge started now, and charging/discharging status."
         },
@@ -403,7 +405,9 @@ data:
               "fields": "",
               "values": false
             },
-            "textMode": "name_and_value"
+            "textMode": "name_and_value",
+            "orientation": "horizontal",
+            "wideLayout": true
           },
           "description": "Current tent temperature in C/F, humidity, and pressure proxy (VPD kPa)."
         },
@@ -591,7 +595,9 @@ data:
               "fields": "",
               "values": false
             },
-            "textMode": "name_and_value"
+            "textMode": "name_and_value",
+            "orientation": "horizontal",
+            "wideLayout": true
           },
           "description": "Current fan activity levels (0-10): inside outlet, inside inlet, outside inlet, and interior fans."
         },
