@@ -114,7 +114,7 @@
           "values": false
         },
         "textMode": "name_and_value",
-        "orientation": "horizontal",
+        "orientation": "vertical",
         "wideLayout": false
       },
       "description": "Per-UPS live snapshot: draw, discharge runtime, and charging/discharging status."
@@ -277,7 +277,7 @@
           "values": false
         },
         "textMode": "name_and_value",
-        "orientation": "horizontal",
+        "orientation": "vertical",
         "wideLayout": false
       },
       "description": "Current tent values: Temp \u00b0C, Temp \u00b0F, Humidity, Pressure."
@@ -498,7 +498,7 @@
           "values": false
         },
         "textMode": "name_and_value",
-        "orientation": "horizontal",
+        "orientation": "vertical",
         "wideLayout": false
       },
       "description": "Current fan activity levels: outlet, inlet in, inlet out, interior (0-10)."

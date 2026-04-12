@@ -1476,7 +1476,7 @@ def build_overview():
             ],
             links=link_to("atlas-power"),
             description="Per-UPS live snapshot: draw, discharge runtime, and status.",
-            orientation="horizontal",
+            orientation="vertical",
             wide_layout=False,
         )
     )
@@ -1516,7 +1516,7 @@ def build_overview():
             ],
             links=link_to("atlas-power"),
             description="Current tent values: Temp °C, Temp °F, Humidity, Pressure.",
-            orientation="horizontal",
+            orientation="vertical",
             wide_layout=False,
         )
     )
@@ -1581,7 +1581,7 @@ def build_overview():
                 {"matcher": {"id": "byName", "options": "Interior"}, "properties": [{"id": "decimals", "value": 0}]},
             ],
             links=link_to("atlas-power"),
-            orientation="horizontal",
+            orientation="vertical",
             wide_layout=False,
         )
     )
@@ -3515,7 +3515,7 @@ def build_power_dashboard():
                 {"matcher": {"id": "byRegexp", "options": ".*Discharge$"}, "properties": [{"id": "unit", "value": "s"}]},
                 {"matcher": {"id": "byRegexp", "options": ".*Status$"}, "properties": [{"id": "mappings", "value": status_mapping}]},
             ],
-            orientation="horizontal",
+            orientation="vertical",
             wide_layout=False,
             description=(
                 "Per-UPS live snapshot: draw, discharge runtime, and charging/discharging status."
@@ -3556,7 +3556,7 @@ def build_power_dashboard():
                 {"matcher": {"id": "byName", "options": "Humidity"}, "properties": [{"id": "unit", "value": "percent"}]},
                 {"matcher": {"id": "byName", "options": "Pressure"}, "properties": [{"id": "unit", "value": "suffix:kPa"}]},
             ],
-            orientation="horizontal",
+            orientation="vertical",
             wide_layout=False,
             description="Current tent values: Temp °C, Temp °F, Humidity, Pressure.",
         )
@@ -3627,7 +3627,7 @@ def build_power_dashboard():
                 {"matcher": {"id": "byName", "options": "Inlet Out"}, "properties": [{"id": "decimals", "value": 0}]},
                 {"matcher": {"id": "byName", "options": "Interior"}, "properties": [{"id": "decimals", "value": 0}]},
             ],
-            orientation="horizontal",
+            orientation="vertical",
             wide_layout=False,
             description="Current fan activity levels: outlet, inlet in, inlet out, interior (0-10).",
         )
