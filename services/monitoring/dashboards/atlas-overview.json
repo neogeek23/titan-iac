@@ -1181,7 +1181,11 @@
         },
         "textMode": "name_and_value",
         "orientation": "vertical",
-        "wideLayout": true
+        "wideLayout": true,
+        "text": {
+          "titleSize": 12,
+          "valueSize": 20
+        }
       },
       "links": [
         {
@@ -1357,7 +1361,11 @@
         },
         "textMode": "name_and_value",
         "orientation": "vertical",
-        "wideLayout": true
+        "wideLayout": true,
+        "text": {
+          "titleSize": 18,
+          "valueSize": 36
+        }
       },
       "links": [
         {

@@ -115,7 +115,11 @@
         },
         "textMode": "name_and_value",
         "orientation": "vertical",
-        "wideLayout": true
+        "wideLayout": true,
+        "text": {
+          "titleSize": 12,
+          "valueSize": 20
+        }
       },
       "description": "Per-UPS live snapshot: draw, discharge runtime, and charging/discharging status."
     },
@@ -278,7 +282,11 @@
         },
         "textMode": "name_and_value",
         "orientation": "vertical",
-        "wideLayout": true
+        "wideLayout": true,
+        "text": {
+          "titleSize": 18,
+          "valueSize": 36
+        }
       },
       "description": "Current tent values: Temp \u00b0C, Temp \u00b0F, Humidity, Pressure."
     },
