@@ -1387,7 +1387,7 @@ def build_overview():
             links=link_to("atlas-power"),
             description="Per-UPS live snapshot: current draw, discharge, and charging/discharging status.",
             orientation="horizontal",
-            wide_layout=False,
+            wide_layout=True,
         )
     )
     panels.append(
@@ -1417,16 +1417,16 @@ def build_overview():
             decimals=2,
             text_mode="name_and_value",
             targets=[
-                {"refId": "A", "expr": CLIMATE_TEMP_MAX, "legendFormat": "°C", "instant": True},
-                {"refId": "B", "expr": CLIMATE_TEMP_FAHRENHEIT_MAX, "legendFormat": "°F", "instant": True},
-                {"refId": "C", "expr": CLIMATE_HUMIDITY_MAX, "legendFormat": "RH%", "instant": True},
-                {"refId": "D", "expr": CLIMATE_PRESSURE_CURRENT, "legendFormat": "VPD", "instant": True},
+                {"refId": "A", "expr": CLIMATE_TEMP_MAX, "legendFormat": "Temp °C", "instant": True},
+                {"refId": "B", "expr": CLIMATE_TEMP_FAHRENHEIT_MAX, "legendFormat": "Temp °F", "instant": True},
+                {"refId": "C", "expr": CLIMATE_HUMIDITY_MAX, "legendFormat": "Humidity", "instant": True},
+                {"refId": "D", "expr": CLIMATE_PRESSURE_CURRENT, "legendFormat": "Pressure", "instant": True},
             ],
             field_overrides=[
-                {"matcher": {"id": "byName", "options": "°C"}, "properties": [{"id": "unit", "value": "celsius"}]},
-                {"matcher": {"id": "byName", "options": "°F"}, "properties": [{"id": "unit", "value": "fahrenheit"}]},
-                {"matcher": {"id": "byName", "options": "RH%"}, "properties": [{"id": "unit", "value": "percent"}]},
-                {"matcher": {"id": "byName", "options": "VPD"}, "properties": [{"id": "unit", "value": "suffix:kPa"}]},
+                {"matcher": {"id": "byName", "options": "Temp °C"}, "properties": [{"id": "unit", "value": "celsius"}]},
+                {"matcher": {"id": "byName", "options": "Temp °F"}, "properties": [{"id": "unit", "value": "fahrenheit"}]},
+                {"matcher": {"id": "byName", "options": "Humidity"}, "properties": [{"id": "unit", "value": "percent"}]},
+                {"matcher": {"id": "byName", "options": "Pressure"}, "properties": [{"id": "unit", "value": "suffix:kPa"}]},
             ],
             links=link_to("atlas-power"),
             description="Current tent values on one row: temperature (C/F), humidity (RH), and pressure proxy (VPD).",
@@ -1443,17 +1443,10 @@ def build_overview():
             unit="celsius",
             targets=[
                 {"refId": "A", "expr": CLIMATE_TEMP_SERIES, "legendFormat": "C"},
-                {"refId": "B", "expr": CLIMATE_TEMP_FAHRENHEIT_SERIES, "legendFormat": "F"},
-                {"refId": "C", "expr": CLIMATE_HUMIDITY_SERIES, "legendFormat": "RH"},
-                {"refId": "D", "expr": CLIMATE_PRESSURE_SERIES, "legendFormat": "VPD"},
+                {"refId": "B", "expr": CLIMATE_HUMIDITY_SERIES, "legendFormat": "RH"},
+                {"refId": "C", "expr": CLIMATE_PRESSURE_SERIES, "legendFormat": "P"},
             ],
             field_overrides=[
-                {
-                    "matcher": {"id": "byName", "options": "F"},
-                    "properties": [
-                        {"id": "unit", "value": "fahrenheit"},
-                    ],
-                },
                 {
                     "matcher": {"id": "byName", "options": "RH"},
                     "properties": [
@@ -1462,7 +1455,7 @@ def build_overview():
                     ],
                 },
                 {
-                    "matcher": {"id": "byName", "options": "VPD"},
+                    "matcher": {"id": "byName", "options": "P"},
                     "properties": [
                         {"id": "unit", "value": "suffix:kPa"},
                         {"id": "custom.axisPlacement", "value": "right"},
@@ -1473,7 +1466,7 @@ def build_overview():
             legend_display="list",
             legend_placement="bottom",
             links=link_to("atlas-power"),
-            description="Temperature scales on left axis, humidity and VPD on right axis.",
+            description="Temperature on left axis, humidity and pressure on right axis.",
         )
     )
     panels.append(

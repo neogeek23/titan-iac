@@ -1283,7 +1283,7 @@
         },
         "textMode": "name_and_value",
         "orientation": "horizontal",
-        "wideLayout": false
+        "wideLayout": true
       },
       "links": [
         {
@@ -1366,25 +1366,25 @@
         {
           "refId": "A",
           "expr": "max(max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius)) or on() vector(0)",
-          "legendFormat": "\u00b0C",
+          "legendFormat": "Temp \u00b0C",
           "instant": true
         },
         {
           "refId": "B",
           "expr": "max((max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius)) * 9 / 5 + 32) or on() vector(0)",
-          "legendFormat": "\u00b0F",
+          "legendFormat": "Temp \u00b0F",
           "instant": true
         },
         {
           "refId": "C",
           "expr": "max(max without (job,instance,pod,service,endpoint,namespace) (typhon_relative_humidity_percent)) or on() vector(0)",
-          "legendFormat": "RH%",
+          "legendFormat": "Humidity",
           "instant": true
         },
         {
           "refId": "D",
           "expr": "max(max without (job,instance,pod,service,endpoint,namespace) (typhon_vpd_kpa)) or on() vector(0)",
-          "legendFormat": "VPD",
+          "legendFormat": "Pressure",
           "instant": true
         }
       ],
@@ -1417,7 +1417,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "\u00b0C"
+              "options": "Temp \u00b0C"
             },
             "properties": [
               {
@@ -1429,7 +1429,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "\u00b0F"
+              "options": "Temp \u00b0F"
             },
             "properties": [
               {
@@ -1441,7 +1441,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "RH%"
+              "options": "Humidity"
             },
             "properties": [
               {
@@ -1453,7 +1453,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "VPD"
+              "options": "Pressure"
             },
             "properties": [
               {
@@ -1510,18 +1510,13 @@
         },
         {
           "refId": "B",
-          "expr": "(max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius)) * 9 / 5 + 32",
-          "legendFormat": "F"
-        },
-        {
-          "refId": "C",
           "expr": "max without (job,instance,pod,service,endpoint,namespace) (typhon_relative_humidity_percent)",
           "legendFormat": "RH"
         },
         {
-          "refId": "D",
+          "refId": "C",
           "expr": "max without (job,instance,pod,service,endpoint,namespace) (typhon_vpd_kpa)",
-          "legendFormat": "VPD"
+          "legendFormat": "P"
         }
       ],
       "fieldConfig": {
@@ -1529,18 +1524,6 @@
           "unit": "celsius"
         },
         "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "F"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "fahrenheit"
-              }
-            ]
-          },
           {
             "matcher": {
               "id": "byName",
@@ -1560,7 +1543,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "VPD"
+              "options": "P"
             },
             "properties": [
               {
@@ -1595,7 +1578,7 @@
           "targetBlank": true
         }
       ],
-      "description": "Temperature scales on left axis, humidity and VPD on right axis."
+      "description": "Temperature on left axis, humidity and pressure on right axis."
     },
     {
       "id": 140,
