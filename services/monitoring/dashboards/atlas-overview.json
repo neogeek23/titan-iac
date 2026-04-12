@@ -1181,7 +1181,7 @@
         },
         "textMode": "name_and_value",
         "orientation": "vertical",
-        "wideLayout": false
+        "wideLayout": true
       },
       "links": [
         {
@@ -1357,7 +1357,7 @@
         },
         "textMode": "name_and_value",
         "orientation": "vertical",
-        "wideLayout": false
+        "wideLayout": true
       },
       "links": [
         {

@@ -1477,7 +1477,7 @@ def build_overview():
             links=link_to("atlas-power"),
             description="Per-UPS live snapshot: draw, discharge runtime, and status.",
             orientation="vertical",
-            wide_layout=False,
+            wide_layout=True,
         )
     )
     panels.append(
@@ -1517,7 +1517,7 @@ def build_overview():
             links=link_to("atlas-power"),
             description="Current tent values: Temp °C, Temp °F, Humidity, Pressure.",
             orientation="vertical",
-            wide_layout=False,
+            wide_layout=True,
         )
     )
     panels.append(
@@ -3516,7 +3516,7 @@ def build_power_dashboard():
                 {"matcher": {"id": "byRegexp", "options": ".*Status$"}, "properties": [{"id": "mappings", "value": status_mapping}]},
             ],
             orientation="vertical",
-            wide_layout=False,
+            wide_layout=True,
             description=(
                 "Per-UPS live snapshot: draw, discharge runtime, and charging/discharging status."
             ),
@@ -3557,7 +3557,7 @@ def build_power_dashboard():
                 {"matcher": {"id": "byName", "options": "Pressure"}, "properties": [{"id": "unit", "value": "suffix:kPa"}]},
             ],
             orientation="vertical",
-            wide_layout=False,
+            wide_layout=True,
             description="Current tent values: Temp °C, Temp °F, Humidity, Pressure.",
         )
     )
