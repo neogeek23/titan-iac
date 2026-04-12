@@ -1363,13 +1363,13 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max(atlas_climate_tent_temperature_celsius) or max(atlas_climate_temperature_celsius) or on() vector(0)",
+          "expr": "max(typhon_temperature_celsius) or on() vector(0)",
           "legendFormat": "Tent Temp (\u00b0C)",
           "instant": true
         },
         {
           "refId": "B",
-          "expr": "max(atlas_climate_tent_pressure_kpa) or max(atlas_climate_pressure_kpa) or on() vector(0)",
+          "expr": "max(typhon_vpd_kpa) or on() vector(0)",
           "legendFormat": "Tent Pressure (kPa)",
           "instant": true
         }
@@ -1467,12 +1467,12 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(atlas_climate_tent_temperature_celsius or atlas_climate_temperature_celsius)",
+          "expr": "typhon_temperature_celsius",
           "legendFormat": "Temperature (\u00b0C)"
         },
         {
           "refId": "B",
-          "expr": "(atlas_climate_tent_pressure_kpa or atlas_climate_pressure_kpa)",
+          "expr": "typhon_vpd_kpa",
           "legendFormat": "Pressure (kPa)"
         }
       ],
@@ -1541,25 +1541,25 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "round(max(atlas_climate_fan_activity_level{fan_group=\"outlet\"}) or max(atlas_climate_fan_activity_level{position=\"outlet\"}) or on() vector(0))",
+          "expr": "round(max(typhon_fan_speed_level{fan_group=\"outlet\"}) or on() vector(0))",
           "legendFormat": "Inside Outlet",
           "instant": true
         },
         {
           "refId": "B",
-          "expr": "round(max(atlas_climate_fan_activity_level{fan_group=\"inside_inlet\"}) or max(atlas_climate_fan_activity_level{position=\"inside_inlet\"}) or on() vector(0))",
+          "expr": "round(max(typhon_fan_speed_level{fan_group=\"inside_inlet\"}) or on() vector(0))",
           "legendFormat": "Inside Inlet",
           "instant": true
         },
         {
           "refId": "C",
-          "expr": "round(max(atlas_climate_fan_activity_level{fan_group=\"outside_inlet\"}) or max(atlas_climate_fan_activity_level{position=\"outside_inlet\"}) or on() vector(0))",
+          "expr": "round(max(typhon_fan_speed_level{fan_group=\"outside_inlet\"}) or on() vector(0))",
           "legendFormat": "Outside Inlet",
           "instant": true
         },
         {
           "refId": "D",
-          "expr": "round(max(atlas_climate_fan_activity_level{fan_group=\"interior\"}) or max(atlas_climate_fan_activity_level{position=\"interior\"}) or on() vector(0))",
+          "expr": "round(max(typhon_fan_speed_level{fan_group=~\"interior|unknown\"}) or on() vector(0))",
           "legendFormat": "Interior Fans",
           "instant": true
         }
@@ -1633,22 +1633,22 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(atlas_climate_fan_activity_level{fan_group=\"outlet\"} or atlas_climate_fan_activity_level{position=\"outlet\"})",
+          "expr": "typhon_fan_speed_level{fan_group=\"outlet\"}",
           "legendFormat": "Inside Outlet"
         },
         {
           "refId": "B",
-          "expr": "(atlas_climate_fan_activity_level{fan_group=\"inside_inlet\"} or atlas_climate_fan_activity_level{position=\"inside_inlet\"})",
+          "expr": "typhon_fan_speed_level{fan_group=\"inside_inlet\"}",
           "legendFormat": "Inside Inlet"
         },
         {
           "refId": "C",
-          "expr": "(atlas_climate_fan_activity_level{fan_group=\"outside_inlet\"} or atlas_climate_fan_activity_level{position=\"outside_inlet\"})",
+          "expr": "typhon_fan_speed_level{fan_group=\"outside_inlet\"}",
           "legendFormat": "Outside Inlet"
         },
         {
           "refId": "D",
-          "expr": "(atlas_climate_fan_activity_level{fan_group=\"interior\"} or atlas_climate_fan_activity_level{position=\"interior\"})",
+          "expr": "typhon_fan_speed_level{fan_group=~\"interior|unknown\"}",
           "legendFormat": "Interior Fans"
         }
       ],

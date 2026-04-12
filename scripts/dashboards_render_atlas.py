@@ -542,47 +542,35 @@ ANANKE_UPS_RUNTIME_BY_SOURCE = f"ananke_ups_runtime_seconds{{{ANANKE_SELECTOR}}}
 ANANKE_UPS_LOAD_BY_SOURCE = f"ananke_ups_load_percent{{{ANANKE_SELECTOR}}}"
 ANANKE_UPS_CHARGE_BY_SOURCE = f"ananke_ups_battery_charge_percent{{{ANANKE_SELECTOR}}}"
 ANANKE_UPS_TRIGGER_BY_SOURCE = f"ananke_ups_trigger_active{{{ANANKE_SELECTOR}}}"
-CLIMATE_SENSOR_COUNT = "count(atlas_climate_temperature_celsius) or on() vector(0)"
-CLIMATE_TEMP_MAX = "max(atlas_climate_tent_temperature_celsius) or max(atlas_climate_temperature_celsius) or on() vector(0)"
-CLIMATE_PRESSURE_CURRENT = "max(atlas_climate_tent_pressure_kpa) or max(atlas_climate_pressure_kpa) or on() vector(0)"
-CLIMATE_HUMIDITY_MAX = "max(atlas_climate_humidity_percent) or on() vector(0)"
-CLIMATE_TEMP_SERIES = "(atlas_climate_tent_temperature_celsius or atlas_climate_temperature_celsius)"
-CLIMATE_PRESSURE_SERIES = "(atlas_climate_tent_pressure_kpa or atlas_climate_pressure_kpa)"
+CLIMATE_SENSOR_COUNT = "count(typhon_temperature_celsius) or on() vector(0)"
+CLIMATE_TEMP_MAX = "max(typhon_temperature_celsius) or on() vector(0)"
+CLIMATE_PRESSURE_CURRENT = "max(typhon_vpd_kpa) or on() vector(0)"
+CLIMATE_HUMIDITY_MAX = "max(typhon_relative_humidity_percent) or on() vector(0)"
+CLIMATE_TEMP_SERIES = "typhon_temperature_celsius"
+CLIMATE_PRESSURE_SERIES = "typhon_vpd_kpa"
 CLIMATE_FAN_OUTLET_CURRENT = (
-    'max(atlas_climate_fan_activity_level{fan_group="outlet"}) '
-    'or max(atlas_climate_fan_activity_level{position="outlet"}) '
-    "or on() vector(0)"
+    'max(typhon_fan_speed_level{fan_group="outlet"}) or on() vector(0)'
 )
 CLIMATE_FAN_INSIDE_INLET_CURRENT = (
-    'max(atlas_climate_fan_activity_level{fan_group="inside_inlet"}) '
-    'or max(atlas_climate_fan_activity_level{position="inside_inlet"}) '
-    "or on() vector(0)"
+    'max(typhon_fan_speed_level{fan_group="inside_inlet"}) or on() vector(0)'
 )
 CLIMATE_FAN_OUTSIDE_INLET_CURRENT = (
-    'max(atlas_climate_fan_activity_level{fan_group="outside_inlet"}) '
-    'or max(atlas_climate_fan_activity_level{position="outside_inlet"}) '
-    "or on() vector(0)"
+    'max(typhon_fan_speed_level{fan_group="outside_inlet"}) or on() vector(0)'
 )
 CLIMATE_FAN_INTERIOR_CURRENT = (
-    'max(atlas_climate_fan_activity_level{fan_group="interior"}) '
-    'or max(atlas_climate_fan_activity_level{position="interior"}) '
-    "or on() vector(0)"
+    'max(typhon_fan_speed_level{fan_group=~"interior|unknown"}) or on() vector(0)'
 )
 CLIMATE_FAN_OUTLET_SERIES = (
-    '(atlas_climate_fan_activity_level{fan_group="outlet"} '
-    'or atlas_climate_fan_activity_level{position="outlet"})'
+    'typhon_fan_speed_level{fan_group="outlet"}'
 )
 CLIMATE_FAN_INSIDE_INLET_SERIES = (
-    '(atlas_climate_fan_activity_level{fan_group="inside_inlet"} '
-    'or atlas_climate_fan_activity_level{position="inside_inlet"})'
+    'typhon_fan_speed_level{fan_group="inside_inlet"}'
 )
 CLIMATE_FAN_OUTSIDE_INLET_SERIES = (
-    '(atlas_climate_fan_activity_level{fan_group="outside_inlet"} '
-    'or atlas_climate_fan_activity_level{position="outside_inlet"})'
+    'typhon_fan_speed_level{fan_group="outside_inlet"}'
 )
 CLIMATE_FAN_INTERIOR_SERIES = (
-    '(atlas_climate_fan_activity_level{fan_group="interior"} '
-    'or atlas_climate_fan_activity_level{position="interior"})'
+    'typhon_fan_speed_level{fan_group=~"interior|unknown"}'
 )
 POSTGRES_CONN_USED = (
     'label_replace(sum(pg_stat_activity_count), "conn", "used", "__name__", ".*") '
