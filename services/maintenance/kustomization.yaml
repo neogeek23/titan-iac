@@ -6,11 +6,14 @@ resources:
   - image.yaml
   - secretproviderclass.yaml
   - metis-configmap.yaml
+  - soteria-configmap.yaml
   - metis-data-pvc.yaml
   - vault-serviceaccount.yaml
   - vault-sync-deployment.yaml
   - ariadne-serviceaccount.yaml
+  - soteria-serviceaccount.yaml
   - ariadne-rbac.yaml
+  - soteria-rbac.yaml
   - disable-k3s-traefik-serviceaccount.yaml
   - disable-k3s-traefik-rbac.yaml
   - k3s-traefik-cleanup-rbac.yaml
@@ -21,8 +24,10 @@ resources:
   - pod-cleaner-rbac.yaml
   - ariadne-deployment.yaml
   - metis-deployment.yaml
+  - soteria-deployment.yaml
   - oneoffs/ariadne-migrate-job.yaml
   - ariadne-service.yaml
+  - soteria-service.yaml
   - disable-k3s-traefik-daemonset.yaml
   - oneoffs/k3s-traefik-cleanup-job.yaml
   - node-nofile-daemonset.yaml
