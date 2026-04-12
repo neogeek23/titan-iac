@@ -83,8 +83,7 @@ spec:
             - --allowed-group=maintenance
             - --allowed-group=/maintenance
             - --set-xauthrequest=true
-            - --pass-access-token=true
-            - --set-authorization-header=true
+            - --pass-user-headers=true
             - --cookie-secure=true
             - --cookie-samesite=lax
             - --cookie-refresh=20m
