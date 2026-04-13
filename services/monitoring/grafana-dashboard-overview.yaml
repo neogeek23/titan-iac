@@ -1170,9 +1170,12 @@ data:
               "fields": "",
               "values": false
             },
-            "textMode": "name_and_value",
+            "textMode": "value",
             "orientation": "horizontal",
-            "wideLayout": true
+            "wideLayout": true,
+            "text": {
+              "valueSize": 30
+            }
           },
           "links": [
             {
@@ -1273,9 +1276,12 @@ data:
               "fields": "",
               "values": false
             },
-            "textMode": "name_and_value",
+            "textMode": "value",
             "orientation": "horizontal",
-            "wideLayout": true
+            "wideLayout": true,
+            "text": {
+              "valueSize": 30
+            }
           },
           "links": [
             {
@@ -1429,9 +1435,12 @@ data:
               "fields": "",
               "values": false
             },
-            "textMode": "name_and_value",
+            "textMode": "value",
             "orientation": "horizontal",
-            "wideLayout": true
+            "wideLayout": true,
+            "text": {
+              "valueSize": 30
+            }
           },
           "links": [
             {
@@ -1531,9 +1540,12 @@ data:
               "fields": "",
               "values": false
             },
-            "textMode": "name_and_value",
+            "textMode": "value",
             "orientation": "horizontal",
-            "wideLayout": true
+            "wideLayout": true,
+            "text": {
+              "valueSize": 30
+            }
           },
           "links": [
             {
