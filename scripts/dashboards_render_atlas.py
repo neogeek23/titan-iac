@@ -1854,6 +1854,8 @@ def build_overview():
             text_mode="name_and_value",
             legend="{{metric}}",
             instant=True,
+            title_size=14,
+            value_size=30,
             field_overrides=[
                 {"matcher": {"id": "byName", "options": "Draw"}, "properties": [{"id": "unit", "value": "watt"}]},
                 {"matcher": {"id": "byName", "options": "Runtime"}, "properties": [{"id": "unit", "value": "s"}]},
@@ -1876,6 +1878,8 @@ def build_overview():
             text_mode="name_and_value",
             legend="{{metric}}",
             instant=True,
+            title_size=14,
+            value_size=30,
             field_overrides=[
                 {"matcher": {"id": "byName", "options": "Draw"}, "properties": [{"id": "unit", "value": "watt"}]},
                 {"matcher": {"id": "byName", "options": "Runtime"}, "properties": [{"id": "unit", "value": "s"}]},

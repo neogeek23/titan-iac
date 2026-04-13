@@ -1154,7 +1154,11 @@
           "fields": "",
           "values": false
         },
-        "textMode": "name_and_value"
+        "textMode": "name_and_value",
+        "text": {
+          "titleSize": 14,
+          "valueSize": 30
+        }
       },
       "links": [
         {
@@ -1248,7 +1252,11 @@
           "fields": "",
           "values": false
         },
-        "textMode": "name_and_value"
+        "textMode": "name_and_value",
+        "text": {
+          "titleSize": 14,
+          "valueSize": 30
+        }
       },
       "links": [
         {
