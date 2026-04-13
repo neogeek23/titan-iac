@@ -1383,7 +1383,7 @@ def bargauge_panel(
 
 def _jenkins_weather_status_expr(base_expr, comparator):
     return (
-        f"({base_expr}) and on(job,job_url,weather_icon) "
+        f"({base_expr}) and on(exported_job,job_url,weather_icon) "
         f"({JENKINS_BUILD_WEATHER_LAST_STATUS} {comparator})"
     )
 
@@ -1412,25 +1412,25 @@ def jenkins_weather_bargauge_panel(
             {
                 "refId": "A",
                 "expr": _jenkins_weather_status_expr(expr, "== 1"),
-                "legendFormat": "{{weather_icon}} {{job}}",
+                "legendFormat": "{{weather_icon}} {{exported_job}}",
                 "instant": True,
             },
             {
                 "refId": "B",
                 "expr": _jenkins_weather_status_expr(expr, "== 0"),
-                "legendFormat": "{{weather_icon}} {{job}}",
+                "legendFormat": "{{weather_icon}} {{exported_job}}",
                 "instant": True,
             },
             {
                 "refId": "C",
                 "expr": _jenkins_weather_status_expr(expr, "== 2"),
-                "legendFormat": "{{weather_icon}} {{job}}",
+                "legendFormat": "{{weather_icon}} {{exported_job}}",
                 "instant": True,
             },
             {
                 "refId": "D",
                 "expr": _jenkins_weather_status_expr(expr, "< 0"),
-                "legendFormat": "{{weather_icon}} {{job}}",
+                "legendFormat": "{{weather_icon}} {{exported_job}}",
                 "instant": True,
             },
         ],
