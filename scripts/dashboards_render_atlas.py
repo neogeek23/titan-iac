@@ -1163,6 +1163,7 @@ def canvas_two_metric_row_panel(
     links=None,
     description=None,
     metric_size=30,
+    metric_top=10,
     color_fields=None,
     thresholds=None,
 ):
@@ -1229,8 +1230,8 @@ def canvas_two_metric_row_panel(
                 "type": "frame",
                 "name": f"{title} frame",
                 "elements": [
-                    metric_element("Cell 1", targets[0]["legendFormat"], 12, 38, color_fields[0]),
-                    metric_element("Cell 2", targets[1]["legendFormat"], 168, 38, color_fields[1]),
+                    metric_element("Cell 1", targets[0]["legendFormat"], 12, metric_top, color_fields[0]),
+                    metric_element("Cell 2", targets[1]["legendFormat"], 168, metric_top, color_fields[1]),
                 ],
                 "background": {"color": {"fixed": "transparent"}},
                 "border": {"color": {"fixed": "transparent"}},
