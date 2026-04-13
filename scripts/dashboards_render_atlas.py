@@ -2150,7 +2150,7 @@ def build_overview():
             47,
             "PVC Backup Health / Age",
             PVC_BACKUP_AGE_HOURS_BY_PVC,
-            {"h": 5, "w": 8, "x": 16, "y": 32},
+            {"h": 5, "w": 24, "x": 0, "y": 56},
             unit="h",
             instant=True,
             legend="{{namespace}}/{{pvc}}",
@@ -2173,9 +2173,9 @@ def build_overview():
     panels.append(
         jenkins_weather_bargauge_panel(
             142,
-            "Jenkins Build Weather (last run h, newest first)",
+            "Jenkins Last Run (hours ago, newest first)",
             JENKINS_BUILD_WEATHER_LAST_RUN_AGE_HOURS,
-            {"h": 5, "w": 8, "x": 8, "y": 32},
+            {"h": 5, "w": 5, "x": 8, "y": 32},
             unit="h",
             decimals=2,
             sort_order="asc",
@@ -2183,9 +2183,46 @@ def build_overview():
             thresholds=age_thresholds,
             links=link_to("atlas-jobs"),
             description=(
-                "Live Jenkins job weather from Ariadne: icon + name, green/red status color, "
-                "and last-run age in hours. Click a job bar to open Jenkins."
+                "Jenkins weather list from Ariadne: icon + name with status color and age since the most recent run."
             ),
+        )
+    )
+    panels.append(
+        jenkins_weather_bargauge_panel(
+            243,
+            "Jenkins Last Success (hours ago)",
+            JENKINS_BUILD_WEATHER_LAST_SUCCESS_AGE_HOURS,
+            {"h": 5, "w": 5, "x": 13, "y": 32},
+            unit="h",
+            decimals=2,
+            sort_order="asc",
+            limit=8,
+            thresholds=age_thresholds,
+            links=link_to("atlas-jobs"),
+            description="Per-job age since the most recent successful run.",
+        )
+    )
+    panels.append(
+        jenkins_weather_bargauge_panel(
+            244,
+            "Jenkins Last Duration (minutes)",
+            JENKINS_BUILD_WEATHER_LAST_DURATION_MINUTES,
+            {"h": 5, "w": 6, "x": 18, "y": 32},
+            unit="m",
+            decimals=2,
+            sort_order="desc",
+            limit=8,
+            thresholds={
+                "mode": "absolute",
+                "steps": [
+                    {"color": "green", "value": None},
+                    {"color": "yellow", "value": 5},
+                    {"color": "orange", "value": 15},
+                    {"color": "red", "value": 30},
+                ],
+            },
+            links=link_to("atlas-jobs"),
+            description="Most recent completed build duration per Jenkins job.",
         )
     )
 
