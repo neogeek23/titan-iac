@@ -1509,6 +1509,8 @@ def jenkins_weather_statlist_panel(
     decimals=2,
     sort_order="asc",
     limit=12,
+    title_size=12,
+    value_size=12,
     links=None,
     description=None,
 ):
@@ -1584,7 +1586,7 @@ def jenkins_weather_statlist_panel(
             "wideLayout": True,
             "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
             "textMode": "name_and_value",
-            "text": {"titleSize": 12, "valueSize": 12},
+            "text": {"titleSize": title_size, "valueSize": value_size},
         },
         "transformations": [{"id": "sortBy", "options": {"fields": ["Value"], "order": sort_order}}],
     }
@@ -2104,7 +2106,7 @@ def build_overview():
             44,
             "One-off Job Pods (age hours)",
             ONEOFF_JOB_POD_AGE_HOURS,
-            {"h": 5, "w": 6, "x": 0, "y": 32},
+            {"h": 5, "w": 8, "x": 0, "y": 32},
             unit="h",
             instant=True,
             legend="{{namespace}}/{{pod}}",
@@ -2180,18 +2182,33 @@ def build_overview():
     panels.append(
         jenkins_weather_statlist_panel(
             142,
-            "Jenkins Build Weather (last run h, newest first)",
-            JENKINS_BUILD_WEATHER_LAST_RUN_AGE_HOURS,
-            {"h": 5, "w": 12, "x": 6, "y": 32},
+            "Jenkins Last Success (h, newest first)",
+            JENKINS_BUILD_WEATHER_LAST_SUCCESS_AGE_HOURS,
+            {"h": 5, "w": 4, "x": 8, "y": 32},
             unit="h",
             decimals=1,
             sort_order="asc",
-            limit=12,
+            limit=8,
+            title_size=10,
+            value_size=10,
             links=link_to("atlas-jobs"),
-            description=(
-                "Jenkins homepage-style list from Ariadne with weather icons and status-colored job names. "
-                "Click a name to open the Jenkins job page."
-            ),
+            description="Age since each job's most recent successful run; newest runs appear first.",
+        )
+    )
+    panels.append(
+        jenkins_weather_statlist_panel(
+            243,
+            "Jenkins Last Failure (h, newest first)",
+            JENKINS_BUILD_WEATHER_LAST_FAILURE_AGE_HOURS,
+            {"h": 5, "w": 4, "x": 12, "y": 32},
+            unit="h",
+            decimals=1,
+            sort_order="asc",
+            limit=8,
+            title_size=10,
+            value_size=10,
+            links=link_to("atlas-jobs"),
+            description="Age since each job's most recent failed run; newest failures appear first.",
         )
     )
     panels.append(
@@ -2199,7 +2216,7 @@ def build_overview():
             47,
             "PVC Backup Health / Age",
             PVC_BACKUP_AGE_HOURS_BY_PVC,
-            {"h": 5, "w": 6, "x": 18, "y": 32},
+            {"h": 5, "w": 8, "x": 16, "y": 32},
             unit="h",
             instant=True,
             legend="{{namespace}}/{{pvc}}",
