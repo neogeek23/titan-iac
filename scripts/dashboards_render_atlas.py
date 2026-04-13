@@ -1527,14 +1527,11 @@ def build_overview():
             42,
             "Current Climate",
             CLIMATE_CURRENT_ROW_TOP_EXPR,
-            {"h": 6, "w": 6, "x": 0, "y": 12},
+            {"h": 3, "w": 6, "x": 0, "y": 12},
             unit="none",
             decimals=2,
             text_mode="name_and_value",
-            targets=[
-                {"expr": CLIMATE_CURRENT_ROW_TOP_EXPR, "refId": "A", "legendFormat": "{{metric}}", "instant": True},
-                {"expr": CLIMATE_CURRENT_ROW_BOTTOM_EXPR, "refId": "B", "legendFormat": "{{metric}}", "instant": True},
-            ],
+            legend="{{metric}}",
             instant=True,
             field_overrides=[
                 {"matcher": {"id": "byName", "options": "Temp °C"}, "properties": [{"id": "unit", "value": "celsius"}]},
@@ -1548,6 +1545,30 @@ def build_overview():
             wide_layout=False,
             title_size=16,
             value_size=28,
+        )
+    )
+    panels.append(
+        stat_panel(
+            143,
+            "",
+            CLIMATE_CURRENT_ROW_BOTTOM_EXPR,
+            {"h": 3, "w": 6, "x": 0, "y": 15},
+            unit="none",
+            decimals=2,
+            text_mode="name_and_value",
+            legend="{{metric}}",
+            instant=True,
+            field_overrides=[
+                {"matcher": {"id": "byName", "options": "Temp °C"}, "properties": [{"id": "unit", "value": "celsius"}]},
+                {"matcher": {"id": "byName", "options": "Temp °F"}, "properties": [{"id": "unit", "value": "fahrenheit"}]},
+                {"matcher": {"id": "byName", "options": "Humidity"}, "properties": [{"id": "unit", "value": "percent"}]},
+                {"matcher": {"id": "byName", "options": "Pressure"}, "properties": [{"id": "unit", "value": "suffix:kPa"}]},
+            ],
+            orientation="vertical",
+            wide_layout=False,
+            title_size=16,
+            value_size=28,
+            graph_mode="none",
         )
     )
     panels.append(
