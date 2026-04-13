@@ -651,6 +651,20 @@ CLIMATE_TEMP_MAX = f"max({CLIMATE_TEMP_SERIES}) or on() vector(0)"
 CLIMATE_TEMP_FAHRENHEIT_MAX = f"max({CLIMATE_TEMP_FAHRENHEIT_SERIES}) or on() vector(0)"
 CLIMATE_PRESSURE_CURRENT = f"max({CLIMATE_PRESSURE_SERIES}) or on() vector(0)"
 CLIMATE_HUMIDITY_MAX = f"max({CLIMATE_HUMIDITY_SERIES}) or on() vector(0)"
+CLIMATE_TEMP_MIN_BOUND_SERIES = f"(min_over_time({CLIMATE_TEMP_SERIES}[$__range]) - 0.4)"
+CLIMATE_TEMP_MAX_BOUND_SERIES = f"(max_over_time({CLIMATE_TEMP_SERIES}[$__range]) + 0.4)"
+CLIMATE_HUMIDITY_MIN_BOUND_SERIES = (
+    f"clamp_min((min_over_time({CLIMATE_HUMIDITY_SERIES}[$__range]) - 2), 0)"
+)
+CLIMATE_HUMIDITY_MAX_BOUND_SERIES = (
+    f"clamp_max((max_over_time({CLIMATE_HUMIDITY_SERIES}[$__range]) + 2), 100)"
+)
+CLIMATE_PRESSURE_MIN_BOUND_SERIES = (
+    f"clamp_min((min_over_time({CLIMATE_PRESSURE_SERIES}[$__range]) - 0.15), 0)"
+)
+CLIMATE_PRESSURE_MAX_BOUND_SERIES = (
+    f"(max_over_time({CLIMATE_PRESSURE_SERIES}[$__range]) + 0.15)"
+)
 CLIMATE_FAN_OUTLET_CURRENT = (
     f'max(max without ({CLIMATE_DEDUP_LABELS}) (typhon_fan_speed_level{{fan_group="outlet"}})) or on() vector(0)'
 )
@@ -969,6 +983,93 @@ def timeseries_panel(
         panel["options"]["legend"]["calcs"] = legend_calcs
     if time_from:
         panel["timeFrom"] = time_from
+    if links:
+        panel["links"] = links
+    if description:
+        panel["description"] = description
+    return panel
+
+
+def canvas_metric_grid_panel(
+    panel_id,
+    title,
+    grid,
+    *,
+    targets,
+    field_overrides=None,
+    links=None,
+    description=None,
+    metric_size=26,
+):
+    """Return a canvas panel with a deterministic 2x2 metric layout."""
+
+    def metric_element(name, field, left, top):
+        return {
+            "type": "metric-value",
+            "name": name,
+            "constraint": {"horizontal": "left", "vertical": "top"},
+            "placement": {
+                "left": left,
+                "top": top,
+                "width": 146,
+                "height": 48,
+            },
+            "background": {"color": {"fixed": "transparent"}},
+            "border": {"color": {"fixed": "transparent"}},
+            "config": {
+                "align": "left",
+                "valign": "middle",
+                "size": metric_size,
+                "color": {"field": field, "fixed": "text"},
+                "text": {
+                    "mode": "field",
+                    "field": field,
+                    "fixed": "",
+                },
+            },
+            "links": [],
+        }
+
+    panel = {
+        "id": panel_id,
+        "type": "canvas",
+        "title": title,
+        "datasource": PROM_DS,
+        "gridPos": grid,
+        "targets": targets,
+        "fieldConfig": {
+            "defaults": {
+                "mappings": [],
+                "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                        {"color": "rgba(115, 115, 115, 1)", "value": None},
+                        {"color": "green", "value": 1},
+                    ],
+                },
+                "color": {"mode": "thresholds"},
+            },
+            "overrides": field_overrides or [],
+        },
+        "options": {
+            "inlineEditing": False,
+            "showAdvancedTypes": True,
+            "panZoom": False,
+            "infinitePan": False,
+            "root": {
+                "type": "frame",
+                "name": f"{title} frame",
+                "elements": [
+                    metric_element("Cell 1", targets[0]["legendFormat"], 10, 14),
+                    metric_element("Cell 2", targets[1]["legendFormat"], 166, 14),
+                    metric_element("Cell 3", targets[2]["legendFormat"], 10, 72),
+                    metric_element("Cell 4", targets[3]["legendFormat"], 166, 72),
+                ],
+                "background": {"color": {"fixed": "transparent"}},
+                "border": {"color": {"fixed": "transparent"}},
+            },
+        },
+    }
     if links:
         panel["links"] = links
     if description:
@@ -1475,26 +1576,23 @@ def build_overview():
     ]
 
     panels.append(
-        stat_panel(
+        canvas_metric_grid_panel(
             40,
             "UPS Current Load",
-            UPS_CURRENT_ROW_EXPR,
             {"h": 5, "w": 6, "x": 0, "y": 7},
-            unit="none",
-            decimals=1,
-            text_mode="name_and_value",
-            legend="{{ups}} {{metric}}",
-            instant=True,
+            targets=[
+                {"refId": "A", "expr": ANANKE_UPS_DRAW_WATTS_DB, "legendFormat": f"{ANANKE_UPS_DB_NAME} Draw", "instant": True},
+                {"refId": "B", "expr": ANANKE_UPS_RUNTIME_DB, "legendFormat": f"{ANANKE_UPS_DB_NAME} Runtime", "instant": True},
+                {"refId": "C", "expr": ANANKE_UPS_DRAW_WATTS_TETHYS, "legendFormat": f"{ANANKE_UPS_TETHYS_NAME} Draw", "instant": True},
+                {"refId": "D", "expr": ANANKE_UPS_RUNTIME_TETHYS, "legendFormat": f"{ANANKE_UPS_TETHYS_NAME} Runtime", "instant": True},
+            ],
             field_overrides=[
                 {"matcher": {"id": "byRegexp", "options": ".*Draw$"}, "properties": [{"id": "unit", "value": "watt"}]},
                 {"matcher": {"id": "byRegexp", "options": ".*Runtime$"}, "properties": [{"id": "unit", "value": "s"}]},
             ],
             links=link_to("atlas-power"),
-            description="Per-UPS live snapshot: draw, discharge runtime, and status.",
-            orientation="vertical",
-            wide_layout=False,
-            title_size=14,
-            value_size=24,
+            description="Per-UPS live snapshot in a fixed 2x2 layout: Pyrphoros draw/runtime, Statera draw/runtime.",
+            metric_size=26,
         )
     )
     panels.append(
@@ -1515,16 +1613,16 @@ def build_overview():
         )
     )
     panels.append(
-        stat_panel(
+        canvas_metric_grid_panel(
             42,
             "Current Climate",
-            CLIMATE_CURRENT_ROW_EXPR,
             {"h": 6, "w": 6, "x": 0, "y": 12},
-            unit="none",
-            decimals=2,
-            text_mode="name_and_value",
-            legend="{{metric}}",
-            instant=True,
+            targets=[
+                {"refId": "A", "expr": CLIMATE_TEMP_MAX, "legendFormat": "Temp °C", "instant": True},
+                {"refId": "B", "expr": CLIMATE_TEMP_FAHRENHEIT_MAX, "legendFormat": "Temp °F", "instant": True},
+                {"refId": "C", "expr": CLIMATE_HUMIDITY_MAX, "legendFormat": "Humidity", "instant": True},
+                {"refId": "D", "expr": CLIMATE_PRESSURE_CURRENT, "legendFormat": "Pressure", "instant": True},
+            ],
             field_overrides=[
                 {"matcher": {"id": "byName", "options": "Temp °C"}, "properties": [{"id": "unit", "value": "celsius"}]},
                 {"matcher": {"id": "byName", "options": "Temp °F"}, "properties": [{"id": "unit", "value": "fahrenheit"}]},
@@ -1532,11 +1630,8 @@ def build_overview():
                 {"matcher": {"id": "byName", "options": "Pressure"}, "properties": [{"id": "unit", "value": "suffix:kPa"}]},
             ],
             links=link_to("atlas-power"),
-            description="Current tent values: Temp °C, Temp °F, Humidity, Pressure.",
-            orientation="vertical",
-            wide_layout=False,
-            title_size=16,
-            value_size=28,
+            description="Current tent values in a fixed 2x2 layout: Temp °C / Temp °F / Humidity / Pressure.",
+            metric_size=30,
         )
     )
     panels.append(
@@ -1550,6 +1645,12 @@ def build_overview():
                 {"refId": "A", "expr": CLIMATE_TEMP_SERIES, "legendFormat": "C"},
                 {"refId": "B", "expr": CLIMATE_HUMIDITY_SERIES, "legendFormat": "RH"},
                 {"refId": "C", "expr": CLIMATE_PRESSURE_SERIES, "legendFormat": "P"},
+                {"refId": "D", "expr": CLIMATE_TEMP_MIN_BOUND_SERIES, "legendFormat": "C bound min"},
+                {"refId": "E", "expr": CLIMATE_TEMP_MAX_BOUND_SERIES, "legendFormat": "C bound max"},
+                {"refId": "F", "expr": CLIMATE_HUMIDITY_MIN_BOUND_SERIES, "legendFormat": "RH bound min"},
+                {"refId": "G", "expr": CLIMATE_HUMIDITY_MAX_BOUND_SERIES, "legendFormat": "RH bound max"},
+                {"refId": "H", "expr": CLIMATE_PRESSURE_MIN_BOUND_SERIES, "legendFormat": "P bound min"},
+                {"refId": "I", "expr": CLIMATE_PRESSURE_MAX_BOUND_SERIES, "legendFormat": "P bound max"},
             ],
             field_overrides=[
                 {
@@ -1562,12 +1663,38 @@ def build_overview():
                     ],
                 },
                 {
+                    "matcher": {"id": "byRegexp", "options": "C bound .*"},
+                    "properties": [
+                        {"id": "unit", "value": "suffix:°C"},
+                        {"id": "custom.axisPlacement", "value": "left"},
+                        {"id": "custom.axisCenteredZero", "value": False},
+                        {"id": "custom.hideFrom", "value": {"legend": True, "tooltip": True, "viz": False}},
+                        {"id": "custom.lineWidth", "value": 0},
+                        {"id": "custom.fillOpacity", "value": 0},
+                        {"id": "custom.showPoints", "value": "never"},
+                        {"id": "color", "value": {"mode": "fixed", "fixedColor": "transparent"}},
+                    ],
+                },
+                {
                     "matcher": {"id": "byName", "options": "RH"},
                     "properties": [
                         {"id": "unit", "value": "suffix:%"},
                         {"id": "decimals", "value": 2},
                         {"id": "custom.axisPlacement", "value": "right"},
                         {"id": "custom.axisCenteredZero", "value": False},
+                    ],
+                },
+                {
+                    "matcher": {"id": "byRegexp", "options": "RH bound .*"},
+                    "properties": [
+                        {"id": "unit", "value": "suffix:%"},
+                        {"id": "custom.axisPlacement", "value": "right"},
+                        {"id": "custom.axisCenteredZero", "value": False},
+                        {"id": "custom.hideFrom", "value": {"legend": True, "tooltip": True, "viz": False}},
+                        {"id": "custom.lineWidth", "value": 0},
+                        {"id": "custom.fillOpacity", "value": 0},
+                        {"id": "custom.showPoints", "value": "never"},
+                        {"id": "color", "value": {"mode": "fixed", "fixedColor": "transparent"}},
                     ],
                 },
                 {
@@ -1578,12 +1705,25 @@ def build_overview():
                         {"id": "decimals", "value": 2},
                         {"id": "custom.axisCenteredZero", "value": False},
                     ],
-                }
+                },
+                {
+                    "matcher": {"id": "byRegexp", "options": "P bound .*"},
+                    "properties": [
+                        {"id": "unit", "value": "suffix:kPa"},
+                        {"id": "custom.axisPlacement", "value": "right"},
+                        {"id": "custom.axisCenteredZero", "value": False},
+                        {"id": "custom.hideFrom", "value": {"legend": True, "tooltip": True, "viz": False}},
+                        {"id": "custom.lineWidth", "value": 0},
+                        {"id": "custom.fillOpacity", "value": 0},
+                        {"id": "custom.showPoints", "value": "never"},
+                        {"id": "color", "value": {"mode": "fixed", "fixedColor": "transparent"}},
+                    ],
+                },
             ],
             legend_display="list",
             legend_placement="bottom",
             links=link_to("atlas-power"),
-            description="Temperature on left axis, humidity and pressure on right axis.",
+            description="Temperature on left axis, humidity and pressure on right axis with dynamic bound series so small swings remain visible.",
         )
     )
     panels.append(

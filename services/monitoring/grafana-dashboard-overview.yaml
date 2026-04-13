@@ -1081,7 +1081,7 @@ data:
         },
         {
           "id": 40,
-          "type": "stat",
+          "type": "canvas",
           "title": "UPS Current Load",
           "datasource": {
             "type": "prometheus",
@@ -1095,17 +1095,32 @@ data:
           },
           "targets": [
             {
-              "expr": "label_replace(label_replace((max((ananke_ups_load_percent{job=\"ananke-power\",source=\"Pyrphoros\"} * ananke_ups_power_nominal_watts{job=\"ananke-power\",source=\"Pyrphoros\"}) / 100) or on() vector(0)), \"ups\", \"Pyrphoros\", \"__name__\", \".*\"), \"metric\", \"Draw\", \"__name__\", \".*\") or label_replace(label_replace((max(ananke_ups_runtime_seconds{job=\"ananke-power\",source=\"Pyrphoros\"}) or on() vector(0)), \"ups\", \"Pyrphoros\", \"__name__\", \".*\"), \"metric\", \"Runtime\", \"__name__\", \".*\") or label_replace(label_replace((max((ananke_ups_load_percent{job=\"ananke-power\",source=\"Statera\"} * ananke_ups_power_nominal_watts{job=\"ananke-power\",source=\"Statera\"}) / 100) or on() vector(0)), \"ups\", \"Statera\", \"__name__\", \".*\"), \"metric\", \"Draw\", \"__name__\", \".*\") or label_replace(label_replace((max(ananke_ups_runtime_seconds{job=\"ananke-power\",source=\"Statera\"}) or on() vector(0)), \"ups\", \"Statera\", \"__name__\", \".*\"), \"metric\", \"Runtime\", \"__name__\", \".*\")",
               "refId": "A",
-              "legendFormat": "{{ups}} {{metric}}",
+              "expr": "max((ananke_ups_load_percent{job=\"ananke-power\",source=\"Pyrphoros\"} * ananke_ups_power_nominal_watts{job=\"ananke-power\",source=\"Pyrphoros\"}) / 100) or on() vector(0)",
+              "legendFormat": "Pyrphoros Draw",
+              "instant": true
+            },
+            {
+              "refId": "B",
+              "expr": "max(ananke_ups_runtime_seconds{job=\"ananke-power\",source=\"Pyrphoros\"}) or on() vector(0)",
+              "legendFormat": "Pyrphoros Runtime",
+              "instant": true
+            },
+            {
+              "refId": "C",
+              "expr": "max((ananke_ups_load_percent{job=\"ananke-power\",source=\"Statera\"} * ananke_ups_power_nominal_watts{job=\"ananke-power\",source=\"Statera\"}) / 100) or on() vector(0)",
+              "legendFormat": "Statera Draw",
+              "instant": true
+            },
+            {
+              "refId": "D",
+              "expr": "max(ananke_ups_runtime_seconds{job=\"ananke-power\",source=\"Statera\"}) or on() vector(0)",
+              "legendFormat": "Statera Runtime",
               "instant": true
             }
           ],
           "fieldConfig": {
             "defaults": {
-              "color": {
-                "mode": "thresholds"
-              },
               "mappings": [],
               "thresholds": {
                 "mode": "absolute",
@@ -1120,11 +1135,9 @@ data:
                   }
                 ]
               },
-              "unit": "none",
-              "custom": {
-                "displayMode": "auto"
-              },
-              "decimals": 1
+              "color": {
+                "mode": "thresholds"
+              }
             },
             "overrides": [
               {
@@ -1154,22 +1167,181 @@ data:
             ]
           },
           "options": {
-            "colorMode": "value",
-            "graphMode": "area",
-            "justifyMode": "center",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
+            "inlineEditing": false,
+            "showAdvancedTypes": true,
+            "panZoom": false,
+            "infinitePan": false,
+            "root": {
+              "type": "frame",
+              "name": "UPS Current Load frame",
+              "elements": [
+                {
+                  "type": "metric-value",
+                  "name": "Cell 1",
+                  "constraint": {
+                    "horizontal": "left",
+                    "vertical": "top"
+                  },
+                  "placement": {
+                    "left": 10,
+                    "top": 14,
+                    "width": 146,
+                    "height": 48
+                  },
+                  "background": {
+                    "color": {
+                      "fixed": "transparent"
+                    }
+                  },
+                  "border": {
+                    "color": {
+                      "fixed": "transparent"
+                    }
+                  },
+                  "config": {
+                    "align": "left",
+                    "valign": "middle",
+                    "size": 26,
+                    "color": {
+                      "field": "Pyrphoros Draw",
+                      "fixed": "text"
+                    },
+                    "text": {
+                      "mode": "field",
+                      "field": "Pyrphoros Draw",
+                      "fixed": ""
+                    }
+                  },
+                  "links": []
+                },
+                {
+                  "type": "metric-value",
+                  "name": "Cell 2",
+                  "constraint": {
+                    "horizontal": "left",
+                    "vertical": "top"
+                  },
+                  "placement": {
+                    "left": 166,
+                    "top": 14,
+                    "width": 146,
+                    "height": 48
+                  },
+                  "background": {
+                    "color": {
+                      "fixed": "transparent"
+                    }
+                  },
+                  "border": {
+                    "color": {
+                      "fixed": "transparent"
+                    }
+                  },
+                  "config": {
+                    "align": "left",
+                    "valign": "middle",
+                    "size": 26,
+                    "color": {
+                      "field": "Pyrphoros Runtime",
+                      "fixed": "text"
+                    },
+                    "text": {
+                      "mode": "field",
+                      "field": "Pyrphoros Runtime",
+                      "fixed": ""
+                    }
+                  },
+                  "links": []
+                },
+                {
+                  "type": "metric-value",
+                  "name": "Cell 3",
+                  "constraint": {
+                    "horizontal": "left",
+                    "vertical": "top"
+                  },
+                  "placement": {
+                    "left": 10,
+                    "top": 72,
+                    "width": 146,
+                    "height": 48
+                  },
+                  "background": {
+                    "color": {
+                      "fixed": "transparent"
+                    }
+                  },
+                  "border": {
+                    "color": {
+                      "fixed": "transparent"
+                    }
+                  },
+                  "config": {
+                    "align": "left",
+                    "valign": "middle",
+                    "size": 26,
+                    "color": {
+                      "field": "Statera Draw",
+                      "fixed": "text"
+                    },
+                    "text": {
+                      "mode": "field",
+                      "field": "Statera Draw",
+                      "fixed": ""
+                    }
+                  },
+                  "links": []
+                },
+                {
+                  "type": "metric-value",
+                  "name": "Cell 4",
+                  "constraint": {
+                    "horizontal": "left",
+                    "vertical": "top"
+                  },
+                  "placement": {
+                    "left": 166,
+                    "top": 72,
+                    "width": 146,
+                    "height": 48
+                  },
+                  "background": {
+                    "color": {
+                      "fixed": "transparent"
+                    }
+                  },
+                  "border": {
+                    "color": {
+                      "fixed": "transparent"
+                    }
+                  },
+                  "config": {
+                    "align": "left",
+                    "valign": "middle",
+                    "size": 26,
+                    "color": {
+                      "field": "Statera Runtime",
+                      "fixed": "text"
+                    },
+                    "text": {
+                      "mode": "field",
+                      "field": "Statera Runtime",
+                      "fixed": ""
+                    }
+                  },
+                  "links": []
+                }
               ],
-              "fields": "",
-              "values": false
-            },
-            "textMode": "name_and_value",
-            "orientation": "vertical",
-            "wideLayout": false,
-            "text": {
-              "titleSize": 14,
-              "valueSize": 24
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              }
             }
           },
           "links": [
@@ -1179,7 +1351,7 @@ data:
               "targetBlank": true
             }
           ],
-          "description": "Per-UPS live snapshot: draw, discharge runtime, and status."
+          "description": "Per-UPS live snapshot in a fixed 2x2 layout: Pyrphoros draw/runtime, Statera draw/runtime."
         },
         {
           "id": 41,
@@ -1237,7 +1409,7 @@ data:
         },
         {
           "id": 42,
-          "type": "stat",
+          "type": "canvas",
           "title": "Current Climate",
           "datasource": {
             "type": "prometheus",
@@ -1251,17 +1423,32 @@ data:
           },
           "targets": [
             {
-              "expr": "label_replace((max(max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius != 0)) or on() vector(0)), \"metric\", \"Temp \u00b0C\", \"__name__\", \".*\") or label_replace((max((max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius != 0)) * 9 / 5 + 32) or on() vector(0)), \"metric\", \"Temp \u00b0F\", \"__name__\", \".*\") or label_replace((max(max without (job,instance,pod,service,endpoint,namespace) (typhon_relative_humidity_percent != 0)) or on() vector(0)), \"metric\", \"Humidity\", \"__name__\", \".*\") or label_replace((max(max without (job,instance,pod,service,endpoint,namespace) (typhon_vpd_kpa != 0)) or on() vector(0)), \"metric\", \"Pressure\", \"__name__\", \".*\")",
               "refId": "A",
-              "legendFormat": "{{metric}}",
+              "expr": "max(max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius != 0)) or on() vector(0)",
+              "legendFormat": "Temp \u00b0C",
+              "instant": true
+            },
+            {
+              "refId": "B",
+              "expr": "max((max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius != 0)) * 9 / 5 + 32) or on() vector(0)",
+              "legendFormat": "Temp \u00b0F",
+              "instant": true
+            },
+            {
+              "refId": "C",
+              "expr": "max(max without (job,instance,pod,service,endpoint,namespace) (typhon_relative_humidity_percent != 0)) or on() vector(0)",
+              "legendFormat": "Humidity",
+              "instant": true
+            },
+            {
+              "refId": "D",
+              "expr": "max(max without (job,instance,pod,service,endpoint,namespace) (typhon_vpd_kpa != 0)) or on() vector(0)",
+              "legendFormat": "Pressure",
               "instant": true
             }
           ],
           "fieldConfig": {
             "defaults": {
-              "color": {
-                "mode": "thresholds"
-              },
               "mappings": [],
               "thresholds": {
                 "mode": "absolute",
@@ -1276,11 +1463,9 @@ data:
                   }
                 ]
               },
-              "unit": "none",
-              "custom": {
-                "displayMode": "auto"
-              },
-              "decimals": 2
+              "color": {
+                "mode": "thresholds"
+              }
             },
             "overrides": [
               {
@@ -1334,22 +1519,181 @@ data:
             ]
           },
           "options": {
-            "colorMode": "value",
-            "graphMode": "area",
-            "justifyMode": "center",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
+            "inlineEditing": false,
+            "showAdvancedTypes": true,
+            "panZoom": false,
+            "infinitePan": false,
+            "root": {
+              "type": "frame",
+              "name": "Current Climate frame",
+              "elements": [
+                {
+                  "type": "metric-value",
+                  "name": "Cell 1",
+                  "constraint": {
+                    "horizontal": "left",
+                    "vertical": "top"
+                  },
+                  "placement": {
+                    "left": 10,
+                    "top": 14,
+                    "width": 146,
+                    "height": 48
+                  },
+                  "background": {
+                    "color": {
+                      "fixed": "transparent"
+                    }
+                  },
+                  "border": {
+                    "color": {
+                      "fixed": "transparent"
+                    }
+                  },
+                  "config": {
+                    "align": "left",
+                    "valign": "middle",
+                    "size": 30,
+                    "color": {
+                      "field": "Temp \u00b0C",
+                      "fixed": "text"
+                    },
+                    "text": {
+                      "mode": "field",
+                      "field": "Temp \u00b0C",
+                      "fixed": ""
+                    }
+                  },
+                  "links": []
+                },
+                {
+                  "type": "metric-value",
+                  "name": "Cell 2",
+                  "constraint": {
+                    "horizontal": "left",
+                    "vertical": "top"
+                  },
+                  "placement": {
+                    "left": 166,
+                    "top": 14,
+                    "width": 146,
+                    "height": 48
+                  },
+                  "background": {
+                    "color": {
+                      "fixed": "transparent"
+                    }
+                  },
+                  "border": {
+                    "color": {
+                      "fixed": "transparent"
+                    }
+                  },
+                  "config": {
+                    "align": "left",
+                    "valign": "middle",
+                    "size": 30,
+                    "color": {
+                      "field": "Temp \u00b0F",
+                      "fixed": "text"
+                    },
+                    "text": {
+                      "mode": "field",
+                      "field": "Temp \u00b0F",
+                      "fixed": ""
+                    }
+                  },
+                  "links": []
+                },
+                {
+                  "type": "metric-value",
+                  "name": "Cell 3",
+                  "constraint": {
+                    "horizontal": "left",
+                    "vertical": "top"
+                  },
+                  "placement": {
+                    "left": 10,
+                    "top": 72,
+                    "width": 146,
+                    "height": 48
+                  },
+                  "background": {
+                    "color": {
+                      "fixed": "transparent"
+                    }
+                  },
+                  "border": {
+                    "color": {
+                      "fixed": "transparent"
+                    }
+                  },
+                  "config": {
+                    "align": "left",
+                    "valign": "middle",
+                    "size": 30,
+                    "color": {
+                      "field": "Humidity",
+                      "fixed": "text"
+                    },
+                    "text": {
+                      "mode": "field",
+                      "field": "Humidity",
+                      "fixed": ""
+                    }
+                  },
+                  "links": []
+                },
+                {
+                  "type": "metric-value",
+                  "name": "Cell 4",
+                  "constraint": {
+                    "horizontal": "left",
+                    "vertical": "top"
+                  },
+                  "placement": {
+                    "left": 166,
+                    "top": 72,
+                    "width": 146,
+                    "height": 48
+                  },
+                  "background": {
+                    "color": {
+                      "fixed": "transparent"
+                    }
+                  },
+                  "border": {
+                    "color": {
+                      "fixed": "transparent"
+                    }
+                  },
+                  "config": {
+                    "align": "left",
+                    "valign": "middle",
+                    "size": 30,
+                    "color": {
+                      "field": "Pressure",
+                      "fixed": "text"
+                    },
+                    "text": {
+                      "mode": "field",
+                      "field": "Pressure",
+                      "fixed": ""
+                    }
+                  },
+                  "links": []
+                }
               ],
-              "fields": "",
-              "values": false
-            },
-            "textMode": "name_and_value",
-            "orientation": "vertical",
-            "wideLayout": false,
-            "text": {
-              "titleSize": 16,
-              "valueSize": 28
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              }
             }
           },
           "links": [
@@ -1359,7 +1703,7 @@ data:
               "targetBlank": true
             }
           ],
-          "description": "Current tent values: Temp \u00b0C, Temp \u00b0F, Humidity, Pressure."
+          "description": "Current tent values in a fixed 2x2 layout: Temp \u00b0C / Temp \u00b0F / Humidity / Pressure."
         },
         {
           "id": 43,
@@ -1390,6 +1734,36 @@ data:
               "refId": "C",
               "expr": "max without (job,instance,pod,service,endpoint,namespace) (typhon_vpd_kpa != 0)",
               "legendFormat": "P"
+            },
+            {
+              "refId": "D",
+              "expr": "(min_over_time(max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius != 0)[$__range]) - 0.4)",
+              "legendFormat": "C bound min"
+            },
+            {
+              "refId": "E",
+              "expr": "(max_over_time(max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius != 0)[$__range]) + 0.4)",
+              "legendFormat": "C bound max"
+            },
+            {
+              "refId": "F",
+              "expr": "clamp_min((min_over_time(max without (job,instance,pod,service,endpoint,namespace) (typhon_relative_humidity_percent != 0)[$__range]) - 2), 0)",
+              "legendFormat": "RH bound min"
+            },
+            {
+              "refId": "G",
+              "expr": "clamp_max((max_over_time(max without (job,instance,pod,service,endpoint,namespace) (typhon_relative_humidity_percent != 0)[$__range]) + 2), 100)",
+              "legendFormat": "RH bound max"
+            },
+            {
+              "refId": "H",
+              "expr": "clamp_min((min_over_time(max without (job,instance,pod,service,endpoint,namespace) (typhon_vpd_kpa != 0)[$__range]) - 0.15), 0)",
+              "legendFormat": "P bound min"
+            },
+            {
+              "refId": "I",
+              "expr": "(max_over_time(max without (job,instance,pod,service,endpoint,namespace) (typhon_vpd_kpa != 0)[$__range]) + 0.15)",
+              "legendFormat": "P bound max"
             }
           ],
           "fieldConfig": {
@@ -1423,6 +1797,53 @@ data:
               },
               {
                 "matcher": {
+                  "id": "byRegexp",
+                  "options": "C bound .*"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "suffix:\u00b0C"
+                  },
+                  {
+                    "id": "custom.axisPlacement",
+                    "value": "left"
+                  },
+                  {
+                    "id": "custom.axisCenteredZero",
+                    "value": false
+                  },
+                  {
+                    "id": "custom.hideFrom",
+                    "value": {
+                      "legend": true,
+                      "tooltip": true,
+                      "viz": false
+                    }
+                  },
+                  {
+                    "id": "custom.lineWidth",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.showPoints",
+                    "value": "never"
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "transparent"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
                   "id": "byName",
                   "options": "RH"
                 },
@@ -1442,6 +1863,53 @@ data:
                   {
                     "id": "custom.axisCenteredZero",
                     "value": false
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "RH bound .*"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "suffix:%"
+                  },
+                  {
+                    "id": "custom.axisPlacement",
+                    "value": "right"
+                  },
+                  {
+                    "id": "custom.axisCenteredZero",
+                    "value": false
+                  },
+                  {
+                    "id": "custom.hideFrom",
+                    "value": {
+                      "legend": true,
+                      "tooltip": true,
+                      "viz": false
+                    }
+                  },
+                  {
+                    "id": "custom.lineWidth",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.showPoints",
+                    "value": "never"
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "transparent"
+                    }
                   }
                 ]
               },
@@ -1468,6 +1936,53 @@ data:
                     "value": false
                   }
                 ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "P bound .*"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "suffix:kPa"
+                  },
+                  {
+                    "id": "custom.axisPlacement",
+                    "value": "right"
+                  },
+                  {
+                    "id": "custom.axisCenteredZero",
+                    "value": false
+                  },
+                  {
+                    "id": "custom.hideFrom",
+                    "value": {
+                      "legend": true,
+                      "tooltip": true,
+                      "viz": false
+                    }
+                  },
+                  {
+                    "id": "custom.lineWidth",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.showPoints",
+                    "value": "never"
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "transparent"
+                    }
+                  }
+                ]
               }
             ]
           },
@@ -1487,7 +2002,7 @@ data:
               "targetBlank": true
             }
           ],
-          "description": "Temperature on left axis, humidity and pressure on right axis."
+          "description": "Temperature on left axis, humidity and pressure on right axis with dynamic bound series so small swings remain visible."
         },
         {
           "id": 140,
