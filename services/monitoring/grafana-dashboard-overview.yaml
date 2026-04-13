@@ -2307,25 +2307,25 @@ data:
           "targets": [
             {
               "refId": "A",
-              "expr": "((time() - ariadne_jenkins_build_weather_job_last_success_timestamp_seconds) / 3600) and on(exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status == 1)",
+              "expr": "(sort(bottomk(6, (time() - ariadne_jenkins_build_weather_job_last_success_timestamp_seconds) / 3600))) and on(exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status == 1)",
               "legendFormat": "{{weather_icon}} {{exported_job}}",
               "instant": true
             },
             {
               "refId": "B",
-              "expr": "((time() - ariadne_jenkins_build_weather_job_last_success_timestamp_seconds) / 3600) and on(exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status == 0)",
+              "expr": "(sort(bottomk(6, (time() - ariadne_jenkins_build_weather_job_last_success_timestamp_seconds) / 3600))) and on(exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status == 0)",
               "legendFormat": "{{weather_icon}} {{exported_job}}",
               "instant": true
             },
             {
               "refId": "C",
-              "expr": "((time() - ariadne_jenkins_build_weather_job_last_success_timestamp_seconds) / 3600) and on(exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status == 2)",
+              "expr": "(sort(bottomk(6, (time() - ariadne_jenkins_build_weather_job_last_success_timestamp_seconds) / 3600))) and on(exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status == 2)",
               "legendFormat": "{{weather_icon}} {{exported_job}}",
               "instant": true
             },
             {
               "refId": "D",
-              "expr": "((time() - ariadne_jenkins_build_weather_job_last_success_timestamp_seconds) / 3600) and on(exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status < 0)",
+              "expr": "(sort(bottomk(6, (time() - ariadne_jenkins_build_weather_job_last_success_timestamp_seconds) / 3600))) and on(exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status < 0)",
               "legendFormat": "{{weather_icon}} {{exported_job}}",
               "instant": true
             }
@@ -2421,8 +2421,8 @@ data:
             },
             "textMode": "name_and_value",
             "text": {
-              "titleSize": 11,
-              "valueSize": 11
+              "titleSize": 12,
+              "valueSize": 12
             }
           },
           "transformations": [
@@ -2433,12 +2433,6 @@ data:
                   "Value"
                 ],
                 "order": "asc"
-              }
-            },
-            {
-              "id": "limit",
-              "options": {
-                "limit": 6
               }
             }
           ],
@@ -2468,25 +2462,25 @@ data:
           "targets": [
             {
               "refId": "A",
-              "expr": "((time() - ariadne_jenkins_build_weather_job_last_failure_timestamp_seconds) / 3600) and on(exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status == 1)",
+              "expr": "(sort(bottomk(6, (time() - ariadne_jenkins_build_weather_job_last_failure_timestamp_seconds) / 3600))) and on(exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status == 1)",
               "legendFormat": "{{weather_icon}} {{exported_job}}",
               "instant": true
             },
             {
               "refId": "B",
-              "expr": "((time() - ariadne_jenkins_build_weather_job_last_failure_timestamp_seconds) / 3600) and on(exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status == 0)",
+              "expr": "(sort(bottomk(6, (time() - ariadne_jenkins_build_weather_job_last_failure_timestamp_seconds) / 3600))) and on(exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status == 0)",
               "legendFormat": "{{weather_icon}} {{exported_job}}",
               "instant": true
             },
             {
               "refId": "C",
-              "expr": "((time() - ariadne_jenkins_build_weather_job_last_failure_timestamp_seconds) / 3600) and on(exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status == 2)",
+              "expr": "(sort(bottomk(6, (time() - ariadne_jenkins_build_weather_job_last_failure_timestamp_seconds) / 3600))) and on(exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status == 2)",
               "legendFormat": "{{weather_icon}} {{exported_job}}",
               "instant": true
             },
             {
               "refId": "D",
-              "expr": "((time() - ariadne_jenkins_build_weather_job_last_failure_timestamp_seconds) / 3600) and on(exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status < 0)",
+              "expr": "(sort(bottomk(6, (time() - ariadne_jenkins_build_weather_job_last_failure_timestamp_seconds) / 3600))) and on(exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status < 0)",
               "legendFormat": "{{weather_icon}} {{exported_job}}",
               "instant": true
             }
@@ -2582,8 +2576,8 @@ data:
             },
             "textMode": "name_and_value",
             "text": {
-              "titleSize": 11,
-              "valueSize": 11
+              "titleSize": 12,
+              "valueSize": 12
             }
           },
           "transformations": [
@@ -2594,12 +2588,6 @@ data:
                   "Value"
                 ],
                 "order": "asc"
-              }
-            },
-            {
-              "id": "limit",
-              "options": {
-                "limit": 6
               }
             }
           ],

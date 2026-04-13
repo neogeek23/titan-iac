@@ -496,6 +496,12 @@ JENKINS_BUILD_WEATHER_LAST_SUCCESS_AGE_HOURS = (
 JENKINS_BUILD_WEATHER_LAST_FAILURE_AGE_HOURS = (
     "(time() - ariadne_jenkins_build_weather_job_last_failure_timestamp_seconds) / 3600"
 )
+JENKINS_BUILD_WEATHER_LAST_SUCCESS_NEWEST_6_HOURS = (
+    f"sort(bottomk(6, {JENKINS_BUILD_WEATHER_LAST_SUCCESS_AGE_HOURS}))"
+)
+JENKINS_BUILD_WEATHER_LAST_FAILURE_NEWEST_6_HOURS = (
+    f"sort(bottomk(6, {JENKINS_BUILD_WEATHER_LAST_FAILURE_AGE_HOURS}))"
+)
 JENKINS_BUILD_WEATHER_LAST_DURATION_MINUTES = (
     "ariadne_jenkins_build_weather_job_last_duration_seconds / 60"
 )
@@ -2183,14 +2189,14 @@ def build_overview():
         jenkins_weather_statlist_panel(
             142,
             "Jenkins Last Success (h, newest first)",
-            JENKINS_BUILD_WEATHER_LAST_SUCCESS_AGE_HOURS,
+            JENKINS_BUILD_WEATHER_LAST_SUCCESS_NEWEST_6_HOURS,
             {"h": 5, "w": 4, "x": 8, "y": 32},
             unit="h",
             decimals=1,
             sort_order="asc",
-            limit=6,
-            title_size=11,
-            value_size=11,
+            limit=None,
+            title_size=12,
+            value_size=12,
             links=link_to("atlas-jobs"),
             description="Age since each job's most recent successful run; newest runs appear first.",
         )
@@ -2199,14 +2205,14 @@ def build_overview():
         jenkins_weather_statlist_panel(
             243,
             "Jenkins Last Failure (h, newest first)",
-            JENKINS_BUILD_WEATHER_LAST_FAILURE_AGE_HOURS,
+            JENKINS_BUILD_WEATHER_LAST_FAILURE_NEWEST_6_HOURS,
             {"h": 5, "w": 4, "x": 12, "y": 32},
             unit="h",
             decimals=1,
             sort_order="asc",
-            limit=6,
-            title_size=11,
-            value_size=11,
+            limit=None,
+            title_size=12,
+            value_size=12,
             links=link_to("atlas-jobs"),
             description="Age since each job's most recent failed run; newest failures appear first.",
         )
