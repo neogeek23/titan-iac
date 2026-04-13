@@ -163,7 +163,7 @@
       },
       "targets": [
         {
-          "expr": "label_replace((max(max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius)) or on() vector(0)), \"metric\", \"Temp \u00b0C\", \"__name__\", \".*\") or label_replace((max((max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius)) * 9 / 5 + 32) or on() vector(0)), \"metric\", \"Temp \u00b0F\", \"__name__\", \".*\") or label_replace((max(max without (job,instance,pod,service,endpoint,namespace) (typhon_relative_humidity_percent)) or on() vector(0)), \"metric\", \"Humidity\", \"__name__\", \".*\") or label_replace((max(max without (job,instance,pod,service,endpoint,namespace) (typhon_vpd_kpa)) or on() vector(0)), \"metric\", \"Pressure\", \"__name__\", \".*\")",
+          "expr": "label_replace((max(max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius != 0)) or on() vector(0)), \"metric\", \"Temp \u00b0C\", \"__name__\", \".*\") or label_replace((max((max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius != 0)) * 9 / 5 + 32) or on() vector(0)), \"metric\", \"Temp \u00b0F\", \"__name__\", \".*\") or label_replace((max(max without (job,instance,pod,service,endpoint,namespace) (typhon_relative_humidity_percent != 0)) or on() vector(0)), \"metric\", \"Humidity\", \"__name__\", \".*\") or label_replace((max(max without (job,instance,pod,service,endpoint,namespace) (typhon_vpd_kpa != 0)) or on() vector(0)), \"metric\", \"Pressure\", \"__name__\", \".*\")",
           "refId": "A",
           "legendFormat": "{{metric}}",
           "instant": true
@@ -283,22 +283,22 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius)",
+          "expr": "max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius != 0)",
           "legendFormat": "Temperature (\u00b0C)"
         },
         {
           "refId": "B",
-          "expr": "(max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius)) * 9 / 5 + 32",
+          "expr": "(max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius != 0)) * 9 / 5 + 32",
           "legendFormat": "Temperature (\u00b0F)"
         },
         {
           "refId": "C",
-          "expr": "max without (job,instance,pod,service,endpoint,namespace) (typhon_relative_humidity_percent)",
+          "expr": "max without (job,instance,pod,service,endpoint,namespace) (typhon_relative_humidity_percent != 0)",
           "legendFormat": "Humidity (%)"
         },
         {
           "refId": "D",
-          "expr": "max without (job,instance,pod,service,endpoint,namespace) (typhon_vpd_kpa)",
+          "expr": "max without (job,instance,pod,service,endpoint,namespace) (typhon_vpd_kpa != 0)",
           "legendFormat": "Pressure (VPD kPa)"
         }
       ],

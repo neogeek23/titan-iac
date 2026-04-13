@@ -638,14 +638,14 @@ ANANKE_UPS_TRIGGER_BY_SOURCE = f"ananke_ups_trigger_active{{{ANANKE_SELECTOR}}}"
 CLIMATE_SENSOR_COUNT = "count(typhon_temperature_celsius) or on() vector(0)"
 CLIMATE_DEDUP_LABELS = "job,instance,pod,service,endpoint,namespace"
 CLIMATE_TEMP_SERIES = (
-    f"max without ({CLIMATE_DEDUP_LABELS}) (typhon_temperature_celsius)"
+    f"max without ({CLIMATE_DEDUP_LABELS}) (typhon_temperature_celsius != 0)"
 )
 CLIMATE_TEMP_FAHRENHEIT_SERIES = f"({CLIMATE_TEMP_SERIES}) * 9 / 5 + 32"
 CLIMATE_PRESSURE_SERIES = (
-    f"max without ({CLIMATE_DEDUP_LABELS}) (typhon_vpd_kpa)"
+    f"max without ({CLIMATE_DEDUP_LABELS}) (typhon_vpd_kpa != 0)"
 )
 CLIMATE_HUMIDITY_SERIES = (
-    f"max without ({CLIMATE_DEDUP_LABELS}) (typhon_relative_humidity_percent)"
+    f"max without ({CLIMATE_DEDUP_LABELS}) (typhon_relative_humidity_percent != 0)"
 )
 CLIMATE_TEMP_MAX = f"max({CLIMATE_TEMP_SERIES}) or on() vector(0)"
 CLIMATE_TEMP_FAHRENHEIT_MAX = f"max({CLIMATE_TEMP_FAHRENHEIT_SERIES}) or on() vector(0)"
@@ -1479,7 +1479,7 @@ def build_overview():
             40,
             "UPS Current Load",
             UPS_CURRENT_ROW_EXPR,
-            {"h": 5, "w": 4, "x": 0, "y": 7},
+            {"h": 5, "w": 6, "x": 0, "y": 7},
             unit="none",
             decimals=1,
             text_mode="name_and_value",
@@ -1502,7 +1502,7 @@ def build_overview():
             41,
             "UPS History (Power Draw)",
             None,
-            {"h": 5, "w": 8, "x": 4, "y": 7},
+            {"h": 5, "w": 6, "x": 6, "y": 7},
             unit="watt",
             targets=[
                 {"refId": "A", "expr": ANANKE_UPS_DRAW_WATTS_DB_SERIES, "legendFormat": ANANKE_UPS_DB_NAME},
@@ -1519,7 +1519,7 @@ def build_overview():
             42,
             "Current Climate",
             CLIMATE_CURRENT_ROW_EXPR,
-            {"h": 6, "w": 4, "x": 0, "y": 12},
+            {"h": 6, "w": 6, "x": 0, "y": 12},
             unit="none",
             decimals=2,
             text_mode="name_and_value",
@@ -1544,7 +1544,7 @@ def build_overview():
             43,
             "Climate History",
             None,
-            {"h": 6, "w": 8, "x": 4, "y": 12},
+            {"h": 6, "w": 6, "x": 6, "y": 12},
             unit="none",
             targets=[
                 {"refId": "A", "expr": CLIMATE_TEMP_SERIES, "legendFormat": "C"},
