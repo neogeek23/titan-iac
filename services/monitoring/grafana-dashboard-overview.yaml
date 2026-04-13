@@ -1939,7 +1939,10 @@ data:
             },
             "textMode": "name_and_value",
             "orientation": "vertical",
-            "wideLayout": false
+            "wideLayout": false,
+            "text": {
+              "valueSize": 26
+            }
           },
           "links": [
             {

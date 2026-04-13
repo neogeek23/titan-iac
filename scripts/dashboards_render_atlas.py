@@ -2076,6 +2076,7 @@ def build_overview():
             links=link_to("atlas-power"),
             orientation="vertical",
             wide_layout=False,
+            value_size=26,
         )
     )
     panels.append(
