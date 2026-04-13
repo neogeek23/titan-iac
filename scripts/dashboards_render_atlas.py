@@ -1486,8 +1486,6 @@ def build_overview():
             description="Per-UPS live snapshot: draw, discharge runtime, and status.",
             orientation="vertical",
             wide_layout=True,
-            title_size=12,
-            value_size=20,
         )
     )
     panels.append(
@@ -1528,8 +1526,6 @@ def build_overview():
             description="Current tent values: Temp °C, Temp °F, Humidity, Pressure.",
             orientation="vertical",
             wide_layout=True,
-            title_size=18,
-            value_size=36,
         )
     )
     panels.append(
@@ -3559,8 +3555,6 @@ def build_power_dashboard():
             ],
             orientation="vertical",
             wide_layout=True,
-            title_size=12,
-            value_size=20,
             description=(
                 "Per-UPS live snapshot: draw, discharge runtime, and charging/discharging status."
             ),
@@ -3602,8 +3596,6 @@ def build_power_dashboard():
             ],
             orientation="vertical",
             wide_layout=True,
-            title_size=18,
-            value_size=36,
             description="Current tent values: Temp °C, Temp °F, Humidity, Pressure.",
         )
     )
