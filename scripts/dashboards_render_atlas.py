@@ -679,6 +679,18 @@ CLIMATE_CURRENT_ROW_EXPR = " or ".join(
         with_metric_label(CLIMATE_PRESSURE_CURRENT, "Pressure"),
     ]
 )
+CLIMATE_CURRENT_ROW_TOP_EXPR = " or ".join(
+    [
+        with_metric_label(CLIMATE_TEMP_MAX, "Temp °C"),
+        with_metric_label(CLIMATE_TEMP_FAHRENHEIT_MAX, "Temp °F"),
+    ]
+)
+CLIMATE_CURRENT_ROW_BOTTOM_EXPR = " or ".join(
+    [
+        with_metric_label(CLIMATE_HUMIDITY_MAX, "Humidity"),
+        with_metric_label(CLIMATE_PRESSURE_CURRENT, "Pressure"),
+    ]
+)
 CLIMATE_FAN_CURRENT_ROW_EXPR = " or ".join(
     [
         with_metric_label(f"round({CLIMATE_FAN_OUTLET_CURRENT})", "Outlet"),
@@ -691,6 +703,18 @@ UPS_CURRENT_ROW_EXPR = " or ".join(
     [
         with_ups_metric_labels(ANANKE_UPS_DRAW_WATTS_DB, "Py", "Draw"),
         with_ups_metric_labels(ANANKE_UPS_RUNTIME_DB, "Py", "Runtime"),
+        with_ups_metric_labels(ANANKE_UPS_DRAW_WATTS_TETHYS, "St", "Draw"),
+        with_ups_metric_labels(ANANKE_UPS_RUNTIME_TETHYS, "St", "Runtime"),
+    ]
+)
+UPS_CURRENT_ROW_TOP_EXPR = " or ".join(
+    [
+        with_ups_metric_labels(ANANKE_UPS_DRAW_WATTS_DB, "Py", "Draw"),
+        with_ups_metric_labels(ANANKE_UPS_RUNTIME_DB, "Py", "Runtime"),
+    ]
+)
+UPS_CURRENT_ROW_BOTTOM_EXPR = " or ".join(
+    [
         with_ups_metric_labels(ANANKE_UPS_DRAW_WATTS_TETHYS, "St", "Draw"),
         with_ups_metric_labels(ANANKE_UPS_RUNTIME_TETHYS, "St", "Runtime"),
     ]
@@ -1459,12 +1483,15 @@ def build_overview():
         stat_panel(
             40,
             "UPS Current Load",
-            UPS_CURRENT_ROW_EXPR,
+            UPS_CURRENT_ROW_TOP_EXPR,
             {"h": 5, "w": 6, "x": 0, "y": 7},
             unit="none",
             decimals=1,
             text_mode="name_and_value",
-            legend="{{ups}} {{metric}}",
+            targets=[
+                {"expr": UPS_CURRENT_ROW_TOP_EXPR, "refId": "A", "legendFormat": "{{ups}} {{metric}}", "instant": True},
+                {"expr": UPS_CURRENT_ROW_BOTTOM_EXPR, "refId": "B", "legendFormat": "{{ups}} {{metric}}", "instant": True},
+            ],
             instant=True,
             field_overrides=[
                 {"matcher": {"id": "byRegexp", "options": ".*Draw$"}, "properties": [{"id": "unit", "value": "watt"}]},
@@ -1499,12 +1526,15 @@ def build_overview():
         stat_panel(
             42,
             "Current Climate",
-            CLIMATE_CURRENT_ROW_EXPR,
+            CLIMATE_CURRENT_ROW_TOP_EXPR,
             {"h": 6, "w": 6, "x": 0, "y": 12},
             unit="none",
             decimals=2,
             text_mode="name_and_value",
-            legend="{{metric}}",
+            targets=[
+                {"expr": CLIMATE_CURRENT_ROW_TOP_EXPR, "refId": "A", "legendFormat": "{{metric}}", "instant": True},
+                {"expr": CLIMATE_CURRENT_ROW_BOTTOM_EXPR, "refId": "B", "legendFormat": "{{metric}}", "instant": True},
+            ],
             instant=True,
             field_overrides=[
                 {"matcher": {"id": "byName", "options": "Temp °C"}, "properties": [{"id": "unit", "value": "celsius"}]},
@@ -3524,12 +3554,15 @@ def build_power_dashboard():
         stat_panel(
             1,
             "UPS Current Load",
-            UPS_CURRENT_ROW_EXPR,
+            UPS_CURRENT_ROW_TOP_EXPR,
             {"h": 8, "w": 12, "x": 0, "y": 0},
             unit="none",
             decimals=1,
             text_mode="name_and_value",
-            legend="{{ups}} {{metric}}",
+            targets=[
+                {"expr": UPS_CURRENT_ROW_TOP_EXPR, "refId": "A", "legendFormat": "{{ups}} {{metric}}", "instant": True},
+                {"expr": UPS_CURRENT_ROW_BOTTOM_EXPR, "refId": "B", "legendFormat": "{{ups}} {{metric}}", "instant": True},
+            ],
             instant=True,
             field_overrides=[
                 {"matcher": {"id": "byRegexp", "options": ".*Draw$"}, "properties": [{"id": "unit", "value": "watt"}]},
@@ -3565,12 +3598,15 @@ def build_power_dashboard():
         stat_panel(
             3,
             "Current Climate",
-            CLIMATE_CURRENT_ROW_EXPR,
+            CLIMATE_CURRENT_ROW_TOP_EXPR,
             {"h": 8, "w": 12, "x": 0, "y": 8},
             unit="none",
             decimals=2,
             text_mode="name_and_value",
-            legend="{{metric}}",
+            targets=[
+                {"expr": CLIMATE_CURRENT_ROW_TOP_EXPR, "refId": "A", "legendFormat": "{{metric}}", "instant": True},
+                {"expr": CLIMATE_CURRENT_ROW_BOTTOM_EXPR, "refId": "B", "legendFormat": "{{metric}}", "instant": True},
+            ],
             instant=True,
             field_overrides=[
                 {"matcher": {"id": "byName", "options": "Temp °C"}, "properties": [{"id": "unit", "value": "celsius"}]},
