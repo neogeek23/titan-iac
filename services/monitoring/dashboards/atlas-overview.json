@@ -2412,8 +2412,8 @@
         },
         "textMode": "name_and_value",
         "text": {
-          "titleSize": 10,
-          "valueSize": 10
+          "titleSize": 11,
+          "valueSize": 11
         }
       },
       "transformations": [
@@ -2429,7 +2429,7 @@
         {
           "id": "limit",
           "options": {
-            "limit": 8
+            "limit": 6
           }
         }
       ],
@@ -2573,8 +2573,8 @@
         },
         "textMode": "name_and_value",
         "text": {
-          "titleSize": 10,
-          "valueSize": 10
+          "titleSize": 11,
+          "valueSize": 11
         }
       },
       "transformations": [
@@ -2590,7 +2590,7 @@
         {
           "id": "limit",
           "options": {
-            "limit": 8
+            "limit": 6
           }
         }
       ],
