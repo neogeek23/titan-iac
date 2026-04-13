@@ -1182,7 +1182,7 @@
         "uid": "atlas-vm"
       },
       "gridPos": {
-        "h": 2,
+        "h": 3,
         "w": 6,
         "x": 0,
         "y": 9
@@ -1348,13 +1348,13 @@
         {
           "refId": "A",
           "expr": "max(max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius != 0)) or on() vector(0)",
-          "legendFormat": "C",
+          "legendFormat": "\u00b0C",
           "instant": true
         },
         {
           "refId": "B",
           "expr": "max((max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius != 0)) * 9 / 5 + 32) or on() vector(0)",
-          "legendFormat": "F",
+          "legendFormat": "\u00b0F",
           "instant": true
         }
       ],
@@ -1386,7 +1386,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "C"
+              "options": "\u00b0C"
             },
             "properties": [
               {
@@ -1398,7 +1398,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "F"
+              "options": "\u00b0F"
             },
             "properties": [
               {
@@ -1420,7 +1420,7 @@
           "fields": "",
           "values": false
         },
-        "textMode": "value",
+        "textMode": "name_and_value",
         "orientation": "horizontal",
         "wideLayout": true
       },
@@ -1450,13 +1450,13 @@
         {
           "refId": "A",
           "expr": "max(max without (job,instance,pod,service,endpoint,namespace) (typhon_relative_humidity_percent != 0)) or on() vector(0)",
-          "legendFormat": "RH",
+          "legendFormat": "%RH",
           "instant": true
         },
         {
           "refId": "B",
           "expr": "max(max without (job,instance,pod,service,endpoint,namespace) (typhon_vpd_kpa != 0)) or on() vector(0)",
-          "legendFormat": "P",
+          "legendFormat": "kPa",
           "instant": true
         }
       ],
@@ -1488,7 +1488,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "RH"
+              "options": "%RH"
             },
             "properties": [
               {
@@ -1500,7 +1500,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "P"
+              "options": "kPa"
             },
             "properties": [
               {
@@ -1522,7 +1522,7 @@
           "fields": "",
           "values": false
         },
-        "textMode": "value",
+        "textMode": "name_and_value",
         "orientation": "horizontal",
         "wideLayout": true
       },
