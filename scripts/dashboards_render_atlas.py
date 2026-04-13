@@ -710,12 +710,12 @@ UPS_CURRENT_ROW_EXPR = " or ".join(
 UPS_CURRENT_ROW_TOP_EXPR = " or ".join(
     [
         with_ups_metric_labels(ANANKE_UPS_DRAW_WATTS_DB, "Py", "Draw"),
-        with_ups_metric_labels(ANANKE_UPS_RUNTIME_DB, "Py", "Runtime"),
+        with_ups_metric_labels(ANANKE_UPS_DRAW_WATTS_TETHYS, "St", "Draw"),
     ]
 )
 UPS_CURRENT_ROW_BOTTOM_EXPR = " or ".join(
     [
-        with_ups_metric_labels(ANANKE_UPS_DRAW_WATTS_TETHYS, "St", "Draw"),
+        with_ups_metric_labels(ANANKE_UPS_RUNTIME_DB, "Py", "Runtime"),
         with_ups_metric_labels(ANANKE_UPS_RUNTIME_TETHYS, "St", "Runtime"),
     ]
 )
@@ -1484,14 +1484,11 @@ def build_overview():
             40,
             "UPS Current Load",
             UPS_CURRENT_ROW_TOP_EXPR,
-            {"h": 5, "w": 6, "x": 0, "y": 7},
+            {"h": 3, "w": 6, "x": 0, "y": 7},
             unit="none",
             decimals=1,
             text_mode="name_and_value",
-            targets=[
-                {"expr": UPS_CURRENT_ROW_TOP_EXPR, "refId": "A", "legendFormat": "{{ups}} {{metric}}", "instant": True},
-                {"expr": UPS_CURRENT_ROW_BOTTOM_EXPR, "refId": "B", "legendFormat": "{{ups}} {{metric}}", "instant": True},
-            ],
+            legend="{{ups}} {{metric}}",
             instant=True,
             field_overrides=[
                 {"matcher": {"id": "byRegexp", "options": ".*Draw$"}, "properties": [{"id": "unit", "value": "watt"}]},
@@ -1503,6 +1500,28 @@ def build_overview():
             wide_layout=False,
             title_size=14,
             value_size=24,
+        )
+    )
+    panels.append(
+        stat_panel(
+            144,
+            "",
+            UPS_CURRENT_ROW_BOTTOM_EXPR,
+            {"h": 2, "w": 6, "x": 0, "y": 10},
+            unit="none",
+            decimals=1,
+            text_mode="name_and_value",
+            legend="{{ups}} {{metric}}",
+            instant=True,
+            field_overrides=[
+                {"matcher": {"id": "byRegexp", "options": ".*Draw$"}, "properties": [{"id": "unit", "value": "watt"}]},
+                {"matcher": {"id": "byRegexp", "options": ".*Runtime$"}, "properties": [{"id": "unit", "value": "s"}]},
+            ],
+            orientation="vertical",
+            wide_layout=False,
+            title_size=14,
+            value_size=24,
+            graph_mode="none",
         )
     )
     panels.append(
