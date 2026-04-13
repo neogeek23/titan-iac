@@ -486,6 +486,19 @@ JENKINS_CLEANUP_LAST_SUCCESS_AGE_HOURS = (
 )
 JENKINS_CLEANUP_LAST_DELETED = "ariadne_jenkins_workspace_cleanup_last_deleted_total or on() vector(0)"
 JENKINS_CLEANUP_LAST_PLANNED = "ariadne_jenkins_workspace_cleanup_last_planned_total or on() vector(0)"
+JENKINS_BUILD_WEATHER_LAST_STATUS = "ariadne_jenkins_build_weather_job_last_status"
+JENKINS_BUILD_WEATHER_LAST_RUN_AGE_HOURS = (
+    "(time() - ariadne_jenkins_build_weather_job_last_run_timestamp_seconds) / 3600"
+)
+JENKINS_BUILD_WEATHER_LAST_SUCCESS_AGE_HOURS = (
+    "(time() - ariadne_jenkins_build_weather_job_last_success_timestamp_seconds) / 3600"
+)
+JENKINS_BUILD_WEATHER_LAST_FAILURE_AGE_HOURS = (
+    "(time() - ariadne_jenkins_build_weather_job_last_failure_timestamp_seconds) / 3600"
+)
+JENKINS_BUILD_WEATHER_LAST_DURATION_MINUTES = (
+    "ariadne_jenkins_build_weather_job_last_duration_seconds / 60"
+)
 JENKINS_WORKSPACE_PV_STALE_COUNT = (
     'sum((kube_persistentvolume_status_phase{phase=~"Released|Failed"} > bool 0) '
     '* on(persistentvolume) group_left(claim_namespace,name) '
@@ -1335,6 +1348,121 @@ def bargauge_panel(
     return panel
 
 
+def _jenkins_weather_status_expr(base_expr, comparator):
+    return (
+        f"({base_expr}) and on(job,job_url,weather_icon) "
+        f"({JENKINS_BUILD_WEATHER_LAST_STATUS} {comparator})"
+    )
+
+
+def jenkins_weather_bargauge_panel(
+    panel_id,
+    title,
+    expr,
+    grid,
+    *,
+    unit="h",
+    decimals=2,
+    sort_order="asc",
+    limit=12,
+    thresholds=None,
+    links=None,
+    description=None,
+):
+    panel = {
+        "id": panel_id,
+        "type": "bargauge",
+        "title": title,
+        "datasource": PROM_DS,
+        "gridPos": grid,
+        "targets": [
+            {
+                "refId": "A",
+                "expr": _jenkins_weather_status_expr(expr, "== 1"),
+                "legendFormat": "{{weather_icon}} {{job}}",
+                "instant": True,
+            },
+            {
+                "refId": "B",
+                "expr": _jenkins_weather_status_expr(expr, "== 0"),
+                "legendFormat": "{{weather_icon}} {{job}}",
+                "instant": True,
+            },
+            {
+                "refId": "C",
+                "expr": _jenkins_weather_status_expr(expr, "== 2"),
+                "legendFormat": "{{weather_icon}} {{job}}",
+                "instant": True,
+            },
+            {
+                "refId": "D",
+                "expr": _jenkins_weather_status_expr(expr, "< 0"),
+                "legendFormat": "{{weather_icon}} {{job}}",
+                "instant": True,
+            },
+        ],
+        "fieldConfig": {
+            "defaults": {
+                "unit": unit,
+                "min": 0,
+                "thresholds": thresholds
+                or {
+                    "mode": "absolute",
+                    "steps": [
+                        {"color": "green", "value": None},
+                        {"color": "yellow", "value": 6},
+                        {"color": "orange", "value": 24},
+                        {"color": "red", "value": 72},
+                    ],
+                },
+                "links": [
+                    {
+                        "title": "Open Jenkins job",
+                        "url": "${__field.labels.job_url}",
+                        "targetBlank": True,
+                    }
+                ],
+            },
+            "overrides": [
+                {
+                    "matcher": {"id": "byFrameRefID", "options": "A"},
+                    "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "green"}}],
+                },
+                {
+                    "matcher": {"id": "byFrameRefID", "options": "B"},
+                    "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "red"}}],
+                },
+                {
+                    "matcher": {"id": "byFrameRefID", "options": "C"},
+                    "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "yellow"}}],
+                },
+                {
+                    "matcher": {"id": "byFrameRefID", "options": "D"},
+                    "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "gray"}}],
+                },
+            ],
+        },
+        "options": {
+            "displayMode": "basic",
+            "orientation": "horizontal",
+            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
+        },
+        "transformations": [
+            {"id": "merge", "options": {}},
+            {"id": "sortBy", "options": {"fields": ["Value"], "order": sort_order}},
+        ],
+    }
+    if decimals is not None:
+        panel["fieldConfig"]["defaults"]["decimals"] = decimals
+    if limit:
+        panel["transformations"].append({"id": "limit", "options": {"limit": limit}})
+    if links:
+        panel["links"] = links
+    if description:
+        panel["description"] = description
+    return panel
+
+
 def text_panel(panel_id, title, content, grid):
     return {
         "id": panel_id,
@@ -1578,33 +1706,6 @@ def build_overview():
             {"color": "green", "value": 98},
         ],
     }
-    jenkins_weather_mapping = [
-        {
-            "type": "range",
-            "options": {
-                "from": 95,
-                "to": 101,
-                "result": {"text": "☀️ Sunny"},
-            },
-        },
-        {
-            "type": "range",
-            "options": {
-                "from": 80,
-                "to": 95,
-                "result": {"text": "⛅ Cloudy"},
-            },
-        },
-        {
-            "type": "range",
-            "options": {
-                "from": 0,
-                "to": 80,
-                "result": {"text": "⛈️ Storm"},
-            },
-        },
-    ]
-
     panels.append(
         canvas_metric_grid_panel(
             40,
@@ -1910,50 +2011,22 @@ def build_overview():
         "Oldest successful backup age in hours by PVC. PVCs with missing or unhealthy backup state are forced to 999h so the red bars stay visible in the overview."
     )
     panels.append(
-        {
-            "id": 142,
-            "type": "stat",
-            "title": "Jenkins Build Weather (24h)",
-            "datasource": PROM_DS,
-            "gridPos": {"h": 5, "w": 8, "x": 8, "y": 32},
-            "targets": [
-                {
-                    "expr": PLATFORM_TEST_SUCCESS_RATE_24H_BY_SUITE,
-                    "refId": "A",
-                    "legendFormat": "{{suite}}",
-                    "instant": True,
-                }
-            ],
-            "fieldConfig": {
-                "defaults": {
-                    "color": {"mode": "thresholds"},
-                    "mappings": jenkins_weather_mapping,
-                    "thresholds": {
-                        "mode": "absolute",
-                        "steps": [
-                            {"color": "red", "value": None},
-                            {"color": "orange", "value": 80},
-                            {"color": "green", "value": 95},
-                        ],
-                    },
-                    "unit": "percent",
-                    "decimals": 1,
-                    "custom": {"displayMode": "auto"},
-                },
-                "overrides": [],
-            },
-            "options": {
-                "colorMode": "value",
-                "graphMode": "area",
-                "justifyMode": "center",
-                "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
-                "textMode": "name_and_value",
-                "orientation": "horizontal",
-                "wideLayout": True,
-            },
-            "links": link_to("atlas-jobs"),
-            "description": "24h build health by suite: sunny (>=95%), cloudy (80-95%), storm (<80%).",
-        }
+        jenkins_weather_bargauge_panel(
+            142,
+            "Jenkins Build Weather (last run h, newest first)",
+            JENKINS_BUILD_WEATHER_LAST_RUN_AGE_HOURS,
+            {"h": 5, "w": 8, "x": 8, "y": 32},
+            unit="h",
+            decimals=2,
+            sort_order="asc",
+            limit=8,
+            thresholds=age_thresholds,
+            links=link_to("atlas-jobs"),
+            description=(
+                "Live Jenkins job weather from Ariadne: icon + name, green/red status color, "
+                "and last-run age in hours. Click a job bar to open Jenkins."
+            ),
+        )
     )
 
     panels.append(
@@ -3565,11 +3638,64 @@ def build_jobs_dashboard():
             legend_placement="right",
         )
     )
+    panels.append(
+        jenkins_weather_bargauge_panel(
+            24,
+            "Jenkins Build Weather (last run h, newest first)",
+            JENKINS_BUILD_WEATHER_LAST_RUN_AGE_HOURS,
+            {"h": 8, "w": 8, "x": 0, "y": 44},
+            unit="h",
+            decimals=2,
+            sort_order="asc",
+            limit=20,
+            thresholds=age_thresholds,
+            description=(
+                "Jenkins homepage-style weather list: bars are color-coded by last build "
+                "status, icons mirror job weather, and values show age since the last run."
+            ),
+        )
+    )
+    panels.append(
+        jenkins_weather_bargauge_panel(
+            25,
+            "Jenkins Last Success (hours ago)",
+            JENKINS_BUILD_WEATHER_LAST_SUCCESS_AGE_HOURS,
+            {"h": 8, "w": 8, "x": 8, "y": 44},
+            unit="h",
+            decimals=2,
+            sort_order="asc",
+            limit=20,
+            thresholds=old_age_thresholds,
+            description="Per-job age since the most recent successful run.",
+        )
+    )
+    panels.append(
+        jenkins_weather_bargauge_panel(
+            26,
+            "Jenkins Last Duration (minutes)",
+            JENKINS_BUILD_WEATHER_LAST_DURATION_MINUTES,
+            {"h": 8, "w": 8, "x": 16, "y": 44},
+            unit="m",
+            decimals=2,
+            sort_order="desc",
+            limit=20,
+            thresholds={
+                "mode": "absolute",
+                "steps": [
+                    {"color": "green", "value": None},
+                    {"color": "yellow", "value": 5},
+                    {"color": "orange", "value": 15},
+                    {"color": "red", "value": 30},
+                ],
+            },
+            description="Most recent completed build duration per Jenkins job.",
+        )
+    )
     stale_volume_panel = bargauge_panel(
-        24,
+        27,
         "Jenkins Workspace PV Age (h, detached only)",
         JENKINS_WORKSPACE_PV_STALE_AGE_HOURS,
-        {"h": 10, "w": 24, "x": 0, "y": 44},
+        {"h": 10, "w": 24, "x": 0, "y": 52},
         unit="h",
         instant=True,
         legend="{{name}} -> {{persistentvolume}}",
