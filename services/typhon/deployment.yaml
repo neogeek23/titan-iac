@@ -42,8 +42,8 @@ spec:
       imagePullSecrets:
         - name: harbor-regcred
       nodeSelector:
-        kubernetes.io/arch: amd64
-        kubernetes.io/hostname: titan-22
+        kubernetes.io/arch: arm64
+        node-role.kubernetes.io/worker: "true"
       containers:
         - name: typhon
           image: registry.bstein.dev/bstein/typhon:main
