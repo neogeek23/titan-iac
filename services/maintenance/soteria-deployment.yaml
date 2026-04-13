@@ -16,6 +16,8 @@ spec:
     metadata:
       labels:
         app: soteria
+      annotations:
+        soteria.bstein.dev/config-revision: "2026-04-13-restic-v1"
     spec:
       serviceAccountName: soteria
       nodeSelector:
