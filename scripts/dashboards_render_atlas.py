@@ -505,12 +505,6 @@ JENKINS_BUILD_WEATHER_LAST_SUCCESS_AGE_HOURS_BY_JOB = (
 JENKINS_BUILD_WEATHER_LAST_FAILURE_AGE_HOURS_BY_JOB = (
     f"min by (exported_job,job_url,weather_icon) ({JENKINS_BUILD_WEATHER_LAST_FAILURE_AGE_HOURS})"
 )
-JENKINS_BUILD_WEATHER_LAST_SUCCESS_NEWEST_6_HOURS = (
-    f"sort(bottomk(6, {JENKINS_BUILD_WEATHER_LAST_SUCCESS_AGE_HOURS_BY_JOB}))"
-)
-JENKINS_BUILD_WEATHER_LAST_FAILURE_NEWEST_6_HOURS = (
-    f"sort(bottomk(6, {JENKINS_BUILD_WEATHER_LAST_FAILURE_AGE_HOURS_BY_JOB}))"
-)
 JENKINS_BUILD_WEATHER_LAST_DURATION_MINUTES = (
     "ariadne_jenkins_build_weather_job_last_duration_seconds / 60"
 )
@@ -1614,6 +1608,79 @@ def jenkins_weather_statlist_panel(
     return panel
 
 
+def jenkins_weather_scroll_table_panel(
+    panel_id,
+    title,
+    expr,
+    grid,
+    *,
+    unit="h",
+    decimals=1,
+    sort_order="asc",
+    links=None,
+    description=None,
+):
+    table = table_panel(
+        panel_id,
+        title,
+        expr,
+        grid,
+        unit=unit,
+        instant=True,
+        format="table",
+        filterable=False,
+        options={"showHeader": False, "columnFilters": False, "cellHeight": "sm"},
+        footer={"show": False, "fields": "", "calcs": []},
+        transformations=[
+            {"id": "labelsToFields", "options": {}},
+            {"id": "sortBy", "options": {"fields": ["Value"], "order": sort_order}},
+            {
+                "id": "organize",
+                "options": {
+                    "excludeByName": {"Time": True, "job_url": True},
+                    "renameByName": {"weather_icon": "", "exported_job": "Job", "Value": "h"},
+                },
+            },
+        ],
+        field_overrides=[
+            {
+                "matcher": {"id": "byName", "options": "weather_icon"},
+                "properties": [
+                    {"id": "custom.width", "value": 26},
+                    {"id": "custom.align", "value": "center"},
+                ],
+            },
+            {
+                "matcher": {"id": "byName", "options": "exported_job"},
+                "properties": [
+                    {"id": "custom.width", "value": 190},
+                    {
+                        "id": "links",
+                        "value": [
+                            {
+                                "title": "Open Jenkins job",
+                                "url": "${__data.fields.job_url}",
+                                "targetBlank": True,
+                            }
+                        ],
+                    },
+                ],
+            },
+            {
+                "matcher": {"id": "byName", "options": "Value"},
+                "properties": [
+                    {"id": "decimals", "value": decimals},
+                    {"id": "custom.width", "value": 74},
+                    {"id": "custom.align", "value": "right"},
+                ],
+            },
+        ],
+        links=links,
+        description=description,
+    )
+    return table
+
+
 def text_panel(panel_id, title, content, grid):
     return {
         "id": panel_id,
@@ -2195,35 +2262,35 @@ def build_overview():
     )
     panels.append(test_success)
     panels.append(
-        jenkins_weather_statlist_panel(
+        jenkins_weather_scroll_table_panel(
             142,
             "Jenkins Last Success (h, newest first)",
-            JENKINS_BUILD_WEATHER_LAST_SUCCESS_NEWEST_6_HOURS,
+            JENKINS_BUILD_WEATHER_LAST_SUCCESS_AGE_HOURS_BY_JOB,
             {"h": 5, "w": 4, "x": 8, "y": 32},
             unit="h",
             decimals=1,
             sort_order="asc",
-            limit=None,
-            title_size=12,
-            value_size=12,
             links=link_to("atlas-jobs"),
-            description="Age since each job's most recent successful run; newest runs appear first.",
+            description=(
+                "Scrollable list of all Jenkins jobs ordered by age since most recent successful run "
+                "(newest first)."
+            ),
         )
     )
     panels.append(
-        jenkins_weather_statlist_panel(
+        jenkins_weather_scroll_table_panel(
             243,
             "Jenkins Last Failure (h, newest first)",
-            JENKINS_BUILD_WEATHER_LAST_FAILURE_NEWEST_6_HOURS,
+            JENKINS_BUILD_WEATHER_LAST_FAILURE_AGE_HOURS_BY_JOB,
             {"h": 5, "w": 4, "x": 12, "y": 32},
             unit="h",
             decimals=1,
             sort_order="asc",
-            limit=None,
-            title_size=12,
-            value_size=12,
             links=link_to("atlas-jobs"),
-            description="Age since each job's most recent failed run; newest failures appear first.",
+            description=(
+                "Scrollable list of all Jenkins jobs ordered by age since most recent failed run "
+                "(newest first)."
+            ),
         )
     )
     panels.append(
