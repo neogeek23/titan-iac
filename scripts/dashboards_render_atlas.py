@@ -1157,96 +1157,6 @@ def canvas_metric_grid_panel(
     return panel
 
 
-def overview_two_value_panel(
-    panel_id,
-    title,
-    grid,
-    *,
-    left_target,
-    right_target,
-    field_overrides=None,
-    links=None,
-    description=None,
-    thresholds=None,
-):
-    """Return a dedicated two-value overview canvas panel."""
-
-    top = 10
-    size = 30
-    width = 146
-    height = 42
-    left_x = 12
-    right_x = 168
-
-    targets = [
-        {"refId": "A", "expr": left_target["expr"], "legendFormat": left_target["legend"], "instant": True},
-        {"refId": "B", "expr": right_target["expr"], "legendFormat": right_target["legend"], "instant": True},
-    ]
-
-    def metric_element(name, field, color_field, left):
-        return {
-            "type": "metric-value",
-            "name": name,
-            "constraint": {"horizontal": "left", "vertical": "top"},
-            "placement": {"left": left, "top": top, "width": width, "height": height},
-            "background": {"color": {"fixed": "transparent"}},
-            "border": {"color": {"fixed": "transparent"}},
-            "config": {
-                "align": "center",
-                "valign": "middle",
-                "size": size,
-                "color": {"field": color_field, "fixed": "text"},
-                "text": {"mode": "field", "field": field, "fixed": ""},
-            },
-            "links": [],
-        }
-
-    panel = {
-        "id": panel_id,
-        "type": "canvas",
-        "title": title,
-        "datasource": PROM_DS,
-        "gridPos": grid,
-        "targets": targets,
-        "fieldConfig": {
-            "defaults": {
-                "mappings": [],
-                "thresholds": thresholds
-                or {
-                    "mode": "absolute",
-                    "steps": [
-                        {"color": "rgba(115, 115, 115, 1)", "value": None},
-                        {"color": "green", "value": 1},
-                    ],
-                },
-                "color": {"mode": "thresholds"},
-            },
-            "overrides": field_overrides or [],
-        },
-        "options": {
-            "inlineEditing": False,
-            "showAdvancedTypes": True,
-            "panZoom": False,
-            "infinitePan": False,
-            "root": {
-                "type": "frame",
-                "name": f"{title} frame",
-                "elements": [
-                    metric_element("Left value", left_target["legend"], left_target["legend"], left_x),
-                    metric_element("Right value", right_target["legend"], right_target["legend"], right_x),
-                ],
-                "background": {"color": {"fixed": "transparent"}},
-                "border": {"color": {"fixed": "transparent"}},
-            },
-        },
-    }
-    if links:
-        panel["links"] = links
-    if description:
-        panel["description"] = description
-    return panel
-
-
 def table_panel(
     panel_id,
     title,
@@ -1833,12 +1743,20 @@ def build_overview():
         ],
     }
     panels.append(
-        overview_two_value_panel(
+        stat_panel(
             40,
             f"{ANANKE_UPS_DB_NAME} UPS Current",
+            (
+                'label_replace('
+                + ANANKE_UPS_DRAW_WATTS_DB
+                + ', "metric", "Draw", "__name__", ".*") or label_replace('
+                + ANANKE_UPS_RUNTIME_DB
+                + ', "metric", "Runtime", "__name__", ".*")'
+            ),
             {"h": 3, "w": 6, "x": 0, "y": 7},
-            left_target={"expr": ANANKE_UPS_DRAW_WATTS_DB, "legend": "Draw"},
-            right_target={"expr": ANANKE_UPS_RUNTIME_DB, "legend": "Runtime"},
+            text_mode="name_and_value",
+            legend="{{metric}}",
+            instant=True,
             field_overrides=[
                 {"matcher": {"id": "byName", "options": "Draw"}, "properties": [{"id": "unit", "value": "watt"}]},
                 {"matcher": {"id": "byName", "options": "Runtime"}, "properties": [{"id": "unit", "value": "s"}]},
@@ -1847,12 +1765,20 @@ def build_overview():
         )
     )
     panels.append(
-        overview_two_value_panel(
+        stat_panel(
             144,
             f"{ANANKE_UPS_TETHYS_NAME} UPS Current",
+            (
+                'label_replace('
+                + ANANKE_UPS_DRAW_WATTS_TETHYS
+                + ', "metric", "Draw", "__name__", ".*") or label_replace('
+                + ANANKE_UPS_RUNTIME_TETHYS
+                + ', "metric", "Runtime", "__name__", ".*")'
+            ),
             {"h": 3, "w": 6, "x": 0, "y": 10},
-            left_target={"expr": ANANKE_UPS_DRAW_WATTS_TETHYS, "legend": "Draw"},
-            right_target={"expr": ANANKE_UPS_RUNTIME_TETHYS, "legend": "Runtime"},
+            text_mode="name_and_value",
+            legend="{{metric}}",
+            instant=True,
             field_overrides=[
                 {"matcher": {"id": "byName", "options": "Draw"}, "properties": [{"id": "unit", "value": "watt"}]},
                 {"matcher": {"id": "byName", "options": "Runtime"}, "properties": [{"id": "unit", "value": "s"}]},
@@ -1878,12 +1804,20 @@ def build_overview():
         )
     )
     panels.append(
-        overview_two_value_panel(
+        stat_panel(
             42,
             "Current Enclosure Temperature",
+            (
+                'label_replace('
+                + CLIMATE_TEMP_MAX
+                + ', "metric", "°C", "__name__", ".*") or label_replace('
+                + CLIMATE_TEMP_FAHRENHEIT_MAX
+                + ', "metric", "°F", "__name__", ".*")'
+            ),
             {"h": 3, "w": 6, "x": 0, "y": 13},
-            left_target={"expr": CLIMATE_TEMP_MAX, "legend": "°C"},
-            right_target={"expr": CLIMATE_TEMP_FAHRENHEIT_MAX, "legend": "°F"},
+            text_mode="name_and_value",
+            legend="{{metric}}",
+            instant=True,
             field_overrides=[
                 {"matcher": {"id": "byName", "options": "°C"}, "properties": [{"id": "unit", "value": "celsius"}]},
                 {"matcher": {"id": "byName", "options": "°F"}, "properties": [{"id": "unit", "value": "fahrenheit"}]},
@@ -1892,12 +1826,20 @@ def build_overview():
         )
     )
     panels.append(
-        overview_two_value_panel(
+        stat_panel(
             143,
             "Current Enclosure Climate",
+            (
+                'label_replace('
+                + CLIMATE_HUMIDITY_MAX
+                + ', "metric", "%RH", "__name__", ".*") or label_replace('
+                + CLIMATE_PRESSURE_CURRENT
+                + ', "metric", "kPa", "__name__", ".*")'
+            ),
             {"h": 3, "w": 6, "x": 0, "y": 16},
-            left_target={"expr": CLIMATE_HUMIDITY_MAX, "legend": "%RH"},
-            right_target={"expr": CLIMATE_PRESSURE_CURRENT, "legend": "kPa"},
+            text_mode="name_and_value",
+            legend="{{metric}}",
+            instant=True,
             field_overrides=[
                 {"matcher": {"id": "byName", "options": "%RH"}, "properties": [{"id": "unit", "value": "suffix:%RH"}]},
                 {"matcher": {"id": "byName", "options": "kPa"}, "properties": [{"id": "unit", "value": "suffix:kPa"}]},

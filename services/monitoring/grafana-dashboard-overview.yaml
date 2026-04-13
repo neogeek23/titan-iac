@@ -1081,7 +1081,7 @@ data:
         },
         {
           "id": 40,
-          "type": "canvas",
+          "type": "stat",
           "title": "Pyrphoros UPS Current",
           "datasource": {
             "type": "prometheus",
@@ -1095,20 +1095,17 @@ data:
           },
           "targets": [
             {
+              "expr": "label_replace(max((ananke_ups_load_percent{job=\"ananke-power\",source=\"Pyrphoros\"} * ananke_ups_power_nominal_watts{job=\"ananke-power\",source=\"Pyrphoros\"}) / 100) or on() vector(0), \"metric\", \"Draw\", \"__name__\", \".*\") or label_replace(max(ananke_ups_runtime_seconds{job=\"ananke-power\",source=\"Pyrphoros\"}) or on() vector(0), \"metric\", \"Runtime\", \"__name__\", \".*\")",
               "refId": "A",
-              "expr": "max((ananke_ups_load_percent{job=\"ananke-power\",source=\"Pyrphoros\"} * ananke_ups_power_nominal_watts{job=\"ananke-power\",source=\"Pyrphoros\"}) / 100) or on() vector(0)",
-              "legendFormat": "Draw",
-              "instant": true
-            },
-            {
-              "refId": "B",
-              "expr": "max(ananke_ups_runtime_seconds{job=\"ananke-power\",source=\"Pyrphoros\"}) or on() vector(0)",
-              "legendFormat": "Runtime",
+              "legendFormat": "{{metric}}",
               "instant": true
             }
           ],
           "fieldConfig": {
             "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
               "mappings": [],
               "thresholds": {
                 "mode": "absolute",
@@ -1123,8 +1120,9 @@ data:
                   }
                 ]
               },
-              "color": {
-                "mode": "thresholds"
+              "unit": "none",
+              "custom": {
+                "displayMode": "auto"
               }
             },
             "overrides": [
@@ -1155,104 +1153,17 @@ data:
             ]
           },
           "options": {
-            "inlineEditing": false,
-            "showAdvancedTypes": true,
-            "panZoom": false,
-            "infinitePan": false,
-            "root": {
-              "type": "frame",
-              "name": "Pyrphoros UPS Current frame",
-              "elements": [
-                {
-                  "type": "metric-value",
-                  "name": "Left value",
-                  "constraint": {
-                    "horizontal": "left",
-                    "vertical": "top"
-                  },
-                  "placement": {
-                    "left": 12,
-                    "top": 10,
-                    "width": 146,
-                    "height": 42
-                  },
-                  "background": {
-                    "color": {
-                      "fixed": "transparent"
-                    }
-                  },
-                  "border": {
-                    "color": {
-                      "fixed": "transparent"
-                    }
-                  },
-                  "config": {
-                    "align": "center",
-                    "valign": "middle",
-                    "size": 30,
-                    "color": {
-                      "field": "Draw",
-                      "fixed": "text"
-                    },
-                    "text": {
-                      "mode": "field",
-                      "field": "Draw",
-                      "fixed": ""
-                    }
-                  },
-                  "links": []
-                },
-                {
-                  "type": "metric-value",
-                  "name": "Right value",
-                  "constraint": {
-                    "horizontal": "left",
-                    "vertical": "top"
-                  },
-                  "placement": {
-                    "left": 168,
-                    "top": 10,
-                    "width": 146,
-                    "height": 42
-                  },
-                  "background": {
-                    "color": {
-                      "fixed": "transparent"
-                    }
-                  },
-                  "border": {
-                    "color": {
-                      "fixed": "transparent"
-                    }
-                  },
-                  "config": {
-                    "align": "center",
-                    "valign": "middle",
-                    "size": 30,
-                    "color": {
-                      "field": "Runtime",
-                      "fixed": "text"
-                    },
-                    "text": {
-                      "mode": "field",
-                      "field": "Runtime",
-                      "fixed": ""
-                    }
-                  },
-                  "links": []
-                }
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
               ],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              }
-            }
+              "fields": "",
+              "values": false
+            },
+            "textMode": "name_and_value"
           },
           "links": [
             {
@@ -1264,7 +1175,7 @@ data:
         },
         {
           "id": 144,
-          "type": "canvas",
+          "type": "stat",
           "title": "Statera UPS Current",
           "datasource": {
             "type": "prometheus",
@@ -1278,20 +1189,17 @@ data:
           },
           "targets": [
             {
+              "expr": "label_replace(max((ananke_ups_load_percent{job=\"ananke-power\",source=\"Statera\"} * ananke_ups_power_nominal_watts{job=\"ananke-power\",source=\"Statera\"}) / 100) or on() vector(0), \"metric\", \"Draw\", \"__name__\", \".*\") or label_replace(max(ananke_ups_runtime_seconds{job=\"ananke-power\",source=\"Statera\"}) or on() vector(0), \"metric\", \"Runtime\", \"__name__\", \".*\")",
               "refId": "A",
-              "expr": "max((ananke_ups_load_percent{job=\"ananke-power\",source=\"Statera\"} * ananke_ups_power_nominal_watts{job=\"ananke-power\",source=\"Statera\"}) / 100) or on() vector(0)",
-              "legendFormat": "Draw",
-              "instant": true
-            },
-            {
-              "refId": "B",
-              "expr": "max(ananke_ups_runtime_seconds{job=\"ananke-power\",source=\"Statera\"}) or on() vector(0)",
-              "legendFormat": "Runtime",
+              "legendFormat": "{{metric}}",
               "instant": true
             }
           ],
           "fieldConfig": {
             "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
               "mappings": [],
               "thresholds": {
                 "mode": "absolute",
@@ -1306,8 +1214,9 @@ data:
                   }
                 ]
               },
-              "color": {
-                "mode": "thresholds"
+              "unit": "none",
+              "custom": {
+                "displayMode": "auto"
               }
             },
             "overrides": [
@@ -1338,104 +1247,17 @@ data:
             ]
           },
           "options": {
-            "inlineEditing": false,
-            "showAdvancedTypes": true,
-            "panZoom": false,
-            "infinitePan": false,
-            "root": {
-              "type": "frame",
-              "name": "Statera UPS Current frame",
-              "elements": [
-                {
-                  "type": "metric-value",
-                  "name": "Left value",
-                  "constraint": {
-                    "horizontal": "left",
-                    "vertical": "top"
-                  },
-                  "placement": {
-                    "left": 12,
-                    "top": 10,
-                    "width": 146,
-                    "height": 42
-                  },
-                  "background": {
-                    "color": {
-                      "fixed": "transparent"
-                    }
-                  },
-                  "border": {
-                    "color": {
-                      "fixed": "transparent"
-                    }
-                  },
-                  "config": {
-                    "align": "center",
-                    "valign": "middle",
-                    "size": 30,
-                    "color": {
-                      "field": "Draw",
-                      "fixed": "text"
-                    },
-                    "text": {
-                      "mode": "field",
-                      "field": "Draw",
-                      "fixed": ""
-                    }
-                  },
-                  "links": []
-                },
-                {
-                  "type": "metric-value",
-                  "name": "Right value",
-                  "constraint": {
-                    "horizontal": "left",
-                    "vertical": "top"
-                  },
-                  "placement": {
-                    "left": 168,
-                    "top": 10,
-                    "width": 146,
-                    "height": 42
-                  },
-                  "background": {
-                    "color": {
-                      "fixed": "transparent"
-                    }
-                  },
-                  "border": {
-                    "color": {
-                      "fixed": "transparent"
-                    }
-                  },
-                  "config": {
-                    "align": "center",
-                    "valign": "middle",
-                    "size": 30,
-                    "color": {
-                      "field": "Runtime",
-                      "fixed": "text"
-                    },
-                    "text": {
-                      "mode": "field",
-                      "field": "Runtime",
-                      "fixed": ""
-                    }
-                  },
-                  "links": []
-                }
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
               ],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              }
-            }
+              "fields": "",
+              "values": false
+            },
+            "textMode": "name_and_value"
           },
           "links": [
             {
@@ -1501,7 +1323,7 @@ data:
         },
         {
           "id": 42,
-          "type": "canvas",
+          "type": "stat",
           "title": "Current Enclosure Temperature",
           "datasource": {
             "type": "prometheus",
@@ -1515,20 +1337,17 @@ data:
           },
           "targets": [
             {
+              "expr": "label_replace(max(max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius != 0)) or on() vector(0), \"metric\", \"\u00b0C\", \"__name__\", \".*\") or label_replace(max((max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius != 0)) * 9 / 5 + 32) or on() vector(0), \"metric\", \"\u00b0F\", \"__name__\", \".*\")",
               "refId": "A",
-              "expr": "max(max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius != 0)) or on() vector(0)",
-              "legendFormat": "\u00b0C",
-              "instant": true
-            },
-            {
-              "refId": "B",
-              "expr": "max((max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius != 0)) * 9 / 5 + 32) or on() vector(0)",
-              "legendFormat": "\u00b0F",
+              "legendFormat": "{{metric}}",
               "instant": true
             }
           ],
           "fieldConfig": {
             "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
               "mappings": [],
               "thresholds": {
                 "mode": "absolute",
@@ -1543,8 +1362,9 @@ data:
                   }
                 ]
               },
-              "color": {
-                "mode": "thresholds"
+              "unit": "none",
+              "custom": {
+                "displayMode": "auto"
               }
             },
             "overrides": [
@@ -1575,104 +1395,17 @@ data:
             ]
           },
           "options": {
-            "inlineEditing": false,
-            "showAdvancedTypes": true,
-            "panZoom": false,
-            "infinitePan": false,
-            "root": {
-              "type": "frame",
-              "name": "Current Enclosure Temperature frame",
-              "elements": [
-                {
-                  "type": "metric-value",
-                  "name": "Left value",
-                  "constraint": {
-                    "horizontal": "left",
-                    "vertical": "top"
-                  },
-                  "placement": {
-                    "left": 12,
-                    "top": 10,
-                    "width": 146,
-                    "height": 42
-                  },
-                  "background": {
-                    "color": {
-                      "fixed": "transparent"
-                    }
-                  },
-                  "border": {
-                    "color": {
-                      "fixed": "transparent"
-                    }
-                  },
-                  "config": {
-                    "align": "center",
-                    "valign": "middle",
-                    "size": 30,
-                    "color": {
-                      "field": "\u00b0C",
-                      "fixed": "text"
-                    },
-                    "text": {
-                      "mode": "field",
-                      "field": "\u00b0C",
-                      "fixed": ""
-                    }
-                  },
-                  "links": []
-                },
-                {
-                  "type": "metric-value",
-                  "name": "Right value",
-                  "constraint": {
-                    "horizontal": "left",
-                    "vertical": "top"
-                  },
-                  "placement": {
-                    "left": 168,
-                    "top": 10,
-                    "width": 146,
-                    "height": 42
-                  },
-                  "background": {
-                    "color": {
-                      "fixed": "transparent"
-                    }
-                  },
-                  "border": {
-                    "color": {
-                      "fixed": "transparent"
-                    }
-                  },
-                  "config": {
-                    "align": "center",
-                    "valign": "middle",
-                    "size": 30,
-                    "color": {
-                      "field": "\u00b0F",
-                      "fixed": "text"
-                    },
-                    "text": {
-                      "mode": "field",
-                      "field": "\u00b0F",
-                      "fixed": ""
-                    }
-                  },
-                  "links": []
-                }
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
               ],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              }
-            }
+              "fields": "",
+              "values": false
+            },
+            "textMode": "name_and_value"
           },
           "links": [
             {
@@ -1684,7 +1417,7 @@ data:
         },
         {
           "id": 143,
-          "type": "canvas",
+          "type": "stat",
           "title": "Current Enclosure Climate",
           "datasource": {
             "type": "prometheus",
@@ -1698,20 +1431,17 @@ data:
           },
           "targets": [
             {
+              "expr": "label_replace(max(max without (job,instance,pod,service,endpoint,namespace) (typhon_relative_humidity_percent != 0)) or on() vector(0), \"metric\", \"%RH\", \"__name__\", \".*\") or label_replace(max(max without (job,instance,pod,service,endpoint,namespace) (typhon_vpd_kpa != 0)) or on() vector(0), \"metric\", \"kPa\", \"__name__\", \".*\")",
               "refId": "A",
-              "expr": "max(max without (job,instance,pod,service,endpoint,namespace) (typhon_relative_humidity_percent != 0)) or on() vector(0)",
-              "legendFormat": "%RH",
-              "instant": true
-            },
-            {
-              "refId": "B",
-              "expr": "max(max without (job,instance,pod,service,endpoint,namespace) (typhon_vpd_kpa != 0)) or on() vector(0)",
-              "legendFormat": "kPa",
+              "legendFormat": "{{metric}}",
               "instant": true
             }
           ],
           "fieldConfig": {
             "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
               "mappings": [],
               "thresholds": {
                 "mode": "absolute",
@@ -1726,8 +1456,9 @@ data:
                   }
                 ]
               },
-              "color": {
-                "mode": "thresholds"
+              "unit": "none",
+              "custom": {
+                "displayMode": "auto"
               }
             },
             "overrides": [
@@ -1758,104 +1489,17 @@ data:
             ]
           },
           "options": {
-            "inlineEditing": false,
-            "showAdvancedTypes": true,
-            "panZoom": false,
-            "infinitePan": false,
-            "root": {
-              "type": "frame",
-              "name": "Current Enclosure Climate frame",
-              "elements": [
-                {
-                  "type": "metric-value",
-                  "name": "Left value",
-                  "constraint": {
-                    "horizontal": "left",
-                    "vertical": "top"
-                  },
-                  "placement": {
-                    "left": 12,
-                    "top": 10,
-                    "width": 146,
-                    "height": 42
-                  },
-                  "background": {
-                    "color": {
-                      "fixed": "transparent"
-                    }
-                  },
-                  "border": {
-                    "color": {
-                      "fixed": "transparent"
-                    }
-                  },
-                  "config": {
-                    "align": "center",
-                    "valign": "middle",
-                    "size": 30,
-                    "color": {
-                      "field": "%RH",
-                      "fixed": "text"
-                    },
-                    "text": {
-                      "mode": "field",
-                      "field": "%RH",
-                      "fixed": ""
-                    }
-                  },
-                  "links": []
-                },
-                {
-                  "type": "metric-value",
-                  "name": "Right value",
-                  "constraint": {
-                    "horizontal": "left",
-                    "vertical": "top"
-                  },
-                  "placement": {
-                    "left": 168,
-                    "top": 10,
-                    "width": 146,
-                    "height": 42
-                  },
-                  "background": {
-                    "color": {
-                      "fixed": "transparent"
-                    }
-                  },
-                  "border": {
-                    "color": {
-                      "fixed": "transparent"
-                    }
-                  },
-                  "config": {
-                    "align": "center",
-                    "valign": "middle",
-                    "size": 30,
-                    "color": {
-                      "field": "kPa",
-                      "fixed": "text"
-                    },
-                    "text": {
-                      "mode": "field",
-                      "field": "kPa",
-                      "fixed": ""
-                    }
-                  },
-                  "links": []
-                }
+            "colorMode": "value",
+            "graphMode": "area",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
               ],
-              "background": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "transparent"
-                }
-              }
-            }
+              "fields": "",
+              "values": false
+            },
+            "textMode": "name_and_value"
           },
           "links": [
             {
