@@ -105,7 +105,7 @@ data:
               "values": false
             },
             "textMode": "name_and_value",
-            "orientation": "vertical",
+            "orientation": "horizontal",
             "wideLayout": false,
             "text": {
               "titleSize": 14,

@@ -1162,7 +1162,7 @@
           "values": false
         },
         "textMode": "name_and_value",
-        "orientation": "vertical",
+        "orientation": "horizontal",
         "wideLayout": false,
         "text": {
           "titleSize": 14,
@@ -1348,7 +1348,7 @@
           "values": false
         },
         "textMode": "name_and_value",
-        "orientation": "vertical",
+        "orientation": "horizontal",
         "wideLayout": false,
         "text": {
           "titleSize": 16,
@@ -1570,7 +1570,7 @@
           "values": false
         },
         "textMode": "name_and_value",
-        "orientation": "vertical",
+        "orientation": "horizontal",
         "wideLayout": false
       },
       "links": [
