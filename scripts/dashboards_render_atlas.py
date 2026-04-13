@@ -1839,10 +1839,10 @@ def build_overview():
         canvas_two_metric_row_panel(
             40,
             f"{ANANKE_UPS_DB_NAME} UPS Current",
-            {"h": 2, "w": 6, "x": 0, "y": 7},
-            metric_size=24,
-            metric_top=8,
-            metric_height=34,
+            {"h": 3, "w": 6, "x": 0, "y": 7},
+            metric_size=30,
+            metric_top=10,
+            metric_height=42,
             targets=[
                 {"refId": "A", "expr": ANANKE_UPS_DRAW_WATTS_DB, "legendFormat": "Draw", "instant": True},
                 {"refId": "B", "expr": ANANKE_UPS_RUNTIME_DB, "legendFormat": "Runtime", "instant": True},
@@ -1858,7 +1858,7 @@ def build_overview():
         canvas_two_metric_row_panel(
             144,
             f"{ANANKE_UPS_TETHYS_NAME} UPS Current",
-            {"h": 3, "w": 6, "x": 0, "y": 9},
+            {"h": 3, "w": 6, "x": 0, "y": 10},
             metric_size=30,
             targets=[
                 {"refId": "A", "expr": ANANKE_UPS_DRAW_WATTS_TETHYS, "legendFormat": "Draw", "instant": True},
@@ -1876,7 +1876,7 @@ def build_overview():
             41,
             "UPS History (Power Draw)",
             None,
-            {"h": 5, "w": 6, "x": 6, "y": 7},
+            {"h": 6, "w": 6, "x": 6, "y": 7},
             unit="watt",
             targets=[
                 {"refId": "A", "expr": ANANKE_UPS_DRAW_WATTS_DB_SERIES, "legendFormat": ANANKE_UPS_DB_NAME},
@@ -1892,7 +1892,7 @@ def build_overview():
         canvas_two_metric_row_panel(
             42,
             "Current Enclosure Temperature",
-            {"h": 3, "w": 6, "x": 0, "y": 12},
+            {"h": 3, "w": 6, "x": 0, "y": 13},
             metric_size=30,
             targets=[
                 {"refId": "A", "expr": CLIMATE_TEMP_MAX, "legendFormat": "°C", "instant": True},
@@ -1909,7 +1909,7 @@ def build_overview():
         canvas_two_metric_row_panel(
             143,
             "Current Enclosure Climate",
-            {"h": 3, "w": 6, "x": 0, "y": 15},
+            {"h": 3, "w": 6, "x": 0, "y": 16},
             metric_size=30,
             targets=[
                 {"refId": "A", "expr": CLIMATE_HUMIDITY_MAX, "legendFormat": "%RH", "instant": True},
@@ -1926,7 +1926,7 @@ def build_overview():
             43,
             "Enclosure Climate History",
             None,
-            {"h": 6, "w": 6, "x": 6, "y": 12},
+            {"h": 6, "w": 6, "x": 6, "y": 13},
             unit="none",
             targets=[
                 {"refId": "A", "expr": CLIMATE_TEMP_SERIES, "legendFormat": "C"},
@@ -2026,7 +2026,7 @@ def build_overview():
             140,
             "Fan Activity",
             CLIMATE_FAN_CURRENT_ROW_EXPR,
-            {"h": 6, "w": 6, "x": 12, "y": 12},
+            {"h": 6, "w": 6, "x": 12, "y": 13},
             unit="none",
             decimals=0,
             text_mode="name_and_value",
@@ -2056,7 +2056,7 @@ def build_overview():
             141,
             "Fan History (0-10)",
             None,
-            {"h": 6, "w": 6, "x": 18, "y": 12},
+            {"h": 6, "w": 6, "x": 18, "y": 13},
             unit="none",
             max_value=10,
             targets=[
@@ -2092,7 +2092,7 @@ def build_overview():
             "type": "timeseries",
             "title": "Ariadne Attempts / Failures",
             "datasource": PROM_DS,
-            "gridPos": {"h": 5, "w": 6, "x": 12, "y": 7},
+            "gridPos": {"h": 6, "w": 6, "x": 12, "y": 7},
             "targets": [
                 {"expr": ARIADNE_TASK_ATTEMPTS_SERIES, "refId": "A", "legendFormat": "Attempts"},
                 {"expr": ARIADNE_TASK_FAILURES_SERIES, "refId": "B", "legendFormat": "Failures"},
@@ -2125,7 +2125,7 @@ def build_overview():
         46,
         "Platform Test Success Rate",
         None,
-        {"h": 5, "w": 6, "x": 18, "y": 7},
+        {"h": 6, "w": 6, "x": 18, "y": 7},
         unit="percent",
         targets=PLATFORM_TEST_SUCCESS_RATE_SUITE_TARGETS,
         legend_display="table",
@@ -2236,7 +2236,7 @@ def build_overview():
             30,
             "Mail Sent (1d)",
             'max(postmark_outbound_sent{window="1d"})',
-            {"h": 2, "w": 4, "x": 0, "y": 18},
+            {"h": 2, "w": 4, "x": 0, "y": 19},
             unit="none",
             links=link_to("atlas-mail"),
         )
@@ -2247,7 +2247,7 @@ def build_overview():
             "type": "stat",
             "title": "Mail Bounces (1d)",
             "datasource": PROM_DS,
-            "gridPos": {"h": 2, "w": 4, "x": 8, "y": 18},
+            "gridPos": {"h": 2, "w": 4, "x": 8, "y": 19},
             "targets": [
                 {
                     "expr": 'max(postmark_outbound_bounce_rate{window="1d"})',
@@ -2293,7 +2293,7 @@ def build_overview():
             32,
             "Mail Success Rate (1d)",
             'clamp_min(100 - max(postmark_outbound_bounce_rate{window="1d"}), 0)',
-            {"h": 2, "w": 4, "x": 4, "y": 18},
+            {"h": 2, "w": 4, "x": 4, "y": 19},
             unit="percent",
             thresholds=mail_success_thresholds,
             decimals=1,
@@ -2305,7 +2305,7 @@ def build_overview():
             33,
             "Mail Limit Used (30d)",
             "max(postmark_sending_limit_used_percent)",
-            {"h": 2, "w": 4, "x": 12, "y": 18},
+            {"h": 2, "w": 4, "x": 12, "y": 19},
             unit="percent",
             thresholds=mail_limit_thresholds,
             decimals=1,
@@ -2317,7 +2317,7 @@ def build_overview():
             34,
             "Postgres Connections Used",
             POSTGRES_CONN_USED,
-            {"h": 2, "w": 4, "x": 16, "y": 18},
+            {"h": 2, "w": 4, "x": 16, "y": 19},
             decimals=0,
             text_mode="name_and_value",
             legend="{{conn}}",
@@ -2329,7 +2329,7 @@ def build_overview():
             35,
             "Postgres Hottest Connections",
             POSTGRES_CONN_HOTTEST,
-            {"h": 2, "w": 4, "x": 20, "y": 18},
+            {"h": 2, "w": 4, "x": 20, "y": 19},
             unit="none",
             decimals=0,
             text_mode="name_and_value",
