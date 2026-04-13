@@ -691,10 +691,8 @@ UPS_CURRENT_ROW_EXPR = " or ".join(
     [
         with_ups_metric_labels(ANANKE_UPS_DRAW_WATTS_DB, "Py", "Draw"),
         with_ups_metric_labels(ANANKE_UPS_RUNTIME_DB, "Py", "Runtime"),
-        with_ups_metric_labels(ANANKE_UPS_ON_BATTERY_DB, "Py", "Status"),
         with_ups_metric_labels(ANANKE_UPS_DRAW_WATTS_TETHYS, "St", "Draw"),
         with_ups_metric_labels(ANANKE_UPS_RUNTIME_TETHYS, "St", "Runtime"),
-        with_ups_metric_labels(ANANKE_UPS_ON_BATTERY_TETHYS, "St", "Status"),
     ]
 )
 POSTGRES_CONN_USED = (
@@ -1430,15 +1428,6 @@ def build_overview():
             {"color": "green", "value": 98},
         ],
     }
-    status_mapping = [
-        {
-            "type": "value",
-            "options": {
-                "0": {"text": "⚡ Charging"},
-                "1": {"text": "🔋 Discharging"},
-            },
-        }
-    ]
     jenkins_weather_mapping = [
         {
             "type": "range",
@@ -1480,7 +1469,6 @@ def build_overview():
             field_overrides=[
                 {"matcher": {"id": "byRegexp", "options": ".*Draw$"}, "properties": [{"id": "unit", "value": "watt"}]},
                 {"matcher": {"id": "byRegexp", "options": ".*Runtime$"}, "properties": [{"id": "unit", "value": "s"}]},
-                {"matcher": {"id": "byRegexp", "options": ".*Status$"}, "properties": [{"id": "mappings", "value": status_mapping}]},
             ],
             links=link_to("atlas-power"),
             description="Per-UPS live snapshot: draw, discharge runtime, and status.",
@@ -3527,15 +3515,6 @@ def build_testing_dashboard():
 
 def build_power_dashboard():
     panels = []
-    status_mapping = [
-        {
-            "type": "value",
-            "options": {
-                "0": {"text": "⚡ Charging"},
-                "1": {"text": "🔋 Discharging"},
-            },
-        }
-    ]
 
     panels.append(
         stat_panel(
@@ -3551,7 +3530,6 @@ def build_power_dashboard():
             field_overrides=[
                 {"matcher": {"id": "byRegexp", "options": ".*Draw$"}, "properties": [{"id": "unit", "value": "watt"}]},
                 {"matcher": {"id": "byRegexp", "options": ".*Runtime$"}, "properties": [{"id": "unit", "value": "s"}]},
-                {"matcher": {"id": "byRegexp", "options": ".*Status$"}, "properties": [{"id": "mappings", "value": status_mapping}]},
             ],
             orientation="vertical",
             wide_layout=False,
