@@ -1481,7 +1481,6 @@ def jenkins_weather_bargauge_panel(
             "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
         },
         "transformations": [
-            {"id": "merge", "options": {}},
             {"id": "sortBy", "options": {"fields": ["Value"], "order": sort_order}},
         ],
     }
