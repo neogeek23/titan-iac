@@ -8,6 +8,9 @@ rules:
     resources: ["persistentvolumeclaims", "persistentvolumes"]
     verbs: ["get", "list"]
   - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+  - apiGroups: [""]
     resources: ["secrets"]
     verbs: ["get", "list", "create", "update", "delete"]
   - apiGroups: ["batch"]
@@ -26,4 +29,3 @@ subjects:
   - kind: ServiceAccount
     name: soteria
     namespace: maintenance
-
