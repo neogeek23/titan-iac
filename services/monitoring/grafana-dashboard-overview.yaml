@@ -1165,7 +1165,7 @@ data:
               "elements": [
                 {
                   "type": "metric-value",
-                  "name": "Cell 1",
+                  "name": "Left value",
                   "constraint": {
                     "horizontal": "left",
                     "vertical": "top"
@@ -1204,7 +1204,7 @@ data:
                 },
                 {
                   "type": "metric-value",
-                  "name": "Cell 2",
+                  "name": "Right value",
                   "constraint": {
                     "horizontal": "left",
                     "vertical": "top"
@@ -1348,7 +1348,7 @@ data:
               "elements": [
                 {
                   "type": "metric-value",
-                  "name": "Cell 1",
+                  "name": "Left value",
                   "constraint": {
                     "horizontal": "left",
                     "vertical": "top"
@@ -1387,7 +1387,7 @@ data:
                 },
                 {
                   "type": "metric-value",
-                  "name": "Cell 2",
+                  "name": "Right value",
                   "constraint": {
                     "horizontal": "left",
                     "vertical": "top"
@@ -1585,7 +1585,7 @@ data:
               "elements": [
                 {
                   "type": "metric-value",
-                  "name": "Cell 1",
+                  "name": "Left value",
                   "constraint": {
                     "horizontal": "left",
                     "vertical": "top"
@@ -1624,7 +1624,7 @@ data:
                 },
                 {
                   "type": "metric-value",
-                  "name": "Cell 2",
+                  "name": "Right value",
                   "constraint": {
                     "horizontal": "left",
                     "vertical": "top"
@@ -1768,7 +1768,7 @@ data:
               "elements": [
                 {
                   "type": "metric-value",
-                  "name": "Cell 1",
+                  "name": "Left value",
                   "constraint": {
                     "horizontal": "left",
                     "vertical": "top"
@@ -1807,7 +1807,7 @@ data:
                 },
                 {
                   "type": "metric-value",
-                  "name": "Cell 2",
+                  "name": "Right value",
                   "constraint": {
                     "horizontal": "left",
                     "vertical": "top"

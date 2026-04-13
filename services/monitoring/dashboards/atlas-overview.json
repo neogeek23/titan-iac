@@ -1156,7 +1156,7 @@
           "elements": [
             {
               "type": "metric-value",
-              "name": "Cell 1",
+              "name": "Left value",
               "constraint": {
                 "horizontal": "left",
                 "vertical": "top"
@@ -1195,7 +1195,7 @@
             },
             {
               "type": "metric-value",
-              "name": "Cell 2",
+              "name": "Right value",
               "constraint": {
                 "horizontal": "left",
                 "vertical": "top"
@@ -1339,7 +1339,7 @@
           "elements": [
             {
               "type": "metric-value",
-              "name": "Cell 1",
+              "name": "Left value",
               "constraint": {
                 "horizontal": "left",
                 "vertical": "top"
@@ -1378,7 +1378,7 @@
             },
             {
               "type": "metric-value",
-              "name": "Cell 2",
+              "name": "Right value",
               "constraint": {
                 "horizontal": "left",
                 "vertical": "top"
@@ -1576,7 +1576,7 @@
           "elements": [
             {
               "type": "metric-value",
-              "name": "Cell 1",
+              "name": "Left value",
               "constraint": {
                 "horizontal": "left",
                 "vertical": "top"
@@ -1615,7 +1615,7 @@
             },
             {
               "type": "metric-value",
-              "name": "Cell 2",
+              "name": "Right value",
               "constraint": {
                 "horizontal": "left",
                 "vertical": "top"
@@ -1759,7 +1759,7 @@
           "elements": [
             {
               "type": "metric-value",
-              "name": "Cell 1",
+              "name": "Left value",
               "constraint": {
                 "horizontal": "left",
                 "vertical": "top"
@@ -1798,7 +1798,7 @@
             },
             {
               "type": "metric-value",
-              "name": "Cell 2",
+              "name": "Right value",
               "constraint": {
                 "horizontal": "left",
                 "vertical": "top"
