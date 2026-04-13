@@ -1194,8 +1194,8 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 12,
-                "top": 18,
+                "left": 18,
+                "top": 24,
                 "width": 146,
                 "height": 14
               },
@@ -1230,8 +1230,8 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 12,
-                "top": 32,
+                "left": 18,
+                "top": 38,
                 "width": 146,
                 "height": 42
               },
@@ -1269,8 +1269,8 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 168,
-                "top": 18,
+                "left": 174,
+                "top": 24,
                 "width": 146,
                 "height": 14
               },
@@ -1305,8 +1305,8 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 168,
-                "top": 32,
+                "left": 174,
+                "top": 38,
                 "width": 146,
                 "height": 42
               },
@@ -1344,8 +1344,8 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 12,
-                "top": 76,
+                "left": 18,
+                "top": 82,
                 "width": 146,
                 "height": 14
               },
@@ -1380,8 +1380,8 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 12,
-                "top": 90,
+                "left": 18,
+                "top": 96,
                 "width": 146,
                 "height": 42
               },
@@ -1419,8 +1419,8 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 168,
-                "top": 76,
+                "left": 174,
+                "top": 82,
                 "width": 146,
                 "height": 14
               },
@@ -1455,8 +1455,8 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 168,
-                "top": 90,
+                "left": 174,
+                "top": 96,
                 "width": 146,
                 "height": 42
               },
@@ -1579,25 +1579,25 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max(max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius != 0)) or on() vector(0)",
+          "expr": "max((max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius != 0)) and on(controller_id,controller_name) ((max without (job,instance,pod,service,endpoint,namespace) (typhon_controller_online)) > 0))",
           "legendFormat": "Temp \u00b0C",
           "instant": true
         },
         {
           "refId": "B",
-          "expr": "max((max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius != 0)) * 9 / 5 + 32) or on() vector(0)",
+          "expr": "max(((max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius != 0)) and on(controller_id,controller_name) ((max without (job,instance,pod,service,endpoint,namespace) (typhon_controller_online)) > 0)) * 9 / 5 + 32)",
           "legendFormat": "Temp \u00b0F",
           "instant": true
         },
         {
           "refId": "C",
-          "expr": "max(max without (job,instance,pod,service,endpoint,namespace) (typhon_relative_humidity_percent != 0)) or on() vector(0)",
+          "expr": "max((max without (job,instance,pod,service,endpoint,namespace) (typhon_relative_humidity_percent != 0)) and on(controller_id,controller_name) ((max without (job,instance,pod,service,endpoint,namespace) (typhon_controller_online)) > 0))",
           "legendFormat": "Humidity",
           "instant": true
         },
         {
           "refId": "D",
-          "expr": "max(max without (job,instance,pod,service,endpoint,namespace) (typhon_vpd_kpa != 0)) or on() vector(0)",
+          "expr": "max((max without (job,instance,pod,service,endpoint,namespace) (typhon_vpd_kpa != 0)) and on(controller_id,controller_name) ((max without (job,instance,pod,service,endpoint,namespace) (typhon_controller_online)) > 0))",
           "legendFormat": "Pressure",
           "instant": true
         }
@@ -1690,8 +1690,8 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 12,
-                "top": 18,
+                "left": 18,
+                "top": 28,
                 "width": 146,
                 "height": 14
               },
@@ -1726,8 +1726,8 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 12,
-                "top": 32,
+                "left": 18,
+                "top": 42,
                 "width": 146,
                 "height": 42
               },
@@ -1765,8 +1765,8 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 168,
-                "top": 18,
+                "left": 174,
+                "top": 28,
                 "width": 146,
                 "height": 14
               },
@@ -1801,8 +1801,8 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 168,
-                "top": 32,
+                "left": 174,
+                "top": 42,
                 "width": 146,
                 "height": 42
               },
@@ -1840,8 +1840,8 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 12,
-                "top": 76,
+                "left": 18,
+                "top": 86,
                 "width": 146,
                 "height": 14
               },
@@ -1876,8 +1876,8 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 12,
-                "top": 90,
+                "left": 18,
+                "top": 100,
                 "width": 146,
                 "height": 42
               },
@@ -1915,8 +1915,8 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 168,
-                "top": 76,
+                "left": 174,
+                "top": 86,
                 "width": 146,
                 "height": 14
               },
@@ -1951,8 +1951,8 @@
                 "vertical": "top"
               },
               "placement": {
-                "left": 168,
-                "top": 90,
+                "left": 174,
+                "top": 100,
                 "width": 146,
                 "height": 42
               },
@@ -2002,7 +2002,7 @@
           "targetBlank": true
         }
       ],
-      "description": "Current tent values in a fixed 2x2 layout: Temp \u00b0C / Temp \u00b0F / Humidity / Pressure."
+      "description": "Current tent values in a fixed 2x2 layout: Temp \u00b0C / Temp \u00b0F / Humidity / Pressure. Values only render when Typhon reports the controller online."
     },
     {
       "id": 43,
@@ -2021,47 +2021,47 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius != 0)",
+          "expr": "(max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius != 0)) and on(controller_id,controller_name) ((max without (job,instance,pod,service,endpoint,namespace) (typhon_controller_online)) > 0)",
           "legendFormat": "C"
         },
         {
           "refId": "B",
-          "expr": "max without (job,instance,pod,service,endpoint,namespace) (typhon_relative_humidity_percent != 0)",
+          "expr": "(max without (job,instance,pod,service,endpoint,namespace) (typhon_relative_humidity_percent != 0)) and on(controller_id,controller_name) ((max without (job,instance,pod,service,endpoint,namespace) (typhon_controller_online)) > 0)",
           "legendFormat": "RH"
         },
         {
           "refId": "C",
-          "expr": "max without (job,instance,pod,service,endpoint,namespace) (typhon_vpd_kpa != 0)",
+          "expr": "(max without (job,instance,pod,service,endpoint,namespace) (typhon_vpd_kpa != 0)) and on(controller_id,controller_name) ((max without (job,instance,pod,service,endpoint,namespace) (typhon_controller_online)) > 0)",
           "legendFormat": "P"
         },
         {
           "refId": "D",
-          "expr": "(min_over_time(max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius != 0)[$__range]) - 0.08)",
+          "expr": "(min_over_time(((max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius != 0)) and on(controller_id,controller_name) ((max without (job,instance,pod,service,endpoint,namespace) (typhon_controller_online)) > 0))[$__range:]) - 0.08)",
           "legendFormat": "C bound min"
         },
         {
           "refId": "E",
-          "expr": "(max_over_time(max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius != 0)[$__range]) + 0.08)",
+          "expr": "(max_over_time(((max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius != 0)) and on(controller_id,controller_name) ((max without (job,instance,pod,service,endpoint,namespace) (typhon_controller_online)) > 0))[$__range:]) + 0.08)",
           "legendFormat": "C bound max"
         },
         {
           "refId": "F",
-          "expr": "clamp_min((min_over_time(max without (job,instance,pod,service,endpoint,namespace) (typhon_relative_humidity_percent != 0)[$__range]) - 0.35), 0)",
+          "expr": "clamp_min((min_over_time(((max without (job,instance,pod,service,endpoint,namespace) (typhon_relative_humidity_percent != 0)) and on(controller_id,controller_name) ((max without (job,instance,pod,service,endpoint,namespace) (typhon_controller_online)) > 0))[$__range:]) - 0.35), 0)",
           "legendFormat": "RH bound min"
         },
         {
           "refId": "G",
-          "expr": "clamp_max((max_over_time(max without (job,instance,pod,service,endpoint,namespace) (typhon_relative_humidity_percent != 0)[$__range]) + 0.35), 100)",
+          "expr": "clamp_max((max_over_time(((max without (job,instance,pod,service,endpoint,namespace) (typhon_relative_humidity_percent != 0)) and on(controller_id,controller_name) ((max without (job,instance,pod,service,endpoint,namespace) (typhon_controller_online)) > 0))[$__range:]) + 0.35), 100)",
           "legendFormat": "RH bound max"
         },
         {
           "refId": "H",
-          "expr": "clamp_min((min_over_time(max without (job,instance,pod,service,endpoint,namespace) (typhon_vpd_kpa != 0)[$__range]) - 0.03), 0)",
+          "expr": "clamp_min((min_over_time(((max without (job,instance,pod,service,endpoint,namespace) (typhon_vpd_kpa != 0)) and on(controller_id,controller_name) ((max without (job,instance,pod,service,endpoint,namespace) (typhon_controller_online)) > 0))[$__range:]) - 0.03), 0)",
           "legendFormat": "P bound min"
         },
         {
           "refId": "I",
-          "expr": "(max_over_time(max without (job,instance,pod,service,endpoint,namespace) (typhon_vpd_kpa != 0)[$__range]) + 0.03)",
+          "expr": "(max_over_time(((max without (job,instance,pod,service,endpoint,namespace) (typhon_vpd_kpa != 0)) and on(controller_id,controller_name) ((max without (job,instance,pod,service,endpoint,namespace) (typhon_controller_online)) > 0))[$__range:]) + 0.03)",
           "legendFormat": "P bound max"
         }
       ],
@@ -2301,7 +2301,7 @@
           "targetBlank": true
         }
       ],
-      "description": "Temperature on left axis, humidity and pressure on right axis with dynamic bound series so small swings remain visible."
+      "description": "Temperature on left axis, humidity and pressure on right axis with dynamic bound series so small swings remain visible. Series are filtered to online controllers to avoid plotting stale offline snapshots."
     },
     {
       "id": 140,

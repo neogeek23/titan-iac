@@ -677,33 +677,46 @@ ANANKE_UPS_DISCHARGE_RISK_TETHYS = ups_discharge_risk_expr(
 )
 CLIMATE_SENSOR_COUNT = "count(typhon_temperature_celsius) or on() vector(0)"
 CLIMATE_DEDUP_LABELS = "job,instance,pod,service,endpoint,namespace"
-CLIMATE_TEMP_SERIES = (
+CLIMATE_CONTROLLER_ONLINE_SERIES = (
+    f"max without ({CLIMATE_DEDUP_LABELS}) (typhon_controller_online)"
+)
+CLIMATE_ONLINE_FILTER = f"(({CLIMATE_CONTROLLER_ONLINE_SERIES}) > 0)"
+CLIMATE_TEMP_RAW_SERIES = (
     f"max without ({CLIMATE_DEDUP_LABELS}) (typhon_temperature_celsius != 0)"
 )
+CLIMATE_TEMP_SERIES = (
+    f"({CLIMATE_TEMP_RAW_SERIES}) and on(controller_id,controller_name) {CLIMATE_ONLINE_FILTER}"
+)
 CLIMATE_TEMP_FAHRENHEIT_SERIES = f"({CLIMATE_TEMP_SERIES}) * 9 / 5 + 32"
-CLIMATE_PRESSURE_SERIES = (
+CLIMATE_PRESSURE_RAW_SERIES = (
     f"max without ({CLIMATE_DEDUP_LABELS}) (typhon_vpd_kpa != 0)"
 )
-CLIMATE_HUMIDITY_SERIES = (
+CLIMATE_PRESSURE_SERIES = (
+    f"({CLIMATE_PRESSURE_RAW_SERIES}) and on(controller_id,controller_name) {CLIMATE_ONLINE_FILTER}"
+)
+CLIMATE_HUMIDITY_RAW_SERIES = (
     f"max without ({CLIMATE_DEDUP_LABELS}) (typhon_relative_humidity_percent != 0)"
 )
-CLIMATE_TEMP_MAX = f"max({CLIMATE_TEMP_SERIES}) or on() vector(0)"
-CLIMATE_TEMP_FAHRENHEIT_MAX = f"max({CLIMATE_TEMP_FAHRENHEIT_SERIES}) or on() vector(0)"
-CLIMATE_PRESSURE_CURRENT = f"max({CLIMATE_PRESSURE_SERIES}) or on() vector(0)"
-CLIMATE_HUMIDITY_MAX = f"max({CLIMATE_HUMIDITY_SERIES}) or on() vector(0)"
-CLIMATE_TEMP_MIN_BOUND_SERIES = f"(min_over_time({CLIMATE_TEMP_SERIES}[$__range]) - 0.08)"
-CLIMATE_TEMP_MAX_BOUND_SERIES = f"(max_over_time({CLIMATE_TEMP_SERIES}[$__range]) + 0.08)"
+CLIMATE_HUMIDITY_SERIES = (
+    f"({CLIMATE_HUMIDITY_RAW_SERIES}) and on(controller_id,controller_name) {CLIMATE_ONLINE_FILTER}"
+)
+CLIMATE_TEMP_MAX = f"max({CLIMATE_TEMP_SERIES})"
+CLIMATE_TEMP_FAHRENHEIT_MAX = f"max({CLIMATE_TEMP_FAHRENHEIT_SERIES})"
+CLIMATE_PRESSURE_CURRENT = f"max({CLIMATE_PRESSURE_SERIES})"
+CLIMATE_HUMIDITY_MAX = f"max({CLIMATE_HUMIDITY_SERIES})"
+CLIMATE_TEMP_MIN_BOUND_SERIES = f"(min_over_time(({CLIMATE_TEMP_SERIES})[$__range:]) - 0.08)"
+CLIMATE_TEMP_MAX_BOUND_SERIES = f"(max_over_time(({CLIMATE_TEMP_SERIES})[$__range:]) + 0.08)"
 CLIMATE_HUMIDITY_MIN_BOUND_SERIES = (
-    f"clamp_min((min_over_time({CLIMATE_HUMIDITY_SERIES}[$__range]) - 0.35), 0)"
+    f"clamp_min((min_over_time(({CLIMATE_HUMIDITY_SERIES})[$__range:]) - 0.35), 0)"
 )
 CLIMATE_HUMIDITY_MAX_BOUND_SERIES = (
-    f"clamp_max((max_over_time({CLIMATE_HUMIDITY_SERIES}[$__range]) + 0.35), 100)"
+    f"clamp_max((max_over_time(({CLIMATE_HUMIDITY_SERIES})[$__range:]) + 0.35), 100)"
 )
 CLIMATE_PRESSURE_MIN_BOUND_SERIES = (
-    f"clamp_min((min_over_time({CLIMATE_PRESSURE_SERIES}[$__range]) - 0.03), 0)"
+    f"clamp_min((min_over_time(({CLIMATE_PRESSURE_SERIES})[$__range:]) - 0.03), 0)"
 )
 CLIMATE_PRESSURE_MAX_BOUND_SERIES = (
-    f"(max_over_time({CLIMATE_PRESSURE_SERIES}[$__range]) + 0.03)"
+    f"(max_over_time(({CLIMATE_PRESSURE_SERIES})[$__range:]) + 0.03)"
 )
 CLIMATE_FAN_OUTLET_CURRENT = (
     f'max(max without ({CLIMATE_DEDUP_LABELS}) (typhon_fan_speed_level{{fan_group="outlet"}})) or on() vector(0)'
@@ -1048,6 +1061,12 @@ def canvas_metric_grid_panel(
 
     if color_fields is None:
         color_fields = [targets[0]["legendFormat"], targets[1]["legendFormat"], targets[2]["legendFormat"], targets[3]["legendFormat"]]
+    panel_h = int(grid.get("h", 6))
+    # Keep the 2x2 block centered enough across the two panel heights we use in overview.
+    x_left = 18
+    x_right = x_left + 156
+    y_top = 24 if panel_h <= 5 else 28
+    y_row2 = y_top + 58
 
     def text_element(name, text, left, top):
         return {
@@ -1132,14 +1151,14 @@ def canvas_metric_grid_panel(
                 "type": "frame",
                 "name": f"{title} frame",
                 "elements": [
-                    text_element("Cell 1 label", targets[0]["legendFormat"], 12, 18),
-                    metric_element("Cell 1", targets[0]["legendFormat"], 12, 32),
-                    text_element("Cell 2 label", targets[1]["legendFormat"], 168, 18),
-                    metric_element("Cell 2", targets[1]["legendFormat"], 168, 32),
-                    text_element("Cell 3 label", targets[2]["legendFormat"], 12, 76),
-                    metric_element("Cell 3", targets[2]["legendFormat"], 12, 90),
-                    text_element("Cell 4 label", targets[3]["legendFormat"], 168, 76),
-                    metric_element("Cell 4", targets[3]["legendFormat"], 168, 90),
+                    text_element("Cell 1 label", targets[0]["legendFormat"], x_left, y_top),
+                    metric_element("Cell 1", targets[0]["legendFormat"], x_left, y_top + 14),
+                    text_element("Cell 2 label", targets[1]["legendFormat"], x_right, y_top),
+                    metric_element("Cell 2", targets[1]["legendFormat"], x_right, y_top + 14),
+                    text_element("Cell 3 label", targets[2]["legendFormat"], x_left, y_row2),
+                    metric_element("Cell 3", targets[2]["legendFormat"], x_left, y_row2 + 14),
+                    text_element("Cell 4 label", targets[3]["legendFormat"], x_right, y_row2),
+                    metric_element("Cell 4", targets[3]["legendFormat"], x_right, y_row2 + 14),
                 ],
                 "background": {"color": {"fixed": "transparent"}},
                 "border": {"color": {"fixed": "transparent"}},
@@ -1814,7 +1833,10 @@ def build_overview():
                 {"matcher": {"id": "byName", "options": "Pressure"}, "properties": [{"id": "unit", "value": "suffix:kPa"}]},
             ],
             links=link_to("atlas-power"),
-            description="Current tent values in a fixed 2x2 layout: Temp °C / Temp °F / Humidity / Pressure.",
+            description=(
+                "Current tent values in a fixed 2x2 layout: Temp °C / Temp °F / Humidity / Pressure. "
+                "Values only render when Typhon reports the controller online."
+            ),
             metric_size=30,
         )
     )
@@ -1907,7 +1929,10 @@ def build_overview():
             legend_display="list",
             legend_placement="bottom",
             links=link_to("atlas-power"),
-            description="Temperature on left axis, humidity and pressure on right axis with dynamic bound series so small swings remain visible.",
+            description=(
+                "Temperature on left axis, humidity and pressure on right axis with dynamic bound series so small swings remain visible. "
+                "Series are filtered to online controllers to avoid plotting stale offline snapshots."
+            ),
         )
     )
     panels.append(
