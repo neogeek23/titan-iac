@@ -23,6 +23,12 @@ spec:
         node-role.kubernetes.io/worker: "true"
       affinity:
         nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values: ["titan-10"]
           preferredDuringSchedulingIgnoredDuringExecution:
             - weight: 90
               preference:
@@ -73,4 +79,3 @@ spec:
               drop: ["ALL"]
             runAsNonRoot: true
             runAsUser: 65532
-
