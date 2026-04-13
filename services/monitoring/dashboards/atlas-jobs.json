@@ -1536,7 +1536,7 @@
     },
     {
       "id": 24,
-      "type": "bargauge",
+      "type": "stat",
       "title": "Jenkins Build Weather (last run h, newest first)",
       "datasource": {
         "type": "prometheus",
@@ -1544,7 +1544,7 @@
       },
       "gridPos": {
         "h": 8,
-        "w": 8,
+        "w": 24,
         "x": 0,
         "y": 44
       },
@@ -1577,36 +1577,15 @@
       "fieldConfig": {
         "defaults": {
           "unit": "h",
+          "decimals": 2,
           "min": 0,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "yellow",
-                "value": 6
-              },
-              {
-                "color": "orange",
-                "value": 24
-              },
-              {
-                "color": "red",
-                "value": 48
-              }
-            ]
-          },
           "links": [
             {
               "title": "Open Jenkins job",
               "url": "${__field.labels.job_url}",
               "targetBlank": true
             }
-          ],
-          "decimals": 2
+          ]
         },
         "overrides": [
           {
@@ -1672,15 +1651,19 @@
         ]
       },
       "options": {
-        "displayMode": "basic",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
         "orientation": "horizontal",
+        "wideLayout": true,
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
           ],
           "fields": "",
           "values": false
-        }
+        },
+        "textMode": "name_value"
       },
       "transformations": [
         {
@@ -1699,341 +1682,7 @@
           }
         }
       ],
-      "description": "Jenkins homepage-style weather list: bars are color-coded by last build status, icons mirror job weather, and values show age since the last run."
-    },
-    {
-      "id": 25,
-      "type": "bargauge",
-      "title": "Jenkins Last Success (hours ago)",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "atlas-vm"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 8,
-        "y": 44
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "((time() - ariadne_jenkins_build_weather_job_last_success_timestamp_seconds) / 3600) and on(exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status == 1)",
-          "legendFormat": "{{weather_icon}} {{exported_job}}",
-          "instant": true
-        },
-        {
-          "refId": "B",
-          "expr": "((time() - ariadne_jenkins_build_weather_job_last_success_timestamp_seconds) / 3600) and on(exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status == 0)",
-          "legendFormat": "{{weather_icon}} {{exported_job}}",
-          "instant": true
-        },
-        {
-          "refId": "C",
-          "expr": "((time() - ariadne_jenkins_build_weather_job_last_success_timestamp_seconds) / 3600) and on(exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status == 2)",
-          "legendFormat": "{{weather_icon}} {{exported_job}}",
-          "instant": true
-        },
-        {
-          "refId": "D",
-          "expr": "((time() - ariadne_jenkins_build_weather_job_last_success_timestamp_seconds) / 3600) and on(exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status < 0)",
-          "legendFormat": "{{weather_icon}} {{exported_job}}",
-          "instant": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "h",
-          "min": 0,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "yellow",
-                "value": 24
-              },
-              {
-                "color": "orange",
-                "value": 72
-              },
-              {
-                "color": "red",
-                "value": 168
-              }
-            ]
-          },
-          "links": [
-            {
-              "title": "Open Jenkins job",
-              "url": "${__field.labels.job_url}",
-              "targetBlank": true
-            }
-          ],
-          "decimals": 2
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "A"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "green"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "B"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "red"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "C"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "yellow"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "D"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "gray"
-                }
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "displayMode": "basic",
-        "orientation": "horizontal",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        }
-      },
-      "transformations": [
-        {
-          "id": "sortBy",
-          "options": {
-            "fields": [
-              "Value"
-            ],
-            "order": "asc"
-          }
-        },
-        {
-          "id": "limit",
-          "options": {
-            "limit": 20
-          }
-        }
-      ],
-      "description": "Per-job age since the most recent successful run."
-    },
-    {
-      "id": 26,
-      "type": "bargauge",
-      "title": "Jenkins Last Duration (minutes)",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "atlas-vm"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 16,
-        "y": 44
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "(ariadne_jenkins_build_weather_job_last_duration_seconds / 60) and on(exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status == 1)",
-          "legendFormat": "{{weather_icon}} {{exported_job}}",
-          "instant": true
-        },
-        {
-          "refId": "B",
-          "expr": "(ariadne_jenkins_build_weather_job_last_duration_seconds / 60) and on(exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status == 0)",
-          "legendFormat": "{{weather_icon}} {{exported_job}}",
-          "instant": true
-        },
-        {
-          "refId": "C",
-          "expr": "(ariadne_jenkins_build_weather_job_last_duration_seconds / 60) and on(exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status == 2)",
-          "legendFormat": "{{weather_icon}} {{exported_job}}",
-          "instant": true
-        },
-        {
-          "refId": "D",
-          "expr": "(ariadne_jenkins_build_weather_job_last_duration_seconds / 60) and on(exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status < 0)",
-          "legendFormat": "{{weather_icon}} {{exported_job}}",
-          "instant": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "m",
-          "min": 0,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "yellow",
-                "value": 5
-              },
-              {
-                "color": "orange",
-                "value": 15
-              },
-              {
-                "color": "red",
-                "value": 30
-              }
-            ]
-          },
-          "links": [
-            {
-              "title": "Open Jenkins job",
-              "url": "${__field.labels.job_url}",
-              "targetBlank": true
-            }
-          ],
-          "decimals": 2
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "A"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "green"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "B"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "red"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "C"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "yellow"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "D"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "gray"
-                }
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "displayMode": "basic",
-        "orientation": "horizontal",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        }
-      },
-      "transformations": [
-        {
-          "id": "sortBy",
-          "options": {
-            "fields": [
-              "Value"
-            ],
-            "order": "desc"
-          }
-        },
-        {
-          "id": "limit",
-          "options": {
-            "limit": 20
-          }
-        }
-      ],
-      "description": "Most recent completed build duration per Jenkins job."
+      "description": "Jenkins homepage-style list from Ariadne with weather icons and status-colored job names. Click a name to open the Jenkins job page."
     },
     {
       "id": 27,
