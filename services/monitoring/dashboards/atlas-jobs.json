@@ -1543,7 +1543,7 @@
         "uid": "atlas-vm"
       },
       "gridPos": {
-        "h": 8,
+        "h": 9,
         "w": 24,
         "x": 0,
         "y": 44
@@ -1577,7 +1577,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "h",
-          "decimals": 2,
+          "decimals": 1,
           "min": 0,
           "links": [
             {
@@ -1653,7 +1653,7 @@
       "options": {
         "colorMode": "value",
         "graphMode": "none",
-        "justifyMode": "auto",
+        "justifyMode": "left",
         "orientation": "horizontal",
         "wideLayout": true,
         "reduceOptions": {
@@ -1663,7 +1663,11 @@
           "fields": "",
           "values": false
         },
-        "textMode": "name_value"
+        "textMode": "name_and_value",
+        "text": {
+          "titleSize": 12,
+          "valueSize": 12
+        }
       },
       "transformations": [
         {
@@ -1696,7 +1700,7 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 52
+        "y": 53
       },
       "targets": [
         {

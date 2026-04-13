@@ -2019,7 +2019,7 @@ data:
           },
           "gridPos": {
             "h": 5,
-            "w": 8,
+            "w": 6,
             "x": 0,
             "y": 32
           },
@@ -2297,8 +2297,8 @@ data:
           },
           "gridPos": {
             "h": 5,
-            "w": 8,
-            "x": 8,
+            "w": 12,
+            "x": 6,
             "y": 32
           },
           "targets": [
@@ -2330,7 +2330,7 @@ data:
           "fieldConfig": {
             "defaults": {
               "unit": "h",
-              "decimals": 2,
+              "decimals": 1,
               "min": 0,
               "links": [
                 {
@@ -2406,7 +2406,7 @@ data:
           "options": {
             "colorMode": "value",
             "graphMode": "none",
-            "justifyMode": "auto",
+            "justifyMode": "left",
             "orientation": "horizontal",
             "wideLayout": true,
             "reduceOptions": {
@@ -2416,7 +2416,11 @@ data:
               "fields": "",
               "values": false
             },
-            "textMode": "name_value"
+            "textMode": "name_and_value",
+            "text": {
+              "titleSize": 12,
+              "valueSize": 12
+            }
           },
           "transformations": [
             {
@@ -2431,7 +2435,7 @@ data:
             {
               "id": "limit",
               "options": {
-                "limit": 8
+                "limit": 12
               }
             }
           ],
@@ -2454,8 +2458,8 @@ data:
           },
           "gridPos": {
             "h": 5,
-            "w": 8,
-            "x": 16,
+            "w": 6,
+            "x": 18,
             "y": 32
           },
           "targets": [
