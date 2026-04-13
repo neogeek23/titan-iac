@@ -54,7 +54,7 @@ images:
   - name: registry.bstein.dev/bstein/metis
     newTag: 0.1.0-9-amd64
   - name: registry.bstein.dev/bstein/soteria
-    newTag: 0.1.0-27 # {"$imagepolicy": "maintenance:soteria:tag"}
+    newTag: 0.1.0-28 # {"$imagepolicy": "maintenance:soteria:tag"}
 configMapGenerator:
   - name: disable-k3s-traefik-script
     namespace: maintenance
