@@ -1072,7 +1072,7 @@
     },
     {
       "id": 40,
-      "type": "stat",
+      "type": "canvas",
       "title": "Pyrphoros UPS Current",
       "datasource": {
         "type": "prometheus",
@@ -1100,9 +1100,6 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
           "mappings": [],
           "thresholds": {
             "mode": "absolute",
@@ -1117,11 +1114,9 @@
               }
             ]
           },
-          "unit": "none",
-          "custom": {
-            "displayMode": "auto"
-          },
-          "decimals": 1
+          "color": {
+            "mode": "thresholds"
+          }
         },
         "overrides": [
           {
@@ -1151,21 +1146,103 @@
         ]
       },
       "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
+        "inlineEditing": false,
+        "showAdvancedTypes": true,
+        "panZoom": false,
+        "infinitePan": false,
+        "root": {
+          "type": "frame",
+          "name": "Pyrphoros UPS Current frame",
+          "elements": [
+            {
+              "type": "metric-value",
+              "name": "Cell 1",
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 12,
+                "top": 38,
+                "width": 146,
+                "height": 42
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "config": {
+                "align": "center",
+                "valign": "middle",
+                "size": 30,
+                "color": {
+                  "field": "Draw",
+                  "fixed": "text"
+                },
+                "text": {
+                  "mode": "field",
+                  "field": "Draw",
+                  "fixed": ""
+                }
+              },
+              "links": []
+            },
+            {
+              "type": "metric-value",
+              "name": "Cell 2",
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 168,
+                "top": 38,
+                "width": 146,
+                "height": 42
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "config": {
+                "align": "center",
+                "valign": "middle",
+                "size": 30,
+                "color": {
+                  "field": "Runtime",
+                  "fixed": "text"
+                },
+                "text": {
+                  "mode": "field",
+                  "field": "Runtime",
+                  "fixed": ""
+                }
+              },
+              "links": []
+            }
           ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "value",
-        "orientation": "horizontal",
-        "wideLayout": true,
-        "text": {
-          "valueSize": 30
+          "background": {
+            "color": {
+              "fixed": "transparent"
+            }
+          },
+          "border": {
+            "color": {
+              "fixed": "transparent"
+            }
+          }
         }
       },
       "links": [
@@ -1178,7 +1255,7 @@
     },
     {
       "id": 144,
-      "type": "stat",
+      "type": "canvas",
       "title": "Statera UPS Current",
       "datasource": {
         "type": "prometheus",
@@ -1206,9 +1283,6 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
           "mappings": [],
           "thresholds": {
             "mode": "absolute",
@@ -1223,11 +1297,9 @@
               }
             ]
           },
-          "unit": "none",
-          "custom": {
-            "displayMode": "auto"
-          },
-          "decimals": 1
+          "color": {
+            "mode": "thresholds"
+          }
         },
         "overrides": [
           {
@@ -1257,21 +1329,103 @@
         ]
       },
       "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
+        "inlineEditing": false,
+        "showAdvancedTypes": true,
+        "panZoom": false,
+        "infinitePan": false,
+        "root": {
+          "type": "frame",
+          "name": "Statera UPS Current frame",
+          "elements": [
+            {
+              "type": "metric-value",
+              "name": "Cell 1",
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 12,
+                "top": 38,
+                "width": 146,
+                "height": 42
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "config": {
+                "align": "center",
+                "valign": "middle",
+                "size": 30,
+                "color": {
+                  "field": "Draw",
+                  "fixed": "text"
+                },
+                "text": {
+                  "mode": "field",
+                  "field": "Draw",
+                  "fixed": ""
+                }
+              },
+              "links": []
+            },
+            {
+              "type": "metric-value",
+              "name": "Cell 2",
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 168,
+                "top": 38,
+                "width": 146,
+                "height": 42
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "config": {
+                "align": "center",
+                "valign": "middle",
+                "size": 30,
+                "color": {
+                  "field": "Runtime",
+                  "fixed": "text"
+                },
+                "text": {
+                  "mode": "field",
+                  "field": "Runtime",
+                  "fixed": ""
+                }
+              },
+              "links": []
+            }
           ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "value",
-        "orientation": "horizontal",
-        "wideLayout": true,
-        "text": {
-          "valueSize": 30
+          "background": {
+            "color": {
+              "fixed": "transparent"
+            }
+          },
+          "border": {
+            "color": {
+              "fixed": "transparent"
+            }
+          }
         }
       },
       "links": [
@@ -1338,7 +1492,7 @@
     },
     {
       "id": 42,
-      "type": "stat",
+      "type": "canvas",
       "title": "Current Enclosure Temperature",
       "datasource": {
         "type": "prometheus",
@@ -1366,9 +1520,6 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
           "mappings": [],
           "thresholds": {
             "mode": "absolute",
@@ -1383,9 +1534,8 @@
               }
             ]
           },
-          "unit": "none",
-          "custom": {
-            "displayMode": "auto"
+          "color": {
+            "mode": "thresholds"
           }
         },
         "overrides": [
@@ -1416,21 +1566,103 @@
         ]
       },
       "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
+        "inlineEditing": false,
+        "showAdvancedTypes": true,
+        "panZoom": false,
+        "infinitePan": false,
+        "root": {
+          "type": "frame",
+          "name": "Current Enclosure Temperature frame",
+          "elements": [
+            {
+              "type": "metric-value",
+              "name": "Cell 1",
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 12,
+                "top": 38,
+                "width": 146,
+                "height": 42
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "config": {
+                "align": "center",
+                "valign": "middle",
+                "size": 30,
+                "color": {
+                  "field": "\u00b0C",
+                  "fixed": "text"
+                },
+                "text": {
+                  "mode": "field",
+                  "field": "\u00b0C",
+                  "fixed": ""
+                }
+              },
+              "links": []
+            },
+            {
+              "type": "metric-value",
+              "name": "Cell 2",
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 168,
+                "top": 38,
+                "width": 146,
+                "height": 42
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "config": {
+                "align": "center",
+                "valign": "middle",
+                "size": 30,
+                "color": {
+                  "field": "\u00b0F",
+                  "fixed": "text"
+                },
+                "text": {
+                  "mode": "field",
+                  "field": "\u00b0F",
+                  "fixed": ""
+                }
+              },
+              "links": []
+            }
           ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "value",
-        "orientation": "horizontal",
-        "wideLayout": true,
-        "text": {
-          "valueSize": 30
+          "background": {
+            "color": {
+              "fixed": "transparent"
+            }
+          },
+          "border": {
+            "color": {
+              "fixed": "transparent"
+            }
+          }
         }
       },
       "links": [
@@ -1443,7 +1675,7 @@
     },
     {
       "id": 143,
-      "type": "stat",
+      "type": "canvas",
       "title": "Current Enclosure Climate",
       "datasource": {
         "type": "prometheus",
@@ -1471,9 +1703,6 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
           "mappings": [],
           "thresholds": {
             "mode": "absolute",
@@ -1488,9 +1717,8 @@
               }
             ]
           },
-          "unit": "none",
-          "custom": {
-            "displayMode": "auto"
+          "color": {
+            "mode": "thresholds"
           }
         },
         "overrides": [
@@ -1521,21 +1749,103 @@
         ]
       },
       "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
+        "inlineEditing": false,
+        "showAdvancedTypes": true,
+        "panZoom": false,
+        "infinitePan": false,
+        "root": {
+          "type": "frame",
+          "name": "Current Enclosure Climate frame",
+          "elements": [
+            {
+              "type": "metric-value",
+              "name": "Cell 1",
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 12,
+                "top": 38,
+                "width": 146,
+                "height": 42
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "config": {
+                "align": "center",
+                "valign": "middle",
+                "size": 30,
+                "color": {
+                  "field": "%RH",
+                  "fixed": "text"
+                },
+                "text": {
+                  "mode": "field",
+                  "field": "%RH",
+                  "fixed": ""
+                }
+              },
+              "links": []
+            },
+            {
+              "type": "metric-value",
+              "name": "Cell 2",
+              "constraint": {
+                "horizontal": "left",
+                "vertical": "top"
+              },
+              "placement": {
+                "left": 168,
+                "top": 38,
+                "width": 146,
+                "height": 42
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "config": {
+                "align": "center",
+                "valign": "middle",
+                "size": 30,
+                "color": {
+                  "field": "kPa",
+                  "fixed": "text"
+                },
+                "text": {
+                  "mode": "field",
+                  "field": "kPa",
+                  "fixed": ""
+                }
+              },
+              "links": []
+            }
           ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "value",
-        "orientation": "horizontal",
-        "wideLayout": true,
-        "text": {
-          "valueSize": 30
+          "background": {
+            "color": {
+              "fixed": "transparent"
+            }
+          },
+          "border": {
+            "color": {
+              "fixed": "transparent"
+            }
+          }
         }
       },
       "links": [

@@ -1153,6 +1153,97 @@ def canvas_metric_grid_panel(
     return panel
 
 
+def canvas_two_metric_row_panel(
+    panel_id,
+    title,
+    grid,
+    *,
+    targets,
+    field_overrides=None,
+    links=None,
+    description=None,
+    metric_size=30,
+    color_fields=None,
+    thresholds=None,
+):
+    """Return a canvas panel with two values rendered side-by-side and no labels."""
+
+    if color_fields is None:
+        color_fields = [targets[0]["legendFormat"], targets[1]["legendFormat"]]
+
+    def metric_element(name, field, left, top, color_field):
+        return {
+            "type": "metric-value",
+            "name": name,
+            "constraint": {"horizontal": "left", "vertical": "top"},
+            "placement": {
+                "left": left,
+                "top": top,
+                "width": 146,
+                "height": 42,
+            },
+            "background": {"color": {"fixed": "transparent"}},
+            "border": {"color": {"fixed": "transparent"}},
+            "config": {
+                "align": "center",
+                "valign": "middle",
+                "size": metric_size,
+                "color": {"field": color_field, "fixed": "text"},
+                "text": {
+                    "mode": "field",
+                    "field": field,
+                    "fixed": "",
+                },
+            },
+            "links": [],
+        }
+
+    panel = {
+        "id": panel_id,
+        "type": "canvas",
+        "title": title,
+        "datasource": PROM_DS,
+        "gridPos": grid,
+        "targets": targets,
+        "fieldConfig": {
+            "defaults": {
+                "mappings": [],
+                "thresholds": thresholds
+                or {
+                    "mode": "absolute",
+                    "steps": [
+                        {"color": "rgba(115, 115, 115, 1)", "value": None},
+                        {"color": "green", "value": 1},
+                    ],
+                },
+                "color": {"mode": "thresholds"},
+            },
+            "overrides": field_overrides or [],
+        },
+        "options": {
+            "inlineEditing": False,
+            "showAdvancedTypes": True,
+            "panZoom": False,
+            "infinitePan": False,
+            "root": {
+                "type": "frame",
+                "name": f"{title} frame",
+                "elements": [
+                    metric_element("Cell 1", targets[0]["legendFormat"], 12, 38, color_fields[0]),
+                    metric_element("Cell 2", targets[1]["legendFormat"], 168, 38, color_fields[1]),
+                ],
+                "background": {"color": {"fixed": "transparent"}},
+                "border": {"color": {"fixed": "transparent"}},
+            },
+        },
+    }
+    if links:
+        panel["links"] = links
+    if description:
+        panel["description"] = description
+    return panel
+
+
 def table_panel(
     panel_id,
     title,
@@ -1739,18 +1830,11 @@ def build_overview():
         ],
     }
     panels.append(
-        stat_panel(
+        canvas_two_metric_row_panel(
             40,
             f"{ANANKE_UPS_DB_NAME} UPS Current",
-            None,
             {"h": 2, "w": 6, "x": 0, "y": 7},
-            unit="none",
-            decimals=1,
-            text_mode="value",
-            orientation="horizontal",
-            wide_layout=True,
-            graph_mode="none",
-            value_size=30,
+            metric_size=30,
             targets=[
                 {"refId": "A", "expr": ANANKE_UPS_DRAW_WATTS_DB, "legendFormat": "Draw", "instant": True},
                 {"refId": "B", "expr": ANANKE_UPS_RUNTIME_DB, "legendFormat": "Runtime", "instant": True},
@@ -1763,18 +1847,11 @@ def build_overview():
         )
     )
     panels.append(
-        stat_panel(
+        canvas_two_metric_row_panel(
             144,
             f"{ANANKE_UPS_TETHYS_NAME} UPS Current",
-            None,
             {"h": 3, "w": 6, "x": 0, "y": 9},
-            unit="none",
-            decimals=1,
-            text_mode="value",
-            orientation="horizontal",
-            wide_layout=True,
-            graph_mode="none",
-            value_size=30,
+            metric_size=30,
             targets=[
                 {"refId": "A", "expr": ANANKE_UPS_DRAW_WATTS_TETHYS, "legendFormat": "Draw", "instant": True},
                 {"refId": "B", "expr": ANANKE_UPS_RUNTIME_TETHYS, "legendFormat": "Runtime", "instant": True},
@@ -1804,17 +1881,11 @@ def build_overview():
         )
     )
     panels.append(
-        stat_panel(
+        canvas_two_metric_row_panel(
             42,
             "Current Enclosure Temperature",
-            None,
             {"h": 3, "w": 6, "x": 0, "y": 12},
-            unit="none",
-            text_mode="value",
-            orientation="horizontal",
-            wide_layout=True,
-            graph_mode="none",
-            value_size=30,
+            metric_size=30,
             targets=[
                 {"refId": "A", "expr": CLIMATE_TEMP_MAX, "legendFormat": "°C", "instant": True},
                 {"refId": "B", "expr": CLIMATE_TEMP_FAHRENHEIT_MAX, "legendFormat": "°F", "instant": True},
@@ -1827,17 +1898,11 @@ def build_overview():
         )
     )
     panels.append(
-        stat_panel(
+        canvas_two_metric_row_panel(
             143,
             "Current Enclosure Climate",
-            None,
             {"h": 3, "w": 6, "x": 0, "y": 15},
-            unit="none",
-            text_mode="value",
-            orientation="horizontal",
-            wide_layout=True,
-            graph_mode="none",
-            value_size=30,
+            metric_size=30,
             targets=[
                 {"refId": "A", "expr": CLIMATE_HUMIDITY_MAX, "legendFormat": "%RH", "instant": True},
                 {"refId": "B", "expr": CLIMATE_PRESSURE_CURRENT, "legendFormat": "kPa", "instant": True},
