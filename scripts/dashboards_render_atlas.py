@@ -496,11 +496,20 @@ JENKINS_BUILD_WEATHER_LAST_SUCCESS_AGE_HOURS = (
 JENKINS_BUILD_WEATHER_LAST_FAILURE_AGE_HOURS = (
     "(time() - ariadne_jenkins_build_weather_job_last_failure_timestamp_seconds) / 3600"
 )
+JENKINS_BUILD_WEATHER_LAST_STATUS_BY_JOB = (
+    f"max by (exported_job,job_url,weather_icon) ({JENKINS_BUILD_WEATHER_LAST_STATUS})"
+)
+JENKINS_BUILD_WEATHER_LAST_SUCCESS_AGE_HOURS_BY_JOB = (
+    f"min by (exported_job,job_url,weather_icon) ({JENKINS_BUILD_WEATHER_LAST_SUCCESS_AGE_HOURS})"
+)
+JENKINS_BUILD_WEATHER_LAST_FAILURE_AGE_HOURS_BY_JOB = (
+    f"min by (exported_job,job_url,weather_icon) ({JENKINS_BUILD_WEATHER_LAST_FAILURE_AGE_HOURS})"
+)
 JENKINS_BUILD_WEATHER_LAST_SUCCESS_NEWEST_6_HOURS = (
-    f"sort(bottomk(6, {JENKINS_BUILD_WEATHER_LAST_SUCCESS_AGE_HOURS}))"
+    f"sort(bottomk(6, {JENKINS_BUILD_WEATHER_LAST_SUCCESS_AGE_HOURS_BY_JOB}))"
 )
 JENKINS_BUILD_WEATHER_LAST_FAILURE_NEWEST_6_HOURS = (
-    f"sort(bottomk(6, {JENKINS_BUILD_WEATHER_LAST_FAILURE_AGE_HOURS}))"
+    f"sort(bottomk(6, {JENKINS_BUILD_WEATHER_LAST_FAILURE_AGE_HOURS_BY_JOB}))"
 )
 JENKINS_BUILD_WEATHER_LAST_DURATION_MINUTES = (
     "ariadne_jenkins_build_weather_job_last_duration_seconds / 60"
@@ -1394,7 +1403,7 @@ def bargauge_panel(
 def _jenkins_weather_status_expr(base_expr, comparator):
     return (
         f"({base_expr}) and on(exported_job,job_url,weather_icon) "
-        f"({JENKINS_BUILD_WEATHER_LAST_STATUS} {comparator})"
+        f"({JENKINS_BUILD_WEATHER_LAST_STATUS_BY_JOB} {comparator})"
     )
 
 
