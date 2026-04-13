@@ -13,6 +13,8 @@ spec:
     metadata:
       labels:
         app: maintenance-vault-sync
+      annotations:
+        maintenance.bstein.dev/restart-at: "2026-04-13T05:57:00Z"
     spec:
       nodeSelector:
         node-role.kubernetes.io/worker: "true"
