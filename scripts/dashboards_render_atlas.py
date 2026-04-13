@@ -609,6 +609,12 @@ ANANKE_UPS_ON_BATTERY_DB = (
 ANANKE_UPS_ON_BATTERY_TETHYS = (
     f'max(ananke_ups_on_battery{{{ANANKE_UPS_TETHYS_SELECTOR}}}) or on() vector(0)'
 )
+ANANKE_UPS_THRESHOLD_DB = (
+    f'clamp_min(max(ananke_ups_threshold_seconds{{{ANANKE_UPS_DB_SELECTOR}}}), 1)'
+)
+ANANKE_UPS_THRESHOLD_TETHYS = (
+    f'clamp_min(max(ananke_ups_threshold_seconds{{{ANANKE_UPS_TETHYS_SELECTOR}}}), 1)'
+)
 ANANKE_UPS_BATTERY_CHARGE_DB = (
     f'max(ananke_ups_battery_charge_percent{{{ANANKE_UPS_DB_SELECTOR}}}) or on() vector(0)'
 )
@@ -648,6 +654,27 @@ ANANKE_UPS_RUNTIME_BY_SOURCE = f"ananke_ups_runtime_seconds{{{ANANKE_SELECTOR}}}
 ANANKE_UPS_LOAD_BY_SOURCE = f"ananke_ups_load_percent{{{ANANKE_SELECTOR}}}"
 ANANKE_UPS_CHARGE_BY_SOURCE = f"ananke_ups_battery_charge_percent{{{ANANKE_SELECTOR}}}"
 ANANKE_UPS_TRIGGER_BY_SOURCE = f"ananke_ups_trigger_active{{{ANANKE_SELECTOR}}}"
+
+
+def ups_discharge_risk_expr(on_battery_expr, runtime_expr, shutdown_threshold_expr):
+    return (
+        f"((({on_battery_expr}) > bool 0) * ("
+        f"1 + (({runtime_expr}) < bool (3 * ({shutdown_threshold_expr}))) + "
+        f"(({runtime_expr}) < bool (2 * ({shutdown_threshold_expr})))"
+        f")) or on() vector(0)"
+    )
+
+
+ANANKE_UPS_DISCHARGE_RISK_DB = ups_discharge_risk_expr(
+    ANANKE_UPS_ON_BATTERY_DB,
+    ANANKE_UPS_RUNTIME_DB,
+    ANANKE_UPS_THRESHOLD_DB,
+)
+ANANKE_UPS_DISCHARGE_RISK_TETHYS = ups_discharge_risk_expr(
+    ANANKE_UPS_ON_BATTERY_TETHYS,
+    ANANKE_UPS_RUNTIME_TETHYS,
+    ANANKE_UPS_THRESHOLD_TETHYS,
+)
 CLIMATE_SENSOR_COUNT = "count(typhon_temperature_celsius) or on() vector(0)"
 CLIMATE_DEDUP_LABELS = "job,instance,pod,service,endpoint,namespace"
 CLIMATE_TEMP_SERIES = (
@@ -664,19 +691,19 @@ CLIMATE_TEMP_MAX = f"max({CLIMATE_TEMP_SERIES}) or on() vector(0)"
 CLIMATE_TEMP_FAHRENHEIT_MAX = f"max({CLIMATE_TEMP_FAHRENHEIT_SERIES}) or on() vector(0)"
 CLIMATE_PRESSURE_CURRENT = f"max({CLIMATE_PRESSURE_SERIES}) or on() vector(0)"
 CLIMATE_HUMIDITY_MAX = f"max({CLIMATE_HUMIDITY_SERIES}) or on() vector(0)"
-CLIMATE_TEMP_MIN_BOUND_SERIES = f"(min_over_time({CLIMATE_TEMP_SERIES}[$__range]) - 0.4)"
-CLIMATE_TEMP_MAX_BOUND_SERIES = f"(max_over_time({CLIMATE_TEMP_SERIES}[$__range]) + 0.4)"
+CLIMATE_TEMP_MIN_BOUND_SERIES = f"(min_over_time({CLIMATE_TEMP_SERIES}[$__range]) - 0.08)"
+CLIMATE_TEMP_MAX_BOUND_SERIES = f"(max_over_time({CLIMATE_TEMP_SERIES}[$__range]) + 0.08)"
 CLIMATE_HUMIDITY_MIN_BOUND_SERIES = (
-    f"clamp_min((min_over_time({CLIMATE_HUMIDITY_SERIES}[$__range]) - 2), 0)"
+    f"clamp_min((min_over_time({CLIMATE_HUMIDITY_SERIES}[$__range]) - 0.35), 0)"
 )
 CLIMATE_HUMIDITY_MAX_BOUND_SERIES = (
-    f"clamp_max((max_over_time({CLIMATE_HUMIDITY_SERIES}[$__range]) + 2), 100)"
+    f"clamp_max((max_over_time({CLIMATE_HUMIDITY_SERIES}[$__range]) + 0.35), 100)"
 )
 CLIMATE_PRESSURE_MIN_BOUND_SERIES = (
-    f"clamp_min((min_over_time({CLIMATE_PRESSURE_SERIES}[$__range]) - 0.15), 0)"
+    f"clamp_min((min_over_time({CLIMATE_PRESSURE_SERIES}[$__range]) - 0.03), 0)"
 )
 CLIMATE_PRESSURE_MAX_BOUND_SERIES = (
-    f"(max_over_time({CLIMATE_PRESSURE_SERIES}[$__range]) + 0.15)"
+    f"(max_over_time({CLIMATE_PRESSURE_SERIES}[$__range]) + 0.03)"
 )
 CLIMATE_FAN_OUTLET_CURRENT = (
     f'max(max without ({CLIMATE_DEDUP_LABELS}) (typhon_fan_speed_level{{fan_group="outlet"}})) or on() vector(0)'
@@ -1014,8 +1041,13 @@ def canvas_metric_grid_panel(
     description=None,
     metric_size=26,
     label_size=12,
+    color_fields=None,
+    thresholds=None,
 ):
     """Return a canvas panel with a deterministic 2x2 metric layout."""
+
+    if color_fields is None:
+        color_fields = [targets[0]["legendFormat"], targets[1]["legendFormat"], targets[2]["legendFormat"], targets[3]["legendFormat"]]
 
     def text_element(name, text, left, top):
         return {
@@ -1031,7 +1063,7 @@ def canvas_metric_grid_panel(
             "background": {"color": {"fixed": "transparent"}},
             "border": {"color": {"fixed": "transparent"}},
             "config": {
-                "align": "left",
+                "align": "center",
                 "valign": "middle",
                 "size": label_size,
                 "color": {"fixed": "text"},
@@ -1056,10 +1088,10 @@ def canvas_metric_grid_panel(
             "background": {"color": {"fixed": "transparent"}},
             "border": {"color": {"fixed": "transparent"}},
             "config": {
-                "align": "left",
+                "align": "center",
                 "valign": "middle",
                 "size": metric_size,
-                "color": {"field": field, "fixed": "text"},
+                "color": {"field": color_fields[int(name.split()[-1]) - 1], "fixed": "text"},
                 "text": {
                     "mode": "field",
                     "field": field,
@@ -1079,7 +1111,8 @@ def canvas_metric_grid_panel(
         "fieldConfig": {
             "defaults": {
                 "mappings": [],
-                "thresholds": {
+                "thresholds": thresholds
+                or {
                     "mode": "absolute",
                     "steps": [
                         {"color": "rgba(115, 115, 115, 1)", "value": None},
@@ -1099,14 +1132,14 @@ def canvas_metric_grid_panel(
                 "type": "frame",
                 "name": f"{title} frame",
                 "elements": [
-                    text_element("Cell 1 label", targets[0]["legendFormat"], 10, 6),
-                    metric_element("Cell 1", targets[0]["legendFormat"], 10, 20),
-                    text_element("Cell 2 label", targets[1]["legendFormat"], 166, 6),
-                    metric_element("Cell 2", targets[1]["legendFormat"], 166, 20),
-                    text_element("Cell 3 label", targets[2]["legendFormat"], 10, 64),
-                    metric_element("Cell 3", targets[2]["legendFormat"], 10, 78),
-                    text_element("Cell 4 label", targets[3]["legendFormat"], 166, 64),
-                    metric_element("Cell 4", targets[3]["legendFormat"], 166, 78),
+                    text_element("Cell 1 label", targets[0]["legendFormat"], 12, 18),
+                    metric_element("Cell 1", targets[0]["legendFormat"], 12, 32),
+                    text_element("Cell 2 label", targets[1]["legendFormat"], 168, 18),
+                    metric_element("Cell 2", targets[1]["legendFormat"], 168, 32),
+                    text_element("Cell 3 label", targets[2]["legendFormat"], 12, 76),
+                    metric_element("Cell 3", targets[2]["legendFormat"], 12, 90),
+                    text_element("Cell 4 label", targets[3]["legendFormat"], 168, 76),
+                    metric_element("Cell 4", targets[3]["legendFormat"], 168, 90),
                 ],
                 "background": {"color": {"fixed": "transparent"}},
                 "border": {"color": {"fixed": "transparent"}},
@@ -1716,13 +1749,33 @@ def build_overview():
                 {"refId": "B", "expr": ANANKE_UPS_RUNTIME_DB, "legendFormat": f"{ANANKE_UPS_DB_NAME} Runtime", "instant": True},
                 {"refId": "C", "expr": ANANKE_UPS_DRAW_WATTS_TETHYS, "legendFormat": f"{ANANKE_UPS_TETHYS_NAME} Draw", "instant": True},
                 {"refId": "D", "expr": ANANKE_UPS_RUNTIME_TETHYS, "legendFormat": f"{ANANKE_UPS_TETHYS_NAME} Runtime", "instant": True},
+                {"refId": "E", "expr": ANANKE_UPS_DISCHARGE_RISK_DB, "legendFormat": f"{ANANKE_UPS_DB_NAME} Risk", "instant": True},
+                {"refId": "F", "expr": ANANKE_UPS_DISCHARGE_RISK_TETHYS, "legendFormat": f"{ANANKE_UPS_TETHYS_NAME} Risk", "instant": True},
             ],
             field_overrides=[
                 {"matcher": {"id": "byRegexp", "options": ".*Draw$"}, "properties": [{"id": "unit", "value": "watt"}]},
                 {"matcher": {"id": "byRegexp", "options": ".*Runtime$"}, "properties": [{"id": "unit", "value": "s"}]},
             ],
+            color_fields=[
+                f"{ANANKE_UPS_DB_NAME} Risk",
+                f"{ANANKE_UPS_DB_NAME} Risk",
+                f"{ANANKE_UPS_TETHYS_NAME} Risk",
+                f"{ANANKE_UPS_TETHYS_NAME} Risk",
+            ],
+            thresholds={
+                "mode": "absolute",
+                "steps": [
+                    {"color": "green", "value": None},
+                    {"color": "yellow", "value": 1},
+                    {"color": "orange", "value": 2},
+                    {"color": "red", "value": 3},
+                ],
+            },
             links=link_to("atlas-power"),
-            description="Per-UPS live snapshot in a fixed 2x2 layout: Pyrphoros draw/runtime, Statera draw/runtime.",
+            description=(
+                "Per-UPS live snapshot in a centered 2x2 layout. "
+                "Color turns yellow when discharging, orange below 3x graceful shutdown runtime, red below 2x."
+            ),
             metric_size=26,
         )
     )
@@ -1746,7 +1799,7 @@ def build_overview():
     panels.append(
         canvas_metric_grid_panel(
             42,
-            "Current Climate",
+            "Current Enclosure Climate",
             {"h": 6, "w": 6, "x": 0, "y": 12},
             targets=[
                 {"refId": "A", "expr": CLIMATE_TEMP_MAX, "legendFormat": "Temp °C", "instant": True},
@@ -1768,7 +1821,7 @@ def build_overview():
     panels.append(
         timeseries_panel(
             43,
-            "Climate History",
+            "Enclosure Climate History",
             None,
             {"h": 6, "w": 6, "x": 6, "y": 12},
             unit="none",

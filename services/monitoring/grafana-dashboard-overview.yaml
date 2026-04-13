@@ -1117,6 +1117,18 @@ data:
               "expr": "max(ananke_ups_runtime_seconds{job=\"ananke-power\",source=\"Statera\"}) or on() vector(0)",
               "legendFormat": "Statera Runtime",
               "instant": true
+            },
+            {
+              "refId": "E",
+              "expr": "(((max(ananke_ups_on_battery{job=\"ananke-power\",source=\"Pyrphoros\"}) or on() vector(0)) > bool 0) * (1 + ((max(ananke_ups_runtime_seconds{job=\"ananke-power\",source=\"Pyrphoros\"}) or on() vector(0)) < bool (3 * (clamp_min(max(ananke_ups_threshold_seconds{job=\"ananke-power\",source=\"Pyrphoros\"}), 1)))) + ((max(ananke_ups_runtime_seconds{job=\"ananke-power\",source=\"Pyrphoros\"}) or on() vector(0)) < bool (2 * (clamp_min(max(ananke_ups_threshold_seconds{job=\"ananke-power\",source=\"Pyrphoros\"}), 1)))))) or on() vector(0)",
+              "legendFormat": "Pyrphoros Risk",
+              "instant": true
+            },
+            {
+              "refId": "F",
+              "expr": "(((max(ananke_ups_on_battery{job=\"ananke-power\",source=\"Statera\"}) or on() vector(0)) > bool 0) * (1 + ((max(ananke_ups_runtime_seconds{job=\"ananke-power\",source=\"Statera\"}) or on() vector(0)) < bool (3 * (clamp_min(max(ananke_ups_threshold_seconds{job=\"ananke-power\",source=\"Statera\"}), 1)))) + ((max(ananke_ups_runtime_seconds{job=\"ananke-power\",source=\"Statera\"}) or on() vector(0)) < bool (2 * (clamp_min(max(ananke_ups_threshold_seconds{job=\"ananke-power\",source=\"Statera\"}), 1)))))) or on() vector(0)",
+              "legendFormat": "Statera Risk",
+              "instant": true
             }
           ],
           "fieldConfig": {
@@ -1126,12 +1138,20 @@ data:
                 "mode": "absolute",
                 "steps": [
                   {
-                    "color": "rgba(115, 115, 115, 1)",
+                    "color": "green",
                     "value": null
                   },
                   {
-                    "color": "green",
+                    "color": "yellow",
                     "value": 1
+                  },
+                  {
+                    "color": "orange",
+                    "value": 2
+                  },
+                  {
+                    "color": "red",
+                    "value": 3
                   }
                 ]
               },
@@ -1183,8 +1203,8 @@ data:
                     "vertical": "top"
                   },
                   "placement": {
-                    "left": 10,
-                    "top": 6,
+                    "left": 12,
+                    "top": 18,
                     "width": 146,
                     "height": 14
                   },
@@ -1199,7 +1219,7 @@ data:
                     }
                   },
                   "config": {
-                    "align": "left",
+                    "align": "center",
                     "valign": "middle",
                     "size": 12,
                     "color": {
@@ -1219,8 +1239,8 @@ data:
                     "vertical": "top"
                   },
                   "placement": {
-                    "left": 10,
-                    "top": 20,
+                    "left": 12,
+                    "top": 32,
                     "width": 146,
                     "height": 42
                   },
@@ -1235,11 +1255,11 @@ data:
                     }
                   },
                   "config": {
-                    "align": "left",
+                    "align": "center",
                     "valign": "middle",
                     "size": 26,
                     "color": {
-                      "field": "Pyrphoros Draw",
+                      "field": "Pyrphoros Risk",
                       "fixed": "text"
                     },
                     "text": {
@@ -1258,8 +1278,8 @@ data:
                     "vertical": "top"
                   },
                   "placement": {
-                    "left": 166,
-                    "top": 6,
+                    "left": 168,
+                    "top": 18,
                     "width": 146,
                     "height": 14
                   },
@@ -1274,7 +1294,7 @@ data:
                     }
                   },
                   "config": {
-                    "align": "left",
+                    "align": "center",
                     "valign": "middle",
                     "size": 12,
                     "color": {
@@ -1294,8 +1314,8 @@ data:
                     "vertical": "top"
                   },
                   "placement": {
-                    "left": 166,
-                    "top": 20,
+                    "left": 168,
+                    "top": 32,
                     "width": 146,
                     "height": 42
                   },
@@ -1310,11 +1330,11 @@ data:
                     }
                   },
                   "config": {
-                    "align": "left",
+                    "align": "center",
                     "valign": "middle",
                     "size": 26,
                     "color": {
-                      "field": "Pyrphoros Runtime",
+                      "field": "Pyrphoros Risk",
                       "fixed": "text"
                     },
                     "text": {
@@ -1333,8 +1353,8 @@ data:
                     "vertical": "top"
                   },
                   "placement": {
-                    "left": 10,
-                    "top": 64,
+                    "left": 12,
+                    "top": 76,
                     "width": 146,
                     "height": 14
                   },
@@ -1349,7 +1369,7 @@ data:
                     }
                   },
                   "config": {
-                    "align": "left",
+                    "align": "center",
                     "valign": "middle",
                     "size": 12,
                     "color": {
@@ -1369,8 +1389,8 @@ data:
                     "vertical": "top"
                   },
                   "placement": {
-                    "left": 10,
-                    "top": 78,
+                    "left": 12,
+                    "top": 90,
                     "width": 146,
                     "height": 42
                   },
@@ -1385,11 +1405,11 @@ data:
                     }
                   },
                   "config": {
-                    "align": "left",
+                    "align": "center",
                     "valign": "middle",
                     "size": 26,
                     "color": {
-                      "field": "Statera Draw",
+                      "field": "Statera Risk",
                       "fixed": "text"
                     },
                     "text": {
@@ -1408,8 +1428,8 @@ data:
                     "vertical": "top"
                   },
                   "placement": {
-                    "left": 166,
-                    "top": 64,
+                    "left": 168,
+                    "top": 76,
                     "width": 146,
                     "height": 14
                   },
@@ -1424,7 +1444,7 @@ data:
                     }
                   },
                   "config": {
-                    "align": "left",
+                    "align": "center",
                     "valign": "middle",
                     "size": 12,
                     "color": {
@@ -1444,8 +1464,8 @@ data:
                     "vertical": "top"
                   },
                   "placement": {
-                    "left": 166,
-                    "top": 78,
+                    "left": 168,
+                    "top": 90,
                     "width": 146,
                     "height": 42
                   },
@@ -1460,11 +1480,11 @@ data:
                     }
                   },
                   "config": {
-                    "align": "left",
+                    "align": "center",
                     "valign": "middle",
                     "size": 26,
                     "color": {
-                      "field": "Statera Runtime",
+                      "field": "Statera Risk",
                       "fixed": "text"
                     },
                     "text": {
@@ -1495,7 +1515,7 @@ data:
               "targetBlank": true
             }
           ],
-          "description": "Per-UPS live snapshot in a fixed 2x2 layout: Pyrphoros draw/runtime, Statera draw/runtime."
+          "description": "Per-UPS live snapshot in a centered 2x2 layout. Color turns yellow when discharging, orange below 3x graceful shutdown runtime, red below 2x."
         },
         {
           "id": 41,
@@ -1554,7 +1574,7 @@ data:
         {
           "id": 42,
           "type": "canvas",
-          "title": "Current Climate",
+          "title": "Current Enclosure Climate",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -1669,7 +1689,7 @@ data:
             "infinitePan": false,
             "root": {
               "type": "frame",
-              "name": "Current Climate frame",
+              "name": "Current Enclosure Climate frame",
               "elements": [
                 {
                   "type": "text",
@@ -1679,8 +1699,8 @@ data:
                     "vertical": "top"
                   },
                   "placement": {
-                    "left": 10,
-                    "top": 6,
+                    "left": 12,
+                    "top": 18,
                     "width": 146,
                     "height": 14
                   },
@@ -1695,7 +1715,7 @@ data:
                     }
                   },
                   "config": {
-                    "align": "left",
+                    "align": "center",
                     "valign": "middle",
                     "size": 12,
                     "color": {
@@ -1715,8 +1735,8 @@ data:
                     "vertical": "top"
                   },
                   "placement": {
-                    "left": 10,
-                    "top": 20,
+                    "left": 12,
+                    "top": 32,
                     "width": 146,
                     "height": 42
                   },
@@ -1731,7 +1751,7 @@ data:
                     }
                   },
                   "config": {
-                    "align": "left",
+                    "align": "center",
                     "valign": "middle",
                     "size": 30,
                     "color": {
@@ -1754,8 +1774,8 @@ data:
                     "vertical": "top"
                   },
                   "placement": {
-                    "left": 166,
-                    "top": 6,
+                    "left": 168,
+                    "top": 18,
                     "width": 146,
                     "height": 14
                   },
@@ -1770,7 +1790,7 @@ data:
                     }
                   },
                   "config": {
-                    "align": "left",
+                    "align": "center",
                     "valign": "middle",
                     "size": 12,
                     "color": {
@@ -1790,8 +1810,8 @@ data:
                     "vertical": "top"
                   },
                   "placement": {
-                    "left": 166,
-                    "top": 20,
+                    "left": 168,
+                    "top": 32,
                     "width": 146,
                     "height": 42
                   },
@@ -1806,7 +1826,7 @@ data:
                     }
                   },
                   "config": {
-                    "align": "left",
+                    "align": "center",
                     "valign": "middle",
                     "size": 30,
                     "color": {
@@ -1829,8 +1849,8 @@ data:
                     "vertical": "top"
                   },
                   "placement": {
-                    "left": 10,
-                    "top": 64,
+                    "left": 12,
+                    "top": 76,
                     "width": 146,
                     "height": 14
                   },
@@ -1845,7 +1865,7 @@ data:
                     }
                   },
                   "config": {
-                    "align": "left",
+                    "align": "center",
                     "valign": "middle",
                     "size": 12,
                     "color": {
@@ -1865,8 +1885,8 @@ data:
                     "vertical": "top"
                   },
                   "placement": {
-                    "left": 10,
-                    "top": 78,
+                    "left": 12,
+                    "top": 90,
                     "width": 146,
                     "height": 42
                   },
@@ -1881,7 +1901,7 @@ data:
                     }
                   },
                   "config": {
-                    "align": "left",
+                    "align": "center",
                     "valign": "middle",
                     "size": 30,
                     "color": {
@@ -1904,8 +1924,8 @@ data:
                     "vertical": "top"
                   },
                   "placement": {
-                    "left": 166,
-                    "top": 64,
+                    "left": 168,
+                    "top": 76,
                     "width": 146,
                     "height": 14
                   },
@@ -1920,7 +1940,7 @@ data:
                     }
                   },
                   "config": {
-                    "align": "left",
+                    "align": "center",
                     "valign": "middle",
                     "size": 12,
                     "color": {
@@ -1940,8 +1960,8 @@ data:
                     "vertical": "top"
                   },
                   "placement": {
-                    "left": 166,
-                    "top": 78,
+                    "left": 168,
+                    "top": 90,
                     "width": 146,
                     "height": 42
                   },
@@ -1956,7 +1976,7 @@ data:
                     }
                   },
                   "config": {
-                    "align": "left",
+                    "align": "center",
                     "valign": "middle",
                     "size": 30,
                     "color": {
@@ -1996,7 +2016,7 @@ data:
         {
           "id": 43,
           "type": "timeseries",
-          "title": "Climate History",
+          "title": "Enclosure Climate History",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -2025,32 +2045,32 @@ data:
             },
             {
               "refId": "D",
-              "expr": "(min_over_time(max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius != 0)[$__range]) - 0.4)",
+              "expr": "(min_over_time(max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius != 0)[$__range]) - 0.08)",
               "legendFormat": "C bound min"
             },
             {
               "refId": "E",
-              "expr": "(max_over_time(max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius != 0)[$__range]) + 0.4)",
+              "expr": "(max_over_time(max without (job,instance,pod,service,endpoint,namespace) (typhon_temperature_celsius != 0)[$__range]) + 0.08)",
               "legendFormat": "C bound max"
             },
             {
               "refId": "F",
-              "expr": "clamp_min((min_over_time(max without (job,instance,pod,service,endpoint,namespace) (typhon_relative_humidity_percent != 0)[$__range]) - 2), 0)",
+              "expr": "clamp_min((min_over_time(max without (job,instance,pod,service,endpoint,namespace) (typhon_relative_humidity_percent != 0)[$__range]) - 0.35), 0)",
               "legendFormat": "RH bound min"
             },
             {
               "refId": "G",
-              "expr": "clamp_max((max_over_time(max without (job,instance,pod,service,endpoint,namespace) (typhon_relative_humidity_percent != 0)[$__range]) + 2), 100)",
+              "expr": "clamp_max((max_over_time(max without (job,instance,pod,service,endpoint,namespace) (typhon_relative_humidity_percent != 0)[$__range]) + 0.35), 100)",
               "legendFormat": "RH bound max"
             },
             {
               "refId": "H",
-              "expr": "clamp_min((min_over_time(max without (job,instance,pod,service,endpoint,namespace) (typhon_vpd_kpa != 0)[$__range]) - 0.15), 0)",
+              "expr": "clamp_min((min_over_time(max without (job,instance,pod,service,endpoint,namespace) (typhon_vpd_kpa != 0)[$__range]) - 0.03), 0)",
               "legendFormat": "P bound min"
             },
             {
               "refId": "I",
-              "expr": "(max_over_time(max without (job,instance,pod,service,endpoint,namespace) (typhon_vpd_kpa != 0)[$__range]) + 0.15)",
+              "expr": "(max_over_time(max without (job,instance,pod,service,endpoint,namespace) (typhon_vpd_kpa != 0)[$__range]) + 0.03)",
               "legendFormat": "P bound max"
             }
           ],
