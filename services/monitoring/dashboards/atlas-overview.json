@@ -1163,9 +1163,9 @@
               },
               "placement": {
                 "left": 12,
-                "top": 10,
+                "top": 8,
                 "width": 146,
-                "height": 42
+                "height": 34
               },
               "background": {
                 "color": {
@@ -1180,7 +1180,7 @@
               "config": {
                 "align": "center",
                 "valign": "middle",
-                "size": 30,
+                "size": 24,
                 "color": {
                   "field": "Draw",
                   "fixed": "text"
@@ -1202,9 +1202,9 @@
               },
               "placement": {
                 "left": 168,
-                "top": 10,
+                "top": 8,
                 "width": 146,
-                "height": 42
+                "height": 34
               },
               "background": {
                 "color": {
@@ -1219,7 +1219,7 @@
               "config": {
                 "align": "center",
                 "valign": "middle",
-                "size": 30,
+                "size": 24,
                 "color": {
                   "field": "Runtime",
                   "fixed": "text"

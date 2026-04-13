@@ -1164,6 +1164,7 @@ def canvas_two_metric_row_panel(
     description=None,
     metric_size=30,
     metric_top=10,
+    metric_height=42,
     color_fields=None,
     thresholds=None,
 ):
@@ -1181,7 +1182,7 @@ def canvas_two_metric_row_panel(
                 "left": left,
                 "top": top,
                 "width": 146,
-                "height": 42,
+                "height": metric_height,
             },
             "background": {"color": {"fixed": "transparent"}},
             "border": {"color": {"fixed": "transparent"}},
@@ -1835,7 +1836,9 @@ def build_overview():
             40,
             f"{ANANKE_UPS_DB_NAME} UPS Current",
             {"h": 2, "w": 6, "x": 0, "y": 7},
-            metric_size=30,
+            metric_size=24,
+            metric_top=8,
+            metric_height=34,
             targets=[
                 {"refId": "A", "expr": ANANKE_UPS_DRAW_WATTS_DB, "legendFormat": "Draw", "instant": True},
                 {"refId": "B", "expr": ANANKE_UPS_RUNTIME_DB, "legendFormat": "Runtime", "instant": True},
