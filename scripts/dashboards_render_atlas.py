@@ -1000,8 +1000,34 @@ def canvas_metric_grid_panel(
     links=None,
     description=None,
     metric_size=26,
+    label_size=12,
 ):
     """Return a canvas panel with a deterministic 2x2 metric layout."""
+
+    def text_element(name, text, left, top):
+        return {
+            "type": "text",
+            "name": name,
+            "constraint": {"horizontal": "left", "vertical": "top"},
+            "placement": {
+                "left": left,
+                "top": top,
+                "width": 146,
+                "height": 14,
+            },
+            "background": {"color": {"fixed": "transparent"}},
+            "border": {"color": {"fixed": "transparent"}},
+            "config": {
+                "align": "left",
+                "valign": "middle",
+                "size": label_size,
+                "color": {"fixed": "text"},
+                "text": {
+                    "fixed": text,
+                },
+            },
+            "links": [],
+        }
 
     def metric_element(name, field, left, top):
         return {
@@ -1012,7 +1038,7 @@ def canvas_metric_grid_panel(
                 "left": left,
                 "top": top,
                 "width": 146,
-                "height": 48,
+                "height": 42,
             },
             "background": {"color": {"fixed": "transparent"}},
             "border": {"color": {"fixed": "transparent"}},
@@ -1060,10 +1086,14 @@ def canvas_metric_grid_panel(
                 "type": "frame",
                 "name": f"{title} frame",
                 "elements": [
-                    metric_element("Cell 1", targets[0]["legendFormat"], 10, 14),
-                    metric_element("Cell 2", targets[1]["legendFormat"], 166, 14),
-                    metric_element("Cell 3", targets[2]["legendFormat"], 10, 72),
-                    metric_element("Cell 4", targets[3]["legendFormat"], 166, 72),
+                    text_element("Cell 1 label", targets[0]["legendFormat"], 10, 6),
+                    metric_element("Cell 1", targets[0]["legendFormat"], 10, 20),
+                    text_element("Cell 2 label", targets[1]["legendFormat"], 166, 6),
+                    metric_element("Cell 2", targets[1]["legendFormat"], 166, 20),
+                    text_element("Cell 3 label", targets[2]["legendFormat"], 10, 64),
+                    metric_element("Cell 3", targets[2]["legendFormat"], 10, 78),
+                    text_element("Cell 4 label", targets[3]["legendFormat"], 166, 64),
+                    metric_element("Cell 4", targets[3]["legendFormat"], 166, 78),
                 ],
                 "background": {"color": {"fixed": "transparent"}},
                 "border": {"color": {"fixed": "transparent"}},

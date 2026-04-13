@@ -1176,6 +1176,42 @@ data:
               "name": "UPS Current Load frame",
               "elements": [
                 {
+                  "type": "text",
+                  "name": "Cell 1 label",
+                  "constraint": {
+                    "horizontal": "left",
+                    "vertical": "top"
+                  },
+                  "placement": {
+                    "left": 10,
+                    "top": 6,
+                    "width": 146,
+                    "height": 14
+                  },
+                  "background": {
+                    "color": {
+                      "fixed": "transparent"
+                    }
+                  },
+                  "border": {
+                    "color": {
+                      "fixed": "transparent"
+                    }
+                  },
+                  "config": {
+                    "align": "left",
+                    "valign": "middle",
+                    "size": 12,
+                    "color": {
+                      "fixed": "text"
+                    },
+                    "text": {
+                      "fixed": "Pyrphoros Draw"
+                    }
+                  },
+                  "links": []
+                },
+                {
                   "type": "metric-value",
                   "name": "Cell 1",
                   "constraint": {
@@ -1184,9 +1220,9 @@ data:
                   },
                   "placement": {
                     "left": 10,
-                    "top": 14,
+                    "top": 20,
                     "width": 146,
-                    "height": 48
+                    "height": 42
                   },
                   "background": {
                     "color": {
@@ -1210,6 +1246,42 @@ data:
                       "mode": "field",
                       "field": "Pyrphoros Draw",
                       "fixed": ""
+                    }
+                  },
+                  "links": []
+                },
+                {
+                  "type": "text",
+                  "name": "Cell 2 label",
+                  "constraint": {
+                    "horizontal": "left",
+                    "vertical": "top"
+                  },
+                  "placement": {
+                    "left": 166,
+                    "top": 6,
+                    "width": 146,
+                    "height": 14
+                  },
+                  "background": {
+                    "color": {
+                      "fixed": "transparent"
+                    }
+                  },
+                  "border": {
+                    "color": {
+                      "fixed": "transparent"
+                    }
+                  },
+                  "config": {
+                    "align": "left",
+                    "valign": "middle",
+                    "size": 12,
+                    "color": {
+                      "fixed": "text"
+                    },
+                    "text": {
+                      "fixed": "Pyrphoros Runtime"
                     }
                   },
                   "links": []
@@ -1223,9 +1295,9 @@ data:
                   },
                   "placement": {
                     "left": 166,
-                    "top": 14,
+                    "top": 20,
                     "width": 146,
-                    "height": 48
+                    "height": 42
                   },
                   "background": {
                     "color": {
@@ -1249,6 +1321,42 @@ data:
                       "mode": "field",
                       "field": "Pyrphoros Runtime",
                       "fixed": ""
+                    }
+                  },
+                  "links": []
+                },
+                {
+                  "type": "text",
+                  "name": "Cell 3 label",
+                  "constraint": {
+                    "horizontal": "left",
+                    "vertical": "top"
+                  },
+                  "placement": {
+                    "left": 10,
+                    "top": 64,
+                    "width": 146,
+                    "height": 14
+                  },
+                  "background": {
+                    "color": {
+                      "fixed": "transparent"
+                    }
+                  },
+                  "border": {
+                    "color": {
+                      "fixed": "transparent"
+                    }
+                  },
+                  "config": {
+                    "align": "left",
+                    "valign": "middle",
+                    "size": 12,
+                    "color": {
+                      "fixed": "text"
+                    },
+                    "text": {
+                      "fixed": "Statera Draw"
                     }
                   },
                   "links": []
@@ -1262,9 +1370,9 @@ data:
                   },
                   "placement": {
                     "left": 10,
-                    "top": 72,
+                    "top": 78,
                     "width": 146,
-                    "height": 48
+                    "height": 42
                   },
                   "background": {
                     "color": {
@@ -1293,6 +1401,42 @@ data:
                   "links": []
                 },
                 {
+                  "type": "text",
+                  "name": "Cell 4 label",
+                  "constraint": {
+                    "horizontal": "left",
+                    "vertical": "top"
+                  },
+                  "placement": {
+                    "left": 166,
+                    "top": 64,
+                    "width": 146,
+                    "height": 14
+                  },
+                  "background": {
+                    "color": {
+                      "fixed": "transparent"
+                    }
+                  },
+                  "border": {
+                    "color": {
+                      "fixed": "transparent"
+                    }
+                  },
+                  "config": {
+                    "align": "left",
+                    "valign": "middle",
+                    "size": 12,
+                    "color": {
+                      "fixed": "text"
+                    },
+                    "text": {
+                      "fixed": "Statera Runtime"
+                    }
+                  },
+                  "links": []
+                },
+                {
                   "type": "metric-value",
                   "name": "Cell 4",
                   "constraint": {
@@ -1301,9 +1445,9 @@ data:
                   },
                   "placement": {
                     "left": 166,
-                    "top": 72,
+                    "top": 78,
                     "width": 146,
-                    "height": 48
+                    "height": 42
                   },
                   "background": {
                     "color": {
@@ -1528,6 +1672,42 @@ data:
               "name": "Current Climate frame",
               "elements": [
                 {
+                  "type": "text",
+                  "name": "Cell 1 label",
+                  "constraint": {
+                    "horizontal": "left",
+                    "vertical": "top"
+                  },
+                  "placement": {
+                    "left": 10,
+                    "top": 6,
+                    "width": 146,
+                    "height": 14
+                  },
+                  "background": {
+                    "color": {
+                      "fixed": "transparent"
+                    }
+                  },
+                  "border": {
+                    "color": {
+                      "fixed": "transparent"
+                    }
+                  },
+                  "config": {
+                    "align": "left",
+                    "valign": "middle",
+                    "size": 12,
+                    "color": {
+                      "fixed": "text"
+                    },
+                    "text": {
+                      "fixed": "Temp \u00b0C"
+                    }
+                  },
+                  "links": []
+                },
+                {
                   "type": "metric-value",
                   "name": "Cell 1",
                   "constraint": {
@@ -1536,9 +1716,9 @@ data:
                   },
                   "placement": {
                     "left": 10,
-                    "top": 14,
+                    "top": 20,
                     "width": 146,
-                    "height": 48
+                    "height": 42
                   },
                   "background": {
                     "color": {
@@ -1562,6 +1742,42 @@ data:
                       "mode": "field",
                       "field": "Temp \u00b0C",
                       "fixed": ""
+                    }
+                  },
+                  "links": []
+                },
+                {
+                  "type": "text",
+                  "name": "Cell 2 label",
+                  "constraint": {
+                    "horizontal": "left",
+                    "vertical": "top"
+                  },
+                  "placement": {
+                    "left": 166,
+                    "top": 6,
+                    "width": 146,
+                    "height": 14
+                  },
+                  "background": {
+                    "color": {
+                      "fixed": "transparent"
+                    }
+                  },
+                  "border": {
+                    "color": {
+                      "fixed": "transparent"
+                    }
+                  },
+                  "config": {
+                    "align": "left",
+                    "valign": "middle",
+                    "size": 12,
+                    "color": {
+                      "fixed": "text"
+                    },
+                    "text": {
+                      "fixed": "Temp \u00b0F"
                     }
                   },
                   "links": []
@@ -1575,9 +1791,9 @@ data:
                   },
                   "placement": {
                     "left": 166,
-                    "top": 14,
+                    "top": 20,
                     "width": 146,
-                    "height": 48
+                    "height": 42
                   },
                   "background": {
                     "color": {
@@ -1601,6 +1817,42 @@ data:
                       "mode": "field",
                       "field": "Temp \u00b0F",
                       "fixed": ""
+                    }
+                  },
+                  "links": []
+                },
+                {
+                  "type": "text",
+                  "name": "Cell 3 label",
+                  "constraint": {
+                    "horizontal": "left",
+                    "vertical": "top"
+                  },
+                  "placement": {
+                    "left": 10,
+                    "top": 64,
+                    "width": 146,
+                    "height": 14
+                  },
+                  "background": {
+                    "color": {
+                      "fixed": "transparent"
+                    }
+                  },
+                  "border": {
+                    "color": {
+                      "fixed": "transparent"
+                    }
+                  },
+                  "config": {
+                    "align": "left",
+                    "valign": "middle",
+                    "size": 12,
+                    "color": {
+                      "fixed": "text"
+                    },
+                    "text": {
+                      "fixed": "Humidity"
                     }
                   },
                   "links": []
@@ -1614,9 +1866,9 @@ data:
                   },
                   "placement": {
                     "left": 10,
-                    "top": 72,
+                    "top": 78,
                     "width": 146,
-                    "height": 48
+                    "height": 42
                   },
                   "background": {
                     "color": {
@@ -1645,6 +1897,42 @@ data:
                   "links": []
                 },
                 {
+                  "type": "text",
+                  "name": "Cell 4 label",
+                  "constraint": {
+                    "horizontal": "left",
+                    "vertical": "top"
+                  },
+                  "placement": {
+                    "left": 166,
+                    "top": 64,
+                    "width": 146,
+                    "height": 14
+                  },
+                  "background": {
+                    "color": {
+                      "fixed": "transparent"
+                    }
+                  },
+                  "border": {
+                    "color": {
+                      "fixed": "transparent"
+                    }
+                  },
+                  "config": {
+                    "align": "left",
+                    "valign": "middle",
+                    "size": 12,
+                    "color": {
+                      "fixed": "text"
+                    },
+                    "text": {
+                      "fixed": "Pressure"
+                    }
+                  },
+                  "links": []
+                },
+                {
                   "type": "metric-value",
                   "name": "Cell 4",
                   "constraint": {
@@ -1653,9 +1941,9 @@ data:
                   },
                   "placement": {
                     "left": 166,
-                    "top": 72,
+                    "top": 78,
                     "width": 146,
-                    "height": 48
+                    "height": 42
                   },
                   "background": {
                     "color": {
