@@ -1626,6 +1626,20 @@ def jenkins_weather_scroll_table_panel(
         expr,
         grid,
         unit=unit,
+        targets=[
+            {
+                "refId": "A",
+                "expr": _jenkins_weather_status_expr(expr, "== 1"),
+                "instant": True,
+                "format": "table",
+            },
+            {
+                "refId": "B",
+                "expr": _jenkins_weather_status_expr(expr, "!= 1"),
+                "instant": True,
+                "format": "table",
+            },
+        ],
         instant=True,
         format="table",
         filterable=False,
@@ -1659,7 +1673,7 @@ def jenkins_weather_scroll_table_panel(
                         "value": [
                             {
                                 "title": "Open Jenkins job",
-                                "url": "${__data.fields.job_url}",
+                                "url": "https://ci.bstein.dev/job/${__value.raw}/",
                                 "targetBlank": True,
                             }
                         ],
@@ -1672,6 +1686,19 @@ def jenkins_weather_scroll_table_panel(
                     {"id": "decimals", "value": decimals},
                     {"id": "custom.width", "value": 74},
                     {"id": "custom.align", "value": "right"},
+                    {"id": "custom.cellOptions", "value": {"type": "color-text"}},
+                ],
+            },
+            {
+                "matcher": {"id": "byFrameRefID", "options": "A"},
+                "properties": [
+                    {"id": "color", "value": {"mode": "fixed", "fixedColor": "green"}},
+                ],
+            },
+            {
+                "matcher": {"id": "byFrameRefID", "options": "B"},
+                "properties": [
+                    {"id": "color", "value": {"mode": "fixed", "fixedColor": "red"}},
                 ],
             },
         ],
