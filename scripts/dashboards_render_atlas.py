@@ -679,18 +679,6 @@ CLIMATE_CURRENT_ROW_EXPR = " or ".join(
         with_metric_label(CLIMATE_PRESSURE_CURRENT, "Pressure"),
     ]
 )
-CLIMATE_CURRENT_ROW_TOP_EXPR = " or ".join(
-    [
-        with_metric_label(CLIMATE_TEMP_MAX, "Temp °C"),
-        with_metric_label(CLIMATE_TEMP_FAHRENHEIT_MAX, "Temp °F"),
-    ]
-)
-CLIMATE_CURRENT_ROW_BOTTOM_EXPR = " or ".join(
-    [
-        with_metric_label(CLIMATE_HUMIDITY_MAX, "Humidity"),
-        with_metric_label(CLIMATE_PRESSURE_CURRENT, "Pressure"),
-    ]
-)
 CLIMATE_FAN_CURRENT_ROW_EXPR = " or ".join(
     [
         with_metric_label(f"round({CLIMATE_FAN_OUTLET_CURRENT})", "Outlet"),
@@ -701,22 +689,10 @@ CLIMATE_FAN_CURRENT_ROW_EXPR = " or ".join(
 )
 UPS_CURRENT_ROW_EXPR = " or ".join(
     [
-        with_ups_metric_labels(ANANKE_UPS_DRAW_WATTS_DB, "Py", "Draw"),
-        with_ups_metric_labels(ANANKE_UPS_RUNTIME_DB, "Py", "Runtime"),
-        with_ups_metric_labels(ANANKE_UPS_DRAW_WATTS_TETHYS, "St", "Draw"),
-        with_ups_metric_labels(ANANKE_UPS_RUNTIME_TETHYS, "St", "Runtime"),
-    ]
-)
-UPS_CURRENT_ROW_TOP_EXPR = " or ".join(
-    [
-        with_ups_metric_labels(ANANKE_UPS_DRAW_WATTS_DB, "Py", "Draw"),
-        with_ups_metric_labels(ANANKE_UPS_DRAW_WATTS_TETHYS, "St", "Draw"),
-    ]
-)
-UPS_CURRENT_ROW_BOTTOM_EXPR = " or ".join(
-    [
-        with_ups_metric_labels(ANANKE_UPS_RUNTIME_DB, "Py", "Runtime"),
-        with_ups_metric_labels(ANANKE_UPS_RUNTIME_TETHYS, "St", "Runtime"),
+        with_ups_metric_labels(ANANKE_UPS_DRAW_WATTS_DB, ANANKE_UPS_DB_NAME, "Draw"),
+        with_ups_metric_labels(ANANKE_UPS_RUNTIME_DB, ANANKE_UPS_DB_NAME, "Runtime"),
+        with_ups_metric_labels(ANANKE_UPS_DRAW_WATTS_TETHYS, ANANKE_UPS_TETHYS_NAME, "Draw"),
+        with_ups_metric_labels(ANANKE_UPS_RUNTIME_TETHYS, ANANKE_UPS_TETHYS_NAME, "Runtime"),
     ]
 )
 POSTGRES_CONN_USED = (
@@ -1483,8 +1459,8 @@ def build_overview():
         stat_panel(
             40,
             "UPS Current Load",
-            UPS_CURRENT_ROW_TOP_EXPR,
-            {"h": 3, "w": 6, "x": 0, "y": 7},
+            UPS_CURRENT_ROW_EXPR,
+            {"h": 5, "w": 6, "x": 0, "y": 7},
             unit="none",
             decimals=1,
             text_mode="name_and_value",
@@ -1500,28 +1476,6 @@ def build_overview():
             wide_layout=False,
             title_size=14,
             value_size=24,
-        )
-    )
-    panels.append(
-        stat_panel(
-            144,
-            "",
-            UPS_CURRENT_ROW_BOTTOM_EXPR,
-            {"h": 2, "w": 6, "x": 0, "y": 10},
-            unit="none",
-            decimals=1,
-            text_mode="name_and_value",
-            legend="{{ups}} {{metric}}",
-            instant=True,
-            field_overrides=[
-                {"matcher": {"id": "byRegexp", "options": ".*Draw$"}, "properties": [{"id": "unit", "value": "watt"}]},
-                {"matcher": {"id": "byRegexp", "options": ".*Runtime$"}, "properties": [{"id": "unit", "value": "s"}]},
-            ],
-            orientation="vertical",
-            wide_layout=False,
-            title_size=14,
-            value_size=24,
-            graph_mode="none",
         )
     )
     panels.append(
@@ -1545,8 +1499,8 @@ def build_overview():
         stat_panel(
             42,
             "Current Climate",
-            CLIMATE_CURRENT_ROW_TOP_EXPR,
-            {"h": 3, "w": 6, "x": 0, "y": 12},
+            CLIMATE_CURRENT_ROW_EXPR,
+            {"h": 6, "w": 6, "x": 0, "y": 12},
             unit="none",
             decimals=2,
             text_mode="name_and_value",
@@ -1567,36 +1521,12 @@ def build_overview():
         )
     )
     panels.append(
-        stat_panel(
-            143,
-            "",
-            CLIMATE_CURRENT_ROW_BOTTOM_EXPR,
-            {"h": 3, "w": 6, "x": 0, "y": 15},
-            unit="none",
-            decimals=2,
-            text_mode="name_and_value",
-            legend="{{metric}}",
-            instant=True,
-            field_overrides=[
-                {"matcher": {"id": "byName", "options": "Temp °C"}, "properties": [{"id": "unit", "value": "celsius"}]},
-                {"matcher": {"id": "byName", "options": "Temp °F"}, "properties": [{"id": "unit", "value": "fahrenheit"}]},
-                {"matcher": {"id": "byName", "options": "Humidity"}, "properties": [{"id": "unit", "value": "percent"}]},
-                {"matcher": {"id": "byName", "options": "Pressure"}, "properties": [{"id": "unit", "value": "suffix:kPa"}]},
-            ],
-            orientation="vertical",
-            wide_layout=False,
-            title_size=16,
-            value_size=28,
-            graph_mode="none",
-        )
-    )
-    panels.append(
         timeseries_panel(
             43,
             "Climate History",
             None,
             {"h": 6, "w": 6, "x": 6, "y": 12},
-            unit="celsius",
+            unit="none",
             targets=[
                 {"refId": "A", "expr": CLIMATE_TEMP_SERIES, "legendFormat": "C"},
                 {"refId": "B", "expr": CLIMATE_HUMIDITY_SERIES, "legendFormat": "RH"},
@@ -1604,10 +1534,21 @@ def build_overview():
             ],
             field_overrides=[
                 {
+                    "matcher": {"id": "byName", "options": "C"},
+                    "properties": [
+                        {"id": "unit", "value": "suffix:°C"},
+                        {"id": "decimals", "value": 2},
+                        {"id": "custom.axisPlacement", "value": "left"},
+                        {"id": "custom.axisCenteredZero", "value": False},
+                    ],
+                },
+                {
                     "matcher": {"id": "byName", "options": "RH"},
                     "properties": [
-                        {"id": "unit", "value": "percent"},
+                        {"id": "unit", "value": "suffix:%"},
+                        {"id": "decimals", "value": 2},
                         {"id": "custom.axisPlacement", "value": "right"},
+                        {"id": "custom.axisCenteredZero", "value": False},
                     ],
                 },
                 {
@@ -1616,6 +1557,7 @@ def build_overview():
                         {"id": "unit", "value": "suffix:kPa"},
                         {"id": "custom.axisPlacement", "value": "right"},
                         {"id": "decimals", "value": 2},
+                        {"id": "custom.axisCenteredZero", "value": False},
                     ],
                 }
             ],
@@ -3594,15 +3536,12 @@ def build_power_dashboard():
         stat_panel(
             1,
             "UPS Current Load",
-            UPS_CURRENT_ROW_TOP_EXPR,
+            UPS_CURRENT_ROW_EXPR,
             {"h": 8, "w": 12, "x": 0, "y": 0},
             unit="none",
             decimals=1,
             text_mode="name_and_value",
-            targets=[
-                {"expr": UPS_CURRENT_ROW_TOP_EXPR, "refId": "A", "legendFormat": "{{ups}} {{metric}}", "instant": True},
-                {"expr": UPS_CURRENT_ROW_BOTTOM_EXPR, "refId": "B", "legendFormat": "{{ups}} {{metric}}", "instant": True},
-            ],
+            legend="{{ups}} {{metric}}",
             instant=True,
             field_overrides=[
                 {"matcher": {"id": "byRegexp", "options": ".*Draw$"}, "properties": [{"id": "unit", "value": "watt"}]},
@@ -3638,15 +3577,12 @@ def build_power_dashboard():
         stat_panel(
             3,
             "Current Climate",
-            CLIMATE_CURRENT_ROW_TOP_EXPR,
+            CLIMATE_CURRENT_ROW_EXPR,
             {"h": 8, "w": 12, "x": 0, "y": 8},
             unit="none",
             decimals=2,
             text_mode="name_and_value",
-            targets=[
-                {"expr": CLIMATE_CURRENT_ROW_TOP_EXPR, "refId": "A", "legendFormat": "{{metric}}", "instant": True},
-                {"expr": CLIMATE_CURRENT_ROW_BOTTOM_EXPR, "refId": "B", "legendFormat": "{{metric}}", "instant": True},
-            ],
+            legend="{{metric}}",
             instant=True,
             field_overrides=[
                 {"matcher": {"id": "byName", "options": "Temp °C"}, "properties": [{"id": "unit", "value": "celsius"}]},
@@ -3667,7 +3603,7 @@ def build_power_dashboard():
             "Climate History",
             None,
             {"h": 8, "w": 12, "x": 12, "y": 8},
-            unit="celsius",
+            unit="none",
             targets=[
                 {"refId": "A", "expr": CLIMATE_TEMP_SERIES, "legendFormat": "Temperature (°C)"},
                 {"refId": "B", "expr": CLIMATE_TEMP_FAHRENHEIT_SERIES, "legendFormat": "Temperature (°F)"},
@@ -3676,16 +3612,28 @@ def build_power_dashboard():
             ],
             field_overrides=[
                 {
+                    "matcher": {"id": "byName", "options": "Temperature (°C)"},
+                    "properties": [
+                        {"id": "unit", "value": "suffix:°C"},
+                        {"id": "decimals", "value": 2},
+                        {"id": "custom.axisCenteredZero", "value": False},
+                    ],
+                },
+                {
                     "matcher": {"id": "byName", "options": "Temperature (°F)"},
                     "properties": [
-                        {"id": "unit", "value": "fahrenheit"},
+                        {"id": "unit", "value": "suffix:°F"},
+                        {"id": "decimals", "value": 2},
+                        {"id": "custom.axisCenteredZero", "value": False},
                     ],
                 },
                 {
                     "matcher": {"id": "byName", "options": "Humidity (%)"},
                     "properties": [
-                        {"id": "unit", "value": "percent"},
+                        {"id": "unit", "value": "suffix:%"},
+                        {"id": "decimals", "value": 2},
                         {"id": "custom.axisPlacement", "value": "right"},
+                        {"id": "custom.axisCenteredZero", "value": False},
                     ],
                 },
                 {
@@ -3694,6 +3642,7 @@ def build_power_dashboard():
                         {"id": "unit", "value": "suffix:kPa"},
                         {"id": "custom.axisPlacement", "value": "right"},
                         {"id": "decimals", "value": 2},
+                        {"id": "custom.axisCenteredZero", "value": False},
                     ],
                 }
             ],
