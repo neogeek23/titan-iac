@@ -2548,15 +2548,15 @@ data:
                   },
                   {
                     "color": "yellow",
-                    "value": 6
+                    "value": 20
                   },
                   {
                     "color": "orange",
-                    "value": 12
+                    "value": 40
                   },
                   {
                     "color": "red",
-                    "value": 24
+                    "value": 50
                   }
                 ]
               }
@@ -2592,7 +2592,7 @@ data:
               "targetBlank": true
             }
           ],
-          "description": "Backup age in hours computed from last-success timestamps for restic-managed PVCs. PVCs that have backup history but currently no successful backup (missing/no_completed/error) are pinned to 999h for visibility."
+          "description": "Backup age in hours computed from last-success timestamps for restic-managed PVCs (nightly target: <=20h green, <40h yellow, <50h orange, >=50h red). PVCs that have backup history but currently no successful backup (missing/no_completed/error) are pinned to 999h for visibility."
         },
         {
           "id": 30,
