@@ -505,6 +505,12 @@ JENKINS_BUILD_WEATHER_LAST_SUCCESS_AGE_HOURS_BY_JOB = (
 JENKINS_BUILD_WEATHER_LAST_FAILURE_AGE_HOURS_BY_JOB = (
     f"min by (exported_job,job_url,weather_icon) ({JENKINS_BUILD_WEATHER_LAST_FAILURE_AGE_HOURS})"
 )
+JENKINS_BUILD_WEATHER_LAST_SUCCESS_TOP6_AGE_HOURS_BY_JOB = (
+    f"sort(bottomk(6, {JENKINS_BUILD_WEATHER_LAST_SUCCESS_AGE_HOURS_BY_JOB}))"
+)
+JENKINS_BUILD_WEATHER_LAST_FAILURE_TOP6_AGE_HOURS_BY_JOB = (
+    f"sort(bottomk(6, {JENKINS_BUILD_WEATHER_LAST_FAILURE_AGE_HOURS_BY_JOB}))"
+)
 JENKINS_BUILD_WEATHER_LAST_DURATION_MINUTES = (
     "ariadne_jenkins_build_weather_job_last_duration_seconds / 60"
 )
@@ -2192,12 +2198,12 @@ def build_overview():
         jenkins_weather_statlist_panel(
             142,
             "Jenkins Last Success (h, newest first)",
-            JENKINS_BUILD_WEATHER_LAST_SUCCESS_AGE_HOURS_BY_JOB,
+            JENKINS_BUILD_WEATHER_LAST_SUCCESS_TOP6_AGE_HOURS_BY_JOB,
             {"h": 5, "w": 4, "x": 8, "y": 32},
             unit="h",
             decimals=1,
             sort_order="asc",
-            limit=6,
+            limit=None,
             title_size=11,
             value_size=11,
             links=link_to("atlas-jobs"),
@@ -2212,12 +2218,12 @@ def build_overview():
         jenkins_weather_statlist_panel(
             243,
             "Jenkins Last Failure (h, newest first)",
-            JENKINS_BUILD_WEATHER_LAST_FAILURE_AGE_HOURS_BY_JOB,
+            JENKINS_BUILD_WEATHER_LAST_FAILURE_TOP6_AGE_HOURS_BY_JOB,
             {"h": 5, "w": 4, "x": 12, "y": 32},
             unit="h",
             decimals=1,
             sort_order="asc",
-            limit=6,
+            limit=None,
             title_size=11,
             value_size=11,
             links=link_to("atlas-jobs"),
