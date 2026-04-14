@@ -2434,6 +2434,12 @@ data:
                 ],
                 "order": "asc"
               }
+            },
+            {
+              "id": "limit",
+              "options": {
+                "limit": 6
+              }
             }
           ],
           "links": [
@@ -2443,7 +2449,7 @@ data:
               "targetBlank": true
             }
           ],
-          "description": "List of Jenkins jobs ordered by age since most recent successful run (newest first). Green means last run succeeded; red means last run did not succeed."
+          "description": "Top 6 most recent Jenkins successes by age (newest first). Green means last run succeeded; red means last run did not succeed. Use Atlas Jobs for the full list."
         },
         {
           "id": 243,
@@ -2589,6 +2595,12 @@ data:
                 ],
                 "order": "asc"
               }
+            },
+            {
+              "id": "limit",
+              "options": {
+                "limit": 6
+              }
             }
           ],
           "links": [
@@ -2598,7 +2610,7 @@ data:
               "targetBlank": true
             }
           ],
-          "description": "List of Jenkins jobs ordered by age since most recent failed run (newest first). Green means last run succeeded; red means last run did not succeed."
+          "description": "Top 6 most recent Jenkins failures by age (newest first). Green means last run succeeded; red means last run did not succeed. Use Atlas Jobs for the full list."
         },
         {
           "id": 47,
