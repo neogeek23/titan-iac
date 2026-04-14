@@ -689,7 +689,10 @@ ANANKE_UPS_DISCHARGE_RISK_TETHYS = ups_discharge_risk_expr(
     ANANKE_UPS_THRESHOLD_TETHYS,
 )
 CLIMATE_SENSOR_COUNT = "count(typhon_temperature_celsius) or on() vector(0)"
-CLIMATE_DEDUP_LABELS = "job,instance,pod,service,endpoint,namespace"
+# Drop volatile labels so historical series stay merged when controller naming/group metadata changes.
+CLIMATE_DEDUP_LABELS = (
+    "job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group"
+)
 CLIMATE_TEMP_SERIES = (
     f"max without ({CLIMATE_DEDUP_LABELS}) (typhon_temperature_celsius != 0)"
 )
@@ -719,28 +722,28 @@ CLIMATE_PRESSURE_MAX_BOUND_SERIES = (
     f"(max_over_time({CLIMATE_PRESSURE_SERIES}[$__range]) + 0.03)"
 )
 CLIMATE_FAN_OUTLET_CURRENT = (
-    f'max(max without ({CLIMATE_DEDUP_LABELS}) (typhon_fan_speed_level{{fan_group="outlet"}})) or on() vector(0)'
+    f'max(max without ({CLIMATE_DEDUP_LABELS}) (typhon_fan_speed_level{{port="1"}})) or on() vector(0)'
 )
 CLIMATE_FAN_INSIDE_INLET_CURRENT = (
-    f'max(max without ({CLIMATE_DEDUP_LABELS}) (typhon_fan_speed_level{{fan_group="inside_inlet"}})) or on() vector(0)'
+    f'max(max without ({CLIMATE_DEDUP_LABELS}) (typhon_fan_speed_level{{port="2"}})) or on() vector(0)'
 )
 CLIMATE_FAN_OUTSIDE_INLET_CURRENT = (
-    f'max(max without ({CLIMATE_DEDUP_LABELS}) (typhon_fan_speed_level{{fan_group="outside_inlet"}})) or on() vector(0)'
+    f'max(max without ({CLIMATE_DEDUP_LABELS}) (typhon_fan_speed_level{{port="3"}})) or on() vector(0)'
 )
 CLIMATE_FAN_INTERIOR_CURRENT = (
-    f'max(max without ({CLIMATE_DEDUP_LABELS}) (typhon_fan_speed_level{{fan_group=~"interior|unknown"}})) or on() vector(0)'
+    f'max(max without ({CLIMATE_DEDUP_LABELS}) (typhon_fan_speed_level{{port="4"}})) or on() vector(0)'
 )
 CLIMATE_FAN_OUTLET_SERIES = (
-    f'max without ({CLIMATE_DEDUP_LABELS}) (typhon_fan_speed_level{{fan_group="outlet"}})'
+    f'max without ({CLIMATE_DEDUP_LABELS}) (typhon_fan_speed_level{{port="1"}})'
 )
 CLIMATE_FAN_INSIDE_INLET_SERIES = (
-    f'max without ({CLIMATE_DEDUP_LABELS}) (typhon_fan_speed_level{{fan_group="inside_inlet"}})'
+    f'max without ({CLIMATE_DEDUP_LABELS}) (typhon_fan_speed_level{{port="2"}})'
 )
 CLIMATE_FAN_OUTSIDE_INLET_SERIES = (
-    f'max without ({CLIMATE_DEDUP_LABELS}) (typhon_fan_speed_level{{fan_group="outside_inlet"}})'
+    f'max without ({CLIMATE_DEDUP_LABELS}) (typhon_fan_speed_level{{port="3"}})'
 )
 CLIMATE_FAN_INTERIOR_SERIES = (
-    f'max without ({CLIMATE_DEDUP_LABELS}) (typhon_fan_speed_level{{fan_group=~"interior|unknown"}})'
+    f'max without ({CLIMATE_DEDUP_LABELS}) (typhon_fan_speed_level{{port="4"}})'
 )
 
 
@@ -768,8 +771,8 @@ CLIMATE_CURRENT_ROW_EXPR = " or ".join(
 CLIMATE_FAN_CURRENT_ROW_EXPR = " or ".join(
     [
         with_metric_label(f"round({CLIMATE_FAN_OUTLET_CURRENT})", "Outlet"),
-        with_metric_label(f"round({CLIMATE_FAN_INSIDE_INLET_CURRENT})", "Inlet In"),
-        with_metric_label(f"round({CLIMATE_FAN_OUTSIDE_INLET_CURRENT})", "Inlet Out"),
+        with_metric_label(f"round({CLIMATE_FAN_INSIDE_INLET_CURRENT})", "Inlet - Inside"),
+        with_metric_label(f"round({CLIMATE_FAN_OUTSIDE_INLET_CURRENT})", "Inlet - Outside"),
         with_metric_label(f"round({CLIMATE_FAN_INTERIOR_CURRENT})", "Interior"),
     ]
 )
@@ -2171,8 +2174,8 @@ def build_overview():
             },
             field_overrides=[
                 {"matcher": {"id": "byName", "options": "Outlet"}, "properties": [{"id": "decimals", "value": 0}]},
-                {"matcher": {"id": "byName", "options": "Inlet In"}, "properties": [{"id": "decimals", "value": 0}]},
-                {"matcher": {"id": "byName", "options": "Inlet Out"}, "properties": [{"id": "decimals", "value": 0}]},
+                {"matcher": {"id": "byName", "options": "Inlet - Inside"}, "properties": [{"id": "decimals", "value": 0}]},
+                {"matcher": {"id": "byName", "options": "Inlet - Outside"}, "properties": [{"id": "decimals", "value": 0}]},
                 {"matcher": {"id": "byName", "options": "Interior"}, "properties": [{"id": "decimals", "value": 0}]},
             ],
             links=link_to("atlas-power"),
@@ -2190,10 +2193,10 @@ def build_overview():
             unit="none",
             max_value=10,
             targets=[
-                {"refId": "A", "expr": CLIMATE_FAN_OUTLET_SERIES, "legendFormat": "Inside Outlet"},
-                {"refId": "B", "expr": CLIMATE_FAN_INSIDE_INLET_SERIES, "legendFormat": "Inside Inlet"},
-                {"refId": "C", "expr": CLIMATE_FAN_OUTSIDE_INLET_SERIES, "legendFormat": "Outside Inlet"},
-                {"refId": "D", "expr": CLIMATE_FAN_INTERIOR_SERIES, "legendFormat": "Interior Fans"},
+                {"refId": "A", "expr": CLIMATE_FAN_OUTLET_SERIES, "legendFormat": "Outlet"},
+                {"refId": "B", "expr": CLIMATE_FAN_INSIDE_INLET_SERIES, "legendFormat": "Inlet - Inside"},
+                {"refId": "C", "expr": CLIMATE_FAN_OUTSIDE_INLET_SERIES, "legendFormat": "Inlet - Outside"},
+                {"refId": "D", "expr": CLIMATE_FAN_INTERIOR_SERIES, "legendFormat": "Interior"},
             ],
             legend_display="table",
             legend_placement="right",
@@ -4346,8 +4349,8 @@ def build_power_dashboard():
             },
             field_overrides=[
                 {"matcher": {"id": "byName", "options": "Outlet"}, "properties": [{"id": "decimals", "value": 0}]},
-                {"matcher": {"id": "byName", "options": "Inlet In"}, "properties": [{"id": "decimals", "value": 0}]},
-                {"matcher": {"id": "byName", "options": "Inlet Out"}, "properties": [{"id": "decimals", "value": 0}]},
+                {"matcher": {"id": "byName", "options": "Inlet - Inside"}, "properties": [{"id": "decimals", "value": 0}]},
+                {"matcher": {"id": "byName", "options": "Inlet - Outside"}, "properties": [{"id": "decimals", "value": 0}]},
                 {"matcher": {"id": "byName", "options": "Interior"}, "properties": [{"id": "decimals", "value": 0}]},
             ],
             orientation="vertical",
@@ -4364,10 +4367,10 @@ def build_power_dashboard():
             unit="none",
             max_value=10,
             targets=[
-                {"refId": "A", "expr": CLIMATE_FAN_OUTLET_SERIES, "legendFormat": "Inside Outlet"},
-                {"refId": "B", "expr": CLIMATE_FAN_INSIDE_INLET_SERIES, "legendFormat": "Inside Inlet"},
-                {"refId": "C", "expr": CLIMATE_FAN_OUTSIDE_INLET_SERIES, "legendFormat": "Outside Inlet"},
-                {"refId": "D", "expr": CLIMATE_FAN_INTERIOR_SERIES, "legendFormat": "Interior Fans"},
+                {"refId": "A", "expr": CLIMATE_FAN_OUTLET_SERIES, "legendFormat": "Outlet"},
+                {"refId": "B", "expr": CLIMATE_FAN_INSIDE_INLET_SERIES, "legendFormat": "Inlet - Inside"},
+                {"refId": "C", "expr": CLIMATE_FAN_OUTSIDE_INLET_SERIES, "legendFormat": "Inlet - Outside"},
+                {"refId": "D", "expr": CLIMATE_FAN_INTERIOR_SERIES, "legendFormat": "Interior"},
             ],
             legend_display="table",
             legend_placement="right",
