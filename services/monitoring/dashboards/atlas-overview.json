@@ -2298,26 +2298,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(sort(bottomk(6, min by (exported_job,job_url,weather_icon) ((time() - ariadne_jenkins_build_weather_job_last_success_timestamp_seconds) / 3600)))) and on(exported_job,job_url,weather_icon) (max by (exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status) == 1)",
-          "legendFormat": "{{weather_icon}} {{exported_job}}",
-          "instant": true
-        },
-        {
-          "refId": "B",
-          "expr": "(sort(bottomk(6, min by (exported_job,job_url,weather_icon) ((time() - ariadne_jenkins_build_weather_job_last_success_timestamp_seconds) / 3600)))) and on(exported_job,job_url,weather_icon) (max by (exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status) == 0)",
-          "legendFormat": "{{weather_icon}} {{exported_job}}",
-          "instant": true
-        },
-        {
-          "refId": "C",
-          "expr": "(sort(bottomk(6, min by (exported_job,job_url,weather_icon) ((time() - ariadne_jenkins_build_weather_job_last_success_timestamp_seconds) / 3600)))) and on(exported_job,job_url,weather_icon) (max by (exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status) == 2)",
-          "legendFormat": "{{weather_icon}} {{exported_job}}",
-          "instant": true
-        },
-        {
-          "refId": "D",
-          "expr": "(sort(bottomk(6, min by (exported_job,job_url,weather_icon) ((time() - ariadne_jenkins_build_weather_job_last_success_timestamp_seconds) / 3600)))) and on(exported_job,job_url,weather_icon) (max by (exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status) < 0)",
-          "legendFormat": "{{weather_icon}} {{exported_job}}",
+          "expr": "sort((label_replace((sort(bottomk(6, min by (exported_job,job_url,weather_icon) ((time() - ariadne_jenkins_build_weather_job_last_success_timestamp_seconds) / 3600)))) and on(exported_job,job_url,weather_icon) (max by (exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status) == 1), \"run_state\", \"ok\", \"exported_job\", \".*\")) or (label_replace((sort(bottomk(6, min by (exported_job,job_url,weather_icon) ((time() - ariadne_jenkins_build_weather_job_last_success_timestamp_seconds) / 3600)))) and on(exported_job,job_url,weather_icon) (max by (exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status) != 1), \"run_state\", \"bad\", \"exported_job\", \".*\")))",
           "instant": true
         }
       ],
@@ -2326,6 +2307,7 @@
           "unit": "h",
           "decimals": 1,
           "min": 0,
+          "displayName": "${__field.labels.weather_icon} ${__field.labels.exported_job}",
           "links": [
             {
               "title": "Open Jenkins job",
@@ -2337,8 +2319,8 @@
         "overrides": [
           {
             "matcher": {
-              "id": "byFrameRefID",
-              "options": "A"
+              "id": "byRegexp",
+              "options": ".*run_state=\"ok\".*"
             },
             "properties": [
               {
@@ -2352,38 +2334,8 @@
           },
           {
             "matcher": {
-              "id": "byFrameRefID",
-              "options": "B"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "red"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "C"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "red"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "D"
+              "id": "byRegexp",
+              "options": ".*run_state=\"bad\".*"
             },
             "properties": [
               {
@@ -2417,10 +2369,6 @@
         }
       },
       "transformations": [
-        {
-          "id": "merge",
-          "options": {}
-        },
         {
           "id": "sortBy",
           "options": {
@@ -2457,26 +2405,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(sort(bottomk(6, min by (exported_job,job_url,weather_icon) ((time() - ariadne_jenkins_build_weather_job_last_failure_timestamp_seconds) / 3600)))) and on(exported_job,job_url,weather_icon) (max by (exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status) == 1)",
-          "legendFormat": "{{weather_icon}} {{exported_job}}",
-          "instant": true
-        },
-        {
-          "refId": "B",
-          "expr": "(sort(bottomk(6, min by (exported_job,job_url,weather_icon) ((time() - ariadne_jenkins_build_weather_job_last_failure_timestamp_seconds) / 3600)))) and on(exported_job,job_url,weather_icon) (max by (exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status) == 0)",
-          "legendFormat": "{{weather_icon}} {{exported_job}}",
-          "instant": true
-        },
-        {
-          "refId": "C",
-          "expr": "(sort(bottomk(6, min by (exported_job,job_url,weather_icon) ((time() - ariadne_jenkins_build_weather_job_last_failure_timestamp_seconds) / 3600)))) and on(exported_job,job_url,weather_icon) (max by (exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status) == 2)",
-          "legendFormat": "{{weather_icon}} {{exported_job}}",
-          "instant": true
-        },
-        {
-          "refId": "D",
-          "expr": "(sort(bottomk(6, min by (exported_job,job_url,weather_icon) ((time() - ariadne_jenkins_build_weather_job_last_failure_timestamp_seconds) / 3600)))) and on(exported_job,job_url,weather_icon) (max by (exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status) < 0)",
-          "legendFormat": "{{weather_icon}} {{exported_job}}",
+          "expr": "sort((label_replace((sort(bottomk(6, min by (exported_job,job_url,weather_icon) ((time() - ariadne_jenkins_build_weather_job_last_failure_timestamp_seconds) / 3600)))) and on(exported_job,job_url,weather_icon) (max by (exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status) == 1), \"run_state\", \"ok\", \"exported_job\", \".*\")) or (label_replace((sort(bottomk(6, min by (exported_job,job_url,weather_icon) ((time() - ariadne_jenkins_build_weather_job_last_failure_timestamp_seconds) / 3600)))) and on(exported_job,job_url,weather_icon) (max by (exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status) != 1), \"run_state\", \"bad\", \"exported_job\", \".*\")))",
           "instant": true
         }
       ],
@@ -2485,6 +2414,7 @@
           "unit": "h",
           "decimals": 1,
           "min": 0,
+          "displayName": "${__field.labels.weather_icon} ${__field.labels.exported_job}",
           "links": [
             {
               "title": "Open Jenkins job",
@@ -2496,8 +2426,8 @@
         "overrides": [
           {
             "matcher": {
-              "id": "byFrameRefID",
-              "options": "A"
+              "id": "byRegexp",
+              "options": ".*run_state=\"ok\".*"
             },
             "properties": [
               {
@@ -2511,38 +2441,8 @@
           },
           {
             "matcher": {
-              "id": "byFrameRefID",
-              "options": "B"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "red"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "C"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "red"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byFrameRefID",
-              "options": "D"
+              "id": "byRegexp",
+              "options": ".*run_state=\"bad\".*"
             },
             "properties": [
               {
@@ -2576,10 +2476,6 @@
         }
       },
       "transformations": [
-        {
-          "id": "merge",
-          "options": {}
-        },
         {
           "id": "sortBy",
           "options": {

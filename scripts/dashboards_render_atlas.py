@@ -505,12 +505,6 @@ JENKINS_BUILD_WEATHER_LAST_SUCCESS_AGE_HOURS_BY_JOB = (
 JENKINS_BUILD_WEATHER_LAST_FAILURE_AGE_HOURS_BY_JOB = (
     f"min by (exported_job,job_url,weather_icon) ({JENKINS_BUILD_WEATHER_LAST_FAILURE_AGE_HOURS})"
 )
-JENKINS_BUILD_WEATHER_LAST_SUCCESS_TOP6_AGE_HOURS_BY_JOB = (
-    f"sort(bottomk(6, {JENKINS_BUILD_WEATHER_LAST_SUCCESS_AGE_HOURS_BY_JOB}))"
-)
-JENKINS_BUILD_WEATHER_LAST_FAILURE_TOP6_AGE_HOURS_BY_JOB = (
-    f"sort(bottomk(6, {JENKINS_BUILD_WEATHER_LAST_FAILURE_AGE_HOURS_BY_JOB}))"
-)
 JENKINS_BUILD_WEATHER_LAST_DURATION_MINUTES = (
     "ariadne_jenkins_build_weather_job_last_duration_seconds / 60"
 )
@@ -1407,6 +1401,25 @@ def _jenkins_weather_status_expr(base_expr, comparator):
     )
 
 
+def _jenkins_weather_topk_expr(base_expr, topk_n=6):
+    return f"sort(bottomk({topk_n}, {base_expr}))"
+
+
+def _jenkins_weather_topk_with_status_label_expr(base_expr, topk_n=6):
+    topk_expr = _jenkins_weather_topk_expr(base_expr, topk_n=topk_n)
+    success_expr = (
+        f'label_replace(({topk_expr}) and on(exported_job,job_url,weather_icon) '
+        f'({JENKINS_BUILD_WEATHER_LAST_STATUS_BY_JOB} == 1), '
+        '"run_state", "ok", "exported_job", ".*")'
+    )
+    failure_expr = (
+        f'label_replace(({topk_expr}) and on(exported_job,job_url,weather_icon) '
+        f'({JENKINS_BUILD_WEATHER_LAST_STATUS_BY_JOB} != 1), '
+        '"run_state", "bad", "exported_job", ".*")'
+    )
+    return f"sort(({success_expr}) or ({failure_expr}))"
+
+
 def jenkins_weather_bargauge_panel(
     panel_id,
     title,
@@ -1526,7 +1539,6 @@ def jenkins_weather_statlist_panel(
     limit=12,
     title_size=12,
     value_size=12,
-    merge_for_global_sort=False,
     links=None,
     description=None,
 ):
@@ -1604,16 +1616,82 @@ def jenkins_weather_statlist_panel(
             "textMode": "name_and_value",
             "text": {"titleSize": title_size, "valueSize": value_size},
         },
-        "transformations": [],
+        "transformations": [{"id": "sortBy", "options": {"fields": ["Value"], "order": sort_order}}],
     }
-    if merge_for_global_sort:
-        # Merge per-status query frames so sortBy orders all rows globally.
-        panel["transformations"].append({"id": "merge", "options": {}})
-    panel["transformations"].append(
-        {"id": "sortBy", "options": {"fields": ["Value"], "order": sort_order}}
-    )
     if limit:
         panel["transformations"].append({"id": "limit", "options": {"limit": limit}})
+    if links:
+        panel["links"] = links
+    if description:
+        panel["description"] = description
+    return panel
+
+
+def jenkins_weather_statlist_topk_panel(
+    panel_id,
+    title,
+    base_expr,
+    grid,
+    *,
+    topk_n=6,
+    unit="h",
+    decimals=1,
+    title_size=11,
+    value_size=11,
+    links=None,
+    description=None,
+):
+    expr = _jenkins_weather_topk_with_status_label_expr(base_expr, topk_n=topk_n)
+    panel = {
+        "id": panel_id,
+        "type": "stat",
+        "title": title,
+        "datasource": PROM_DS,
+        "gridPos": grid,
+        "targets": [
+            {
+                "refId": "A",
+                "expr": expr,
+                "instant": True,
+            }
+        ],
+        "fieldConfig": {
+            "defaults": {
+                "unit": unit,
+                "decimals": decimals,
+                "min": 0,
+                "displayName": "${__field.labels.weather_icon} ${__field.labels.exported_job}",
+                "links": [
+                    {
+                        "title": "Open Jenkins job",
+                        "url": "https://ci.bstein.dev/job/${__field.labels.exported_job}/",
+                        "targetBlank": True,
+                    }
+                ],
+            },
+            "overrides": [
+                {
+                    "matcher": {"id": "byRegexp", "options": '.*run_state="ok".*'},
+                    "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "green"}}],
+                },
+                {
+                    "matcher": {"id": "byRegexp", "options": '.*run_state="bad".*'},
+                    "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "red"}}],
+                },
+            ],
+        },
+        "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "left",
+            "orientation": "horizontal",
+            "wideLayout": True,
+            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
+            "textMode": "name_and_value",
+            "text": {"titleSize": title_size, "valueSize": value_size},
+        },
+        "transformations": [{"id": "sortBy", "options": {"fields": ["Value"], "order": "asc"}}],
+    }
     if links:
         panel["links"] = links
     if description:
@@ -2202,18 +2280,16 @@ def build_overview():
     )
     panels.append(test_success)
     panels.append(
-        jenkins_weather_statlist_panel(
+        jenkins_weather_statlist_topk_panel(
             142,
             "Jenkins Last Success (h, newest first)",
-            JENKINS_BUILD_WEATHER_LAST_SUCCESS_TOP6_AGE_HOURS_BY_JOB,
+            JENKINS_BUILD_WEATHER_LAST_SUCCESS_AGE_HOURS_BY_JOB,
             {"h": 5, "w": 4, "x": 8, "y": 32},
+            topk_n=6,
             unit="h",
             decimals=1,
-            sort_order="asc",
-            limit=None,
             title_size=11,
             value_size=11,
-            merge_for_global_sort=True,
             links=link_to("atlas-jobs"),
             description=(
                 "Top 6 most recent Jenkins successes by age (newest first). "
@@ -2223,18 +2299,16 @@ def build_overview():
         )
     )
     panels.append(
-        jenkins_weather_statlist_panel(
+        jenkins_weather_statlist_topk_panel(
             243,
             "Jenkins Last Failure (h, newest first)",
-            JENKINS_BUILD_WEATHER_LAST_FAILURE_TOP6_AGE_HOURS_BY_JOB,
+            JENKINS_BUILD_WEATHER_LAST_FAILURE_AGE_HOURS_BY_JOB,
             {"h": 5, "w": 4, "x": 12, "y": 32},
+            topk_n=6,
             unit="h",
             decimals=1,
-            sort_order="asc",
-            limit=None,
             title_size=11,
             value_size=11,
-            merge_for_global_sort=True,
             links=link_to("atlas-jobs"),
             description=(
                 "Top 6 most recent Jenkins failures by age (newest first). "
