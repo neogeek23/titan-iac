@@ -771,8 +771,8 @@ CLIMATE_CURRENT_ROW_EXPR = " or ".join(
 CLIMATE_FAN_CURRENT_ROW_EXPR = " or ".join(
     [
         with_metric_label(f"round({CLIMATE_FAN_OUTLET_CURRENT})", "Outlet"),
-        with_metric_label(f"round({CLIMATE_FAN_INSIDE_INLET_CURRENT})", "Inlet - Inside"),
-        with_metric_label(f"round({CLIMATE_FAN_OUTSIDE_INLET_CURRENT})", "Inlet - Outside"),
+        with_metric_label(f"round({CLIMATE_FAN_INSIDE_INLET_CURRENT})", "Inlet - In"),
+        with_metric_label(f"round({CLIMATE_FAN_OUTSIDE_INLET_CURRENT})", "Inlet - Out"),
         with_metric_label(f"round({CLIMATE_FAN_INTERIOR_CURRENT})", "Interior"),
     ]
 )
@@ -2025,6 +2025,8 @@ def build_overview():
             text_mode="name_and_value",
             legend="{{metric}}",
             instant=True,
+            title_size=14,
+            value_size=30,
             field_overrides=[
                 {"matcher": {"id": "byName", "options": "°C"}, "properties": [{"id": "unit", "value": "celsius"}]},
                 {"matcher": {"id": "byName", "options": "°F"}, "properties": [{"id": "unit", "value": "fahrenheit"}]},
@@ -2047,6 +2049,8 @@ def build_overview():
             text_mode="name_and_value",
             legend="{{metric}}",
             instant=True,
+            title_size=14,
+            value_size=30,
             field_overrides=[
                 {"matcher": {"id": "byName", "options": "%RH"}, "properties": [{"id": "unit", "value": "suffix:%RH"}]},
                 {"matcher": {"id": "byName", "options": "kPa"}, "properties": [{"id": "unit", "value": "suffix:kPa"}]},
@@ -2174,8 +2178,8 @@ def build_overview():
             },
             field_overrides=[
                 {"matcher": {"id": "byName", "options": "Outlet"}, "properties": [{"id": "decimals", "value": 0}]},
-                {"matcher": {"id": "byName", "options": "Inlet - Inside"}, "properties": [{"id": "decimals", "value": 0}]},
-                {"matcher": {"id": "byName", "options": "Inlet - Outside"}, "properties": [{"id": "decimals", "value": 0}]},
+                {"matcher": {"id": "byName", "options": "Inlet - In"}, "properties": [{"id": "decimals", "value": 0}]},
+                {"matcher": {"id": "byName", "options": "Inlet - Out"}, "properties": [{"id": "decimals", "value": 0}]},
                 {"matcher": {"id": "byName", "options": "Interior"}, "properties": [{"id": "decimals", "value": 0}]},
             ],
             links=link_to("atlas-power"),
@@ -4349,8 +4353,8 @@ def build_power_dashboard():
             },
             field_overrides=[
                 {"matcher": {"id": "byName", "options": "Outlet"}, "properties": [{"id": "decimals", "value": 0}]},
-                {"matcher": {"id": "byName", "options": "Inlet - Inside"}, "properties": [{"id": "decimals", "value": 0}]},
-                {"matcher": {"id": "byName", "options": "Inlet - Outside"}, "properties": [{"id": "decimals", "value": 0}]},
+                {"matcher": {"id": "byName", "options": "Inlet - In"}, "properties": [{"id": "decimals", "value": 0}]},
+                {"matcher": {"id": "byName", "options": "Inlet - Out"}, "properties": [{"id": "decimals", "value": 0}]},
                 {"matcher": {"id": "byName", "options": "Interior"}, "properties": [{"id": "decimals", "value": 0}]},
             ],
             orientation="vertical",
