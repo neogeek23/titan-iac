@@ -16,3 +16,6 @@ spec:
     - name: metrics
       port: 9108
       targetPort: metrics
+    - name: control
+      port: 9110
+      targetPort: control

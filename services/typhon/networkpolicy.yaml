@@ -19,6 +19,13 @@ spec:
       ports:
         - protocol: TCP
           port: 9108
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: climate
+      ports:
+        - protocol: TCP
+          port: 9110
   egress:
     - to:
         - namespaceSelector:
