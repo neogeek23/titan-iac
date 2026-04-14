@@ -1631,16 +1631,16 @@ def build_overview():
                 "mode": "absolute",
                 "steps": [
                     {"color": "green", "value": None},
-                    {"color": "yellow", "value": 6},
-                    {"color": "orange", "value": 12},
-                    {"color": "red", "value": 24},
+                    {"color": "yellow", "value": 20},
+                    {"color": "orange", "value": 40},
+                    {"color": "red", "value": 50},
                 ],
             },
         )
     )
     panels[-1]["links"] = link_to("atlas-storage")
     panels[-1]["description"] = (
-        "Oldest successful backup age in hours by PVC. PVCs with missing or unhealthy backup state are forced to 999h so the red bars stay visible in the overview."
+        "Oldest successful backup age in hours by PVC with nightly cadence thresholds (green <=20h, yellow <40h, orange <50h, red >=50h). PVCs with missing or unhealthy backup state are forced to 999h so critical bars stay visible."
     )
 
     panels.append(

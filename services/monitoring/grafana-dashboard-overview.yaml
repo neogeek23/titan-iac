@@ -2062,15 +2062,15 @@ data:
                   },
                   {
                     "color": "yellow",
-                    "value": 6
+                    "value": 20
                   },
                   {
                     "color": "orange",
-                    "value": 12
+                    "value": 40
                   },
                   {
                     "color": "red",
-                    "value": 24
+                    "value": 50
                   }
                 ]
               }
@@ -2106,7 +2106,7 @@ data:
               "targetBlank": true
             }
           ],
-          "description": "Oldest successful backup age in hours by PVC. PVCs with missing or unhealthy backup state are forced to 999h so the red bars stay visible in the overview."
+          "description": "Oldest successful backup age in hours by PVC with nightly cadence thresholds (green <=20h, yellow <40h, orange <50h, red >=50h). PVCs with missing or unhealthy backup state are forced to 999h so critical bars stay visible."
         },
         {
           "id": 30,
