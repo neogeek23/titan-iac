@@ -1464,7 +1464,7 @@ def jenkins_weather_bargauge_panel(
                 "links": [
                     {
                         "title": "Open Jenkins job",
-                        "url": "${__field.labels.job_url}",
+                        "url": "https://ci.bstein.dev/job/${__field.labels.exported_job}/",
                         "targetBlank": True,
                     }
                 ],
@@ -1480,11 +1480,11 @@ def jenkins_weather_bargauge_panel(
                 },
                 {
                     "matcher": {"id": "byFrameRefID", "options": "C"},
-                    "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "yellow"}}],
+                    "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "red"}}],
                 },
                 {
                     "matcher": {"id": "byFrameRefID", "options": "D"},
-                    "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "gray"}}],
+                    "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "red"}}],
                 },
             ],
         },
@@ -1563,7 +1563,7 @@ def jenkins_weather_statlist_panel(
                 "links": [
                     {
                         "title": "Open Jenkins job",
-                        "url": "${__field.labels.job_url}",
+                        "url": "https://ci.bstein.dev/job/${__field.labels.exported_job}/",
                         "targetBlank": True,
                     }
                 ],
@@ -1579,11 +1579,11 @@ def jenkins_weather_statlist_panel(
                 },
                 {
                     "matcher": {"id": "byFrameRefID", "options": "C"},
-                    "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "yellow"}}],
+                    "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "red"}}],
                 },
                 {
                     "matcher": {"id": "byFrameRefID", "options": "D"},
-                    "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "gray"}}],
+                    "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "red"}}],
                 },
             ],
         },
@@ -2289,7 +2289,7 @@ def build_overview():
     )
     panels.append(test_success)
     panels.append(
-        jenkins_weather_scroll_table_panel(
+        jenkins_weather_statlist_panel(
             142,
             "Jenkins Last Success (h, newest first)",
             JENKINS_BUILD_WEATHER_LAST_SUCCESS_AGE_HOURS_BY_JOB,
@@ -2297,15 +2297,18 @@ def build_overview():
             unit="h",
             decimals=1,
             sort_order="asc",
+            limit=None,
+            title_size=11,
+            value_size=11,
             links=link_to("atlas-jobs"),
             description=(
-                "Scrollable list of all Jenkins jobs ordered by age since most recent successful run "
-                "(newest first)."
+                "List of Jenkins jobs ordered by age since most recent successful run (newest first). "
+                "Green means last run succeeded; red means last run did not succeed."
             ),
         )
     )
     panels.append(
-        jenkins_weather_scroll_table_panel(
+        jenkins_weather_statlist_panel(
             243,
             "Jenkins Last Failure (h, newest first)",
             JENKINS_BUILD_WEATHER_LAST_FAILURE_AGE_HOURS_BY_JOB,
@@ -2313,10 +2316,13 @@ def build_overview():
             unit="h",
             decimals=1,
             sort_order="asc",
+            limit=None,
+            title_size=11,
+            value_size=11,
             links=link_to("atlas-jobs"),
             description=(
-                "Scrollable list of all Jenkins jobs ordered by age since most recent failed run "
-                "(newest first)."
+                "List of Jenkins jobs ordered by age since most recent failed run (newest first). "
+                "Green means last run succeeded; red means last run did not succeed."
             ),
         )
     )

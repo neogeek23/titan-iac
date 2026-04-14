@@ -1591,7 +1591,7 @@ data:
               "links": [
                 {
                   "title": "Open Jenkins job",
-                  "url": "${__field.labels.job_url}",
+                  "url": "https://ci.bstein.dev/job/${__field.labels.exported_job}/",
                   "targetBlank": true
                 }
               ]
@@ -1637,7 +1637,7 @@ data:
                     "id": "color",
                     "value": {
                       "mode": "fixed",
-                      "fixedColor": "yellow"
+                      "fixedColor": "red"
                     }
                   }
                 ]
@@ -1652,7 +1652,7 @@ data:
                     "id": "color",
                     "value": {
                       "mode": "fixed",
-                      "fixedColor": "gray"
+                      "fixedColor": "red"
                     }
                   }
                 ]

@@ -2292,7 +2292,7 @@ data:
         },
         {
           "id": 142,
-          "type": "table",
+          "type": "stat",
           "title": "Jenkins Last Success (h, newest first)",
           "datasource": {
             "type": "prometheus",
@@ -2308,88 +2308,42 @@ data:
             {
               "refId": "A",
               "expr": "(min by (exported_job,job_url,weather_icon) ((time() - ariadne_jenkins_build_weather_job_last_success_timestamp_seconds) / 3600)) and on(exported_job,job_url,weather_icon) (max by (exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status) == 1)",
-              "instant": true,
-              "format": "table"
+              "legendFormat": "{{weather_icon}} {{exported_job}}",
+              "instant": true
             },
             {
               "refId": "B",
-              "expr": "(min by (exported_job,job_url,weather_icon) ((time() - ariadne_jenkins_build_weather_job_last_success_timestamp_seconds) / 3600)) and on(exported_job,job_url,weather_icon) (max by (exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status) != 1)",
-              "instant": true,
-              "format": "table"
+              "expr": "(min by (exported_job,job_url,weather_icon) ((time() - ariadne_jenkins_build_weather_job_last_success_timestamp_seconds) / 3600)) and on(exported_job,job_url,weather_icon) (max by (exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status) == 0)",
+              "legendFormat": "{{weather_icon}} {{exported_job}}",
+              "instant": true
+            },
+            {
+              "refId": "C",
+              "expr": "(min by (exported_job,job_url,weather_icon) ((time() - ariadne_jenkins_build_weather_job_last_success_timestamp_seconds) / 3600)) and on(exported_job,job_url,weather_icon) (max by (exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status) == 2)",
+              "legendFormat": "{{weather_icon}} {{exported_job}}",
+              "instant": true
+            },
+            {
+              "refId": "D",
+              "expr": "(min by (exported_job,job_url,weather_icon) ((time() - ariadne_jenkins_build_weather_job_last_success_timestamp_seconds) / 3600)) and on(exported_job,job_url,weather_icon) (max by (exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status) < 0)",
+              "legendFormat": "{{weather_icon}} {{exported_job}}",
+              "instant": true
             }
           ],
           "fieldConfig": {
             "defaults": {
               "unit": "h",
-              "custom": {
-                "filterable": false
-              }
+              "decimals": 1,
+              "min": 0,
+              "links": [
+                {
+                  "title": "Open Jenkins job",
+                  "url": "https://ci.bstein.dev/job/${__field.labels.exported_job}/",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "weather_icon"
-                },
-                "properties": [
-                  {
-                    "id": "custom.width",
-                    "value": 26
-                  },
-                  {
-                    "id": "custom.align",
-                    "value": "center"
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "exported_job"
-                },
-                "properties": [
-                  {
-                    "id": "custom.width",
-                    "value": 190
-                  },
-                  {
-                    "id": "links",
-                    "value": [
-                      {
-                        "title": "Open Jenkins job",
-                        "url": "https://ci.bstein.dev/job/${__value.raw}/",
-                        "targetBlank": true
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "Value"
-                },
-                "properties": [
-                  {
-                    "id": "decimals",
-                    "value": 1
-                  },
-                  {
-                    "id": "custom.width",
-                    "value": 74
-                  },
-                  {
-                    "id": "custom.align",
-                    "value": "right"
-                  },
-                  {
-                    "id": "custom.cellOptions",
-                    "value": {
-                      "type": "color-text"
-                    }
-                  }
-                ]
-              },
               {
                 "matcher": {
                   "id": "byFrameRefID",
@@ -2419,24 +2373,59 @@ data:
                     }
                   }
                 ]
+              },
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "C"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "red"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "D"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "red"
+                    }
+                  }
+                ]
               }
             ]
           },
           "options": {
-            "showHeader": false,
-            "columnFilters": false,
-            "cellHeight": "sm",
-            "footer": {
-              "show": false,
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "left",
+            "orientation": "horizontal",
+            "wideLayout": true,
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
               "fields": "",
-              "calcs": []
+              "values": false
+            },
+            "textMode": "name_and_value",
+            "text": {
+              "titleSize": 11,
+              "valueSize": 11
             }
           },
           "transformations": [
-            {
-              "id": "labelsToFields",
-              "options": {}
-            },
             {
               "id": "sortBy",
               "options": {
@@ -2444,20 +2433,6 @@ data:
                   "Value"
                 ],
                 "order": "asc"
-              }
-            },
-            {
-              "id": "organize",
-              "options": {
-                "excludeByName": {
-                  "Time": true,
-                  "job_url": true
-                },
-                "renameByName": {
-                  "weather_icon": "",
-                  "exported_job": "Job",
-                  "Value": "h"
-                }
               }
             }
           ],
@@ -2468,11 +2443,11 @@ data:
               "targetBlank": true
             }
           ],
-          "description": "Scrollable list of all Jenkins jobs ordered by age since most recent successful run (newest first)."
+          "description": "List of Jenkins jobs ordered by age since most recent successful run (newest first). Green means last run succeeded; red means last run did not succeed."
         },
         {
           "id": 243,
-          "type": "table",
+          "type": "stat",
           "title": "Jenkins Last Failure (h, newest first)",
           "datasource": {
             "type": "prometheus",
@@ -2488,88 +2463,42 @@ data:
             {
               "refId": "A",
               "expr": "(min by (exported_job,job_url,weather_icon) ((time() - ariadne_jenkins_build_weather_job_last_failure_timestamp_seconds) / 3600)) and on(exported_job,job_url,weather_icon) (max by (exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status) == 1)",
-              "instant": true,
-              "format": "table"
+              "legendFormat": "{{weather_icon}} {{exported_job}}",
+              "instant": true
             },
             {
               "refId": "B",
-              "expr": "(min by (exported_job,job_url,weather_icon) ((time() - ariadne_jenkins_build_weather_job_last_failure_timestamp_seconds) / 3600)) and on(exported_job,job_url,weather_icon) (max by (exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status) != 1)",
-              "instant": true,
-              "format": "table"
+              "expr": "(min by (exported_job,job_url,weather_icon) ((time() - ariadne_jenkins_build_weather_job_last_failure_timestamp_seconds) / 3600)) and on(exported_job,job_url,weather_icon) (max by (exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status) == 0)",
+              "legendFormat": "{{weather_icon}} {{exported_job}}",
+              "instant": true
+            },
+            {
+              "refId": "C",
+              "expr": "(min by (exported_job,job_url,weather_icon) ((time() - ariadne_jenkins_build_weather_job_last_failure_timestamp_seconds) / 3600)) and on(exported_job,job_url,weather_icon) (max by (exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status) == 2)",
+              "legendFormat": "{{weather_icon}} {{exported_job}}",
+              "instant": true
+            },
+            {
+              "refId": "D",
+              "expr": "(min by (exported_job,job_url,weather_icon) ((time() - ariadne_jenkins_build_weather_job_last_failure_timestamp_seconds) / 3600)) and on(exported_job,job_url,weather_icon) (max by (exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status) < 0)",
+              "legendFormat": "{{weather_icon}} {{exported_job}}",
+              "instant": true
             }
           ],
           "fieldConfig": {
             "defaults": {
               "unit": "h",
-              "custom": {
-                "filterable": false
-              }
+              "decimals": 1,
+              "min": 0,
+              "links": [
+                {
+                  "title": "Open Jenkins job",
+                  "url": "https://ci.bstein.dev/job/${__field.labels.exported_job}/",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": [
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "weather_icon"
-                },
-                "properties": [
-                  {
-                    "id": "custom.width",
-                    "value": 26
-                  },
-                  {
-                    "id": "custom.align",
-                    "value": "center"
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "exported_job"
-                },
-                "properties": [
-                  {
-                    "id": "custom.width",
-                    "value": 190
-                  },
-                  {
-                    "id": "links",
-                    "value": [
-                      {
-                        "title": "Open Jenkins job",
-                        "url": "https://ci.bstein.dev/job/${__value.raw}/",
-                        "targetBlank": true
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "Value"
-                },
-                "properties": [
-                  {
-                    "id": "decimals",
-                    "value": 1
-                  },
-                  {
-                    "id": "custom.width",
-                    "value": 74
-                  },
-                  {
-                    "id": "custom.align",
-                    "value": "right"
-                  },
-                  {
-                    "id": "custom.cellOptions",
-                    "value": {
-                      "type": "color-text"
-                    }
-                  }
-                ]
-              },
               {
                 "matcher": {
                   "id": "byFrameRefID",
@@ -2599,24 +2528,59 @@ data:
                     }
                   }
                 ]
+              },
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "C"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "red"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "D"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "red"
+                    }
+                  }
+                ]
               }
             ]
           },
           "options": {
-            "showHeader": false,
-            "columnFilters": false,
-            "cellHeight": "sm",
-            "footer": {
-              "show": false,
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "left",
+            "orientation": "horizontal",
+            "wideLayout": true,
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
               "fields": "",
-              "calcs": []
+              "values": false
+            },
+            "textMode": "name_and_value",
+            "text": {
+              "titleSize": 11,
+              "valueSize": 11
             }
           },
           "transformations": [
-            {
-              "id": "labelsToFields",
-              "options": {}
-            },
             {
               "id": "sortBy",
               "options": {
@@ -2624,20 +2588,6 @@ data:
                   "Value"
                 ],
                 "order": "asc"
-              }
-            },
-            {
-              "id": "organize",
-              "options": {
-                "excludeByName": {
-                  "Time": true,
-                  "job_url": true
-                },
-                "renameByName": {
-                  "weather_icon": "",
-                  "exported_job": "Job",
-                  "Value": "h"
-                }
               }
             }
           ],
@@ -2648,7 +2598,7 @@ data:
               "targetBlank": true
             }
           ],
-          "description": "Scrollable list of all Jenkins jobs ordered by age since most recent failed run (newest first)."
+          "description": "List of Jenkins jobs ordered by age since most recent failed run (newest first). Green means last run succeeded; red means last run did not succeed."
         },
         {
           "id": 47,
