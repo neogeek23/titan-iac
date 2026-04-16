@@ -773,12 +773,12 @@
       },
       "targets": [
         {
-          "expr": "sum(increase(ariadne_task_runs_total[$__interval]))",
+          "expr": "sum(increase(ariadne_task_runs_total[$__interval])) or on() vector(0)",
           "refId": "A",
           "legendFormat": "Attempts"
         },
         {
-          "expr": "sum(increase(ariadne_task_runs_total{status=\"error\"}[$__interval]))",
+          "expr": "sum(increase(ariadne_task_runs_total{status=\"error\"}[$__interval])) or on() vector(0)",
           "refId": "B",
           "legendFormat": "Failures"
         }
