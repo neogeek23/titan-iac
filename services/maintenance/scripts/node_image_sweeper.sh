@@ -51,6 +51,48 @@ for name in hdd_names:
 PY
 }
 
+cleanup_orphaned_root_pod_logs() {
+  if [ ! -d /host/var/log/pods ] || [ ! -d /host/var/lib/kubelet/pods ]; then
+    return 0
+  fi
+
+  ORPHAN_POD_RETENTION_DAYS="${ORPHAN_POD_RETENTION_DAYS}" python3 - <<'PY'
+import os
+import shutil
+import time
+
+root_pods = "/host/var/log/pods"
+active_pods = "/host/var/lib/kubelet/pods"
+retention_days = int(os.environ.get("ORPHAN_POD_RETENTION_DAYS", "3"))
+cutoff = time.time() - (retention_days * 86400)
+
+try:
+    active_names = set(os.listdir(active_pods))
+except Exception:
+    active_names = set()
+
+try:
+    root_names = os.listdir(root_pods)
+except Exception:
+    root_names = []
+
+for name in root_names:
+    path = os.path.join(root_pods, name)
+    if not os.path.isdir(path):
+        continue
+    if name in active_names:
+        continue
+    try:
+        mtime = os.path.getmtime(path)
+    except Exception:
+        continue
+    if mtime > cutoff:
+        continue
+    print(path)
+    shutil.rmtree(path, ignore_errors=True)
+PY
+}
+
 sweep_once() {
   usage=$(df -P /host | awk 'NR==2 {gsub(/%/,"",$5); print $5}') || usage=""
 
@@ -61,6 +103,7 @@ sweep_once() {
   fi
 
   cleanup_orphaned_hdd_pod_logs
+  cleanup_orphaned_root_pod_logs
 
   if [ -d /host/var/log.hdd/pods ]; then
     find /host/var/log.hdd/pods -type f -name "*.log" -mtime +"${LOG_RETENTION_DAYS}" -print -delete 2>/dev/null || true
