@@ -27,8 +27,6 @@ resources:
   - soteria-deployment.yaml
   - oneoffs/ariadne-migrate-job.yaml
   - oneoffs/titan-24-rootfs-sweep-job.yaml
-  - oneoffs/titan-24-lesavka-desktop-helper-job.yaml
-  - oneoffs/titan-24-lesavka-desktop-helper-cleanup-job.yaml
   - ariadne-service.yaml
   - soteria-service.yaml
   - disable-k3s-traefik-daemonset.yaml
