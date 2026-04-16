@@ -92,7 +92,10 @@ spec:
                   - key: kubernetes.io/hostname
                     operator: NotIn
                     values:
+                      - titan-20
+                      - titan-21
                       - titan-22
+                      - titan-24
 
       # Enable built-in Kubernetes scraping
       scrape:
