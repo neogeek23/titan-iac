@@ -1,3 +1,5 @@
+"""Unit tests for the Pushgateway publisher glue code."""
+
 from __future__ import annotations
 
 import json
@@ -179,11 +181,15 @@ def test_build_payload_includes_summary_metrics():
                 {"name": "unit", "status": "failed"},
             ]
         },
+        workspace_line_coverage_percent=97.125,
+        source_lines_over_500=3,
     )
 
     assert 'platform_quality_gate_runs_total{suite="titan-iac",status="ok"} 7' in payload
     assert 'titan_iac_quality_gate_checks_total{suite="titan-iac",check="docs",result="ok"} 1' in payload
     assert 'titan_iac_quality_gate_checks_total{suite="titan-iac",check="unit",result="failed"} 1' in payload
+    assert 'platform_quality_gate_workspace_line_coverage_percent{suite="titan-iac"} 97.125' in payload
+    assert 'platform_quality_gate_source_lines_over_500_total{suite="titan-iac"} 3' in payload
 
 
 def test_build_payload_skips_incomplete_results():
@@ -215,7 +221,13 @@ def test_main_uses_quality_gate_summary_and_junit_glob(tmp_path: Path, monkeypat
     )
     (build_dir / "quality-gate.rc").write_text("1\n", encoding="utf-8")
     (build_dir / "quality-gate-summary.json").write_text(
-        json.dumps({"results": [{"name": "docs", "status": "ok"}, {"name": "glue", "status": "failed"}]}),
+        json.dumps(
+            {
+                "results": [{"name": "docs", "status": "ok"}, {"name": "glue", "status": "failed"}],
+                "workspace_line_coverage_percent": 96.4321,
+                "source_lines_over_500": 2,
+            }
+        ),
         encoding="utf-8",
     )
 
@@ -239,6 +251,8 @@ def test_main_uses_quality_gate_summary_and_junit_glob(tmp_path: Path, monkeypat
     assert posted["url"].endswith("/metrics/job/platform-quality-ci/suite/titan-iac")
     assert 'titan_iac_quality_gate_tests_total{suite="titan-iac",result="failed"} 1' in posted["payload"]
     assert 'titan_iac_quality_gate_checks_total{suite="titan-iac",check="glue",result="failed"} 1' in posted["payload"]
+    assert 'platform_quality_gate_workspace_line_coverage_percent{suite="titan-iac"} 96.432' in posted["payload"]
+    assert 'platform_quality_gate_source_lines_over_500_total{suite="titan-iac"} 2' in posted["payload"]
 
 
 def test_main_marks_successful_run(tmp_path: Path, monkeypatch, capsys):
@@ -262,3 +276,5 @@ def test_main_marks_successful_run(tmp_path: Path, monkeypatch, capsys):
     assert rc == 0
     assert summary["status"] == "ok"
     assert summary["checks_recorded"] == 0
+    assert summary["workspace_line_coverage_percent"] == 0.0
+    assert summary["source_lines_over_500"] == 0
