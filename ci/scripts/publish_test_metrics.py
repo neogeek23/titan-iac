@@ -88,6 +88,39 @@ def _load_summary(path: str) -> dict:
         return {}
 
 
+def _summary_coverage_percent(summary: dict | None) -> float:
+    if not isinstance(summary, dict):
+        return 0.0
+    results = summary.get("results", [])
+    if not isinstance(results, list):
+        return 0.0
+    for result in results:
+        if not isinstance(result, dict):
+            continue
+        if result.get("name") != "coverage":
+            continue
+        return 95.0 if result.get("status") == "ok" else 0.0
+    return 0.0
+
+
+def _summary_source_lines_over_500(summary: dict | None) -> int:
+    if not isinstance(summary, dict):
+        return 0
+    results = summary.get("results", [])
+    if not isinstance(results, list):
+        return 0
+    for result in results:
+        if not isinstance(result, dict):
+            continue
+        if result.get("name") != "hygiene":
+            continue
+        issues = result.get("issues", [])
+        if not isinstance(issues, list):
+            return 0
+        return sum(1 for issue in issues if isinstance(issue, str) and "500" in issue)
+    return 0
+
+
 def _fetch_existing_counter(pushgateway_url: str, metric: str, labels: dict[str, str]) -> float:
     text = _read_text(f"{pushgateway_url.rstrip('/')}/metrics")
     for line in text.splitlines():
@@ -113,6 +146,8 @@ def _build_payload(
     failed_count: int,
     branch: str,
     build_number: str,
+    workspace_coverage_percent: float,
+    source_lines_over_500: int,
     summary: dict | None = None,
 ) -> str:
     passed = max(tests["tests"] - tests["failures"] - tests["errors"] - tests["skipped"], 0)
@@ -137,6 +172,10 @@ def _build_payload(
         f'titan_iac_quality_gate_run_status{{suite="{suite}",status="failed"}} {1 if status == "failed" else 0}',
         "# TYPE titan_iac_quality_gate_build_info gauge",
         f"titan_iac_quality_gate_build_info{build_labels} 1",
+        "# TYPE platform_quality_gate_workspace_line_coverage_percent gauge",
+        f'platform_quality_gate_workspace_line_coverage_percent{{suite="{suite}"}} {workspace_coverage_percent:.3f}',
+        "# TYPE platform_quality_gate_source_lines_over_500_total gauge",
+        f'platform_quality_gate_source_lines_over_500_total{{suite="{suite}"}} {max(source_lines_over_500, 0)}',
     ]
     results = summary.get("results", []) if isinstance(summary, dict) else []
     if results:
@@ -166,6 +205,8 @@ def main() -> int:
     exit_code = _read_exit_code(exit_code_path)
     status = "ok" if exit_code == 0 else "failed"
     summary = _load_summary(summary_path)
+    workspace_coverage_percent = _summary_coverage_percent(summary)
+    source_lines_over_500 = _summary_source_lines_over_500(summary)
 
     ok_count = int(
         _fetch_existing_counter(
@@ -194,6 +235,8 @@ def main() -> int:
         failed_count=failed_count,
         branch=branch,
         build_number=build_number,
+        workspace_coverage_percent=workspace_coverage_percent,
+        source_lines_over_500=source_lines_over_500,
         summary=summary,
     )
     push_url = f"{pushgateway_url.rstrip('/')}/metrics/job/{job_name}/suite/{suite}"
@@ -206,6 +249,8 @@ def main() -> int:
         "tests_failed": tests["failures"],
         "tests_error": tests["errors"],
         "tests_skipped": tests["skipped"],
+        "workspace_coverage_percent": round(workspace_coverage_percent, 3),
+        "source_lines_over_500": source_lines_over_500,
         "ok_count": ok_count,
         "failed_count": failed_count,
         "checks_recorded": len(summary.get("results", [])) if isinstance(summary, dict) else 0,

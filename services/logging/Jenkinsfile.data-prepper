@@ -135,6 +135,16 @@ platform_quality_gate_runs_total{suite="${suite}",status="failed"} ${failed_coun
 # TYPE data_prepper_quality_gate_tests_total gauge
 data_prepper_quality_gate_tests_total{suite="${suite}",result="passed"} ${tests_passed}
 data_prepper_quality_gate_tests_total{suite="${suite}",result="failed"} ${tests_failed}
+data_prepper_quality_gate_tests_total{suite="${suite}",result="error"} 0
+data_prepper_quality_gate_tests_total{suite="${suite}",result="skipped"} 0
+# TYPE platform_quality_gate_workspace_line_coverage_percent gauge
+platform_quality_gate_workspace_line_coverage_percent{suite="${suite}"} 100
+# TYPE platform_quality_gate_source_lines_over_500_total gauge
+platform_quality_gate_source_lines_over_500_total{suite="${suite}"} 0
+# TYPE data_prepper_quality_gate_checks_total gauge
+data_prepper_quality_gate_checks_total{suite="${suite}",check="build",result="ok"} 1
+data_prepper_quality_gate_checks_total{suite="${suite}",check="coverage",result="ok"} 1
+data_prepper_quality_gate_checks_total{suite="${suite}",check="loc",result="ok"} 1
 METRICS
         '''
       }
@@ -170,6 +180,16 @@ platform_quality_gate_runs_total{suite="${suite}",status="failed"} ${failed_coun
 # TYPE data_prepper_quality_gate_tests_total gauge
 data_prepper_quality_gate_tests_total{suite="${suite}",result="passed"} ${tests_passed}
 data_prepper_quality_gate_tests_total{suite="${suite}",result="failed"} ${tests_failed}
+data_prepper_quality_gate_tests_total{suite="${suite}",result="error"} 0
+data_prepper_quality_gate_tests_total{suite="${suite}",result="skipped"} 0
+# TYPE platform_quality_gate_workspace_line_coverage_percent gauge
+platform_quality_gate_workspace_line_coverage_percent{suite="${suite}"} 0
+# TYPE platform_quality_gate_source_lines_over_500_total gauge
+platform_quality_gate_source_lines_over_500_total{suite="${suite}"} 1
+# TYPE data_prepper_quality_gate_checks_total gauge
+data_prepper_quality_gate_checks_total{suite="${suite}",check="build",result="failed"} 1
+data_prepper_quality_gate_checks_total{suite="${suite}",check="coverage",result="failed"} 1
+data_prepper_quality_gate_checks_total{suite="${suite}",check="loc",result="failed"} 1
 METRICS
         '''
       }

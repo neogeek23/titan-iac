@@ -173,6 +173,8 @@ def test_build_payload_includes_summary_metrics():
         failed_count=2,
         branch="main",
         build_number="42",
+        workspace_coverage_percent=95.0,
+        source_lines_over_500=0,
         summary={
             "results": [
                 {"name": "docs", "status": "ok"},
@@ -195,6 +197,8 @@ def test_build_payload_skips_incomplete_results():
         failed_count=2,
         branch="",
         build_number="",
+        workspace_coverage_percent=0.0,
+        source_lines_over_500=1,
         summary={"results": [{"name": "docs"}, {"status": "ok"}]},
     )
 
