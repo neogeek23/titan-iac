@@ -138,7 +138,7 @@ data:
           },
           "links": [
             {
-              "title": "Open atlas-pods dashboard",
+              "title": "Open Atlas Pods",
               "url": "/d/atlas-pods",
               "targetBlank": true
             }
@@ -213,7 +213,7 @@ data:
           },
           "links": [
             {
-              "title": "Open atlas-pods dashboard",
+              "title": "Open Atlas Pods",
               "url": "/d/atlas-pods",
               "targetBlank": true
             }
@@ -361,7 +361,7 @@ data:
           },
           "links": [
             {
-              "title": "Open atlas-pods dashboard",
+              "title": "Open Atlas Pods",
               "url": "/d/atlas-pods",
               "targetBlank": true
             }
@@ -436,7 +436,7 @@ data:
           },
           "links": [
             {
-              "title": "Open atlas-pods dashboard",
+              "title": "Open Atlas Pods",
               "url": "/d/atlas-pods",
               "targetBlank": true
             }
@@ -574,7 +574,7 @@ data:
           },
           "links": [
             {
-              "title": "Open atlas-nodes dashboard",
+              "title": "Open Atlas Nodes",
               "url": "/d/atlas-nodes",
               "targetBlank": true
             }
@@ -651,7 +651,7 @@ data:
           },
           "links": [
             {
-              "title": "Open atlas-nodes dashboard",
+              "title": "Open Atlas Nodes",
               "url": "/d/atlas-nodes",
               "targetBlank": true
             }
@@ -720,7 +720,7 @@ data:
           },
           "links": [
             {
-              "title": "Open atlas-nodes dashboard",
+              "title": "Open Atlas Nodes",
               "url": "/d/atlas-nodes",
               "targetBlank": true
             }
@@ -789,7 +789,7 @@ data:
           },
           "links": [
             {
-              "title": "Open atlas-nodes dashboard",
+              "title": "Open Atlas Nodes",
               "url": "/d/atlas-nodes",
               "targetBlank": true
             }
@@ -864,7 +864,7 @@ data:
           },
           "links": [
             {
-              "title": "Open atlas-storage dashboard",
+              "title": "Open Atlas Storage",
               "url": "/d/atlas-storage",
               "targetBlank": true
             }
@@ -939,7 +939,7 @@ data:
           },
           "links": [
             {
-              "title": "Open atlas-storage dashboard",
+              "title": "Open Atlas Storage",
               "url": "/d/atlas-storage",
               "targetBlank": true
             }
@@ -1006,7 +1006,7 @@ data:
           },
           "links": [
             {
-              "title": "Open atlas-storage dashboard",
+              "title": "Open Atlas Storage",
               "url": "/d/atlas-storage",
               "targetBlank": true
             }
@@ -1073,7 +1073,7 @@ data:
           },
           "links": [
             {
-              "title": "Open atlas-storage dashboard",
+              "title": "Open Atlas Storage",
               "url": "/d/atlas-storage",
               "targetBlank": true
             }
@@ -1296,7 +1296,7 @@ data:
           },
           "links": [
             {
-              "title": "Open atlas-power dashboard",
+              "title": "Open Atlas Power",
               "url": "/d/atlas-power",
               "targetBlank": true
             }
@@ -1351,7 +1351,7 @@ data:
           },
           "links": [
             {
-              "title": "Open atlas-power dashboard",
+              "title": "Open Atlas Power",
               "url": "/d/atlas-power",
               "targetBlank": true
             }
@@ -1490,7 +1490,7 @@ data:
           },
           "links": [
             {
-              "title": "Open atlas-power dashboard",
+              "title": "Open Atlas Power",
               "url": "/d/atlas-power",
               "targetBlank": true
             }
@@ -1587,7 +1587,7 @@ data:
           },
           "links": [
             {
-              "title": "Open atlas-power dashboard",
+              "title": "Open Atlas Power",
               "url": "/d/atlas-power",
               "targetBlank": true
             }
@@ -1682,7 +1682,7 @@ data:
           },
           "links": [
             {
-              "title": "Open atlas-power dashboard",
+              "title": "Open Atlas Power",
               "url": "/d/atlas-power",
               "targetBlank": true
             }
@@ -1742,7 +1742,7 @@ data:
           },
           "links": [
             {
-              "title": "Open atlas-power dashboard",
+              "title": "Open Atlas Power",
               "url": "/d/atlas-power",
               "targetBlank": true
             }
@@ -1813,7 +1813,7 @@ data:
           },
           "links": [
             {
-              "title": "Open atlas-jobs dashboard",
+              "title": "Open Atlas Testing",
               "url": "/d/atlas-jobs",
               "targetBlank": true
             }
@@ -1910,7 +1910,7 @@ data:
           },
           "links": [
             {
-              "title": "Open atlas-jobs dashboard",
+              "title": "Open Atlas Testing",
               "url": "/d/atlas-jobs",
               "targetBlank": true
             }
@@ -1933,57 +1933,57 @@ data:
           "targets": [
             {
               "refId": "A",
-              "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=\"ariadne\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=\"ariadne\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=\"ariadne\"}[1h]))) > 0)",
+              "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=\"ariadne\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=\"ariadne\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=\"ariadne\"}[1h]))) > 0) or on() vector(0)",
               "legendFormat": "ariadne"
             },
             {
               "refId": "B",
-              "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=\"metis\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=\"metis\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=\"metis\"}[1h]))) > 0)",
+              "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=\"metis\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=\"metis\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=\"metis\"}[1h]))) > 0) or on() vector(0)",
               "legendFormat": "metis"
             },
             {
               "refId": "C",
-              "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=\"ananke\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=\"ananke\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=\"ananke\"}[1h]))) > 0)",
+              "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=\"ananke\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=\"ananke\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=\"ananke\"}[1h]))) > 0) or on() vector(0)",
               "legendFormat": "ananke"
             },
             {
               "refId": "D",
-              "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=\"atlasbot\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=\"atlasbot\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=\"atlasbot\"}[1h]))) > 0)",
+              "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=\"atlasbot\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=\"atlasbot\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=\"atlasbot\"}[1h]))) > 0) or on() vector(0)",
               "legendFormat": "atlasbot"
             },
             {
               "refId": "E",
-              "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=\"lesavka\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=\"lesavka\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=\"lesavka\"}[1h]))) > 0)",
+              "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=\"lesavka\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=\"lesavka\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=\"lesavka\"}[1h]))) > 0) or on() vector(0)",
               "legendFormat": "lesavka"
             },
             {
               "refId": "F",
-              "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=\"pegasus\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=\"pegasus\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=\"pegasus\"}[1h]))) > 0)",
+              "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=\"pegasus\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=\"pegasus\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=\"pegasus\"}[1h]))) > 0) or on() vector(0)",
               "legendFormat": "pegasus"
             },
             {
               "refId": "G",
-              "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=\"soteria\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=\"soteria\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=\"soteria\"}[1h]))) > 0)",
+              "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=\"soteria\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=\"soteria\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=\"soteria\"}[1h]))) > 0) or on() vector(0)",
               "legendFormat": "soteria"
             },
             {
               "refId": "H",
-              "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=\"titan-iac\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=\"titan-iac\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=\"titan-iac\"}[1h]))) > 0)",
+              "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=\"titan-iac\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=\"titan-iac\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=\"titan-iac\"}[1h]))) > 0) or on() vector(0)",
               "legendFormat": "titan-iac"
             },
             {
               "refId": "I",
-              "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=\"bstein-home\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=\"bstein-home\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=\"bstein-home\"}[1h]))) > 0)",
+              "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=\"bstein-home\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=\"bstein-home\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=\"bstein-home\"}[1h]))) > 0) or on() vector(0)",
               "legendFormat": "bstein-home"
             },
             {
               "refId": "J",
-              "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=\"arcanagon\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=\"arcanagon\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=\"arcanagon\"}[1h]))) > 0)",
+              "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=\"arcanagon\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=\"arcanagon\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=\"arcanagon\"}[1h]))) > 0) or on() vector(0)",
               "legendFormat": "arcanagon"
             },
             {
               "refId": "K",
-              "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=\"data-prepper\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=\"data-prepper\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=\"data-prepper\"}[1h]))) > 0)",
+              "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=\"data-prepper\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=\"data-prepper\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=\"data-prepper\"}[1h]))) > 0) or on() vector(0)",
               "legendFormat": "data-prepper"
             }
           ],
@@ -2018,7 +2018,7 @@ data:
           },
           "links": [
             {
-              "title": "Open atlas-jobs dashboard",
+              "title": "Open Atlas Testing",
               "url": "/d/atlas-jobs",
               "targetBlank": true
             }
@@ -2101,7 +2101,7 @@ data:
           ],
           "links": [
             {
-              "title": "Open atlas-storage dashboard",
+              "title": "Open Atlas Storage",
               "url": "/d/atlas-storage",
               "targetBlank": true
             }
@@ -2169,7 +2169,7 @@ data:
           },
           "links": [
             {
-              "title": "Open atlas-mail dashboard",
+              "title": "Open Atlas Mail",
               "url": "/d/atlas-mail",
               "targetBlank": true
             }
@@ -2274,7 +2274,7 @@ data:
           },
           "links": [
             {
-              "title": "Open atlas-mail dashboard",
+              "title": "Open Atlas Mail",
               "url": "/d/atlas-mail",
               "targetBlank": true
             }
@@ -2350,7 +2350,7 @@ data:
           },
           "links": [
             {
-              "title": "Open atlas-mail dashboard",
+              "title": "Open Atlas Mail",
               "url": "/d/atlas-mail",
               "targetBlank": true
             }
@@ -2426,7 +2426,7 @@ data:
           },
           "links": [
             {
-              "title": "Open atlas-mail dashboard",
+              "title": "Open Atlas Mail",
               "url": "/d/atlas-mail",
               "targetBlank": true
             }
@@ -2806,7 +2806,7 @@ data:
           },
           "links": [
             {
-              "title": "Open atlas-nodes dashboard",
+              "title": "Open Atlas Nodes",
               "url": "/d/atlas-nodes",
               "targetBlank": true
             }
@@ -2853,7 +2853,7 @@ data:
           },
           "links": [
             {
-              "title": "Open atlas-nodes dashboard",
+              "title": "Open Atlas Nodes",
               "url": "/d/atlas-nodes",
               "targetBlank": true
             }
@@ -3103,7 +3103,7 @@ data:
           },
           "links": [
             {
-              "title": "Open atlas-network dashboard",
+              "title": "Open Atlas Network",
               "url": "/d/atlas-network",
               "targetBlank": true
             }
@@ -3147,7 +3147,7 @@ data:
           },
           "links": [
             {
-              "title": "Open atlas-network dashboard",
+              "title": "Open Atlas Network",
               "url": "/d/atlas-network",
               "targetBlank": true
             }
@@ -3191,7 +3191,7 @@ data:
           },
           "links": [
             {
-              "title": "Open atlas-network dashboard",
+              "title": "Open Atlas Network",
               "url": "/d/atlas-network",
               "targetBlank": true
             }
@@ -3239,7 +3239,7 @@ data:
           "timeFrom": "30d",
           "links": [
             {
-              "title": "Open atlas-storage dashboard",
+              "title": "Open Atlas Storage",
               "url": "/d/atlas-storage",
               "targetBlank": true
             }
@@ -3287,7 +3287,7 @@ data:
           "timeFrom": "1w",
           "links": [
             {
-              "title": "Open atlas-storage dashboard",
+              "title": "Open Atlas Storage",
               "url": "/d/atlas-storage",
               "targetBlank": true
             }
@@ -3411,5 +3411,11 @@ data:
         "to": "now"
       },
       "refresh": "1m",
-      "links": []
+      "links": [
+        {
+          "title": "Atlas Testing (Internal)",
+          "url": "/d/atlas-jobs",
+          "targetBlank": false
+        }
+      ]
     }
