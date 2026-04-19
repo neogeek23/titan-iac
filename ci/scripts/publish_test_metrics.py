@@ -29,11 +29,11 @@ def _read_text(url: str) -> str:
 
 
 def _post_text(url: str, payload: str) -> None:
-    """POST a plain-text payload and fail on any 4xx/5xx response."""
+    """PUT a plain-text payload and fail on any 4xx/5xx response."""
     request = urllib.request.Request(
         url,
         data=payload.encode("utf-8"),
-        method="POST",
+        method="PUT",
         headers={"Content-Type": "text/plain"},
     )
     with urllib.request.urlopen(request, timeout=10) as response:
