@@ -1327,11 +1327,6 @@ data:
               "refId": "B",
               "expr": "((ananke_ups_load_percent{job=\"ananke-power\",source=\"Statera\"} * ananke_ups_power_nominal_watts{job=\"ananke-power\",source=\"Statera\"}) / 100)",
               "legendFormat": "Statera"
-            },
-            {
-              "refId": "C",
-              "expr": "sum((ananke_ups_load_percent{job=\"ananke-power\"} * ananke_ups_power_nominal_watts{job=\"ananke-power\"}) / 100)",
-              "legendFormat": "combined"
             }
           ],
           "fieldConfig": {
