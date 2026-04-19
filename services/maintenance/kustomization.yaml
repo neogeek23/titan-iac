@@ -6,8 +6,8 @@ resources:
   - image.yaml
   - secretproviderclass.yaml
   - metis-configmap.yaml
-  - soteria-configmap.yaml
   - metis-data-pvc.yaml
+  - soteria-configmap.yaml
   - vault-serviceaccount.yaml
   - vault-sync-deployment.yaml
   - ariadne-serviceaccount.yaml
@@ -34,12 +34,9 @@ resources:
   - node-nofile-daemonset.yaml
   - metis-sentinel-amd64-daemonset.yaml
   - metis-sentinel-arm64-daemonset.yaml
-  - metis-k3s-token-sync-cronjob.yaml
   - k3s-agent-restart-daemonset.yaml
-  - pod-cleaner-cronjob.yaml
   - node-image-sweeper-serviceaccount.yaml
   - node-image-sweeper-daemonset.yaml
-  - image-sweeper-cronjob.yaml
   - metis-service.yaml
   - soteria-networkpolicy.yaml
   - oauth2-proxy-soteria-networkpolicy.yaml
@@ -51,12 +48,18 @@ resources:
   - metis-ingress.yaml
 images:
   - name: registry.bstein.dev/bstein/ariadne
-    newTag: 0.1.0-118 # {"$imagepolicy": "maintenance:ariadne:tag"}
+    newTag: 0.1.0-22 # {"$imagepolicy": "maintenance:ariadne:tag"}
   - name: registry.bstein.dev/bstein/metis
     newTag: 0.1.0-9-amd64
   - name: registry.bstein.dev/bstein/soteria
-    newTag: 0.1.0-36 # {"$imagepolicy": "maintenance:soteria:tag"}
+    newTag: 0.1.0-35 # {"$imagepolicy": "maintenance:soteria:tag"}
 configMapGenerator:
+  - name: metis-inventory
+    namespace: maintenance
+    files:
+      - inventory.yaml=metis-inventory.yaml
+    options:
+      disableNameSuffixHash: true
   - name: disable-k3s-traefik-script
     namespace: maintenance
     files:
@@ -73,12 +76,6 @@ configMapGenerator:
     namespace: maintenance
     files:
       - node_nofile.sh=scripts/node_nofile.sh
-    options:
-      disableNameSuffixHash: true
-  - name: pod-cleaner-script
-    namespace: maintenance
-    files:
-      - pod_cleaner.sh=scripts/pod_cleaner.sh
     options:
       disableNameSuffixHash: true
   - name: node-image-sweeper-script

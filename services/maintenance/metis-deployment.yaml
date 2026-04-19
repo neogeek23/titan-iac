@@ -18,7 +18,7 @@ spec:
         prometheus.io/scrape: "true"
         prometheus.io/port: "8080"
         prometheus.io/path: "/metrics"
-        metis.bstein.dev/config-rev: "2026-04-06-02"
+        metis.bstein.dev/config-rev: "2026-04-19-01"
         vault.hashicorp.com/agent-inject: "true"
         vault.hashicorp.com/agent-pre-populate-only: "true"
         vault.hashicorp.com/role: "maintenance"
@@ -72,6 +72,9 @@ spec:
             periodSeconds: 5
             timeoutSeconds: 2
           volumeMounts:
+            - name: metis-inventory
+              mountPath: /etc/metis
+              readOnly: true
             - name: metis-data
               mountPath: /var/lib/metis
             - name: host-dev
@@ -93,6 +96,10 @@ spec:
             privileged: true
             runAsUser: 0
       volumes:
+        - name: metis-inventory
+          configMap:
+            name: metis-inventory
+            defaultMode: 0444
         - name: metis-data
           persistentVolumeClaim:
             claimName: metis-data
