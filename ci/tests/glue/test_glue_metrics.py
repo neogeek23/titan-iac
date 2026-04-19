@@ -7,7 +7,10 @@ import requests
 import yaml
 
 
-VM_URL = os.environ.get("VM_URL", "http://victoria-metrics-single-server:8428").rstrip("/")
+VM_URL = os.environ.get(
+    "VM_URL",
+    "http://victoria-metrics-single-server.monitoring.svc.cluster.local:8428",
+).rstrip("/")
 CONFIG_PATH = Path(__file__).with_name("config.yaml")
 
 
