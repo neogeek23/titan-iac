@@ -2958,7 +2958,7 @@ def build_mail_dashboard():
 
 def build_jobs_dashboard():
     panels = []
-    suite_var = "${suite}"
+    suite_var = "${suite:raw}"
     success = PLATFORM_TEST_SUCCESS_STATUS
     exported = PLATFORM_TEST_EXPORT_FILTER
     runs_selector = f'suite=~"{suite_var}",{exported}'
@@ -2996,8 +2996,9 @@ def build_jobs_dashboard():
         f'sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_failure_selector}}}[24h]))'
     )
     success_history_by_suite = (
-        f'100 * (sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_success_selector}}}[$__interval])) '
-        f'/ clamp_min((sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[$__interval]))), 1))'
+        f'(100 * (sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_success_selector}}}[$__interval])) '
+        f'/ clamp_min((sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[$__interval]))), 1))) '
+        f'or on(suite) (0 * sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[$__range])))'
     )
     coverage_by_suite = (
         f'(max by (suite) ({{{coverage_metric_selector}}})) '
