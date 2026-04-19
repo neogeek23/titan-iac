@@ -3039,16 +3039,20 @@ def build_jobs_dashboard():
     )
 
     missing_tests_by_suite = (
-        f'(({suite_universe}) unless on(suite) count by (suite) ({{__name__=~".*_quality_gate_tests_total",{exported}}}))'
+        f'sort_desc((({suite_universe}) unless on(suite) count by (suite) ({{__name__=~".*_quality_gate_tests_total",{exported}}})) '
+        f'or on(suite) (0 * ({suite_universe})))'
     )
     missing_checks_by_suite = (
-        f'(({suite_universe}) unless on(suite) count by (suite) ({{__name__=~".*_quality_gate_checks_total",{exported}}}))'
+        f'sort_desc((({suite_universe}) unless on(suite) count by (suite) ({{__name__=~".*_quality_gate_checks_total",{exported}}})) '
+        f'or on(suite) (0 * ({suite_universe})))'
     )
     missing_coverage_by_suite = (
-        f'(({suite_universe}) unless on(suite) count by (suite) (platform_quality_gate_workspace_line_coverage_percent{{{exported}}}))'
+        f'sort_desc((({suite_universe}) unless on(suite) count by (suite) (platform_quality_gate_workspace_line_coverage_percent{{{exported}}})) '
+        f'or on(suite) (0 * ({suite_universe})))'
     )
     missing_loc_by_suite = (
-        f'(({suite_universe}) unless on(suite) count by (suite) (platform_quality_gate_source_lines_over_500_total{{{exported}}}))'
+        f'sort_desc((({suite_universe}) unless on(suite) count by (suite) (platform_quality_gate_source_lines_over_500_total{{{exported}}})) '
+        f'or on(suite) (0 * ({suite_universe})))'
     )
 
     success_thresholds = {
@@ -3544,7 +3548,8 @@ def build_jobs_dashboard():
     sonar_status_mix_panel = pie_panel(
         34,
         "Sonar Gate Status Mix (Selected)",
-        f'count by (status) (sonarqube_project_quality_gate_pass{{project_key=~"{suite_var}"}})',
+        f'count by (status) (sonarqube_project_quality_gate_pass{{project_key=~"{suite_var}"}}) '
+        f'or on() label_replace(vector(0), "status", "none", "__name__", ".*")',
         {"h": 6, "w": 6, "x": 12, "y": 56},
     )
     sonar_status_mix_panel["targets"][0]["legendFormat"] = "{{status}}"
@@ -3553,7 +3558,8 @@ def build_jobs_dashboard():
         bargauge_panel(
             35,
             "Projects Failing Sonar Gate",
-            f'sort_desc(count by (project_key) (sonarqube_project_quality_gate_pass{{project_key=~"{suite_var}",status!~"OK|ok"}}))',
+            f'sort_desc(count by (project_key) (sonarqube_project_quality_gate_pass{{project_key=~"{suite_var}",status!~"OK|ok"}}) '
+            f'or on() label_replace(vector(0), "project_key", "none", "__name__", ".*"))',
             {"h": 6, "w": 6, "x": 18, "y": 56},
             unit="none",
             instant=True,
