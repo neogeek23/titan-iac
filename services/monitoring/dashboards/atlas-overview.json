@@ -129,7 +129,7 @@
       },
       "links": [
         {
-          "title": "Open atlas-pods dashboard",
+          "title": "Open Atlas Pods",
           "url": "/d/atlas-pods",
           "targetBlank": true
         }
@@ -204,7 +204,7 @@
       },
       "links": [
         {
-          "title": "Open atlas-pods dashboard",
+          "title": "Open Atlas Pods",
           "url": "/d/atlas-pods",
           "targetBlank": true
         }
@@ -352,7 +352,7 @@
       },
       "links": [
         {
-          "title": "Open atlas-pods dashboard",
+          "title": "Open Atlas Pods",
           "url": "/d/atlas-pods",
           "targetBlank": true
         }
@@ -427,7 +427,7 @@
       },
       "links": [
         {
-          "title": "Open atlas-pods dashboard",
+          "title": "Open Atlas Pods",
           "url": "/d/atlas-pods",
           "targetBlank": true
         }
@@ -565,7 +565,7 @@
       },
       "links": [
         {
-          "title": "Open atlas-nodes dashboard",
+          "title": "Open Atlas Nodes",
           "url": "/d/atlas-nodes",
           "targetBlank": true
         }
@@ -642,7 +642,7 @@
       },
       "links": [
         {
-          "title": "Open atlas-nodes dashboard",
+          "title": "Open Atlas Nodes",
           "url": "/d/atlas-nodes",
           "targetBlank": true
         }
@@ -711,7 +711,7 @@
       },
       "links": [
         {
-          "title": "Open atlas-nodes dashboard",
+          "title": "Open Atlas Nodes",
           "url": "/d/atlas-nodes",
           "targetBlank": true
         }
@@ -780,7 +780,7 @@
       },
       "links": [
         {
-          "title": "Open atlas-nodes dashboard",
+          "title": "Open Atlas Nodes",
           "url": "/d/atlas-nodes",
           "targetBlank": true
         }
@@ -855,7 +855,7 @@
       },
       "links": [
         {
-          "title": "Open atlas-storage dashboard",
+          "title": "Open Atlas Storage",
           "url": "/d/atlas-storage",
           "targetBlank": true
         }
@@ -930,7 +930,7 @@
       },
       "links": [
         {
-          "title": "Open atlas-storage dashboard",
+          "title": "Open Atlas Storage",
           "url": "/d/atlas-storage",
           "targetBlank": true
         }
@@ -997,7 +997,7 @@
       },
       "links": [
         {
-          "title": "Open atlas-storage dashboard",
+          "title": "Open Atlas Storage",
           "url": "/d/atlas-storage",
           "targetBlank": true
         }
@@ -1064,7 +1064,7 @@
       },
       "links": [
         {
-          "title": "Open atlas-storage dashboard",
+          "title": "Open Atlas Storage",
           "url": "/d/atlas-storage",
           "targetBlank": true
         }
@@ -1073,22 +1073,52 @@
     {
       "id": 40,
       "type": "stat",
-      "title": "Pyrphoros UPS Current",
+      "title": "UPS Current Load",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
       },
       "gridPos": {
-        "h": 3,
-        "w": 6,
+        "h": 6,
+        "w": 4,
         "x": 0,
-        "y": 7
+        "y": 12
       },
       "targets": [
         {
-          "expr": "label_replace(max((ananke_ups_load_percent{job=\"ananke-power\",source=\"Pyrphoros\"} * ananke_ups_power_nominal_watts{job=\"ananke-power\",source=\"Pyrphoros\"}) / 100) or on() vector(0), \"metric\", \"Draw\", \"__name__\", \".*\") or label_replace(max(ananke_ups_runtime_seconds{job=\"ananke-power\",source=\"Pyrphoros\"}) or on() vector(0), \"metric\", \"Runtime\", \"__name__\", \".*\")",
           "refId": "A",
-          "legendFormat": "{{metric}}",
+          "expr": "max((ananke_ups_load_percent{job=\"ananke-power\",source=\"Pyrphoros\"} * ananke_ups_power_nominal_watts{job=\"ananke-power\",source=\"Pyrphoros\"}) / 100) or on() vector(0)",
+          "legendFormat": "Pyrphoros Draw (W)",
+          "instant": true
+        },
+        {
+          "refId": "B",
+          "expr": "max(ananke_ups_runtime_seconds{job=\"ananke-power\",source=\"Pyrphoros\"}) or on() vector(0)",
+          "legendFormat": "Pyrphoros Discharge",
+          "instant": true
+        },
+        {
+          "refId": "C",
+          "expr": "max(ananke_ups_on_battery{job=\"ananke-power\",source=\"Pyrphoros\"}) or on() vector(0)",
+          "legendFormat": "Pyrphoros Status",
+          "instant": true
+        },
+        {
+          "refId": "D",
+          "expr": "max((ananke_ups_load_percent{job=\"ananke-power\",source=\"Statera\"} * ananke_ups_power_nominal_watts{job=\"ananke-power\",source=\"Statera\"}) / 100) or on() vector(0)",
+          "legendFormat": "Statera Draw (W)",
+          "instant": true
+        },
+        {
+          "refId": "E",
+          "expr": "max(ananke_ups_runtime_seconds{job=\"ananke-power\",source=\"Statera\"}) or on() vector(0)",
+          "legendFormat": "Statera Discharge",
+          "instant": true
+        },
+        {
+          "refId": "F",
+          "expr": "max(ananke_ups_on_battery{job=\"ananke-power\",source=\"Statera\"}) or on() vector(0)",
+          "legendFormat": "Statera Status",
           "instant": true
         }
       ],
@@ -1114,128 +1144,127 @@
           "unit": "none",
           "custom": {
             "displayMode": "auto"
-          }
+          },
+          "decimals": 1
         },
         "overrides": [
           {
             "matcher": {
               "id": "byName",
-              "options": "Draw"
+              "options": "Pyrphoros Draw (W)"
             },
             "properties": [
               {
                 "id": "unit",
                 "value": "watt"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Runtime"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "s"
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "name_and_value",
-        "text": {
-          "titleSize": 14,
-          "valueSize": 30
-        }
-      },
-      "links": [
-        {
-          "title": "Open atlas-power dashboard",
-          "url": "/d/atlas-power",
-          "targetBlank": true
-        }
-      ]
-    },
-    {
-      "id": 144,
-      "type": "stat",
-      "title": "Statera UPS Current",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "atlas-vm"
-      },
-      "gridPos": {
-        "h": 3,
-        "w": 6,
-        "x": 0,
-        "y": 10
-      },
-      "targets": [
-        {
-          "expr": "label_replace(max((ananke_ups_load_percent{job=\"ananke-power\",source=\"Statera\"} * ananke_ups_power_nominal_watts{job=\"ananke-power\",source=\"Statera\"}) / 100) or on() vector(0), \"metric\", \"Draw\", \"__name__\", \".*\") or label_replace(max(ananke_ups_runtime_seconds{job=\"ananke-power\",source=\"Statera\"}) or on() vector(0), \"metric\", \"Runtime\", \"__name__\", \".*\")",
-          "refId": "A",
-          "legendFormat": "{{metric}}",
-          "instant": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "rgba(115, 115, 115, 1)",
-                "value": null
               },
               {
-                "color": "green",
-                "value": 1
+                "id": "description",
+                "value": "Attached node: titan-db"
               }
             ]
           },
-          "unit": "none",
-          "custom": {
-            "displayMode": "auto"
-          }
-        },
-        "overrides": [
           {
             "matcher": {
               "id": "byName",
-              "options": "Draw"
+              "options": "Statera Draw (W)"
             },
             "properties": [
               {
                 "id": "unit",
                 "value": "watt"
+              },
+              {
+                "id": "description",
+                "value": "Attached node: titan-24"
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "Runtime"
+              "options": "Pyrphoros Discharge"
             },
             "properties": [
               {
                 "id": "unit",
                 "value": "s"
+              },
+              {
+                "id": "description",
+                "value": "Attached node: titan-db"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Statera Discharge"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "description",
+                "value": "Attached node: titan-24"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pyrphoros Status"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "\u26a1 Charging"
+                      },
+                      "1": {
+                        "text": "\ud83d\udd0b Discharging"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "description",
+                "value": "Attached node: titan-db"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Statera Status"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "\u26a1 Charging"
+                      },
+                      "1": {
+                        "text": "\ud83d\udd0b Discharging"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "description",
+                "value": "Attached node: titan-24"
               }
             ]
           }
@@ -1253,18 +1282,17 @@
           "values": false
         },
         "textMode": "name_and_value",
-        "text": {
-          "titleSize": 14,
-          "valueSize": 30
-        }
+        "orientation": "horizontal",
+        "wideLayout": true
       },
       "links": [
         {
-          "title": "Open atlas-power dashboard",
+          "title": "Open Atlas Power",
           "url": "/d/atlas-power",
           "targetBlank": true
         }
-      ]
+      ],
+      "description": "Per-UPS live snapshot: current draw, discharge, and charging/discharging status."
     },
     {
       "id": 41,
@@ -1276,9 +1304,9 @@
       },
       "gridPos": {
         "h": 6,
-        "w": 6,
-        "x": 6,
-        "y": 7
+        "w": 4,
+        "x": 4,
+        "y": 12
       },
       "targets": [
         {
@@ -1305,8 +1333,8 @@
       },
       "options": {
         "legend": {
-          "displayMode": "table",
-          "placement": "right"
+          "displayMode": "list",
+          "placement": "bottom"
         },
         "tooltip": {
           "mode": "multi"
@@ -1314,7 +1342,7 @@
       },
       "links": [
         {
-          "title": "Open atlas-power dashboard",
+          "title": "Open Atlas Power",
           "url": "/d/atlas-power",
           "targetBlank": true
         }
@@ -1323,22 +1351,40 @@
     {
       "id": 42,
       "type": "stat",
-      "title": "Current Enclosure Temperature",
+      "title": "Current Climate",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
       },
       "gridPos": {
-        "h": 3,
-        "w": 6,
-        "x": 0,
-        "y": 13
+        "h": 6,
+        "w": 4,
+        "x": 8,
+        "y": 12
       },
       "targets": [
         {
-          "expr": "label_replace(max(max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_temperature_celsius != 0)) or on() vector(0), \"metric\", \"\u00b0C\", \"__name__\", \".*\") or label_replace(max((max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_temperature_celsius != 0)) * 9 / 5 + 32) or on() vector(0), \"metric\", \"\u00b0F\", \"__name__\", \".*\")",
           "refId": "A",
-          "legendFormat": "{{metric}}",
+          "expr": "max(typhon_temperature_celsius) or on() vector(0)",
+          "legendFormat": "Tent Temp (\u00b0C)",
+          "instant": true
+        },
+        {
+          "refId": "B",
+          "expr": "max(typhon_vpd_kpa) or on() vector(0)",
+          "legendFormat": "Tent VPD (kPa)",
+          "instant": true
+        },
+        {
+          "refId": "C",
+          "expr": "max(typhon_relative_humidity_percent) or on() vector(0)",
+          "legendFormat": "Tent RH (%)",
+          "instant": true
+        },
+        {
+          "refId": "D",
+          "expr": "max((243.12 * (ln(clamp_min(typhon_relative_humidity_percent, 1) / 100) + (17.62 * typhon_temperature_celsius) / (243.12 + typhon_temperature_celsius))) / (17.62 - (ln(clamp_min(typhon_relative_humidity_percent, 1) / 100) + (17.62 * typhon_temperature_celsius) / (243.12 + typhon_temperature_celsius)))) or on() vector(0)",
+          "legendFormat": "Dew Point (\u00b0C)",
           "instant": true
         }
       ],
@@ -1364,13 +1410,14 @@
           "unit": "none",
           "custom": {
             "displayMode": "auto"
-          }
+          },
+          "decimals": 2
         },
         "overrides": [
           {
             "matcher": {
               "id": "byName",
-              "options": "\u00b0C"
+              "options": "Tent Temp (\u00b0C)"
             },
             "properties": [
               {
@@ -1382,105 +1429,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "\u00b0F"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "fahrenheit"
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "name_and_value",
-        "text": {
-          "titleSize": 14,
-          "valueSize": 30
-        }
-      },
-      "links": [
-        {
-          "title": "Open atlas-power dashboard",
-          "url": "/d/atlas-power",
-          "targetBlank": true
-        }
-      ]
-    },
-    {
-      "id": 143,
-      "type": "stat",
-      "title": "Current Enclosure Climate",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "atlas-vm"
-      },
-      "gridPos": {
-        "h": 3,
-        "w": 6,
-        "x": 0,
-        "y": 16
-      },
-      "targets": [
-        {
-          "expr": "label_replace(max(max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_relative_humidity_percent != 0)) or on() vector(0), \"metric\", \"%RH\", \"__name__\", \".*\") or label_replace(max(max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_vpd_kpa != 0)) or on() vector(0), \"metric\", \"kPa\", \"__name__\", \".*\")",
-          "refId": "A",
-          "legendFormat": "{{metric}}",
-          "instant": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "rgba(115, 115, 115, 1)",
-                "value": null
-              },
-              {
-                "color": "green",
-                "value": 1
-              }
-            ]
-          },
-          "unit": "none",
-          "custom": {
-            "displayMode": "auto"
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "%RH"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "suffix:%RH"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "kPa"
+              "options": "Tent VPD (kPa)"
             },
             "properties": [
               {
@@ -1488,6 +1437,30 @@
                 "value": "suffix:kPa"
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Tent RH (%)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Dew Point (\u00b0C)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "celsius"
+              }
+            ]
           }
         ]
       },
@@ -1502,304 +1475,93 @@
           "fields": "",
           "values": false
         },
-        "textMode": "name_and_value",
-        "text": {
-          "titleSize": 14,
-          "valueSize": 30
-        }
+        "textMode": "value",
+        "orientation": "horizontal",
+        "wideLayout": true
       },
       "links": [
         {
-          "title": "Open atlas-power dashboard",
+          "title": "Open Atlas Power",
           "url": "/d/atlas-power",
           "targetBlank": true
         }
-      ]
+      ],
+      "description": "Current tent temperature, humidity, VPD, and dew point."
     },
     {
       "id": 43,
       "type": "timeseries",
-      "title": "Enclosure Climate History",
+      "title": "Climate History",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
       },
       "gridPos": {
         "h": 6,
-        "w": 6,
-        "x": 6,
-        "y": 13
+        "w": 4,
+        "x": 12,
+        "y": 12
       },
       "targets": [
         {
           "refId": "A",
-          "expr": "max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_temperature_celsius != 0)",
-          "legendFormat": "C"
+          "expr": "typhon_temperature_celsius",
+          "legendFormat": "Temperature (\u00b0C)"
         },
         {
           "refId": "B",
-          "expr": "max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_relative_humidity_percent != 0)",
-          "legendFormat": "RH"
+          "expr": "typhon_relative_humidity_percent",
+          "legendFormat": "Humidity (%)"
         },
         {
           "refId": "C",
-          "expr": "max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_vpd_kpa != 0)",
-          "legendFormat": "P"
+          "expr": "typhon_vpd_kpa",
+          "legendFormat": "VPD (kPa)"
         },
         {
           "refId": "D",
-          "expr": "(min_over_time(max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_temperature_celsius != 0)[$__range]) - 0.08)",
-          "legendFormat": "C bound min"
-        },
-        {
-          "refId": "E",
-          "expr": "(max_over_time(max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_temperature_celsius != 0)[$__range]) + 0.08)",
-          "legendFormat": "C bound max"
-        },
-        {
-          "refId": "F",
-          "expr": "clamp_min((min_over_time(max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_relative_humidity_percent != 0)[$__range]) - 0.35), 0)",
-          "legendFormat": "RH bound min"
-        },
-        {
-          "refId": "G",
-          "expr": "clamp_max((max_over_time(max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_relative_humidity_percent != 0)[$__range]) + 0.35), 100)",
-          "legendFormat": "RH bound max"
-        },
-        {
-          "refId": "H",
-          "expr": "clamp_min((min_over_time(max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_vpd_kpa != 0)[$__range]) - 0.03), 0)",
-          "legendFormat": "P bound min"
-        },
-        {
-          "refId": "I",
-          "expr": "(max_over_time(max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_vpd_kpa != 0)[$__range]) + 0.03)",
-          "legendFormat": "P bound max"
+          "expr": "(243.12 * (ln(clamp_min(typhon_relative_humidity_percent, 1) / 100) + (17.62 * typhon_temperature_celsius) / (243.12 + typhon_temperature_celsius))) / (17.62 - (ln(clamp_min(typhon_relative_humidity_percent, 1) / 100) + (17.62 * typhon_temperature_celsius) / (243.12 + typhon_temperature_celsius)))",
+          "legendFormat": "Dew Point (\u00b0C)"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "none",
-          "custom": {
-            "drawStyle": "line",
-            "lineInterpolation": "linear",
-            "lineWidth": 2,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": true
-          }
+          "unit": "celsius"
         },
         "overrides": [
           {
             "matcher": {
               "id": "byName",
-              "options": "C"
+              "options": "Humidity (%)"
             },
             "properties": [
               {
                 "id": "unit",
-                "value": "suffix:\u00b0C"
-              },
-              {
-                "id": "decimals",
-                "value": 2
-              },
-              {
-                "id": "custom.axisPlacement",
-                "value": "left"
-              },
-              {
-                "id": "custom.axisCenteredZero",
-                "value": false
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byRegexp",
-              "options": "C bound .*"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "suffix:\u00b0C"
-              },
-              {
-                "id": "custom.axisPlacement",
-                "value": "left"
-              },
-              {
-                "id": "custom.axisCenteredZero",
-                "value": false
-              },
-              {
-                "id": "custom.hideFrom",
-                "value": {
-                  "legend": true,
-                  "tooltip": true,
-                  "viz": false
-                }
-              },
-              {
-                "id": "custom.lineWidth",
-                "value": 0
-              },
-              {
-                "id": "custom.fillOpacity",
-                "value": 0
-              },
-              {
-                "id": "custom.showPoints",
-                "value": "never"
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "transparent"
-                }
+                "value": "percent"
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "RH"
+              "options": "VPD (kPa)"
             },
             "properties": [
               {
                 "id": "unit",
-                "value": "suffix:%"
+                "value": "none"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "kPa"
               },
               {
                 "id": "decimals",
                 "value": 2
-              },
-              {
-                "id": "custom.axisPlacement",
-                "value": "right"
-              },
-              {
-                "id": "custom.axisCenteredZero",
-                "value": false
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byRegexp",
-              "options": "RH bound .*"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "suffix:%"
-              },
-              {
-                "id": "custom.axisPlacement",
-                "value": "right"
-              },
-              {
-                "id": "custom.axisCenteredZero",
-                "value": false
-              },
-              {
-                "id": "custom.hideFrom",
-                "value": {
-                  "legend": true,
-                  "tooltip": true,
-                  "viz": false
-                }
-              },
-              {
-                "id": "custom.lineWidth",
-                "value": 0
-              },
-              {
-                "id": "custom.fillOpacity",
-                "value": 0
-              },
-              {
-                "id": "custom.showPoints",
-                "value": "never"
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "transparent"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "P"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "suffix:kPa"
-              },
-              {
-                "id": "custom.axisPlacement",
-                "value": "right"
-              },
-              {
-                "id": "decimals",
-                "value": 2
-              },
-              {
-                "id": "custom.axisCenteredZero",
-                "value": false
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byRegexp",
-              "options": "P bound .*"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "suffix:kPa"
-              },
-              {
-                "id": "custom.axisPlacement",
-                "value": "right"
-              },
-              {
-                "id": "custom.axisCenteredZero",
-                "value": false
-              },
-              {
-                "id": "custom.hideFrom",
-                "value": {
-                  "legend": true,
-                  "tooltip": true,
-                  "viz": false
-                }
-              },
-              {
-                "id": "custom.lineWidth",
-                "value": 0
-              },
-              {
-                "id": "custom.fillOpacity",
-                "value": 0
-              },
-              {
-                "id": "custom.showPoints",
-                "value": "never"
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "transparent"
-                }
               }
             ]
           }
@@ -1816,12 +1578,12 @@
       },
       "links": [
         {
-          "title": "Open atlas-power dashboard",
+          "title": "Open Atlas Power",
           "url": "/d/atlas-power",
           "targetBlank": true
         }
       ],
-      "description": "Temperature on left axis, humidity and pressure on right axis with dynamic bound series so small swings remain visible."
+      "description": "Two-axis chart: tent temperature/humidity/dew point (left axis) and VPD in kPa (right axis)."
     },
     {
       "id": 140,
@@ -1833,15 +1595,33 @@
       },
       "gridPos": {
         "h": 6,
-        "w": 6,
-        "x": 12,
-        "y": 13
+        "w": 4,
+        "x": 16,
+        "y": 12
       },
       "targets": [
         {
-          "expr": "label_replace((round(max(max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_fan_speed_level{port=\"1\"})) or on() vector(0))), \"metric\", \"Outlet\", \"__name__\", \".*\") or label_replace((round(max(max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_fan_speed_level{port=\"2\"})) or on() vector(0))), \"metric\", \"Inlet - In\", \"__name__\", \".*\") or label_replace((round(max(max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_fan_speed_level{port=\"3\"})) or on() vector(0))), \"metric\", \"Inlet - Out\", \"__name__\", \".*\") or label_replace((round(max(max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_fan_speed_level{port=\"4\"})) or on() vector(0))), \"metric\", \"Interior\", \"__name__\", \".*\")",
           "refId": "A",
-          "legendFormat": "{{metric}}",
+          "expr": "round(max(typhon_fan_speed_level{fan_group=\"outlet\"}) or on() vector(0))",
+          "legendFormat": "Inside Outlet",
+          "instant": true
+        },
+        {
+          "refId": "B",
+          "expr": "round(max(typhon_fan_speed_level{fan_group=\"inside_inlet\"}) or on() vector(0))",
+          "legendFormat": "Inside Inlet",
+          "instant": true
+        },
+        {
+          "refId": "C",
+          "expr": "round(max(typhon_fan_speed_level{fan_group=\"outside_inlet\"}) or on() vector(0))",
+          "legendFormat": "Outside Inlet",
+          "instant": true
+        },
+        {
+          "refId": "D",
+          "expr": "round(max(typhon_fan_speed_level{fan_group=\"interior\"}) or on() vector(0))",
+          "legendFormat": "Interior Fans",
           "instant": true
         }
       ],
@@ -1874,56 +1654,7 @@
           },
           "decimals": 0
         },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Outlet"
-            },
-            "properties": [
-              {
-                "id": "decimals",
-                "value": 0
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Inlet - In"
-            },
-            "properties": [
-              {
-                "id": "decimals",
-                "value": 0
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Inlet - Out"
-            },
-            "properties": [
-              {
-                "id": "decimals",
-                "value": 0
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Interior"
-            },
-            "properties": [
-              {
-                "id": "decimals",
-                "value": 0
-              }
-            ]
-          }
-        ]
+        "overrides": []
       },
       "options": {
         "colorMode": "value",
@@ -1937,15 +1668,12 @@
           "values": false
         },
         "textMode": "name_and_value",
-        "orientation": "vertical",
-        "wideLayout": false,
-        "text": {
-          "valueSize": 26
-        }
+        "orientation": "horizontal",
+        "wideLayout": true
       },
       "links": [
         {
-          "title": "Open atlas-power dashboard",
+          "title": "Open Atlas Power",
           "url": "/d/atlas-power",
           "targetBlank": true
         }
@@ -1961,30 +1689,30 @@
       },
       "gridPos": {
         "h": 6,
-        "w": 6,
-        "x": 18,
-        "y": 13
+        "w": 4,
+        "x": 20,
+        "y": 12
       },
       "targets": [
         {
           "refId": "A",
-          "expr": "max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_fan_speed_level{port=\"1\"})",
-          "legendFormat": "Outlet"
+          "expr": "typhon_fan_speed_level{fan_group=\"outlet\"}",
+          "legendFormat": "Inside Outlet"
         },
         {
           "refId": "B",
-          "expr": "max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_fan_speed_level{port=\"2\"})",
-          "legendFormat": "Inlet - Inside"
+          "expr": "typhon_fan_speed_level{fan_group=\"inside_inlet\"}",
+          "legendFormat": "Inside Inlet"
         },
         {
           "refId": "C",
-          "expr": "max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_fan_speed_level{port=\"3\"})",
-          "legendFormat": "Inlet - Outside"
+          "expr": "typhon_fan_speed_level{fan_group=\"outside_inlet\"}",
+          "legendFormat": "Outside Inlet"
         },
         {
           "refId": "D",
-          "expr": "max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_fan_speed_level{port=\"4\"})",
-          "legendFormat": "Interior"
+          "expr": "typhon_fan_speed_level{fan_group=\"interior\"}",
+          "legendFormat": "Interior Fans"
         }
       ],
       "fieldConfig": {
@@ -1996,8 +1724,8 @@
       },
       "options": {
         "legend": {
-          "displayMode": "table",
-          "placement": "right"
+          "displayMode": "list",
+          "placement": "bottom"
         },
         "tooltip": {
           "mode": "multi"
@@ -2005,7 +1733,7 @@
       },
       "links": [
         {
-          "title": "Open atlas-power dashboard",
+          "title": "Open Atlas Power",
           "url": "/d/atlas-power",
           "targetBlank": true
         }
@@ -2021,9 +1749,9 @@
       },
       "gridPos": {
         "h": 5,
-        "w": 8,
+        "w": 6,
         "x": 0,
-        "y": 32
+        "y": 7
       },
       "targets": [
         {
@@ -2076,7 +1804,7 @@
       },
       "links": [
         {
-          "title": "Open atlas-jobs dashboard",
+          "title": "Open Atlas Testing",
           "url": "/d/atlas-jobs",
           "targetBlank": true
         }
@@ -2108,19 +1836,19 @@
         "uid": "atlas-vm"
       },
       "gridPos": {
-        "h": 6,
+        "h": 5,
         "w": 6,
-        "x": 12,
+        "x": 6,
         "y": 7
       },
       "targets": [
         {
-          "expr": "sum(increase(ariadne_task_runs_total[$__interval])) or on() vector(0)",
+          "expr": "sum(increase(ariadne_task_runs_total[$__interval]))",
           "refId": "A",
           "legendFormat": "Attempts"
         },
         {
-          "expr": "sum(increase(ariadne_task_runs_total{status=\"error\"}[$__interval])) or on() vector(0)",
+          "expr": "sum(increase(ariadne_task_runs_total{status=\"error\"}[$__interval]))",
           "refId": "B",
           "legendFormat": "Failures"
         }
@@ -2173,7 +1901,7 @@
       },
       "links": [
         {
-          "title": "Open atlas-jobs dashboard",
+          "title": "Open Atlas Testing",
           "url": "/d/atlas-jobs",
           "targetBlank": true
         }
@@ -2188,66 +1916,56 @@
         "uid": "atlas-vm"
       },
       "gridPos": {
-        "h": 6,
+        "h": 5,
         "w": 6,
-        "x": 18,
+        "x": 12,
         "y": 7
       },
       "targets": [
         {
           "refId": "A",
-          "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=~\"ariadne\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=~\"ariadne\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=~\"ariadne\"}[1h]))) > 0) or on() vector(0)",
+          "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=~\"ariadne\",status=~\"ok|passed|success\",exported_job=\"platform-quality-ci\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=~\"ariadne\",exported_job=\"platform-quality-ci\"}[1h]))), 1))",
           "legendFormat": "ariadne"
         },
         {
           "refId": "B",
-          "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=~\"metis\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=~\"metis\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=~\"metis\"}[1h]))) > 0) or on() vector(0)",
+          "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=~\"metis\",status=~\"ok|passed|success\",exported_job=\"platform-quality-ci\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=~\"metis\",exported_job=\"platform-quality-ci\"}[1h]))), 1))",
           "legendFormat": "metis"
         },
         {
           "refId": "C",
-          "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=~\"ananke\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=~\"ananke\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=~\"ananke\"}[1h]))) > 0) or on() vector(0)",
+          "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=~\"ananke\",status=~\"ok|passed|success\",exported_job=\"platform-quality-ci\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=~\"ananke\",exported_job=\"platform-quality-ci\"}[1h]))), 1))",
           "legendFormat": "ananke"
         },
         {
           "refId": "D",
-          "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=~\"atlasbot\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=~\"atlasbot\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=~\"atlasbot\"}[1h]))) > 0) or on() vector(0)",
+          "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=~\"atlasbot\",status=~\"ok|passed|success\",exported_job=\"platform-quality-ci\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=~\"atlasbot\",exported_job=\"platform-quality-ci\"}[1h]))), 1))",
           "legendFormat": "atlasbot"
         },
         {
           "refId": "E",
-          "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=~\"lesavka\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=~\"lesavka\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=~\"lesavka\"}[1h]))) > 0) or on() vector(0)",
-          "legendFormat": "lesavka"
-        },
-        {
-          "refId": "F",
-          "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=~\"pegasus|pegasus-health|pegasus_health\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=~\"pegasus|pegasus-health|pegasus_health\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=~\"pegasus|pegasus-health|pegasus_health\"}[1h]))) > 0) or on() vector(0)",
+          "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=~\"pegasus|pegasus-health|pegasus_health\",status=~\"ok|passed|success\",exported_job=\"platform-quality-ci\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=~\"pegasus|pegasus-health|pegasus_health\",exported_job=\"platform-quality-ci\"}[1h]))), 1))",
           "legendFormat": "pegasus"
         },
         {
-          "refId": "G",
-          "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=~\"soteria\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=~\"soteria\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=~\"soteria\"}[1h]))) > 0) or on() vector(0)",
+          "refId": "F",
+          "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=~\"soteria\",status=~\"ok|passed|success\",exported_job=\"platform-quality-ci\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=~\"soteria\",exported_job=\"platform-quality-ci\"}[1h]))), 1))",
           "legendFormat": "soteria"
         },
         {
+          "refId": "G",
+          "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=~\"titan_iac|titan-iac\",status=~\"ok|passed|success\",exported_job=\"platform-quality-ci\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=~\"titan_iac|titan-iac\",exported_job=\"platform-quality-ci\"}[1h]))), 1))",
+          "legendFormat": "titan_iac"
+        },
+        {
           "refId": "H",
-          "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=~\"titan-iac|titan_iac\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=~\"titan-iac|titan_iac\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=~\"titan-iac|titan_iac\"}[1h]))) > 0) or on() vector(0)",
-          "legendFormat": "titan-iac"
+          "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=~\"bstein_home|bstein-home\",status=~\"ok|passed|success\",exported_job=\"platform-quality-ci\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=~\"bstein_home|bstein-home\",exported_job=\"platform-quality-ci\"}[1h]))), 1))",
+          "legendFormat": "bstein_home"
         },
         {
           "refId": "I",
-          "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=~\"bstein-home|bstein_home\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=~\"bstein-home|bstein_home\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=~\"bstein-home|bstein_home\"}[1h]))) > 0) or on() vector(0)",
-          "legendFormat": "bstein-home"
-        },
-        {
-          "refId": "J",
-          "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=~\"arcanagon\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=~\"arcanagon\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=~\"arcanagon\"}[1h]))) > 0) or on() vector(0)",
-          "legendFormat": "arcanagon"
-        },
-        {
-          "refId": "K",
-          "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=~\"data-prepper|data_prepper\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=~\"data-prepper|data_prepper\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=~\"data-prepper|data_prepper\"}[1h]))) > 0) or on() vector(0)",
-          "legendFormat": "data-prepper"
+          "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=~\"data_prepper|data-prepper\",status=~\"ok|passed|success\",exported_job=\"platform-quality-ci\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=~\"data_prepper|data-prepper\",exported_job=\"platform-quality-ci\"}[1h]))), 1))",
+          "legendFormat": "data_prepper"
         }
       ],
       "fieldConfig": {
@@ -2281,227 +1999,13 @@
       },
       "links": [
         {
-          "title": "Open atlas-testing dashboard",
-          "url": "/d/atlas-testing",
+          "title": "Open Atlas Testing",
+          "url": "/d/atlas-jobs",
           "targetBlank": true
         }
       ],
       "timeFrom": "7d",
       "description": "Per-run interval pass points (0-100) for each software suite over the last 7 days. Points are connected to show trend; missing-run intervals are ignored."
-    },
-    {
-      "id": 142,
-      "type": "stat",
-      "title": "Jenkins Last Success (h, newest first)",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "atlas-vm"
-      },
-      "gridPos": {
-        "h": 5,
-        "w": 4,
-        "x": 8,
-        "y": 32
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "sort((label_replace((sort(bottomk(6, min by (exported_job,job_url,weather_icon) ((time() - ariadne_jenkins_build_weather_job_last_success_timestamp_seconds) / 3600)))) and on(exported_job,job_url,weather_icon) (max by (exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status) == 1), \"run_state\", \"ok\", \"exported_job\", \".*\")) or (label_replace((sort(bottomk(6, min by (exported_job,job_url,weather_icon) ((time() - ariadne_jenkins_build_weather_job_last_success_timestamp_seconds) / 3600)))) and on(exported_job,job_url,weather_icon) (max by (exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status) != 1), \"run_state\", \"bad\", \"exported_job\", \".*\")))",
-          "instant": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "h",
-          "decimals": 1,
-          "min": 0,
-          "displayName": "${__field.labels.weather_icon} ${__field.labels.exported_job}",
-          "links": [
-            {
-              "title": "Open Jenkins job",
-              "url": "https://ci.bstein.dev/job/${__field.labels.exported_job}/",
-              "targetBlank": true
-            }
-          ]
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byRegexp",
-              "options": ".*run_state=\"ok\".*"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "green"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byRegexp",
-              "options": ".*run_state=\"bad\".*"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "red"
-                }
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "left",
-        "orientation": "horizontal",
-        "wideLayout": true,
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "name_and_value",
-        "text": {
-          "titleSize": 11,
-          "valueSize": 11
-        }
-      },
-      "transformations": [
-        {
-          "id": "sortBy",
-          "options": {
-            "fields": [
-              "Value"
-            ],
-            "order": "asc"
-          }
-        }
-      ],
-      "links": [
-        {
-          "title": "Open atlas-jobs dashboard",
-          "url": "/d/atlas-jobs",
-          "targetBlank": true
-        }
-      ],
-      "description": "Top 6 most recent Jenkins successes by age (newest first). Green means last run succeeded; red means last run did not succeed. Use Atlas Jobs for the full list."
-    },
-    {
-      "id": 243,
-      "type": "stat",
-      "title": "Jenkins Last Failure (h, newest first)",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "atlas-vm"
-      },
-      "gridPos": {
-        "h": 5,
-        "w": 4,
-        "x": 12,
-        "y": 32
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "sort((label_replace((sort(bottomk(6, min by (exported_job,job_url,weather_icon) ((time() - ariadne_jenkins_build_weather_job_last_failure_timestamp_seconds) / 3600)))) and on(exported_job,job_url,weather_icon) (max by (exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status) == 1), \"run_state\", \"ok\", \"exported_job\", \".*\")) or (label_replace((sort(bottomk(6, min by (exported_job,job_url,weather_icon) ((time() - ariadne_jenkins_build_weather_job_last_failure_timestamp_seconds) / 3600)))) and on(exported_job,job_url,weather_icon) (max by (exported_job,job_url,weather_icon) (ariadne_jenkins_build_weather_job_last_status) != 1), \"run_state\", \"bad\", \"exported_job\", \".*\")))",
-          "instant": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "h",
-          "decimals": 1,
-          "min": 0,
-          "displayName": "${__field.labels.weather_icon} ${__field.labels.exported_job}",
-          "links": [
-            {
-              "title": "Open Jenkins job",
-              "url": "https://ci.bstein.dev/job/${__field.labels.exported_job}/",
-              "targetBlank": true
-            }
-          ]
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byRegexp",
-              "options": ".*run_state=\"ok\".*"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "green"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byRegexp",
-              "options": ".*run_state=\"bad\".*"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "red"
-                }
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "left",
-        "orientation": "horizontal",
-        "wideLayout": true,
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "name_and_value",
-        "text": {
-          "titleSize": 11,
-          "valueSize": 11
-        }
-      },
-      "transformations": [
-        {
-          "id": "sortBy",
-          "options": {
-            "fields": [
-              "Value"
-            ],
-            "order": "asc"
-          }
-        }
-      ],
-      "links": [
-        {
-          "title": "Open atlas-jobs dashboard",
-          "url": "/d/atlas-jobs",
-          "targetBlank": true
-        }
-      ],
-      "description": "Top 6 most recent Jenkins failures by age (newest first). Green means last run succeeded; red means last run did not succeed. Use Atlas Jobs for the full list."
     },
     {
       "id": 47,
@@ -2513,13 +2017,13 @@
       },
       "gridPos": {
         "h": 5,
-        "w": 8,
-        "x": 16,
-        "y": 32
+        "w": 6,
+        "x": 18,
+        "y": 7
       },
       "targets": [
         {
-          "expr": "sort_desc(max by (namespace, pvc) (((time() - pvc_backup_last_success_timestamp_seconds{driver=\"restic\"}) / 3600) or on(namespace,pvc,volume,driver) ((((pvc_backup_health_reason{driver=\"restic\",reason=~\"missing|no_completed|lookup_failed|unknown_timestamp\"} > 0) * (pvc_backup_count{driver=\"restic\"} > bool 0)) * 999))) or on() vector(0))",
+          "expr": "sort_desc(max by (namespace, pvc) (pvc_backup_age_hours or on(namespace, pvc) ((1 - pvc_backup_health) * 999)))",
           "refId": "A",
           "legendFormat": "{{namespace}}/{{pvc}}",
           "instant": true
@@ -2578,12 +2082,12 @@
       ],
       "links": [
         {
-          "title": "Open atlas-storage dashboard",
+          "title": "Open Atlas Storage",
           "url": "/d/atlas-storage",
           "targetBlank": true
         }
       ],
-      "description": "Backup age in hours computed from last-success timestamps for restic-managed PVCs (nightly target: <=20h green, <40h yellow, <50h orange, >=50h red). PVCs that have backup history but currently no successful backup (missing/no_completed/error) are pinned to 999h for visibility."
+      "description": "Oldest successful backup age in hours by PVC with nightly cadence thresholds (green <=20h, yellow <40h, orange <50h, red >=50h). PVCs with missing or unhealthy backup state are forced to 999h so critical bars stay visible."
     },
     {
       "id": 30,
@@ -2597,7 +2101,7 @@
         "h": 2,
         "w": 4,
         "x": 0,
-        "y": 19
+        "y": 18
       },
       "targets": [
         {
@@ -2646,7 +2150,7 @@
       },
       "links": [
         {
-          "title": "Open atlas-mail dashboard",
+          "title": "Open Atlas Mail",
           "url": "/d/atlas-mail",
           "targetBlank": true
         }
@@ -2664,7 +2168,7 @@
         "h": 2,
         "w": 4,
         "x": 8,
-        "y": 19
+        "y": 18
       },
       "targets": [
         {
@@ -2751,7 +2255,7 @@
       },
       "links": [
         {
-          "title": "Open atlas-mail dashboard",
+          "title": "Open Atlas Mail",
           "url": "/d/atlas-mail",
           "targetBlank": true
         }
@@ -2769,7 +2273,7 @@
         "h": 2,
         "w": 4,
         "x": 4,
-        "y": 19
+        "y": 18
       },
       "targets": [
         {
@@ -2827,7 +2331,7 @@
       },
       "links": [
         {
-          "title": "Open atlas-mail dashboard",
+          "title": "Open Atlas Mail",
           "url": "/d/atlas-mail",
           "targetBlank": true
         }
@@ -2845,7 +2349,7 @@
         "h": 2,
         "w": 4,
         "x": 12,
-        "y": 19
+        "y": 18
       },
       "targets": [
         {
@@ -2903,7 +2407,7 @@
       },
       "links": [
         {
-          "title": "Open atlas-mail dashboard",
+          "title": "Open Atlas Mail",
           "url": "/d/atlas-mail",
           "targetBlank": true
         }
@@ -2921,7 +2425,7 @@
         "h": 2,
         "w": 4,
         "x": 16,
-        "y": 19
+        "y": 18
       },
       "targets": [
         {
@@ -2984,7 +2488,7 @@
         "h": 2,
         "w": 4,
         "x": 20,
-        "y": 19
+        "y": 18
       },
       "targets": [
         {
@@ -3254,7 +2758,7 @@
         "h": 12,
         "w": 12,
         "x": 0,
-        "y": 44
+        "y": 39
       },
       "targets": [
         {
@@ -3283,7 +2787,7 @@
       },
       "links": [
         {
-          "title": "Open atlas-nodes dashboard",
+          "title": "Open Atlas Nodes",
           "url": "/d/atlas-nodes",
           "targetBlank": true
         }
@@ -3301,7 +2805,7 @@
         "h": 12,
         "w": 12,
         "x": 12,
-        "y": 44
+        "y": 39
       },
       "targets": [
         {
@@ -3330,7 +2834,7 @@
       },
       "links": [
         {
-          "title": "Open atlas-nodes dashboard",
+          "title": "Open Atlas Nodes",
           "url": "/d/atlas-nodes",
           "targetBlank": true
         }
@@ -3348,7 +2852,7 @@
         "h": 10,
         "w": 12,
         "x": 0,
-        "y": 56
+        "y": 51
       },
       "targets": [
         {
@@ -3385,7 +2889,7 @@
         "h": 10,
         "w": 12,
         "x": 12,
-        "y": 56
+        "y": 51
       },
       "targets": [
         {
@@ -3422,7 +2926,7 @@
         "h": 10,
         "w": 12,
         "x": 0,
-        "y": 66
+        "y": 61
       },
       "targets": [
         {
@@ -3473,7 +2977,7 @@
         "h": 10,
         "w": 12,
         "x": 12,
-        "y": 66
+        "y": 61
       },
       "targets": [
         {
@@ -3554,7 +3058,7 @@
         "h": 7,
         "w": 8,
         "x": 0,
-        "y": 37
+        "y": 32
       },
       "targets": [
         {
@@ -3580,7 +3084,7 @@
       },
       "links": [
         {
-          "title": "Open atlas-network dashboard",
+          "title": "Open Atlas Network",
           "url": "/d/atlas-network",
           "targetBlank": true
         }
@@ -3598,7 +3102,7 @@
         "h": 7,
         "w": 8,
         "x": 8,
-        "y": 37
+        "y": 32
       },
       "targets": [
         {
@@ -3624,7 +3128,7 @@
       },
       "links": [
         {
-          "title": "Open atlas-network dashboard",
+          "title": "Open Atlas Network",
           "url": "/d/atlas-network",
           "targetBlank": true
         }
@@ -3642,7 +3146,7 @@
         "h": 7,
         "w": 8,
         "x": 16,
-        "y": 37
+        "y": 32
       },
       "targets": [
         {
@@ -3668,7 +3172,7 @@
       },
       "links": [
         {
-          "title": "Open atlas-network dashboard",
+          "title": "Open Atlas Network",
           "url": "/d/atlas-network",
           "targetBlank": true
         }
@@ -3686,7 +3190,7 @@
         "h": 16,
         "w": 12,
         "x": 0,
-        "y": 76
+        "y": 71
       },
       "targets": [
         {
@@ -3716,7 +3220,7 @@
       "timeFrom": "30d",
       "links": [
         {
-          "title": "Open atlas-storage dashboard",
+          "title": "Open Atlas Storage",
           "url": "/d/atlas-storage",
           "targetBlank": true
         }
@@ -3734,7 +3238,7 @@
         "h": 16,
         "w": 12,
         "x": 12,
-        "y": 76
+        "y": 71
       },
       "targets": [
         {
@@ -3764,7 +3268,7 @@
       "timeFrom": "1w",
       "links": [
         {
-          "title": "Open atlas-storage dashboard",
+          "title": "Open Atlas Storage",
           "url": "/d/atlas-storage",
           "targetBlank": true
         }
@@ -3888,5 +3392,11 @@
     "to": "now"
   },
   "refresh": "1m",
-  "links": []
+  "links": [
+    {
+      "title": "Atlas Testing (Internal)",
+      "url": "/d/atlas-jobs",
+      "targetBlank": false
+    }
+  ]
 }

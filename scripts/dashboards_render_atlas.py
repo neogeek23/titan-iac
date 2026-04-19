@@ -382,25 +382,84 @@ NAMESPACE_SCOPE_WORKLOAD = f'namespace!~"{INFRA_REGEX}"'
 NAMESPACE_SCOPE_ALL = 'namespace=~".*"'
 NAMESPACE_SCOPE_INFRA = f'namespace=~"{INFRA_REGEX}"'
 NAMESPACE_SCOPE_VARS = ["namespace_scope_cpu", "namespace_scope_gpu", "namespace_scope_ram"]
-GLUE_LABEL = 'label_atlas_bstein_dev_glue="true"'
-GLUE_JOBS = f"kube_cronjob_labels{{{GLUE_LABEL}}}"
-GLUE_FILTER = f"and on(namespace,cronjob) {GLUE_JOBS}"
-GLUE_LAST_SUCCESS = f"(kube_cronjob_status_last_successful_time {GLUE_FILTER})"
-GLUE_LAST_SCHEDULE = f"(kube_cronjob_status_last_schedule_time {GLUE_FILTER})"
-GLUE_SUSPENDED = f"(kube_cronjob_spec_suspend {GLUE_FILTER}) == 1"
-GLUE_ACTIVE = f"(kube_cronjob_status_active {GLUE_FILTER})"
-GLUE_LAST_SUCCESS_AGE = f"(time() - {GLUE_LAST_SUCCESS})"
-GLUE_LAST_SCHEDULE_AGE = f"(time() - {GLUE_LAST_SCHEDULE})"
-GLUE_LAST_SUCCESS_AGE_HOURS = f"({GLUE_LAST_SUCCESS_AGE}) / 3600"
-GLUE_LAST_SCHEDULE_AGE_HOURS = f"({GLUE_LAST_SCHEDULE_AGE}) / 3600"
-GLUE_STALE_WINDOW_SEC = 36 * 3600
-GLUE_STALE = f"({GLUE_LAST_SUCCESS_AGE} > bool {GLUE_STALE_WINDOW_SEC})"
-GLUE_MISSING = f"({GLUE_JOBS} unless on(namespace,cronjob) kube_cronjob_status_last_successful_time)"
-GLUE_STALE_ACTIVE = f"({GLUE_STALE} unless on(namespace,cronjob) {GLUE_SUSPENDED})"
-GLUE_MISSING_ACTIVE = f"({GLUE_MISSING} unless on(namespace,cronjob) {GLUE_SUSPENDED})"
-GLUE_STALE_COUNT = f"(sum({GLUE_STALE_ACTIVE}) + count({GLUE_MISSING_ACTIVE})) or on() vector(0)"
-GLUE_MISSING_COUNT = f"count({GLUE_MISSING_ACTIVE}) or on() vector(0)"
-GLUE_SUSPENDED_COUNT = f"sum({GLUE_SUSPENDED}) or on() vector(0)"
+
+
+def promql_task_regex(tasks):
+    """Return a PromQL-safe regex alternation for the provided task names."""
+    return "|".join(tasks)
+
+
+ARIADNE_ALL_SCHEDULE_TASKS = [
+    "schedule.mailu_sync",
+    "schedule.nextcloud_sync",
+    "schedule.nextcloud_cron",
+    "schedule.nextcloud_maintenance",
+    "schedule.vaultwarden_sync",
+    "schedule.wger_user_sync",
+    "schedule.wger_admin",
+    "schedule.firefly_user_sync",
+    "schedule.firefly_cron",
+    "schedule.vault_k8s_auth",
+    "schedule.vault_oidc",
+    "schedule.comms_guest_name",
+    "schedule.comms_pin_invite",
+    "schedule.comms_reset_room",
+    "schedule.comms_seed_room",
+    "schedule.pod_cleaner",
+    "schedule.opensearch_prune",
+    "schedule.image_sweeper",
+    "schedule.metis_k3s_token_sync",
+    "schedule.platform_quality_suite_probe",
+]
+ARIADNE_FAST_SCHEDULE_TASKS = [
+    task
+    for task in ARIADNE_ALL_SCHEDULE_TASKS
+    if task not in {"schedule.comms_pin_invite", "schedule.comms_reset_room"}
+]
+ARIADNE_SCHEDULE_HEALTH_TASKS = [
+    "schedule.nextcloud_sync",
+    "schedule.nextcloud_cron",
+    "schedule.vaultwarden_sync",
+    "schedule.wger_user_sync",
+    "schedule.firefly_user_sync",
+    "schedule.comms_guest_name",
+    "schedule.comms_seed_room",
+    "schedule.pod_cleaner",
+    "schedule.image_sweeper",
+    "schedule.metis_k3s_token_sync",
+    "schedule.platform_quality_suite_probe",
+]
+ARIADNE_ALL_SCHEDULE_FILTER = f'task=~"^({promql_task_regex(ARIADNE_ALL_SCHEDULE_TASKS)})$"'
+ARIADNE_FAST_SCHEDULE_FILTER = f'task=~"^({promql_task_regex(ARIADNE_FAST_SCHEDULE_TASKS)})$"'
+ARIADNE_SCHEDULE_HEALTH_FILTER = f'task=~"^({promql_task_regex(ARIADNE_SCHEDULE_HEALTH_TASKS)})$"'
+ARIADNE_ALL_SCHEDULE_NEXT_RUN = f"ariadne_schedule_next_run_timestamp_seconds{{{ARIADNE_ALL_SCHEDULE_FILTER}}}"
+ARIADNE_ALL_SCHEDULE_LAST_SUCCESS = (
+    f"ariadne_schedule_last_success_timestamp_seconds{{{ARIADNE_ALL_SCHEDULE_FILTER}}}"
+)
+ARIADNE_ALL_SCHEDULE_LAST_ERROR = f"ariadne_schedule_last_error_timestamp_seconds{{{ARIADNE_ALL_SCHEDULE_FILTER}}}"
+ARIADNE_ALL_SCHEDULE_LAST_STATUS = f"ariadne_schedule_last_status{{{ARIADNE_ALL_SCHEDULE_FILTER}}}"
+ARIADNE_FAST_SCHEDULE_LAST_SUCCESS = (
+    f"ariadne_schedule_last_success_timestamp_seconds{{{ARIADNE_FAST_SCHEDULE_FILTER}}}"
+)
+ARIADNE_FAST_SCHEDULE_LAST_ERROR = f"ariadne_schedule_last_error_timestamp_seconds{{{ARIADNE_FAST_SCHEDULE_FILTER}}}"
+ARIADNE_FAST_SCHEDULE_LAST_STATUS = f"ariadne_schedule_last_status{{{ARIADNE_FAST_SCHEDULE_FILTER}}}"
+ARIADNE_HEALTH_SCHEDULE_LAST_SUCCESS = (
+    f"ariadne_schedule_last_success_timestamp_seconds{{{ARIADNE_SCHEDULE_HEALTH_FILTER}}}"
+)
+ARIADNE_HEALTH_SCHEDULE_LAST_STATUS = f"ariadne_schedule_last_status{{{ARIADNE_SCHEDULE_HEALTH_FILTER}}}"
+ARIADNE_SCHEDULE_LAST_SUCCESS_AGE = f"(time() - {ARIADNE_HEALTH_SCHEDULE_LAST_SUCCESS})"
+ARIADNE_SCHEDULE_LAST_ERROR_AGE = f"(time() - {ARIADNE_ALL_SCHEDULE_LAST_ERROR})"
+ARIADNE_SCHEDULE_LAST_SUCCESS_AGE_HOURS = f"({ARIADNE_SCHEDULE_LAST_SUCCESS_AGE}) / 3600"
+ARIADNE_SCHEDULE_LAST_ERROR_AGE_HOURS = f"({ARIADNE_SCHEDULE_LAST_ERROR_AGE}) / 3600"
+ARIADNE_SCHEDULE_STALE_WINDOW_SEC = 36 * 3600
+ARIADNE_SCHEDULE_STALE = f"(({ARIADNE_SCHEDULE_LAST_SUCCESS_AGE}) > bool {ARIADNE_SCHEDULE_STALE_WINDOW_SEC})"
+ARIADNE_SCHEDULE_MISSING = (
+    f"({ARIADNE_ALL_SCHEDULE_NEXT_RUN} unless on(task) {ARIADNE_HEALTH_SCHEDULE_LAST_SUCCESS})"
+)
+ARIADNE_SCHEDULE_FAILED = f"((1 - {ARIADNE_HEALTH_SCHEDULE_LAST_STATUS}) > bool 0)"
+ARIADNE_SCHEDULE_STALE_COUNT = f"sum({ARIADNE_SCHEDULE_STALE}) or on() vector(0)"
+ARIADNE_SCHEDULE_MISSING_COUNT = f"count({ARIADNE_SCHEDULE_MISSING}) or on() vector(0)"
+ARIADNE_SCHEDULE_FAILED_COUNT = f"sum({ARIADNE_SCHEDULE_FAILED}) or on() vector(0)"
 ARIADNE_TASK_ERRORS_RANGE = 'sum by (task) (increase(ariadne_task_runs_total{status="error"}[$__range]))'
 ARIADNE_TASK_ERRORS_24H = 'sum by (task) (increase(ariadne_task_runs_total{status="error"}[24h]))'
 ARIADNE_TASK_ERRORS_1H = 'sum by (task) (increase(ariadne_task_runs_total{status="error"}[1h]))'
@@ -410,195 +469,118 @@ ARIADNE_TASK_RUNS_BY_STATUS_1H = 'sum by (status) (increase(ariadne_task_runs_to
 ARIADNE_TASK_ERRORS_1H_TOTAL = 'sum(increase(ariadne_task_runs_total{status="error"}[1h]))'
 ARIADNE_TASK_ERRORS_24H_TOTAL = 'sum(increase(ariadne_task_runs_total{status="error"}[24h]))'
 ARIADNE_TASK_RUNS_1H_TOTAL = 'sum(increase(ariadne_task_runs_total[1h]))'
-ARIADNE_TASK_ATTEMPTS_SERIES = 'sum(increase(ariadne_task_runs_total[$__interval])) or on() vector(0)'
-ARIADNE_TASK_FAILURES_SERIES = (
-    'sum(increase(ariadne_task_runs_total{status="error"}[$__interval])) or on() vector(0)'
-)
+ARIADNE_TASK_ATTEMPTS_SERIES = 'sum(increase(ariadne_task_runs_total[$__interval]))'
+ARIADNE_TASK_FAILURES_SERIES = 'sum(increase(ariadne_task_runs_total{status="error"}[$__interval]))'
 ARIADNE_TASK_WARNINGS_SERIES = (
     'sum(increase(ariadne_task_runs_total{status!~"ok|error"}[$__interval])) or on() vector(0)'
 )
-ARIADNE_SCHEDULE_TASK_FILTER = 'task=~"^schedule\\..+$"'
-ARIADNE_SCHEDULE_LAST_SUCCESS_HOURS = (
-    f"(time() - ariadne_schedule_last_success_timestamp_seconds{{{ARIADNE_SCHEDULE_TASK_FILTER}}}) / 3600"
-)
-ARIADNE_SCHEDULE_LAST_ERROR_HOURS = (
-    f"(time() - ariadne_schedule_last_error_timestamp_seconds{{{ARIADNE_SCHEDULE_TASK_FILTER}}}) / 3600"
-)
+ARIADNE_SCHEDULE_LAST_SUCCESS_HOURS = f"(time() - {ARIADNE_ALL_SCHEDULE_LAST_SUCCESS}) / 3600"
+ARIADNE_SCHEDULE_LAST_ERROR_HOURS = f"(time() - {ARIADNE_ALL_SCHEDULE_LAST_ERROR}) / 3600"
 ARIADNE_SCHEDULE_LAST_SUCCESS_RANGE_HOURS = (
-    f"(time() - max_over_time(ariadne_schedule_last_success_timestamp_seconds{{{ARIADNE_SCHEDULE_TASK_FILTER}}}[$__range])) / 3600"
+    f"(time() - max_over_time({ARIADNE_ALL_SCHEDULE_LAST_SUCCESS}[$__range])) / 3600"
 )
 ARIADNE_SCHEDULE_LAST_ERROR_RANGE_HOURS = (
-    f"(time() - max_over_time(ariadne_schedule_last_error_timestamp_seconds{{{ARIADNE_SCHEDULE_TASK_FILTER}}}[$__range])) / 3600"
+    f"(time() - max_over_time({ARIADNE_ALL_SCHEDULE_LAST_ERROR}[$__range])) / 3600"
 )
-ARIADNE_SCHEDULE_NEXT_RUN_HOURS = (
-    f"((ariadne_schedule_next_run_timestamp_seconds{{{ARIADNE_SCHEDULE_TASK_FILTER}}} - time()) / 3600)"
+ARIADNE_FAST_SCHEDULE_LAST_SUCCESS_RANGE_HOURS = (
+    f"(time() - max_over_time({ARIADNE_FAST_SCHEDULE_LAST_SUCCESS}[$__range])) / 3600"
 )
-ARIADNE_SCHEDULE_TASK_INDEX = f"ariadne_schedule_next_run_timestamp_seconds{{{ARIADNE_SCHEDULE_TASK_FILTER}}}"
-ARIADNE_SCHEDULE_LAST_STATUS = f"ariadne_schedule_last_status{{{ARIADNE_SCHEDULE_TASK_FILTER}}}"
-ARIADNE_SCHEDULE_SIGNAL_COUNT = (
-    f"count(ariadne_schedule_last_success_timestamp_seconds{{{ARIADNE_SCHEDULE_TASK_FILTER}}}) or on() vector(0)"
-)
-ARIADNE_SCHEDULE_STALE_WINDOW_SEC = 36 * 3600
-ARIADNE_SCHEDULE_STALE_COUNT = (
-    f"sum(((time() - ariadne_schedule_last_success_timestamp_seconds{{{ARIADNE_SCHEDULE_TASK_FILTER}}}) > bool {ARIADNE_SCHEDULE_STALE_WINDOW_SEC}))"
-    " or on() vector(0)"
-)
-ARIADNE_SCHEDULE_MISSING_SUCCESS_COUNT = (
-    f"count((ariadne_schedule_next_run_timestamp_seconds{{{ARIADNE_SCHEDULE_TASK_FILTER}}} unless on(task) "
-    f"ariadne_schedule_last_success_timestamp_seconds{{{ARIADNE_SCHEDULE_TASK_FILTER}}})) or on() vector(0)"
-)
-ARIADNE_SCHEDULE_FAILED_LAST_COUNT = (
-    f"sum(((1 - ariadne_schedule_last_status{{{ARIADNE_SCHEDULE_TASK_FILTER}}}) > bool 0)) or on() vector(0)"
-)
-ARIADNE_SCHEDULE_RUNS_RANGE = (
-    f'sum by (task) (increase(ariadne_task_runs_total{{{ARIADNE_SCHEDULE_TASK_FILTER}}}[$__range]))'
-)
-ARIADNE_SCHEDULE_ERRORS_RANGE = (
-    f'sum by (task) (increase(ariadne_task_runs_total{{status="error",{ARIADNE_SCHEDULE_TASK_FILTER}}}[$__range]))'
-)
-ARIADNE_SCHEDULE_LAST_SUCCESS_RANGE_HOURS_FALLBACK = (
-    f"({ARIADNE_SCHEDULE_LAST_SUCCESS_RANGE_HOURS}) or on(task) (0 * {ARIADNE_SCHEDULE_TASK_INDEX} + 999)"
-)
-ARIADNE_SCHEDULE_LAST_ERROR_RANGE_HOURS_FALLBACK = (
-    f"({ARIADNE_SCHEDULE_LAST_ERROR_RANGE_HOURS}) or on(task) (0 * {ARIADNE_SCHEDULE_TASK_INDEX} + 999)"
-)
-ARIADNE_SCHEDULE_LAST_STATUS_FALLBACK = (
-    f"({ARIADNE_SCHEDULE_LAST_STATUS}) or on(task) (0 * {ARIADNE_SCHEDULE_TASK_INDEX} - 1)"
-)
-ARIADNE_SCHEDULE_RUNS_RANGE_FALLBACK = (
-    f"({ARIADNE_SCHEDULE_RUNS_RANGE}) or on(task) (0 * {ARIADNE_SCHEDULE_TASK_INDEX})"
-)
-ARIADNE_SCHEDULE_ERRORS_RANGE_FALLBACK = (
-    f"({ARIADNE_SCHEDULE_ERRORS_RANGE}) or on(task) (0 * {ARIADNE_SCHEDULE_TASK_INDEX})"
-)
-JENKINS_CLEANUP_SIGNAL_COUNT = (
-    "count(ariadne_jenkins_workspace_cleanup_last_run_timestamp_seconds) or on() vector(0)"
-)
-JENKINS_CLEANUP_RUNS_RANGE = (
-    "sum by (mode, status) (increase(ariadne_jenkins_workspace_cleanup_runs_total[$__range]))"
-)
-JENKINS_CLEANUP_OBJECTS_RANGE = (
-    "sum by (kind, action, mode) (increase(ariadne_jenkins_workspace_cleanup_objects_total[$__range]))"
-)
-JENKINS_CLEANUP_LAST_RUN_AGE_HOURS = (
-    "((time() - ariadne_jenkins_workspace_cleanup_last_run_timestamp_seconds) / 3600) or on() vector(999)"
-)
-JENKINS_CLEANUP_LAST_SUCCESS_AGE_HOURS = (
-    "((time() - ariadne_jenkins_workspace_cleanup_last_success_timestamp_seconds) / 3600) or on() vector(999)"
-)
-JENKINS_CLEANUP_LAST_DELETED = "ariadne_jenkins_workspace_cleanup_last_deleted_total or on() vector(0)"
-JENKINS_CLEANUP_LAST_PLANNED = "ariadne_jenkins_workspace_cleanup_last_planned_total or on() vector(0)"
-JENKINS_BUILD_WEATHER_LAST_STATUS = "ariadne_jenkins_build_weather_job_last_status"
-JENKINS_BUILD_WEATHER_LAST_RUN_AGE_HOURS = (
-    "(time() - ariadne_jenkins_build_weather_job_last_run_timestamp_seconds) / 3600"
-)
-JENKINS_BUILD_WEATHER_LAST_SUCCESS_AGE_HOURS = (
-    "(time() - ariadne_jenkins_build_weather_job_last_success_timestamp_seconds) / 3600"
-)
-JENKINS_BUILD_WEATHER_LAST_FAILURE_AGE_HOURS = (
-    "(time() - ariadne_jenkins_build_weather_job_last_failure_timestamp_seconds) / 3600"
-)
-JENKINS_BUILD_WEATHER_LAST_STATUS_BY_JOB = (
-    f"max by (exported_job,job_url,weather_icon) ({JENKINS_BUILD_WEATHER_LAST_STATUS})"
-)
-JENKINS_BUILD_WEATHER_LAST_SUCCESS_AGE_HOURS_BY_JOB = (
-    f"min by (exported_job,job_url,weather_icon) ({JENKINS_BUILD_WEATHER_LAST_SUCCESS_AGE_HOURS})"
-)
-JENKINS_BUILD_WEATHER_LAST_FAILURE_AGE_HOURS_BY_JOB = (
-    f"min by (exported_job,job_url,weather_icon) ({JENKINS_BUILD_WEATHER_LAST_FAILURE_AGE_HOURS})"
-)
-JENKINS_BUILD_WEATHER_LAST_DURATION_MINUTES = (
-    "ariadne_jenkins_build_weather_job_last_duration_seconds / 60"
-)
-JENKINS_WORKSPACE_PV_STALE_COUNT = (
-    'sum((kube_persistentvolume_status_phase{phase=~"Released|Failed"} > bool 0) '
-    '* on(persistentvolume) group_left(claim_namespace,name) '
-    'kube_persistentvolume_claim_ref{claim_namespace="jenkins",name=~"pvc-workspace-.*"}) or on() vector(0)'
-)
-JENKINS_WORKSPACE_PV_STALE_AGE_HOURS = (
-    '((time() - kube_persistentvolume_created) / 3600) '
-    '* on(persistentvolume) group_left(claim_namespace,name) '
-    'kube_persistentvolume_claim_ref{claim_namespace="jenkins",name=~"pvc-workspace-.*"} '
-    '* on(persistentvolume) group_left() (kube_persistentvolume_status_phase{phase=~"Released|Failed"} > bool 0)'
-)
+ARIADNE_FAST_SCHEDULE_NEXT_RUN_HOURS = f"(({ARIADNE_ALL_SCHEDULE_NEXT_RUN} - time()) / 3600)"
 ARIADNE_ACCESS_REQUESTS = "ariadne_access_requests_total"
 PLATFORM_TEST_SUITE_NAMES = [
     "ariadne",
     "metis",
     "ananke",
     "atlasbot",
-    "lesavka",
     "pegasus",
     "soteria",
-    "titan-iac",
-    "bstein-home",
-    "arcanagon",
-    "data-prepper",
+    "titan_iac",
+    "bstein_home",
+    "data_prepper",
 ]
 PLATFORM_TEST_SUCCESS_STATUS = "ok|passed|success"
+PLATFORM_TEST_CI_JOB = "platform-quality-ci"
+PLATFORM_TEST_EXPORT_FILTER = f'exported_job="{PLATFORM_TEST_CI_JOB}"'
 PLATFORM_TEST_SUITE_VALUE_BY_NAME = {
     "ariadne": "ariadne",
     "metis": "metis",
     "ananke": "ananke",
     "atlasbot": "atlasbot",
-    "lesavka": "lesavka",
     "pegasus": "pegasus|pegasus-health|pegasus_health",
     "soteria": "soteria",
-    "titan-iac": "titan-iac|titan_iac",
-    "bstein-home": "bstein-home|bstein_home",
-    "arcanagon": "arcanagon",
-    "data-prepper": "data-prepper|data_prepper",
+    "titan_iac": "titan_iac|titan-iac",
+    "bstein_home": "bstein_home|bstein-home",
+    "data_prepper": "data_prepper|data-prepper",
 }
 PLATFORM_TEST_SUITE_MATCHER = "|".join(
     PLATFORM_TEST_SUITE_VALUE_BY_NAME.get(suite, suite) for suite in PLATFORM_TEST_SUITE_NAMES
 )
-PLATFORM_TEST_SUITE_VARIABLE_ALL_MATCHER = "|".join(
-    PLATFORM_TEST_SUITE_VALUE_BY_NAME.get(suite, suite) for suite in PLATFORM_TEST_SUITE_NAMES
-)
+PLATFORM_TEST_SUITE_CANONICAL_MATCHER = "|".join(PLATFORM_TEST_SUITE_NAMES)
+PLATFORM_TEST_SUITE_VARIABLE_ALL_MATCHER = PLATFORM_TEST_SUITE_CANONICAL_MATCHER
 PLATFORM_TEST_SUCCESS_EVENTS_30D = (
-    f'(sum(increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",status=~"{PLATFORM_TEST_SUCCESS_STATUS}"}}[30d])) or on() vector(0))'
+    f'(sum(increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",status=~"{PLATFORM_TEST_SUCCESS_STATUS}",{PLATFORM_TEST_EXPORT_FILTER}}}[30d])) or on() vector(0))'
 )
 PLATFORM_TEST_TOTAL_EVENTS_30D = (
-    f'(sum(increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}"}}[30d])) or on() vector(0))'
+    f'(sum(increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",{PLATFORM_TEST_EXPORT_FILTER}}}[30d])) or on() vector(0))'
+)
+PLATFORM_TEST_SUCCESS_EVENTS_7D = (
+    f'(sum(increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",status=~"{PLATFORM_TEST_SUCCESS_STATUS}",{PLATFORM_TEST_EXPORT_FILTER}}}[7d])) or on() vector(0))'
+)
+PLATFORM_TEST_TOTAL_EVENTS_7D = (
+    f'(sum(increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",{PLATFORM_TEST_EXPORT_FILTER}}}[7d])) or on() vector(0))'
+)
+PLATFORM_TEST_SUCCESS_EVENTS_24H = (
+    f'(sum(increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",status=~"{PLATFORM_TEST_SUCCESS_STATUS}",{PLATFORM_TEST_EXPORT_FILTER}}}[24h])) or on() vector(0))'
+)
+PLATFORM_TEST_TOTAL_EVENTS_24H = (
+    f'(sum(increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",{PLATFORM_TEST_EXPORT_FILTER}}}[24h])) or on() vector(0))'
 )
 TEST_SUCCESS_RATE = (
     f"100 * ({PLATFORM_TEST_SUCCESS_EVENTS_30D}) / clamp_min(({PLATFORM_TEST_TOTAL_EVENTS_30D}), 1)"
 )
+TEST_SUCCESS_RATE_7D = (
+    f"100 * ({PLATFORM_TEST_SUCCESS_EVENTS_7D}) / clamp_min(({PLATFORM_TEST_TOTAL_EVENTS_7D}), 1)"
+)
+TEST_SUCCESS_RATE_24H = (
+    f"100 * ({PLATFORM_TEST_SUCCESS_EVENTS_24H}) / clamp_min(({PLATFORM_TEST_TOTAL_EVENTS_24H}), 1)"
+)
 TEST_FAILURES_24H_TOTAL = (
-    f'(sum(increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",status!~"{PLATFORM_TEST_SUCCESS_STATUS}"}}[24h])) or on() vector(0))'
+    f'(sum(increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",status!~"{PLATFORM_TEST_SUCCESS_STATUS}",{PLATFORM_TEST_EXPORT_FILTER}}}[24h])) or on() vector(0))'
 )
 PLATFORM_TEST_FAILURES_24H_BY_SUITE = (
-    f'sort_desc(sum by (suite) (increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",status!~"{PLATFORM_TEST_SUCCESS_STATUS}"}}[24h])))'
+    f'sort_desc(sum by (suite) (increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",status!~"{PLATFORM_TEST_SUCCESS_STATUS}",{PLATFORM_TEST_EXPORT_FILTER}}}[24h])))'
 )
 PLATFORM_TEST_ACTIVITY_30D = (
-    f'sum by (suite, status) (increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}"}}[30d]))'
+    f'sum by (suite, status) (increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",{PLATFORM_TEST_EXPORT_FILTER}}}[30d]))'
+)
+PLATFORM_TEST_RUNS_24H_TOTAL = PLATFORM_TEST_TOTAL_EVENTS_24H
+PLATFORM_TEST_ACTIVE_SUITES_24H = (
+    f'sum((sum by (suite) (increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",{PLATFORM_TEST_EXPORT_FILTER}}}[24h])) > 0)) '
+    "or on() vector(0)"
 )
 PLATFORM_TEST_POINT_WINDOW = "1h"
 PLATFORM_TEST_SUCCESS_RATE_SUITE_TARGETS = [
     {
         "refId": chr(ord("A") + index),
         "expr": (
-            f'(100 * (sum(increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_VALUE_BY_NAME.get(suite, suite)}",status=~"{PLATFORM_TEST_SUCCESS_STATUS}"}}'
+            f'(100 * (sum(increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_VALUE_BY_NAME.get(suite, suite)}",status=~"{PLATFORM_TEST_SUCCESS_STATUS}",{PLATFORM_TEST_EXPORT_FILTER}}}'
             f'[{PLATFORM_TEST_POINT_WINDOW}]))) / '
-            f'clamp_min((sum(increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_VALUE_BY_NAME.get(suite, suite)}"}}[{PLATFORM_TEST_POINT_WINDOW}]))), 1)) '
-            f'and on() ((sum(increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_VALUE_BY_NAME.get(suite, suite)}"}}[{PLATFORM_TEST_POINT_WINDOW}]))) > 0) '
-            "or on() vector(0)"
+            f'clamp_min((sum(increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_VALUE_BY_NAME.get(suite, suite)}",{PLATFORM_TEST_EXPORT_FILTER}}}[{PLATFORM_TEST_POINT_WINDOW}]))), 1))'
         ),
         "legendFormat": suite,
     }
     for index, suite in enumerate(PLATFORM_TEST_SUITE_NAMES)
 ]
 PLATFORM_TEST_SUCCESS_RATE_24H_BY_SUITE = (
-    f'sort_desc((100 * (sum by (suite) (increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",status=~"{PLATFORM_TEST_SUCCESS_STATUS}"}}[24h]))) '
-    f'/ clamp_min((sum by (suite) (increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}"}}[24h]))), 1)) '
-    f'and on(suite) ((sum by (suite) (increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}"}}[24h]))) > 0))'
+    f'sort_desc(100 * (sum by (suite) (increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",status=~"{PLATFORM_TEST_SUCCESS_STATUS}",{PLATFORM_TEST_EXPORT_FILTER}}}[24h]))) '
+    f'/ clamp_min((sum by (suite) (increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",{PLATFORM_TEST_EXPORT_FILTER}}}[24h]))), 1))'
 )
 QUALITY_GATE_SUITE_INDEX_30D = (
-    f'sum by (suite) (increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}"}}[30d]))'
+    f'sum by (suite) (increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",{PLATFORM_TEST_EXPORT_FILTER}}}[30d]))'
 )
 QUALITY_GATE_COVERAGE_BY_SUITE = (
-    '(max by (suite) ({__name__=~".*_quality_gate_coverage_percent"})) '
-    'or on(suite) (max by (suite) (platform_quality_gate_workspace_line_coverage_percent))'
+    f'(max by (suite) ({{__name__=~".*_quality_gate_coverage_percent",{PLATFORM_TEST_EXPORT_FILTER}}})) '
+    f'or on(suite) (max by (suite) (platform_quality_gate_workspace_line_coverage_percent{{{PLATFORM_TEST_EXPORT_FILTER}}}))'
 )
 QUALITY_GATE_COVERAGE_BY_SUITE_WITH_MISSING = (
     f"({QUALITY_GATE_COVERAGE_BY_SUITE}) or on(suite) (0 * ({QUALITY_GATE_SUITE_INDEX_30D}) - 1)"
@@ -607,16 +589,12 @@ QUALITY_GATE_COVERAGE_GAP_BY_SUITE = (
     f"clamp_min(95 - ({QUALITY_GATE_COVERAGE_BY_SUITE}), 0)"
 )
 QUALITY_GATE_SMELL_INFRACTIONS_BY_SUITE = (
-    "max by (suite) (platform_quality_gate_source_lines_over_500_total)"
+    f"max by (suite) (platform_quality_gate_source_lines_over_500_total{{{PLATFORM_TEST_EXPORT_FILTER}}})"
 )
 QUALITY_GATE_SMELL_INFRACTIONS_BY_SUITE_WITH_MISSING = (
     f"({QUALITY_GATE_SMELL_INFRACTIONS_BY_SUITE}) or on(suite) (0 * ({QUALITY_GATE_SUITE_INDEX_30D}) - 1)"
 )
-PVC_BACKUP_AGE_HOURS_BY_PVC = (
-    'sort_desc(max by (namespace, pvc) (((time() - pvc_backup_last_success_timestamp_seconds{driver="restic"}) / 3600) '
-    'or on(namespace,pvc,volume,driver) ((((pvc_backup_health_reason{driver="restic",reason=~"missing|no_completed|lookup_failed|unknown_timestamp"} > 0) '
-    '* (pvc_backup_count{driver="restic"} > bool 0)) * 999))) or on() vector(0))'
-)
+PVC_BACKUP_AGE_HOURS_BY_PVC = "sort_desc(max by (namespace, pvc) (pvc_backup_age_hours or on(namespace, pvc) ((1 - pvc_backup_health) * 999)))"
 ANANKE_SELECTOR = 'job="ananke-power"'
 ANANKE_UPS_DB_NAME = "Pyrphoros"
 ANANKE_UPS_DB_NODE = "titan-db"
@@ -643,12 +621,6 @@ ANANKE_UPS_ON_BATTERY_DB = (
 )
 ANANKE_UPS_ON_BATTERY_TETHYS = (
     f'max(ananke_ups_on_battery{{{ANANKE_UPS_TETHYS_SELECTOR}}}) or on() vector(0)'
-)
-ANANKE_UPS_THRESHOLD_DB = (
-    f'clamp_min(max(ananke_ups_threshold_seconds{{{ANANKE_UPS_DB_SELECTOR}}}), 1)'
-)
-ANANKE_UPS_THRESHOLD_TETHYS = (
-    f'clamp_min(max(ananke_ups_threshold_seconds{{{ANANKE_UPS_TETHYS_SELECTOR}}}), 1)'
 )
 ANANKE_UPS_BATTERY_CHARGE_DB = (
     f'max(ananke_ups_battery_charge_percent{{{ANANKE_UPS_DB_SELECTOR}}}) or on() vector(0)'
@@ -689,122 +661,43 @@ ANANKE_UPS_RUNTIME_BY_SOURCE = f"ananke_ups_runtime_seconds{{{ANANKE_SELECTOR}}}
 ANANKE_UPS_LOAD_BY_SOURCE = f"ananke_ups_load_percent{{{ANANKE_SELECTOR}}}"
 ANANKE_UPS_CHARGE_BY_SOURCE = f"ananke_ups_battery_charge_percent{{{ANANKE_SELECTOR}}}"
 ANANKE_UPS_TRIGGER_BY_SOURCE = f"ananke_ups_trigger_active{{{ANANKE_SELECTOR}}}"
-
-
-def ups_discharge_risk_expr(on_battery_expr, runtime_expr, shutdown_threshold_expr):
-    return (
-        f"((({on_battery_expr}) > bool 0) * ("
-        f"1 + (({runtime_expr}) < bool (3 * ({shutdown_threshold_expr}))) + "
-        f"(({runtime_expr}) < bool (2 * ({shutdown_threshold_expr})))"
-        f")) or on() vector(0)"
-    )
-
-
-ANANKE_UPS_DISCHARGE_RISK_DB = ups_discharge_risk_expr(
-    ANANKE_UPS_ON_BATTERY_DB,
-    ANANKE_UPS_RUNTIME_DB,
-    ANANKE_UPS_THRESHOLD_DB,
-)
-ANANKE_UPS_DISCHARGE_RISK_TETHYS = ups_discharge_risk_expr(
-    ANANKE_UPS_ON_BATTERY_TETHYS,
-    ANANKE_UPS_RUNTIME_TETHYS,
-    ANANKE_UPS_THRESHOLD_TETHYS,
-)
 CLIMATE_SENSOR_COUNT = "count(typhon_temperature_celsius) or on() vector(0)"
-# Drop volatile labels so historical series stay merged when controller naming/group metadata changes.
-CLIMATE_DEDUP_LABELS = (
-    "job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group"
+CLIMATE_TEMP_MAX = "max(typhon_temperature_celsius) or on() vector(0)"
+CLIMATE_PRESSURE_CURRENT = "max(typhon_vpd_kpa) or on() vector(0)"
+CLIMATE_HUMIDITY_MAX = "max(typhon_relative_humidity_percent) or on() vector(0)"
+CLIMATE_TEMP_SERIES = "typhon_temperature_celsius"
+CLIMATE_PRESSURE_SERIES = "typhon_vpd_kpa"
+CLIMATE_HUMIDITY_SERIES = "typhon_relative_humidity_percent"
+CLIMATE_DEWPOINT_SERIES = (
+    "(243.12 * (ln(clamp_min(typhon_relative_humidity_percent, 1) / 100) + "
+    "(17.62 * typhon_temperature_celsius) / (243.12 + typhon_temperature_celsius))) / "
+    "(17.62 - (ln(clamp_min(typhon_relative_humidity_percent, 1) / 100) + "
+    "(17.62 * typhon_temperature_celsius) / (243.12 + typhon_temperature_celsius)))"
 )
-CLIMATE_TEMP_SERIES = (
-    f"max without ({CLIMATE_DEDUP_LABELS}) (typhon_temperature_celsius != 0)"
-)
-CLIMATE_TEMP_FAHRENHEIT_SERIES = f"({CLIMATE_TEMP_SERIES}) * 9 / 5 + 32"
-CLIMATE_PRESSURE_SERIES = (
-    f"max without ({CLIMATE_DEDUP_LABELS}) (typhon_vpd_kpa != 0)"
-)
-CLIMATE_HUMIDITY_SERIES = (
-    f"max without ({CLIMATE_DEDUP_LABELS}) (typhon_relative_humidity_percent != 0)"
-)
-CLIMATE_TEMP_MAX = f"max({CLIMATE_TEMP_SERIES}) or on() vector(0)"
-CLIMATE_TEMP_FAHRENHEIT_MAX = f"max({CLIMATE_TEMP_FAHRENHEIT_SERIES}) or on() vector(0)"
-CLIMATE_PRESSURE_CURRENT = f"max({CLIMATE_PRESSURE_SERIES}) or on() vector(0)"
-CLIMATE_HUMIDITY_MAX = f"max({CLIMATE_HUMIDITY_SERIES}) or on() vector(0)"
-CLIMATE_TEMP_MIN_BOUND_SERIES = f"(min_over_time({CLIMATE_TEMP_SERIES}[$__range]) - 0.08)"
-CLIMATE_TEMP_MAX_BOUND_SERIES = f"(max_over_time({CLIMATE_TEMP_SERIES}[$__range]) + 0.08)"
-CLIMATE_HUMIDITY_MIN_BOUND_SERIES = (
-    f"clamp_min((min_over_time({CLIMATE_HUMIDITY_SERIES}[$__range]) - 0.35), 0)"
-)
-CLIMATE_HUMIDITY_MAX_BOUND_SERIES = (
-    f"clamp_max((max_over_time({CLIMATE_HUMIDITY_SERIES}[$__range]) + 0.35), 100)"
-)
-CLIMATE_PRESSURE_MIN_BOUND_SERIES = (
-    f"clamp_min((min_over_time({CLIMATE_PRESSURE_SERIES}[$__range]) - 0.03), 0)"
-)
-CLIMATE_PRESSURE_MAX_BOUND_SERIES = (
-    f"(max_over_time({CLIMATE_PRESSURE_SERIES}[$__range]) + 0.03)"
-)
+CLIMATE_DEWPOINT_CURRENT = f"max({CLIMATE_DEWPOINT_SERIES}) or on() vector(0)"
 CLIMATE_FAN_OUTLET_CURRENT = (
-    f'max(max without ({CLIMATE_DEDUP_LABELS}) (typhon_fan_speed_level{{port="1"}})) or on() vector(0)'
+    'max(typhon_fan_speed_level{fan_group="outlet"}) or on() vector(0)'
 )
 CLIMATE_FAN_INSIDE_INLET_CURRENT = (
-    f'max(max without ({CLIMATE_DEDUP_LABELS}) (typhon_fan_speed_level{{port="2"}})) or on() vector(0)'
+    'max(typhon_fan_speed_level{fan_group="inside_inlet"}) or on() vector(0)'
 )
 CLIMATE_FAN_OUTSIDE_INLET_CURRENT = (
-    f'max(max without ({CLIMATE_DEDUP_LABELS}) (typhon_fan_speed_level{{port="3"}})) or on() vector(0)'
+    'max(typhon_fan_speed_level{fan_group="outside_inlet"}) or on() vector(0)'
 )
 CLIMATE_FAN_INTERIOR_CURRENT = (
-    f'max(max without ({CLIMATE_DEDUP_LABELS}) (typhon_fan_speed_level{{port="4"}})) or on() vector(0)'
+    'max(typhon_fan_speed_level{fan_group="interior"}) or on() vector(0)'
 )
 CLIMATE_FAN_OUTLET_SERIES = (
-    f'max without ({CLIMATE_DEDUP_LABELS}) (typhon_fan_speed_level{{port="1"}})'
+    'typhon_fan_speed_level{fan_group="outlet"}'
 )
 CLIMATE_FAN_INSIDE_INLET_SERIES = (
-    f'max without ({CLIMATE_DEDUP_LABELS}) (typhon_fan_speed_level{{port="2"}})'
+    'typhon_fan_speed_level{fan_group="inside_inlet"}'
 )
 CLIMATE_FAN_OUTSIDE_INLET_SERIES = (
-    f'max without ({CLIMATE_DEDUP_LABELS}) (typhon_fan_speed_level{{port="3"}})'
+    'typhon_fan_speed_level{fan_group="outside_inlet"}'
 )
 CLIMATE_FAN_INTERIOR_SERIES = (
-    f'max without ({CLIMATE_DEDUP_LABELS}) (typhon_fan_speed_level{{port="4"}})'
-)
-
-
-def with_metric_label(expr, metric):
-    return f'label_replace(({expr}), "metric", "{metric}", "__name__", ".*")'
-
-
-def with_ups_metric_labels(expr, ups, metric):
-    return (
-        f'label_replace('
-        f'label_replace(({expr}), "ups", "{ups}", "__name__", ".*"), '
-        f'"metric", "{metric}", "__name__", ".*"'
-        f')'
-    )
-
-
-CLIMATE_CURRENT_ROW_EXPR = " or ".join(
-    [
-        with_metric_label(CLIMATE_TEMP_MAX, "Temp °C"),
-        with_metric_label(CLIMATE_TEMP_FAHRENHEIT_MAX, "Temp °F"),
-        with_metric_label(CLIMATE_HUMIDITY_MAX, "Humidity"),
-        with_metric_label(CLIMATE_PRESSURE_CURRENT, "Pressure"),
-    ]
-)
-CLIMATE_FAN_CURRENT_ROW_EXPR = " or ".join(
-    [
-        with_metric_label(f"round({CLIMATE_FAN_OUTLET_CURRENT})", "Outlet"),
-        with_metric_label(f"round({CLIMATE_FAN_INSIDE_INLET_CURRENT})", "Inlet - In"),
-        with_metric_label(f"round({CLIMATE_FAN_OUTSIDE_INLET_CURRENT})", "Inlet - Out"),
-        with_metric_label(f"round({CLIMATE_FAN_INTERIOR_CURRENT})", "Interior"),
-    ]
-)
-UPS_CURRENT_ROW_EXPR = " or ".join(
-    [
-        with_ups_metric_labels(ANANKE_UPS_DRAW_WATTS_DB, ANANKE_UPS_DB_NAME, "Draw"),
-        with_ups_metric_labels(ANANKE_UPS_RUNTIME_DB, ANANKE_UPS_DB_NAME, "Runtime"),
-        with_ups_metric_labels(ANANKE_UPS_DRAW_WATTS_TETHYS, ANANKE_UPS_TETHYS_NAME, "Draw"),
-        with_ups_metric_labels(ANANKE_UPS_RUNTIME_TETHYS, ANANKE_UPS_TETHYS_NAME, "Runtime"),
-    ]
+    'typhon_fan_speed_level{fan_group="interior"}'
 )
 POSTGRES_CONN_USED = (
     'label_replace(sum(pg_stat_activity_count), "conn", "used", "__name__", ".*") '
@@ -821,8 +714,6 @@ ONEOFF_JOB_POD_AGE_HOURS = (
     '* on(namespace,pod) group_left(phase) '
     'max by (namespace,pod,phase) (kube_pod_status_phase{phase=~"Running|Succeeded"})'
 )
-GLUE_LAST_SUCCESS_RANGE_HOURS = f"(time() - max_over_time({GLUE_LAST_SUCCESS}[$__range])) / 3600"
-GLUE_LAST_SCHEDULE_RANGE_HOURS = f"(time() - max_over_time({GLUE_LAST_SCHEDULE}[$__range])) / 3600"
 GPU_NODES = ["titan-20", "titan-21", "titan-22", "titan-24"]
 GPU_NODE_REGEX = "|".join(GPU_NODES)
 TRAEFIK_ROUTER_EXPR = "sum by (router) (rate(traefik_router_requests_total[5m]))"
@@ -910,10 +801,6 @@ def stat_panel(
     description=None,
     orientation=None,
     wide_layout=None,
-    graph_mode="area",
-    justify_mode="center",
-    title_size=None,
-    value_size=None,
 ):
     """Return a Grafana stat panel definition."""
     defaults = {
@@ -946,8 +833,8 @@ def stat_panel(
         "fieldConfig": {"defaults": defaults, "overrides": field_overrides or []},
         "options": {
             "colorMode": "value",
-            "graphMode": graph_mode,
-            "justifyMode": justify_mode,
+            "graphMode": "area",
+            "justifyMode": "center",
             "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
             "textMode": text_mode,
         },
@@ -956,12 +843,6 @@ def stat_panel(
         panel["options"]["orientation"] = orientation
     if wide_layout is not None:
         panel["options"]["wideLayout"] = wide_layout
-    if title_size is not None or value_size is not None:
-        panel["options"]["text"] = {}
-        if title_size is not None:
-            panel["options"]["text"]["titleSize"] = title_size
-        if value_size is not None:
-            panel["options"]["text"]["valueSize"] = value_size
     if legend and len(panel["targets"]) == 1:
         panel["targets"][0]["legendFormat"] = legend
     if instant:
@@ -1068,129 +949,6 @@ def timeseries_panel(
     return panel
 
 
-def canvas_metric_grid_panel(
-    panel_id,
-    title,
-    grid,
-    *,
-    targets,
-    field_overrides=None,
-    links=None,
-    description=None,
-    metric_size=26,
-    label_size=12,
-    color_fields=None,
-    thresholds=None,
-):
-    """Return a canvas panel with a deterministic 2x2 metric layout."""
-
-    if color_fields is None:
-        color_fields = [targets[0]["legendFormat"], targets[1]["legendFormat"], targets[2]["legendFormat"], targets[3]["legendFormat"]]
-
-    def text_element(name, text, left, top):
-        return {
-            "type": "text",
-            "name": name,
-            "constraint": {"horizontal": "left", "vertical": "top"},
-            "placement": {
-                "left": left,
-                "top": top,
-                "width": 146,
-                "height": 14,
-            },
-            "background": {"color": {"fixed": "transparent"}},
-            "border": {"color": {"fixed": "transparent"}},
-            "config": {
-                "align": "center",
-                "valign": "middle",
-                "size": label_size,
-                "color": {"fixed": "text"},
-                "text": {
-                    "fixed": text,
-                },
-            },
-            "links": [],
-        }
-
-    def metric_element(name, field, left, top):
-        return {
-            "type": "metric-value",
-            "name": name,
-            "constraint": {"horizontal": "left", "vertical": "top"},
-            "placement": {
-                "left": left,
-                "top": top,
-                "width": 146,
-                "height": 42,
-            },
-            "background": {"color": {"fixed": "transparent"}},
-            "border": {"color": {"fixed": "transparent"}},
-            "config": {
-                "align": "center",
-                "valign": "middle",
-                "size": metric_size,
-                "color": {"field": color_fields[int(name.split()[-1]) - 1], "fixed": "text"},
-                "text": {
-                    "mode": "field",
-                    "field": field,
-                    "fixed": "",
-                },
-            },
-            "links": [],
-        }
-
-    panel = {
-        "id": panel_id,
-        "type": "canvas",
-        "title": title,
-        "datasource": PROM_DS,
-        "gridPos": grid,
-        "targets": targets,
-        "fieldConfig": {
-            "defaults": {
-                "mappings": [],
-                "thresholds": thresholds
-                or {
-                    "mode": "absolute",
-                    "steps": [
-                        {"color": "rgba(115, 115, 115, 1)", "value": None},
-                        {"color": "green", "value": 1},
-                    ],
-                },
-                "color": {"mode": "thresholds"},
-            },
-            "overrides": field_overrides or [],
-        },
-        "options": {
-            "inlineEditing": False,
-            "showAdvancedTypes": True,
-            "panZoom": False,
-            "infinitePan": False,
-            "root": {
-                "type": "frame",
-                "name": f"{title} frame",
-                "elements": [
-                    text_element("Cell 1 label", targets[0]["legendFormat"], 12, 18),
-                    metric_element("Cell 1", targets[0]["legendFormat"], 12, 32),
-                    text_element("Cell 2 label", targets[1]["legendFormat"], 168, 18),
-                    metric_element("Cell 2", targets[1]["legendFormat"], 168, 32),
-                    text_element("Cell 3 label", targets[2]["legendFormat"], 12, 76),
-                    metric_element("Cell 3", targets[2]["legendFormat"], 12, 90),
-                    text_element("Cell 4 label", targets[3]["legendFormat"], 168, 76),
-                    metric_element("Cell 4", targets[3]["legendFormat"], 168, 90),
-                ],
-                "background": {"color": {"fixed": "transparent"}},
-                "border": {"color": {"fixed": "transparent"}},
-            },
-        },
-    }
-    if links:
-        panel["links"] = links
-    if description:
-        panel["description"] = description
-    return panel
-
-
 def table_panel(
     panel_id,
     title,
@@ -1204,9 +962,6 @@ def table_panel(
     filterable=True,
     footer=None,
     format=None,
-    targets=None,
-    field_overrides=None,
-    links=None,
     description=None,
 ):
     """Return a Grafana table panel definition."""
@@ -1217,33 +972,27 @@ def table_panel(
     if footer is not None:
         panel_options["footer"] = footer
     field_defaults = {"unit": unit, "custom": {"filterable": filterable}}
-    target_list = targets if targets is not None else [{"expr": expr, "refId": "A"}]
-    if instant:
-        for target in target_list:
-            target.setdefault("instant", True)
+    target = {"expr": expr, "refId": "A", **({"instant": True} if instant else {})}
     if format:
-        for target in target_list:
-            target.setdefault("format", format)
+        target["format"] = format
     panel = {
         "id": panel_id,
         "type": "table",
         "title": title,
         "datasource": PROM_DS,
         "gridPos": grid,
-        "targets": target_list,
-        "fieldConfig": {"defaults": field_defaults, "overrides": field_overrides or []},
+        "targets": [target],
+        "fieldConfig": {"defaults": field_defaults, "overrides": []},
         "options": panel_options,
     }
     if transformations:
         panel["transformations"] = transformations
-    if links:
-        panel["links"] = links
     if description:
         panel["description"] = description
     return panel
 
 
-def pie_panel(panel_id, title, expr, grid, *, links=None, description=None, legend="{{namespace}}", unit="percent", instant=False):
+def pie_panel(panel_id, title, expr, grid, *, links=None, description=None):
     """Return a pie chart panel with readable namespace labels."""
     panel = {
         "id": panel_id,
@@ -1251,10 +1000,10 @@ def pie_panel(panel_id, title, expr, grid, *, links=None, description=None, lege
         "title": title,
         "datasource": PROM_DS,
         "gridPos": grid,
-        "targets": [{"expr": expr, "refId": "A", "legendFormat": legend, **({"instant": True} if instant else {})}],
+        "targets": [{"expr": expr, "refId": "A", "legendFormat": "{{namespace}}"}],
         "fieldConfig": {
             "defaults": {
-                "unit": unit,
+                "unit": "percent",
                 "color": {"mode": "palette-classic"},
             },
             "overrides": [],
@@ -1314,6 +1063,28 @@ def namespace_scope_variable(var_name, label):
     }
 
 
+def namespace_scope_links(var_name):
+    def with_value(value):
+        encoded = urllib.parse.quote(value, safe="")
+        params = []
+        for other in NAMESPACE_SCOPE_VARS:
+            if other == var_name:
+                params.append(f"var-{other}={encoded}")
+            else:
+                params.append(f"var-{other}=${{{other}}}")
+        return "?" + "&".join(params)
+
+    return [
+        {"title": "Workload namespaces only", "url": with_value(NAMESPACE_SCOPE_WORKLOAD), "targetBlank": False},
+        {"title": "All namespaces", "url": with_value(NAMESPACE_SCOPE_ALL), "targetBlank": False},
+        {
+            "title": "Infrastructure namespaces only",
+            "url": with_value(NAMESPACE_SCOPE_INFRA),
+            "targetBlank": False,
+        },
+    ]
+
+
 def testing_suite_variable():
     options = [
         {
@@ -1342,28 +1113,6 @@ def testing_suite_variable():
         "sort": 1,
         "skipUrlSync": False,
     }
-
-
-def namespace_scope_links(var_name):
-    def with_value(value):
-        encoded = urllib.parse.quote(value, safe="")
-        params = []
-        for other in NAMESPACE_SCOPE_VARS:
-            if other == var_name:
-                params.append(f"var-{other}={encoded}")
-            else:
-                params.append(f"var-{other}=${{{other}}}")
-        return "?" + "&".join(params)
-
-    return [
-        {"title": "Workload namespaces only", "url": with_value(NAMESPACE_SCOPE_WORKLOAD), "targetBlank": False},
-        {"title": "All namespaces", "url": with_value(NAMESPACE_SCOPE_ALL), "targetBlank": False},
-        {
-            "title": "Infrastructure namespaces only",
-            "url": with_value(NAMESPACE_SCOPE_INFRA),
-            "targetBlank": False,
-        },
-    ]
 
 
 def bargauge_panel(
@@ -1449,311 +1198,6 @@ def bargauge_panel(
     return panel
 
 
-def _jenkins_weather_status_expr(base_expr, comparator):
-    return (
-        f"({base_expr}) and on(exported_job,job_url,weather_icon) "
-        f"({JENKINS_BUILD_WEATHER_LAST_STATUS_BY_JOB} {comparator})"
-    )
-
-
-def _jenkins_weather_topk_expr(base_expr, topk_n=6):
-    return f"sort(bottomk({topk_n}, {base_expr}))"
-
-
-def _jenkins_weather_topk_with_status_label_expr(base_expr, topk_n=6):
-    topk_expr = _jenkins_weather_topk_expr(base_expr, topk_n=topk_n)
-    success_expr = (
-        f'label_replace(({topk_expr}) and on(exported_job,job_url,weather_icon) '
-        f'({JENKINS_BUILD_WEATHER_LAST_STATUS_BY_JOB} == 1), '
-        '"run_state", "ok", "exported_job", ".*")'
-    )
-    failure_expr = (
-        f'label_replace(({topk_expr}) and on(exported_job,job_url,weather_icon) '
-        f'({JENKINS_BUILD_WEATHER_LAST_STATUS_BY_JOB} != 1), '
-        '"run_state", "bad", "exported_job", ".*")'
-    )
-    return f"sort(({success_expr}) or ({failure_expr}))"
-
-
-def jenkins_weather_bargauge_panel(
-    panel_id,
-    title,
-    expr,
-    grid,
-    *,
-    unit="h",
-    decimals=2,
-    sort_order="asc",
-    limit=12,
-    thresholds=None,
-    links=None,
-    description=None,
-):
-    panel = {
-        "id": panel_id,
-        "type": "bargauge",
-        "title": title,
-        "datasource": PROM_DS,
-        "gridPos": grid,
-        "targets": [
-            {
-                "refId": "A",
-                "expr": _jenkins_weather_status_expr(expr, "== 1"),
-                "legendFormat": "{{weather_icon}} {{exported_job}}",
-                "instant": True,
-            },
-            {
-                "refId": "B",
-                "expr": _jenkins_weather_status_expr(expr, "== 0"),
-                "legendFormat": "{{weather_icon}} {{exported_job}}",
-                "instant": True,
-            },
-            {
-                "refId": "C",
-                "expr": _jenkins_weather_status_expr(expr, "== 2"),
-                "legendFormat": "{{weather_icon}} {{exported_job}}",
-                "instant": True,
-            },
-            {
-                "refId": "D",
-                "expr": _jenkins_weather_status_expr(expr, "< 0"),
-                "legendFormat": "{{weather_icon}} {{exported_job}}",
-                "instant": True,
-            },
-        ],
-        "fieldConfig": {
-            "defaults": {
-                "unit": unit,
-                "min": 0,
-                "thresholds": thresholds
-                or {
-                    "mode": "absolute",
-                    "steps": [
-                        {"color": "green", "value": None},
-                        {"color": "yellow", "value": 6},
-                        {"color": "orange", "value": 24},
-                        {"color": "red", "value": 72},
-                    ],
-                },
-                "links": [
-                    {
-                        "title": "Open Jenkins job",
-                        "url": "https://ci.bstein.dev/job/${__field.labels.exported_job}/",
-                        "targetBlank": True,
-                    }
-                ],
-            },
-            "overrides": [
-                {
-                    "matcher": {"id": "byFrameRefID", "options": "A"},
-                    "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "green"}}],
-                },
-                {
-                    "matcher": {"id": "byFrameRefID", "options": "B"},
-                    "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "red"}}],
-                },
-                {
-                    "matcher": {"id": "byFrameRefID", "options": "C"},
-                    "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "red"}}],
-                },
-                {
-                    "matcher": {"id": "byFrameRefID", "options": "D"},
-                    "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "red"}}],
-                },
-            ],
-        },
-        "options": {
-            "displayMode": "basic",
-            "orientation": "horizontal",
-            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
-        },
-        "transformations": [
-            {"id": "sortBy", "options": {"fields": ["Value"], "order": sort_order}},
-        ],
-    }
-    if decimals is not None:
-        panel["fieldConfig"]["defaults"]["decimals"] = decimals
-    if limit:
-        panel["transformations"].append({"id": "limit", "options": {"limit": limit}})
-    if links:
-        panel["links"] = links
-    if description:
-        panel["description"] = description
-    return panel
-
-
-def jenkins_weather_statlist_panel(
-    panel_id,
-    title,
-    expr,
-    grid,
-    *,
-    unit="h",
-    decimals=2,
-    sort_order="asc",
-    limit=12,
-    title_size=12,
-    value_size=12,
-    links=None,
-    description=None,
-):
-    panel = {
-        "id": panel_id,
-        "type": "stat",
-        "title": title,
-        "datasource": PROM_DS,
-        "gridPos": grid,
-        "targets": [
-            {
-                "refId": "A",
-                "expr": _jenkins_weather_status_expr(expr, "== 1"),
-                "legendFormat": "{{weather_icon}} {{exported_job}}",
-                "instant": True,
-            },
-            {
-                "refId": "B",
-                "expr": _jenkins_weather_status_expr(expr, "== 0"),
-                "legendFormat": "{{weather_icon}} {{exported_job}}",
-                "instant": True,
-            },
-            {
-                "refId": "C",
-                "expr": _jenkins_weather_status_expr(expr, "== 2"),
-                "legendFormat": "{{weather_icon}} {{exported_job}}",
-                "instant": True,
-            },
-            {
-                "refId": "D",
-                "expr": _jenkins_weather_status_expr(expr, "< 0"),
-                "legendFormat": "{{weather_icon}} {{exported_job}}",
-                "instant": True,
-            },
-        ],
-        "fieldConfig": {
-            "defaults": {
-                "unit": unit,
-                "decimals": decimals,
-                "min": 0,
-                "links": [
-                    {
-                        "title": "Open Jenkins job",
-                        "url": "https://ci.bstein.dev/job/${__field.labels.exported_job}/",
-                        "targetBlank": True,
-                    }
-                ],
-            },
-            "overrides": [
-                {
-                    "matcher": {"id": "byFrameRefID", "options": "A"},
-                    "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "green"}}],
-                },
-                {
-                    "matcher": {"id": "byFrameRefID", "options": "B"},
-                    "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "red"}}],
-                },
-                {
-                    "matcher": {"id": "byFrameRefID", "options": "C"},
-                    "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "red"}}],
-                },
-                {
-                    "matcher": {"id": "byFrameRefID", "options": "D"},
-                    "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "red"}}],
-                },
-            ],
-        },
-        "options": {
-            "colorMode": "value",
-            "graphMode": "none",
-            "justifyMode": "left",
-            "orientation": "horizontal",
-            "wideLayout": True,
-            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
-            "textMode": "name_and_value",
-            "text": {"titleSize": title_size, "valueSize": value_size},
-        },
-        "transformations": [{"id": "sortBy", "options": {"fields": ["Value"], "order": sort_order}}],
-    }
-    if limit:
-        panel["transformations"].append({"id": "limit", "options": {"limit": limit}})
-    if links:
-        panel["links"] = links
-    if description:
-        panel["description"] = description
-    return panel
-
-
-def jenkins_weather_statlist_topk_panel(
-    panel_id,
-    title,
-    base_expr,
-    grid,
-    *,
-    topk_n=6,
-    unit="h",
-    decimals=1,
-    title_size=11,
-    value_size=11,
-    links=None,
-    description=None,
-):
-    expr = _jenkins_weather_topk_with_status_label_expr(base_expr, topk_n=topk_n)
-    panel = {
-        "id": panel_id,
-        "type": "stat",
-        "title": title,
-        "datasource": PROM_DS,
-        "gridPos": grid,
-        "targets": [
-            {
-                "refId": "A",
-                "expr": expr,
-                "instant": True,
-            }
-        ],
-        "fieldConfig": {
-            "defaults": {
-                "unit": unit,
-                "decimals": decimals,
-                "min": 0,
-                "displayName": "${__field.labels.weather_icon} ${__field.labels.exported_job}",
-                "links": [
-                    {
-                        "title": "Open Jenkins job",
-                        "url": "https://ci.bstein.dev/job/${__field.labels.exported_job}/",
-                        "targetBlank": True,
-                    }
-                ],
-            },
-            "overrides": [
-                {
-                    "matcher": {"id": "byRegexp", "options": '.*run_state="ok".*'},
-                    "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "green"}}],
-                },
-                {
-                    "matcher": {"id": "byRegexp", "options": '.*run_state="bad".*'},
-                    "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "red"}}],
-                },
-            ],
-        },
-        "options": {
-            "colorMode": "value",
-            "graphMode": "none",
-            "justifyMode": "left",
-            "orientation": "horizontal",
-            "wideLayout": True,
-            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
-            "textMode": "name_and_value",
-            "text": {"titleSize": title_size, "valueSize": value_size},
-        },
-        "transformations": [{"id": "sortBy", "options": {"fields": ["Value"], "order": "asc"}}],
-    }
-    if links:
-        panel["links"] = links
-    if description:
-        panel["description"] = description
-    return panel
-
-
 def text_panel(panel_id, title, content, grid):
     return {
         "id": panel_id,
@@ -1765,8 +1209,27 @@ def text_panel(panel_id, title, content, grid):
     }
 
 
+DASHBOARD_LINK_TITLES = {
+    "atlas-overview": "Open Atlas Overview",
+    "atlas-pods": "Open Atlas Pods",
+    "atlas-nodes": "Open Atlas Nodes",
+    "atlas-storage": "Open Atlas Storage",
+    "atlas-network": "Open Atlas Network",
+    "atlas-mail": "Open Atlas Mail",
+    "atlas-jobs": "Open Atlas Testing",
+    "atlas-power": "Open Atlas Power",
+    "atlas-gpu": "Open Atlas GPU",
+}
+
+
 def link_to(uid):
-    return [{"title": f"Open {uid} dashboard", "url": f"/d/{uid}", "targetBlank": True}]
+    return [
+        {
+            "title": DASHBOARD_LINK_TITLES.get(uid, f"Open {uid} dashboard"),
+            "url": f"/d/{uid}",
+            "targetBlank": True,
+        }
+    ]
 
 
 # ---------------------------------------------------------------------------
@@ -1997,52 +1460,63 @@ def build_overview():
             {"color": "green", "value": 98},
         ],
     }
+    status_mapping = [
+        {
+            "type": "value",
+            "options": {
+                "0": {"text": "⚡ Charging"},
+                "1": {"text": "🔋 Discharging"},
+            },
+        }
+    ]
+
     panels.append(
         stat_panel(
             40,
-            f"{ANANKE_UPS_DB_NAME} UPS Current",
-            (
-                'label_replace('
-                + ANANKE_UPS_DRAW_WATTS_DB
-                + ', "metric", "Draw", "__name__", ".*") or label_replace('
-                + ANANKE_UPS_RUNTIME_DB
-                + ', "metric", "Runtime", "__name__", ".*")'
-            ),
-            {"h": 3, "w": 6, "x": 0, "y": 7},
+            "UPS Current Load",
+            None,
+            {"h": 6, "w": 4, "x": 0, "y": 12},
+            unit="none",
+            decimals=1,
             text_mode="name_and_value",
-            legend="{{metric}}",
-            instant=True,
-            title_size=14,
-            value_size=30,
-            field_overrides=[
-                {"matcher": {"id": "byName", "options": "Draw"}, "properties": [{"id": "unit", "value": "watt"}]},
-                {"matcher": {"id": "byName", "options": "Runtime"}, "properties": [{"id": "unit", "value": "s"}]},
+            targets=[
+                {"refId": "A", "expr": ANANKE_UPS_DRAW_WATTS_DB, "legendFormat": f"{ANANKE_UPS_DB_NAME} Draw (W)", "instant": True},
+                {"refId": "B", "expr": ANANKE_UPS_RUNTIME_DB, "legendFormat": f"{ANANKE_UPS_DB_NAME} Discharge", "instant": True},
+                {"refId": "C", "expr": ANANKE_UPS_ON_BATTERY_DB, "legendFormat": f"{ANANKE_UPS_DB_NAME} Status", "instant": True},
+                {"refId": "D", "expr": ANANKE_UPS_DRAW_WATTS_TETHYS, "legendFormat": f"{ANANKE_UPS_TETHYS_NAME} Draw (W)", "instant": True},
+                {"refId": "E", "expr": ANANKE_UPS_RUNTIME_TETHYS, "legendFormat": f"{ANANKE_UPS_TETHYS_NAME} Discharge", "instant": True},
+                {"refId": "F", "expr": ANANKE_UPS_ON_BATTERY_TETHYS, "legendFormat": f"{ANANKE_UPS_TETHYS_NAME} Status", "instant": True},
             ],
-            links=link_to("atlas-power"),
-        )
-    )
-    panels.append(
-        stat_panel(
-            144,
-            f"{ANANKE_UPS_TETHYS_NAME} UPS Current",
-            (
-                'label_replace('
-                + ANANKE_UPS_DRAW_WATTS_TETHYS
-                + ', "metric", "Draw", "__name__", ".*") or label_replace('
-                + ANANKE_UPS_RUNTIME_TETHYS
-                + ', "metric", "Runtime", "__name__", ".*")'
-            ),
-            {"h": 3, "w": 6, "x": 0, "y": 10},
-            text_mode="name_and_value",
-            legend="{{metric}}",
-            instant=True,
-            title_size=14,
-            value_size=30,
             field_overrides=[
-                {"matcher": {"id": "byName", "options": "Draw"}, "properties": [{"id": "unit", "value": "watt"}]},
-                {"matcher": {"id": "byName", "options": "Runtime"}, "properties": [{"id": "unit", "value": "s"}]},
+                {
+                    "matcher": {"id": "byName", "options": f"{ANANKE_UPS_DB_NAME} Draw (W)"},
+                    "properties": [{"id": "unit", "value": "watt"}, {"id": "description", "value": f"Attached node: {ANANKE_UPS_DB_NODE}"}],
+                },
+                {
+                    "matcher": {"id": "byName", "options": f"{ANANKE_UPS_TETHYS_NAME} Draw (W)"},
+                    "properties": [{"id": "unit", "value": "watt"}, {"id": "description", "value": f"Attached node: {ANANKE_UPS_TETHYS_NODE}"}],
+                },
+                {
+                    "matcher": {"id": "byName", "options": f"{ANANKE_UPS_DB_NAME} Discharge"},
+                    "properties": [{"id": "unit", "value": "s"}, {"id": "description", "value": f"Attached node: {ANANKE_UPS_DB_NODE}"}],
+                },
+                {
+                    "matcher": {"id": "byName", "options": f"{ANANKE_UPS_TETHYS_NAME} Discharge"},
+                    "properties": [{"id": "unit", "value": "s"}, {"id": "description", "value": f"Attached node: {ANANKE_UPS_TETHYS_NODE}"}],
+                },
+                {
+                    "matcher": {"id": "byName", "options": f"{ANANKE_UPS_DB_NAME} Status"},
+                    "properties": [{"id": "mappings", "value": status_mapping}, {"id": "description", "value": f"Attached node: {ANANKE_UPS_DB_NODE}"}],
+                },
+                {
+                    "matcher": {"id": "byName", "options": f"{ANANKE_UPS_TETHYS_NAME} Status"},
+                    "properties": [{"id": "mappings", "value": status_mapping}, {"id": "description", "value": f"Attached node: {ANANKE_UPS_TETHYS_NODE}"}],
+                },
             ],
+            orientation="horizontal",
+            wide_layout=True,
             links=link_to("atlas-power"),
+            description="Per-UPS live snapshot: current draw, discharge, and charging/discharging status.",
         )
     )
     panels.append(
@@ -2050,176 +1524,96 @@ def build_overview():
             41,
             "UPS History (Power Draw)",
             None,
-            {"h": 6, "w": 6, "x": 6, "y": 7},
+            {"h": 6, "w": 4, "x": 4, "y": 12},
             unit="watt",
             targets=[
                 {"refId": "A", "expr": ANANKE_UPS_DRAW_WATTS_DB_SERIES, "legendFormat": ANANKE_UPS_DB_NAME},
                 {"refId": "B", "expr": ANANKE_UPS_DRAW_WATTS_TETHYS_SERIES, "legendFormat": ANANKE_UPS_TETHYS_NAME},
                 {"refId": "C", "expr": ANANKE_UPS_DRAW_WATTS_TOTAL_SERIES, "legendFormat": "combined"},
             ],
-            legend_display="table",
-            legend_placement="right",
+            legend_display="list",
+            legend_placement="bottom",
             links=link_to("atlas-power"),
         )
     )
     panels.append(
         stat_panel(
             42,
-            "Current Enclosure Temperature",
-            (
-                'label_replace('
-                + CLIMATE_TEMP_MAX
-                + ', "metric", "°C", "__name__", ".*") or label_replace('
-                + CLIMATE_TEMP_FAHRENHEIT_MAX
-                + ', "metric", "°F", "__name__", ".*")'
-            ),
-            {"h": 3, "w": 6, "x": 0, "y": 13},
-            text_mode="name_and_value",
-            legend="{{metric}}",
-            instant=True,
-            title_size=14,
-            value_size=30,
+            "Current Climate",
+            None,
+            {"h": 6, "w": 4, "x": 8, "y": 12},
+            unit="none",
+            decimals=2,
+            text_mode="value",
+            targets=[
+                {"refId": "A", "expr": CLIMATE_TEMP_MAX, "legendFormat": "Tent Temp (°C)", "instant": True},
+                {"refId": "B", "expr": CLIMATE_PRESSURE_CURRENT, "legendFormat": "Tent VPD (kPa)", "instant": True},
+                {"refId": "C", "expr": CLIMATE_HUMIDITY_MAX, "legendFormat": "Tent RH (%)", "instant": True},
+                {"refId": "D", "expr": CLIMATE_DEWPOINT_CURRENT, "legendFormat": "Dew Point (°C)", "instant": True},
+            ],
             field_overrides=[
-                {"matcher": {"id": "byName", "options": "°C"}, "properties": [{"id": "unit", "value": "celsius"}]},
-                {"matcher": {"id": "byName", "options": "°F"}, "properties": [{"id": "unit", "value": "fahrenheit"}]},
+                {"matcher": {"id": "byName", "options": "Tent Temp (°C)"}, "properties": [{"id": "unit", "value": "celsius"}]},
+                {"matcher": {"id": "byName", "options": "Tent VPD (kPa)"}, "properties": [{"id": "unit", "value": "suffix:kPa"}]},
+                {"matcher": {"id": "byName", "options": "Tent RH (%)"}, "properties": [{"id": "unit", "value": "percent"}]},
+                {"matcher": {"id": "byName", "options": "Dew Point (°C)"}, "properties": [{"id": "unit", "value": "celsius"}]},
             ],
             links=link_to("atlas-power"),
+            description="Current tent temperature, humidity, VPD, and dew point.",
+            orientation="horizontal",
+            wide_layout=True,
         )
     )
     panels.append(
-        stat_panel(
-            143,
-            "Current Enclosure Climate",
-            (
-                'label_replace('
-                + CLIMATE_HUMIDITY_MAX
-                + ', "metric", "%RH", "__name__", ".*") or label_replace('
-                + CLIMATE_PRESSURE_CURRENT
-                + ', "metric", "kPa", "__name__", ".*")'
-            ),
-            {"h": 3, "w": 6, "x": 0, "y": 16},
-            text_mode="name_and_value",
-            legend="{{metric}}",
-            instant=True,
-            title_size=14,
-            value_size=30,
-            field_overrides=[
-                {"matcher": {"id": "byName", "options": "%RH"}, "properties": [{"id": "unit", "value": "suffix:%RH"}]},
-                {"matcher": {"id": "byName", "options": "kPa"}, "properties": [{"id": "unit", "value": "suffix:kPa"}]},
-            ],
-            links=link_to("atlas-power"),
-        )
-    )
-    climate_history_panel = timeseries_panel(
+        timeseries_panel(
             43,
-            "Enclosure Climate History",
+            "Climate History",
             None,
-            {"h": 6, "w": 6, "x": 6, "y": 13},
-            unit="none",
+            {"h": 6, "w": 4, "x": 12, "y": 12},
+            unit="celsius",
             targets=[
-                {"refId": "A", "expr": CLIMATE_TEMP_SERIES, "legendFormat": "C"},
-                {"refId": "B", "expr": CLIMATE_HUMIDITY_SERIES, "legendFormat": "RH"},
-                {"refId": "C", "expr": CLIMATE_PRESSURE_SERIES, "legendFormat": "P"},
-                {"refId": "D", "expr": CLIMATE_TEMP_MIN_BOUND_SERIES, "legendFormat": "C bound min"},
-                {"refId": "E", "expr": CLIMATE_TEMP_MAX_BOUND_SERIES, "legendFormat": "C bound max"},
-                {"refId": "F", "expr": CLIMATE_HUMIDITY_MIN_BOUND_SERIES, "legendFormat": "RH bound min"},
-                {"refId": "G", "expr": CLIMATE_HUMIDITY_MAX_BOUND_SERIES, "legendFormat": "RH bound max"},
-                {"refId": "H", "expr": CLIMATE_PRESSURE_MIN_BOUND_SERIES, "legendFormat": "P bound min"},
-                {"refId": "I", "expr": CLIMATE_PRESSURE_MAX_BOUND_SERIES, "legendFormat": "P bound max"},
+                {"refId": "A", "expr": CLIMATE_TEMP_SERIES, "legendFormat": "Temperature (°C)"},
+                {"refId": "B", "expr": CLIMATE_HUMIDITY_SERIES, "legendFormat": "Humidity (%)"},
+                {"refId": "C", "expr": CLIMATE_PRESSURE_SERIES, "legendFormat": "VPD (kPa)"},
+                {"refId": "D", "expr": CLIMATE_DEWPOINT_SERIES, "legendFormat": "Dew Point (°C)"},
             ],
             field_overrides=[
                 {
-                    "matcher": {"id": "byName", "options": "C"},
+                    "matcher": {"id": "byName", "options": "Humidity (%)"},
                     "properties": [
-                        {"id": "unit", "value": "suffix:°C"},
+                        {"id": "unit", "value": "percent"},
+                    ],
+                },
+                {
+                    "matcher": {"id": "byName", "options": "VPD (kPa)"},
+                    "properties": [
+                        {"id": "unit", "value": "none"},
+                        {"id": "custom.axisPlacement", "value": "right"},
+                        {"id": "custom.axisLabel", "value": "kPa"},
                         {"id": "decimals", "value": 2},
-                        {"id": "custom.axisPlacement", "value": "left"},
-                        {"id": "custom.axisCenteredZero", "value": False},
                     ],
-                },
-                {
-                    "matcher": {"id": "byRegexp", "options": "C bound .*"},
-                    "properties": [
-                        {"id": "unit", "value": "suffix:°C"},
-                        {"id": "custom.axisPlacement", "value": "left"},
-                        {"id": "custom.axisCenteredZero", "value": False},
-                        {"id": "custom.hideFrom", "value": {"legend": True, "tooltip": True, "viz": False}},
-                        {"id": "custom.lineWidth", "value": 0},
-                        {"id": "custom.fillOpacity", "value": 0},
-                        {"id": "custom.showPoints", "value": "never"},
-                        {"id": "color", "value": {"mode": "fixed", "fixedColor": "transparent"}},
-                    ],
-                },
-                {
-                    "matcher": {"id": "byName", "options": "RH"},
-                    "properties": [
-                        {"id": "unit", "value": "suffix:%"},
-                        {"id": "decimals", "value": 2},
-                        {"id": "custom.axisPlacement", "value": "right"},
-                        {"id": "custom.axisCenteredZero", "value": False},
-                    ],
-                },
-                {
-                    "matcher": {"id": "byRegexp", "options": "RH bound .*"},
-                    "properties": [
-                        {"id": "unit", "value": "suffix:%"},
-                        {"id": "custom.axisPlacement", "value": "right"},
-                        {"id": "custom.axisCenteredZero", "value": False},
-                        {"id": "custom.hideFrom", "value": {"legend": True, "tooltip": True, "viz": False}},
-                        {"id": "custom.lineWidth", "value": 0},
-                        {"id": "custom.fillOpacity", "value": 0},
-                        {"id": "custom.showPoints", "value": "never"},
-                        {"id": "color", "value": {"mode": "fixed", "fixedColor": "transparent"}},
-                    ],
-                },
-                {
-                    "matcher": {"id": "byName", "options": "P"},
-                    "properties": [
-                        {"id": "unit", "value": "suffix:kPa"},
-                        {"id": "custom.axisPlacement", "value": "right"},
-                        {"id": "decimals", "value": 2},
-                        {"id": "custom.axisCenteredZero", "value": False},
-                    ],
-                },
-                {
-                    "matcher": {"id": "byRegexp", "options": "P bound .*"},
-                    "properties": [
-                        {"id": "unit", "value": "suffix:kPa"},
-                        {"id": "custom.axisPlacement", "value": "right"},
-                        {"id": "custom.axisCenteredZero", "value": False},
-                        {"id": "custom.hideFrom", "value": {"legend": True, "tooltip": True, "viz": False}},
-                        {"id": "custom.lineWidth", "value": 0},
-                        {"id": "custom.fillOpacity", "value": 0},
-                        {"id": "custom.showPoints", "value": "never"},
-                        {"id": "color", "value": {"mode": "fixed", "fixedColor": "transparent"}},
-                    ],
-                },
+                }
             ],
             legend_display="list",
             legend_placement="bottom",
             links=link_to("atlas-power"),
-            description="Temperature on left axis, humidity and pressure on right axis with dynamic bound series so small swings remain visible.",
+            description="Two-axis chart: tent temperature/humidity/dew point (left axis) and VPD in kPa (right axis).",
         )
-    climate_history_panel["fieldConfig"]["defaults"]["custom"] = {
-        "drawStyle": "line",
-        "lineInterpolation": "linear",
-        "lineWidth": 2,
-        "fillOpacity": 10,
-        "showPoints": "never",
-        "spanNulls": True,
-    }
-    panels.append(climate_history_panel)
+    )
     panels.append(
         stat_panel(
             140,
             "Fan Activity",
-            CLIMATE_FAN_CURRENT_ROW_EXPR,
-            {"h": 6, "w": 6, "x": 12, "y": 13},
+            None,
+            {"h": 6, "w": 4, "x": 16, "y": 12},
             unit="none",
             decimals=0,
             text_mode="name_and_value",
-            legend="{{metric}}",
-            instant=True,
+            targets=[
+                {"refId": "A", "expr": f"round({CLIMATE_FAN_OUTLET_CURRENT})", "legendFormat": "Inside Outlet", "instant": True},
+                {"refId": "B", "expr": f"round({CLIMATE_FAN_INSIDE_INLET_CURRENT})", "legendFormat": "Inside Inlet", "instant": True},
+                {"refId": "C", "expr": f"round({CLIMATE_FAN_OUTSIDE_INLET_CURRENT})", "legendFormat": "Outside Inlet", "instant": True},
+                {"refId": "D", "expr": f"round({CLIMATE_FAN_INTERIOR_CURRENT})", "legendFormat": "Interior Fans", "instant": True},
+            ],
             thresholds={
                 "mode": "absolute",
                 "steps": [
@@ -2228,16 +1622,9 @@ def build_overview():
                     {"color": "red", "value": 9},
                 ],
             },
-            field_overrides=[
-                {"matcher": {"id": "byName", "options": "Outlet"}, "properties": [{"id": "decimals", "value": 0}]},
-                {"matcher": {"id": "byName", "options": "Inlet - In"}, "properties": [{"id": "decimals", "value": 0}]},
-                {"matcher": {"id": "byName", "options": "Inlet - Out"}, "properties": [{"id": "decimals", "value": 0}]},
-                {"matcher": {"id": "byName", "options": "Interior"}, "properties": [{"id": "decimals", "value": 0}]},
-            ],
+            orientation="horizontal",
+            wide_layout=True,
             links=link_to("atlas-power"),
-            orientation="vertical",
-            wide_layout=False,
-            value_size=26,
         )
     )
     panels.append(
@@ -2245,17 +1632,17 @@ def build_overview():
             141,
             "Fan History (0-10)",
             None,
-            {"h": 6, "w": 6, "x": 18, "y": 13},
+            {"h": 6, "w": 4, "x": 20, "y": 12},
             unit="none",
             max_value=10,
             targets=[
-                {"refId": "A", "expr": CLIMATE_FAN_OUTLET_SERIES, "legendFormat": "Outlet"},
-                {"refId": "B", "expr": CLIMATE_FAN_INSIDE_INLET_SERIES, "legendFormat": "Inlet - Inside"},
-                {"refId": "C", "expr": CLIMATE_FAN_OUTSIDE_INLET_SERIES, "legendFormat": "Inlet - Outside"},
-                {"refId": "D", "expr": CLIMATE_FAN_INTERIOR_SERIES, "legendFormat": "Interior"},
+                {"refId": "A", "expr": CLIMATE_FAN_OUTLET_SERIES, "legendFormat": "Inside Outlet"},
+                {"refId": "B", "expr": CLIMATE_FAN_INSIDE_INLET_SERIES, "legendFormat": "Inside Inlet"},
+                {"refId": "C", "expr": CLIMATE_FAN_OUTSIDE_INLET_SERIES, "legendFormat": "Outside Inlet"},
+                {"refId": "D", "expr": CLIMATE_FAN_INTERIOR_SERIES, "legendFormat": "Interior Fans"},
             ],
-            legend_display="table",
-            legend_placement="right",
+            legend_display="list",
+            legend_placement="bottom",
             links=link_to("atlas-power"),
         )
     )
@@ -2265,7 +1652,7 @@ def build_overview():
             44,
             "One-off Job Pods (age hours)",
             ONEOFF_JOB_POD_AGE_HOURS,
-            {"h": 5, "w": 8, "x": 0, "y": 32},
+            {"h": 5, "w": 6, "x": 0, "y": 7},
             unit="h",
             instant=True,
             legend="{{namespace}}/{{pod}}",
@@ -2281,7 +1668,7 @@ def build_overview():
             "type": "timeseries",
             "title": "Ariadne Attempts / Failures",
             "datasource": PROM_DS,
-            "gridPos": {"h": 6, "w": 6, "x": 12, "y": 7},
+            "gridPos": {"h": 5, "w": 6, "x": 6, "y": 7},
             "targets": [
                 {"expr": ARIADNE_TASK_ATTEMPTS_SERIES, "refId": "A", "legendFormat": "Attempts"},
                 {"expr": ARIADNE_TASK_FAILURES_SERIES, "refId": "B", "legendFormat": "Failures"},
@@ -2314,13 +1701,13 @@ def build_overview():
         46,
         "Platform Test Success Rate",
         None,
-        {"h": 6, "w": 6, "x": 18, "y": 7},
+        {"h": 5, "w": 6, "x": 12, "y": 7},
         unit="percent",
         targets=PLATFORM_TEST_SUCCESS_RATE_SUITE_TARGETS,
         legend_display="table",
         legend_placement="right",
         legend_calcs=["lastNotNull"],
-        links=link_to("atlas-testing"),
+        links=link_to("atlas-jobs"),
     )
     test_success["fieldConfig"]["defaults"]["min"] = 0
     test_success["fieldConfig"]["defaults"]["max"] = 100
@@ -2339,49 +1726,11 @@ def build_overview():
     )
     panels.append(test_success)
     panels.append(
-        jenkins_weather_statlist_topk_panel(
-            142,
-            "Jenkins Last Success (h, newest first)",
-            JENKINS_BUILD_WEATHER_LAST_SUCCESS_AGE_HOURS_BY_JOB,
-            {"h": 5, "w": 4, "x": 8, "y": 32},
-            topk_n=6,
-            unit="h",
-            decimals=1,
-            title_size=11,
-            value_size=11,
-            links=link_to("atlas-jobs"),
-            description=(
-                "Top 6 most recent Jenkins successes by age (newest first). "
-                "Green means last run succeeded; red means last run did not succeed. "
-                "Use Atlas Jobs for the full list."
-            ),
-        )
-    )
-    panels.append(
-        jenkins_weather_statlist_topk_panel(
-            243,
-            "Jenkins Last Failure (h, newest first)",
-            JENKINS_BUILD_WEATHER_LAST_FAILURE_AGE_HOURS_BY_JOB,
-            {"h": 5, "w": 4, "x": 12, "y": 32},
-            topk_n=6,
-            unit="h",
-            decimals=1,
-            title_size=11,
-            value_size=11,
-            links=link_to("atlas-jobs"),
-            description=(
-                "Top 6 most recent Jenkins failures by age (newest first). "
-                "Green means last run succeeded; red means last run did not succeed. "
-                "Use Atlas Jobs for the full list."
-            ),
-        )
-    )
-    panels.append(
         bargauge_panel(
             47,
             "PVC Backup Health / Age",
             PVC_BACKUP_AGE_HOURS_BY_PVC,
-            {"h": 5, "w": 8, "x": 16, "y": 32},
+            {"h": 5, "w": 6, "x": 18, "y": 7},
             unit="h",
             instant=True,
             legend="{{namespace}}/{{pvc}}",
@@ -2399,10 +1748,7 @@ def build_overview():
     )
     panels[-1]["links"] = link_to("atlas-storage")
     panels[-1]["description"] = (
-        "Backup age in hours computed from last-success timestamps for restic-managed PVCs "
-        "(nightly target: <=20h green, <40h yellow, <50h orange, >=50h red). "
-        "PVCs that have backup history but currently no successful backup (missing/no_completed/error) "
-        "are pinned to 999h for visibility."
+        "Oldest successful backup age in hours by PVC with nightly cadence thresholds (green <=20h, yellow <40h, orange <50h, red >=50h). PVCs with missing or unhealthy backup state are forced to 999h so critical bars stay visible."
     )
 
     panels.append(
@@ -2410,7 +1756,7 @@ def build_overview():
             30,
             "Mail Sent (1d)",
             'max(postmark_outbound_sent{window="1d"})',
-            {"h": 2, "w": 4, "x": 0, "y": 19},
+            {"h": 2, "w": 4, "x": 0, "y": 18},
             unit="none",
             links=link_to("atlas-mail"),
         )
@@ -2421,7 +1767,7 @@ def build_overview():
             "type": "stat",
             "title": "Mail Bounces (1d)",
             "datasource": PROM_DS,
-            "gridPos": {"h": 2, "w": 4, "x": 8, "y": 19},
+            "gridPos": {"h": 2, "w": 4, "x": 8, "y": 18},
             "targets": [
                 {
                     "expr": 'max(postmark_outbound_bounce_rate{window="1d"})',
@@ -2467,7 +1813,7 @@ def build_overview():
             32,
             "Mail Success Rate (1d)",
             'clamp_min(100 - max(postmark_outbound_bounce_rate{window="1d"}), 0)',
-            {"h": 2, "w": 4, "x": 4, "y": 19},
+            {"h": 2, "w": 4, "x": 4, "y": 18},
             unit="percent",
             thresholds=mail_success_thresholds,
             decimals=1,
@@ -2479,7 +1825,7 @@ def build_overview():
             33,
             "Mail Limit Used (30d)",
             "max(postmark_sending_limit_used_percent)",
-            {"h": 2, "w": 4, "x": 12, "y": 19},
+            {"h": 2, "w": 4, "x": 12, "y": 18},
             unit="percent",
             thresholds=mail_limit_thresholds,
             decimals=1,
@@ -2491,7 +1837,7 @@ def build_overview():
             34,
             "Postgres Connections Used",
             POSTGRES_CONN_USED,
-            {"h": 2, "w": 4, "x": 16, "y": 19},
+            {"h": 2, "w": 4, "x": 16, "y": 18},
             decimals=0,
             text_mode="name_and_value",
             legend="{{conn}}",
@@ -2503,7 +1849,7 @@ def build_overview():
             35,
             "Postgres Hottest Connections",
             POSTGRES_CONN_HOTTEST,
-            {"h": 2, "w": 4, "x": 20, "y": 19},
+            {"h": 2, "w": 4, "x": 20, "y": 18},
             unit="none",
             decimals=0,
             text_mode="name_and_value",
@@ -2553,7 +1899,7 @@ def build_overview():
             14,
             "Worker Node CPU",
             node_cpu_expr(worker_filter),
-            {"h": 12, "w": 12, "x": 0, "y": 44},
+            {"h": 12, "w": 12, "x": 0, "y": 39},
             unit="percent",
             legend="{{node}}",
             legend_calcs=["last"],
@@ -2567,7 +1913,7 @@ def build_overview():
             15,
             "Worker Node RAM",
             node_mem_expr(worker_filter),
-            {"h": 12, "w": 12, "x": 12, "y": 44},
+            {"h": 12, "w": 12, "x": 12, "y": 39},
             unit="percent",
             legend="{{node}}",
             legend_calcs=["last"],
@@ -2582,7 +1928,7 @@ def build_overview():
             16,
             "Control plane CPU",
             node_cpu_expr(CONTROL_ALL_REGEX),
-            {"h": 10, "w": 12, "x": 0, "y": 56},
+            {"h": 10, "w": 12, "x": 0, "y": 51},
             unit="percent",
             legend="{{node}}",
             legend_display="table",
@@ -2594,7 +1940,7 @@ def build_overview():
             17,
             "Control plane RAM",
             node_mem_expr(CONTROL_ALL_REGEX),
-            {"h": 10, "w": 12, "x": 12, "y": 56},
+            {"h": 10, "w": 12, "x": 12, "y": 51},
             unit="percent",
             legend="{{node}}",
             legend_display="table",
@@ -2607,7 +1953,7 @@ def build_overview():
             28,
             "Node Pod Share",
             '(sum(kube_pod_info{pod!="" , node!=""}) by (node) / clamp_min(sum(kube_pod_info{pod!="" , node!=""}), 1)) * 100',
-            {"h": 10, "w": 12, "x": 0, "y": 66},
+            {"h": 10, "w": 12, "x": 0, "y": 61},
         )
     )
     panels.append(
@@ -2615,7 +1961,7 @@ def build_overview():
             29,
             "Top Nodes by Pod Count",
             'topk(12, sum(kube_pod_info{pod!="" , node!=""}) by (node))',
-            {"h": 10, "w": 12, "x": 12, "y": 66},
+            {"h": 10, "w": 12, "x": 12, "y": 61},
             unit="none",
             limit=12,
             decimals=0,
@@ -2637,7 +1983,7 @@ def build_overview():
             18,
             "Cluster Ingress Throughput",
             NET_INGRESS_EXPR,
-            {"h": 7, "w": 8, "x": 0, "y": 37},
+            {"h": 7, "w": 8, "x": 0, "y": 32},
             unit="Bps",
             legend="Ingress (Traefik)",
             legend_display="list",
@@ -2650,7 +1996,7 @@ def build_overview():
             19,
             "Cluster Egress Throughput",
             NET_EGRESS_EXPR,
-            {"h": 7, "w": 8, "x": 8, "y": 37},
+            {"h": 7, "w": 8, "x": 8, "y": 32},
             unit="Bps",
             legend="Egress (Traefik)",
             legend_display="list",
@@ -2663,7 +2009,7 @@ def build_overview():
             20,
             "Intra-Cluster Throughput",
             NET_INTERNAL_EXPR,
-            {"h": 7, "w": 8, "x": 16, "y": 37},
+            {"h": 7, "w": 8, "x": 16, "y": 32},
             unit="Bps",
             legend="Internal traffic",
             legend_display="list",
@@ -2677,7 +2023,7 @@ def build_overview():
             21,
             "Root Filesystem Usage",
             root_usage_expr(),
-            {"h": 16, "w": 12, "x": 0, "y": 76},
+            {"h": 16, "w": 12, "x": 0, "y": 71},
             unit="percent",
             legend="{{node}}",
             legend_calcs=["last"],
@@ -2692,7 +2038,7 @@ def build_overview():
             22,
             "Nodes Closest to Full Astraios Disks",
             astraios_usage_expr(),
-            {"h": 16, "w": 12, "x": 12, "y": 76},
+            {"h": 16, "w": 12, "x": 12, "y": 71},
             unit="percent",
             legend="{{node}}",
             legend_calcs=["last"],
@@ -2721,7 +2067,13 @@ def build_overview():
         },
         "time": {"from": "now-1h", "to": "now"},
         "refresh": "1m",
-        "links": [],
+        "links": [
+            {
+                "title": "Atlas Testing (Internal)",
+                "url": "/d/atlas-jobs",
+                "targetBlank": False,
+            }
+        ],
     }
 
 
@@ -3606,513 +2958,99 @@ def build_mail_dashboard():
 
 def build_jobs_dashboard():
     panels = []
-    age_thresholds = {
-        "mode": "absolute",
-        "steps": [
-            {"color": "green", "value": None},
-            {"color": "yellow", "value": 6},
-            {"color": "orange", "value": 24},
-            {"color": "red", "value": 48},
-        ],
-    }
-    old_age_thresholds = {
-        "mode": "absolute",
-        "steps": [
-            {"color": "green", "value": None},
-            {"color": "yellow", "value": 24},
-            {"color": "orange", "value": 72},
-            {"color": "red", "value": 168},
-        ],
-    }
-    recent_error_thresholds = {
-        "mode": "absolute",
-        "steps": [
-            {"color": "red", "value": None},
-            {"color": "orange", "value": 1},
-            {"color": "yellow", "value": 6},
-            {"color": "green", "value": 24},
-        ],
-    }
-    task_error_thresholds = {
-        "mode": "absolute",
-        "steps": [
-            {"color": "green", "value": None},
-            {"color": "yellow", "value": 1},
-            {"color": "orange", "value": 3},
-            {"color": "red", "value": 5},
-        ],
-    }
-    count_thresholds = {
-        "mode": "absolute",
-        "steps": [
-            {"color": "green", "value": None},
-            {"color": "yellow", "value": 1},
-            {"color": "orange", "value": 2},
-            {"color": "red", "value": 3},
-        ],
-    }
-    schedule_status_thresholds = {
-        "mode": "absolute",
-        "steps": [
-            {"color": "red", "value": None},
-            {"color": "yellow", "value": 0.5},
-            {"color": "green", "value": 1},
-        ],
-    }
-
-    panels.append(
-        stat_panel(
-            1,
-            "Schedule Metrics Exported",
-            ARIADNE_SCHEDULE_SIGNAL_COUNT,
-            {"h": 4, "w": 4, "x": 0, "y": 0},
-            unit="none",
-            instant=True,
-            thresholds={
-                "mode": "absolute",
-                "steps": [
-                    {"color": "red", "value": None},
-                    {"color": "green", "value": 1},
-                ],
-            },
-        )
-    )
-    panels.append(
-        stat_panel(
-            2,
-            "Schedule Tasks Stale (>36h)",
-            ARIADNE_SCHEDULE_STALE_COUNT,
-            {"h": 4, "w": 4, "x": 4, "y": 0},
-            unit="none",
-            thresholds=count_thresholds,
-        )
-    )
-    panels.append(
-        stat_panel(
-            3,
-            "Schedule Tasks Missing Success",
-            ARIADNE_SCHEDULE_MISSING_SUCCESS_COUNT,
-            {"h": 4, "w": 4, "x": 8, "y": 0},
-            unit="none",
-            thresholds=count_thresholds,
-        )
-    )
-    panels.append(
-        stat_panel(
-            4,
-            "Schedule Tasks Failed Last Run",
-            ARIADNE_SCHEDULE_FAILED_LAST_COUNT,
-            {"h": 4, "w": 4, "x": 12, "y": 0},
-            unit="none",
-            thresholds=count_thresholds,
-        )
-    )
-    panels.append(
-        stat_panel(
-            5,
-            "Glue Jobs Stale (>36h)",
-            GLUE_STALE_COUNT,
-            {"h": 4, "w": 4, "x": 16, "y": 0},
-            unit="none",
-            thresholds=count_thresholds,
-        )
-    )
-    panels.append(
-        stat_panel(
-            6,
-            "Jenkins Workspace PV Backlog",
-            JENKINS_WORKSPACE_PV_STALE_COUNT,
-            {"h": 4, "w": 4, "x": 20, "y": 0},
-            unit="none",
-            thresholds={
-                "mode": "absolute",
-                "steps": [
-                    {"color": "green", "value": None},
-                    {"color": "yellow", "value": 1},
-                    {"color": "orange", "value": 10},
-                    {"color": "red", "value": 25},
-                ],
-            },
-        )
-    )
-    schedule_list_panel = table_panel(
-        7,
-        "Ariadne Schedules: Last Success (h, newest first)",
-        ARIADNE_SCHEDULE_LAST_SUCCESS_RANGE_HOURS_FALLBACK,
-        {"h": 8, "w": 12, "x": 0, "y": 4},
-        unit="h",
-        transformations=[
-            {"id": "labelsToFields", "options": {}},
-            {"id": "sortBy", "options": {"fields": ["Value"], "order": "asc"}},
-        ],
-        instant=True,
-    )
-    schedule_list_panel["description"] = "Primary schedule inventory ordered by recency so fresh jobs stay at the top."
-    panels.append(schedule_list_panel)
-    panels.append(
-        bargauge_panel(
-            8,
-            "Ariadne Schedule Last Error (hours ago)",
-            ARIADNE_SCHEDULE_LAST_ERROR_RANGE_HOURS_FALLBACK,
-            {"h": 8, "w": 12, "x": 12, "y": 4},
-            unit="h",
-            instant=True,
-            legend="{{task}}",
-            sort_order="asc",
-            thresholds=recent_error_thresholds,
-            decimals=2,
-        )
-    )
-    status_panel = bargauge_panel(
-        9,
-        "Ariadne Schedule Last Status",
-        ARIADNE_SCHEDULE_LAST_STATUS_FALLBACK,
-        {"h": 8, "w": 8, "x": 0, "y": 12},
-        unit="none",
-        instant=True,
-        legend="{{task}}",
-        sort_order="asc",
-        thresholds=schedule_status_thresholds,
-        decimals=0,
-    )
-    status_panel["description"] = "1 means the last run was ok. 0 means the last run ended in error."
-    status_panel["fieldConfig"]["defaults"]["mappings"] = [
-        {
-            "type": "value",
-            "options": {
-                "-1": {"text": "pending"},
-                "0": {"text": "error"},
-                "1": {"text": "ok"},
-            },
-        }
-    ]
-    panels.append(status_panel)
-    schedule_runs_panel = bargauge_panel(
-        10,
-        "Ariadne Schedule Runs (range)",
-        ARIADNE_SCHEDULE_RUNS_RANGE_FALLBACK,
-        {"h": 8, "w": 8, "x": 8, "y": 12},
-        unit="none",
-        instant=True,
-        legend="{{task}}",
-        thresholds={"mode": "absolute", "steps": [{"color": "green", "value": None}]},
-    )
-    schedule_runs_panel["description"] = "Number of runs by schedule task over the selected dashboard time range."
-    panels.append(schedule_runs_panel)
-    schedule_errors_panel = bargauge_panel(
-        11,
-        "Ariadne Schedule Errors (range)",
-        ARIADNE_SCHEDULE_ERRORS_RANGE_FALLBACK,
-        {"h": 8, "w": 8, "x": 16, "y": 12},
-        unit="none",
-        instant=True,
-        legend="{{task}}",
-        thresholds=task_error_thresholds,
-    )
-    schedule_errors_panel["description"] = "Error run count by schedule task over the selected dashboard time range."
-    panels.append(schedule_errors_panel)
-    panels.append(
-        {
-            "id": 12,
-            "type": "timeseries",
-            "title": "Ariadne Attempts / Failures",
-            "datasource": PROM_DS,
-            "gridPos": {"h": 7, "w": 12, "x": 0, "y": 20},
-            "targets": [
-                {"expr": ARIADNE_TASK_ATTEMPTS_SERIES, "refId": "A", "legendFormat": "Attempts"},
-                {"expr": ARIADNE_TASK_FAILURES_SERIES, "refId": "B", "legendFormat": "Failures"},
-            ],
-            "fieldConfig": {
-                "defaults": {"unit": "none"},
-                "overrides": [
-                    {
-                        "matcher": {"id": "byName", "options": "Attempts"},
-                        "properties": [
-                            {"id": "color", "value": {"mode": "fixed", "fixedColor": "green"}}
-                        ],
-                    },
-                    {
-                        "matcher": {"id": "byName", "options": "Failures"},
-                        "properties": [
-                            {"id": "color", "value": {"mode": "fixed", "fixedColor": "red"}}
-                        ],
-                    },
-                ],
-            },
-            "options": {
-                "legend": {"displayMode": "table", "placement": "right"},
-                "tooltip": {"mode": "multi"},
-            },
-        }
-    )
-    panels.append(
-        bargauge_panel(
-            13,
-            "One-off Job Pods (age hours)",
-            ONEOFF_JOB_POD_AGE_HOURS,
-            {"h": 7, "w": 12, "x": 12, "y": 20},
-            unit="h",
-            instant=True,
-            legend="{{namespace}}/{{pod}}",
-            thresholds=age_thresholds,
-            limit=12,
-            decimals=2,
-        )
-    )
-    panels.append(
-        bargauge_panel(
-            14,
-            "Glue Jobs Last Success (hours ago)",
-            GLUE_LAST_SUCCESS_RANGE_HOURS,
-            {"h": 6, "w": 12, "x": 0, "y": 27},
-            unit="h",
-            instant=True,
-            legend="{{namespace}}/{{cronjob}}",
-            thresholds=age_thresholds,
-            decimals=2,
-        )
-    )
-    panels.append(
-        bargauge_panel(
-            15,
-            "Glue Jobs Last Schedule (hours ago)",
-            GLUE_LAST_SCHEDULE_RANGE_HOURS,
-            {"h": 6, "w": 12, "x": 12, "y": 27},
-            unit="h",
-            instant=True,
-            legend="{{namespace}}/{{cronjob}}",
-            thresholds=age_thresholds,
-            decimals=2,
-        )
-    )
-    panels.append(
-        stat_panel(
-            16,
-            "Jenkins Cleanup Signal Present",
-            JENKINS_CLEANUP_SIGNAL_COUNT,
-            {"h": 4, "w": 4, "x": 0, "y": 33},
-            unit="none",
-            text_mode="name_and_value",
-            legend="Signal",
-            instant=True,
-            thresholds={
-                "mode": "absolute",
-                "steps": [
-                    {"color": "red", "value": None},
-                    {"color": "green", "value": 1},
-                ],
-            },
-            orientation="vertical",
-            wide_layout=True,
-            graph_mode="none",
-            justify_mode="auto",
-        )
-    )
-    panels.append(
-        stat_panel(
-            17,
-            "Jenkins Cleanup Last Run Age (h)",
-            JENKINS_CLEANUP_LAST_RUN_AGE_HOURS,
-            {"h": 4, "w": 4, "x": 4, "y": 33},
-            unit="h",
-            decimals=2,
-            text_mode="name_and_value",
-            legend="Last Run",
-            instant=True,
-            thresholds=age_thresholds,
-            orientation="vertical",
-            wide_layout=True,
-            graph_mode="none",
-            justify_mode="auto",
-        )
-    )
-    panels.append(
-        stat_panel(
-            18,
-            "Jenkins Cleanup Last Success Age (h)",
-            JENKINS_CLEANUP_LAST_SUCCESS_AGE_HOURS,
-            {"h": 4, "w": 4, "x": 8, "y": 33},
-            unit="h",
-            decimals=2,
-            text_mode="name_and_value",
-            legend="Last Success",
-            instant=True,
-            thresholds=age_thresholds,
-            orientation="vertical",
-            wide_layout=True,
-            graph_mode="none",
-            justify_mode="auto",
-        )
-    )
-    panels.append(
-        stat_panel(
-            19,
-            "Jenkins Cleanup Planned (last run)",
-            JENKINS_CLEANUP_LAST_PLANNED,
-            {"h": 4, "w": 4, "x": 12, "y": 33},
-            unit="none",
-            text_mode="name_and_value",
-            legend="Planned",
-            instant=True,
-            orientation="vertical",
-            wide_layout=True,
-            graph_mode="none",
-            justify_mode="auto",
-        )
-    )
-    panels.append(
-        stat_panel(
-            20,
-            "Jenkins Cleanup Deleted (last run)",
-            JENKINS_CLEANUP_LAST_DELETED,
-            {"h": 4, "w": 4, "x": 16, "y": 33},
-            unit="none",
-            text_mode="name_and_value",
-            legend="Deleted",
-            instant=True,
-            orientation="vertical",
-            wide_layout=True,
-            graph_mode="none",
-            justify_mode="auto",
-        )
-    )
-    panels.append(
-        stat_panel(
-            21,
-            "Ariadne Access Requests",
-            ARIADNE_ACCESS_REQUESTS,
-            {"h": 4, "w": 4, "x": 20, "y": 33},
-            unit="none",
-            instant=True,
-        )
-    )
-    panels.append(
-        timeseries_panel(
-            22,
-            "Jenkins Cleanup Runs (range)",
-            None,
-            {"h": 7, "w": 12, "x": 0, "y": 37},
-            unit="none",
-            targets=[
-                {"refId": "A", "expr": JENKINS_CLEANUP_RUNS_RANGE, "legendFormat": "{{mode}}/{{status}}"},
-            ],
-            legend_display="table",
-            legend_placement="right",
-        )
-    )
-    panels.append(
-        timeseries_panel(
-            23,
-            "Jenkins Cleanup Objects (range)",
-            None,
-            {"h": 7, "w": 12, "x": 12, "y": 37},
-            unit="none",
-            targets=[
-                {"refId": "A", "expr": JENKINS_CLEANUP_OBJECTS_RANGE, "legendFormat": "{{kind}}/{{action}}/{{mode}}"},
-            ],
-            legend_display="table",
-            legend_placement="right",
-        )
-    )
-    panels.append(
-        jenkins_weather_statlist_panel(
-            24,
-            "Jenkins Build Weather (last run h, newest first)",
-            JENKINS_BUILD_WEATHER_LAST_RUN_AGE_HOURS,
-            {"h": 9, "w": 24, "x": 0, "y": 44},
-            unit="h",
-            decimals=1,
-            sort_order="asc",
-            limit=20,
-            description=(
-                "Jenkins homepage-style list from Ariadne with weather icons and status-colored job names. "
-                "Click a name to open the Jenkins job page."
-            ),
-        )
-    )
-    stale_volume_panel = bargauge_panel(
-        27,
-        "Jenkins Workspace PV Age (h, detached only)",
-        JENKINS_WORKSPACE_PV_STALE_AGE_HOURS,
-        {"h": 10, "w": 24, "x": 0, "y": 53},
-        unit="h",
-        instant=True,
-        legend="{{name}} -> {{persistentvolume}}",
-        thresholds=old_age_thresholds,
-        decimals=1,
-        limit=40,
-    )
-    stale_volume_panel["description"] = (
-        "Oldest detached Jenkins workspace volumes first. This is the direct cleanup backlog view."
-    )
-    panels.append(stale_volume_panel)
-
-    return {
-        "uid": "atlas-jobs",
-        "title": "Atlas Jobs",
-        "folderUid": PRIVATE_FOLDER,
-        "editable": True,
-        "panels": panels,
-        "time": {"from": "now-7d", "to": "now"},
-        "annotations": {"list": []},
-        "schemaVersion": 39,
-        "style": "dark",
-        "tags": ["atlas", "jobs", "glue"],
-    }
-
-
-def build_testing_dashboard():
-    panels = []
     suite_var = "${suite}"
     success = PLATFORM_TEST_SUCCESS_STATUS
-    runs_24h = (
-        f'(sum(increase(platform_quality_gate_runs_total{{suite=~"{suite_var}"}}[24h])) or on() vector(0))'
+    exported = PLATFORM_TEST_EXPORT_FILTER
+    runs_selector = f'suite=~"{suite_var}",{exported}'
+    runs_success_selector = f'{runs_selector},status=~"{success}"'
+    runs_failure_selector = f'{runs_selector},status!~"{success}"'
+    checks_selector = f'__name__=~".*_quality_gate_checks_total",suite=~"{suite_var}",{exported}'
+    tests_selector = f'__name__=~".*_quality_gate_tests_total",suite=~"{suite_var}",{exported}'
+    coverage_metric_selector = f'__name__=~".*_quality_gate_coverage_percent",suite=~"{suite_var}",{exported}'
+    workspace_coverage_selector = f'suite=~"{suite_var}",{exported}'
+    smell_selector = f'suite=~"{suite_var}",{exported}'
+
+    suite_universe = " or ".join(
+        f'label_replace(vector(1), "suite", "{suite}", "__name__", ".*")'
+        for suite in PLATFORM_TEST_SUITE_NAMES
     )
-    runs_30d = (
-        f'(sum(increase(platform_quality_gate_runs_total{{suite=~"{suite_var}"}}[30d])) or on() vector(0))'
-    )
+
+    runs_24h = f'(sum(increase(platform_quality_gate_runs_total{{{runs_selector}}}[24h])) or on() vector(0))'
+    runs_30d = f'(sum(increase(platform_quality_gate_runs_total{{{runs_selector}}}[30d])) or on() vector(0))'
     success_24h = (
-        f'(sum(increase(platform_quality_gate_runs_total{{suite=~"{suite_var}",status=~"{success}"}}[24h])) or on() vector(0))'
+        f'(sum(increase(platform_quality_gate_runs_total{{{runs_success_selector}}}[24h])) or on() vector(0))'
     )
     success_30d = (
-        f'(sum(increase(platform_quality_gate_runs_total{{suite=~"{suite_var}",status=~"{success}"}}[30d])) or on() vector(0))'
+        f'(sum(increase(platform_quality_gate_runs_total{{{runs_success_selector}}}[30d])) or on() vector(0))'
     )
     failures_24h = (
-        f'(sum(increase(platform_quality_gate_runs_total{{suite=~"{suite_var}",status!~"{success}"}}[24h])) or on() vector(0))'
+        f'(sum(increase(platform_quality_gate_runs_total{{{runs_failure_selector}}}[24h])) or on() vector(0))'
     )
     success_rate_24h = f"100 * ({success_24h}) / clamp_min(({runs_24h}), 1)"
     success_rate_30d = f"100 * ({success_30d}) / clamp_min(({runs_30d}), 1)"
-    suite_index_30d = (
-        f'sum by (suite) (increase(platform_quality_gate_runs_total{{suite=~"{suite_var}"}}[30d]))'
+    success_rate_by_suite_24h = (
+        f'sort_desc(100 * (sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_success_selector}}}[24h]))) '
+        f'/ clamp_min((sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[24h]))), 1))'
+    )
+    failures_by_suite_24h = (
+        f'sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_failure_selector}}}[24h]))'
+    )
+    success_history_by_suite = (
+        f'100 * (sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_success_selector}}}[$__interval])) '
+        f'/ clamp_min((sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[$__interval]))), 1))'
     )
     coverage_by_suite = (
-        f'(max by (suite) ({{__name__=~".*_quality_gate_coverage_percent",suite=~"{suite_var}"}})) '
-        f'or on(suite) (max by (suite) (platform_quality_gate_workspace_line_coverage_percent{{suite=~"{suite_var}"}}))'
+        f'(max by (suite) ({{{coverage_metric_selector}}})) '
+        f'or on(suite) (max by (suite) (platform_quality_gate_workspace_line_coverage_percent{{{workspace_coverage_selector}}}))'
     )
     coverage_with_missing = (
-        f"({coverage_by_suite}) or on(suite) (0 * ({suite_index_30d}) - 1)"
+        f"({coverage_by_suite}) or on(suite) (0 * (sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[30d]))) - 1)"
     )
     coverage_gap = f"clamp_min(95 - ({coverage_by_suite}), 0)"
-    smell_by_suite = (
-        f'max by (suite) (platform_quality_gate_source_lines_over_500_total{{suite=~"{suite_var}"}})'
-    )
+    smell_by_suite = f'max by (suite) (platform_quality_gate_source_lines_over_500_total{{{smell_selector}}})'
     smell_with_missing = (
-        f"({smell_by_suite}) or on(suite) (0 * ({suite_index_30d}) - 1)"
+        f"({smell_by_suite}) or on(suite) (0 * (sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[30d]))) - 1)"
     )
     average_coverage = f"(avg(({coverage_by_suite})) or on() vector(0))"
     suites_loc_violating = f'(sum((({smell_by_suite}) > bool 0)) or on() vector(0))'
-    success_rate_by_suite_24h = (
-        f'sort_desc((100 * (sum by (suite) (increase(platform_quality_gate_runs_total{{suite=~"{suite_var}",status=~"{success}"}}[24h]))) '
-        f'/ clamp_min((sum by (suite) (increase(platform_quality_gate_runs_total{{suite=~"{suite_var}"}}[24h]))), 1)) '
-        f'and on(suite) ((sum by (suite) (increase(platform_quality_gate_runs_total{{suite=~"{suite_var}"}}[24h]))) > 0))'
+
+    checks_failed_total = f'(sum({{{checks_selector},result!~"{success}"}}) or on() vector(0))'
+    checks_failed_tests = (
+        f'(sum(count by (suite) ({{{checks_selector},check=~"tests|unit|build",result!~"{success}"}})) or on() vector(0))'
     )
-    success_history_by_suite = (
-        f'(100 * (sum by (suite) (increase(platform_quality_gate_runs_total{{suite=~"{suite_var}",status=~"{success}"}}[$__interval]))) '
-        f'/ clamp_min((sum by (suite) (increase(platform_quality_gate_runs_total{{suite=~"{suite_var}"}}[$__interval]))), 1)) '
-        f'and on(suite) ((sum by (suite) (increase(platform_quality_gate_runs_total{{suite=~"{suite_var}"}}[$__interval]))) > 0))'
+    checks_failed_coverage = (
+        f'(sum(count by (suite) ({{{checks_selector},check=~"coverage",result!~"{success}"}})) or on() vector(0))'
+    )
+    checks_failed_loc = (
+        f'(sum(count by (suite) ({{{checks_selector},check=~"loc|smell",result!~"{success}"}})) or on() vector(0))'
+    )
+    checks_failed_docs = (
+        f'(sum(count by (suite) ({{{checks_selector},check=~"docs|naming|hygiene|lint|docs_naming",result!~"{success}"}})) or on() vector(0))'
+    )
+    checks_failed_gate = (
+        f'(sum(count by (suite) ({{{checks_selector},check=~"gate|glue|gate_glue",result!~"{success}"}})) or on() vector(0))'
+    )
+    checks_failed_sonarqube = (
+        f'(sum(count by (suite) ({{{checks_selector},check=~"sonarqube|sonar",result!~"{success}"}})) or on() vector(0))'
+    )
+    checks_failed_supply_chain = (
+        f'(sum(count by (suite) ({{{checks_selector},check=~"ironbank|supply_chain|image_compliance|artifact_security",result!~"{success}"}})) or on() vector(0))'
     )
 
-    pass_rate_thresholds = {
+    missing_tests_by_suite = (
+        f'(({suite_universe}) unless on(suite) count by (suite) ({{__name__=~".*_quality_gate_tests_total",{exported}}}))'
+    )
+    missing_checks_by_suite = (
+        f'(({suite_universe}) unless on(suite) count by (suite) ({{__name__=~".*_quality_gate_checks_total",{exported}}}))'
+    )
+    missing_coverage_by_suite = (
+        f'(({suite_universe}) unless on(suite) count by (suite) (platform_quality_gate_workspace_line_coverage_percent{{{exported}}}))'
+    )
+    missing_loc_by_suite = (
+        f'(({suite_universe}) unless on(suite) count by (suite) (platform_quality_gate_source_lines_over_500_total{{{exported}}}))'
+    )
+
+    success_thresholds = {
         "mode": "absolute",
         "steps": [
             {"color": "red", "value": None},
@@ -4149,30 +3087,24 @@ def build_testing_dashboard():
             {"color": "red", "value": 5},
         ],
     }
+    missing_thresholds = {
+        "mode": "absolute",
+        "steps": [
+            {"color": "green", "value": None},
+            {"color": "red", "value": 1},
+        ],
+    }
 
-    panels.append(
-        text_panel(
-            1,
-            "Testing Modes",
-            (
-                "### Atlas Testing\n"
-                "- **Overview mode**: keep `Suite=All` to compare every project.\n"
-                "- **Drilldown mode**: choose one suite to isolate quality checks, failures, and trends.\n"
-                "- Goal line: **95% coverage** and **0 files over 500 LOC** for every suite."
-            ),
-            {"h": 3, "w": 24, "x": 0, "y": 0},
-        )
-    )
     panels.append(
         stat_panel(
             2,
             "Success Rate (24h)",
             success_rate_24h,
-            {"h": 5, "w": 4, "x": 0, "y": 3},
+            {"h": 5, "w": 4, "x": 0, "y": 0},
             unit="percent",
             decimals=2,
             instant=True,
-            thresholds=pass_rate_thresholds,
+            thresholds=success_thresholds,
         )
     )
     panels.append(
@@ -4180,11 +3112,11 @@ def build_testing_dashboard():
             3,
             "Success Rate (30d)",
             success_rate_30d,
-            {"h": 5, "w": 4, "x": 4, "y": 3},
+            {"h": 5, "w": 4, "x": 4, "y": 0},
             unit="percent",
             decimals=2,
             instant=True,
-            thresholds=pass_rate_thresholds,
+            thresholds=success_thresholds,
         )
     )
     panels.append(
@@ -4192,7 +3124,7 @@ def build_testing_dashboard():
             4,
             "Failures (24h)",
             failures_24h,
-            {"h": 5, "w": 4, "x": 8, "y": 3},
+            {"h": 5, "w": 4, "x": 8, "y": 0},
             unit="none",
             instant=True,
             thresholds=failures_thresholds,
@@ -4203,7 +3135,7 @@ def build_testing_dashboard():
             5,
             "Runs (24h)",
             runs_24h,
-            {"h": 5, "w": 4, "x": 12, "y": 3},
+            {"h": 5, "w": 4, "x": 12, "y": 0},
             unit="none",
             instant=True,
             thresholds={
@@ -4217,11 +3149,11 @@ def build_testing_dashboard():
             6,
             "Avg Coverage (%)",
             average_coverage,
-            {"h": 5, "w": 4, "x": 16, "y": 3},
+            {"h": 5, "w": 4, "x": 16, "y": 0},
             unit="percent",
             decimals=2,
             instant=True,
-            thresholds=pass_rate_thresholds,
+            thresholds=success_thresholds,
         )
     )
     panels.append(
@@ -4229,18 +3161,108 @@ def build_testing_dashboard():
             7,
             "Suites with LOC >500",
             suites_loc_violating,
-            {"h": 5, "w": 4, "x": 20, "y": 3},
+            {"h": 5, "w": 4, "x": 20, "y": 0},
             unit="none",
             instant=True,
             thresholds=smell_thresholds,
         )
     )
+
+    panels.append(
+        stat_panel(
+            19,
+            "Failing Tests",
+            checks_failed_tests,
+            {"h": 4, "w": 3, "x": 0, "y": 5},
+            unit="none",
+            instant=True,
+            thresholds=failures_thresholds,
+        )
+    )
+    panels.append(
+        stat_panel(
+            20,
+            "Failing Coverage",
+            checks_failed_coverage,
+            {"h": 4, "w": 3, "x": 3, "y": 5},
+            unit="none",
+            instant=True,
+            thresholds=failures_thresholds,
+        )
+    )
+    panels.append(
+        stat_panel(
+            21,
+            "Failing LOC",
+            checks_failed_loc,
+            {"h": 4, "w": 3, "x": 6, "y": 5},
+            unit="none",
+            instant=True,
+            thresholds=failures_thresholds,
+        )
+    )
+    panels.append(
+        stat_panel(
+            22,
+            "Failing Docs/Naming",
+            checks_failed_docs,
+            {"h": 4, "w": 3, "x": 9, "y": 5},
+            unit="none",
+            instant=True,
+            thresholds=failures_thresholds,
+        )
+    )
+    panels.append(
+        stat_panel(
+            23,
+            "Failing Gate/Glue",
+            checks_failed_gate,
+            {"h": 4, "w": 3, "x": 12, "y": 5},
+            unit="none",
+            instant=True,
+            thresholds=failures_thresholds,
+        )
+    )
+    panels.append(
+        stat_panel(
+            24,
+            "Failing SonarQube",
+            checks_failed_sonarqube,
+            {"h": 4, "w": 3, "x": 15, "y": 5},
+            unit="none",
+            instant=True,
+            thresholds=failures_thresholds,
+        )
+    )
+    panels.append(
+        stat_panel(
+            25,
+            "Failing Supply Chain",
+            checks_failed_supply_chain,
+            {"h": 4, "w": 3, "x": 18, "y": 5},
+            unit="none",
+            instant=True,
+            thresholds=failures_thresholds,
+        )
+    )
+    panels.append(
+        stat_panel(
+            26,
+            "Total Failing Checks",
+            checks_failed_total,
+            {"h": 4, "w": 3, "x": 21, "y": 5},
+            unit="none",
+            instant=True,
+            thresholds=failures_thresholds,
+        )
+    )
+
     panels.append(
         bargauge_panel(
             8,
             "Failures by Suite (24h)",
-            f'sum by (suite) (increase(platform_quality_gate_runs_total{{suite=~"{suite_var}",status!~"{success}"}}[24h]))',
-            {"h": 8, "w": 8, "x": 0, "y": 8},
+            failures_by_suite_24h,
+            {"h": 8, "w": 8, "x": 0, "y": 9},
             unit="none",
             instant=True,
             legend="{{suite}}",
@@ -4252,12 +3274,12 @@ def build_testing_dashboard():
             9,
             "Success Rate by Suite (24h)",
             success_rate_by_suite_24h,
-            {"h": 8, "w": 8, "x": 8, "y": 8},
+            {"h": 8, "w": 8, "x": 8, "y": 9},
             unit="percent",
             instant=True,
             legend="{{suite}}",
             sort_order="asc",
-            thresholds=pass_rate_thresholds,
+            thresholds=success_thresholds,
             decimals=2,
         )
     )
@@ -4265,7 +3287,7 @@ def build_testing_dashboard():
         10,
         "Coverage Gap to 95% by Suite",
         coverage_gap,
-        {"h": 8, "w": 8, "x": 16, "y": 8},
+        {"h": 8, "w": 8, "x": 16, "y": 9},
         unit="percent",
         instant=True,
         legend="{{suite}}",
@@ -4275,11 +3297,12 @@ def build_testing_dashboard():
     )
     coverage_gap_panel["description"] = "Gap from the 95% target. 0 means the suite is at or above target."
     panels.append(coverage_gap_panel)
+
     history_panel = timeseries_panel(
         11,
         "Success History by Suite",
         success_history_by_suite,
-        {"h": 8, "w": 24, "x": 0, "y": 16},
+        {"h": 8, "w": 24, "x": 0, "y": 17},
         unit="percent",
         legend="{{suite}}",
         legend_display="list",
@@ -4296,29 +3319,29 @@ def build_testing_dashboard():
         "pointSize": 3,
         "spanNulls": True,
     }
-    history_panel["description"] = "Trend per suite. In drilldown mode this becomes the selected suite history."
     panels.append(history_panel)
+
     panels.append(
         timeseries_panel(
             12,
             "Run Outcomes (Selected Scope)",
             None,
-            {"h": 8, "w": 8, "x": 0, "y": 24},
+            {"h": 8, "w": 8, "x": 0, "y": 25},
             unit="none",
             targets=[
                 {
                     "refId": "A",
-                    "expr": f'sum(increase(platform_quality_gate_runs_total{{suite=~"{suite_var}",status=~"{success}"}}[$__interval])) or on() vector(0)',
+                    "expr": f'sum(increase(platform_quality_gate_runs_total{{{runs_success_selector}}}[$__interval])) or on() vector(0)',
                     "legendFormat": "Success",
                 },
                 {
                     "refId": "B",
-                    "expr": f'sum(increase(platform_quality_gate_runs_total{{suite=~"{suite_var}",status!~"{success}"}}[$__interval])) or on() vector(0)',
+                    "expr": f'sum(increase(platform_quality_gate_runs_total{{{runs_failure_selector}}}[$__interval])) or on() vector(0)',
                     "legendFormat": "Failure",
                 },
                 {
                     "refId": "C",
-                    "expr": f'sum(increase(platform_quality_gate_runs_total{{suite=~"{suite_var}"}}[$__interval])) or on() vector(0)',
+                    "expr": f'sum(increase(platform_quality_gate_runs_total{{{runs_selector}}}[$__interval])) or on() vector(0)',
                     "legendFormat": "Total",
                 },
             ],
@@ -4332,17 +3355,17 @@ def build_testing_dashboard():
             13,
             "Coverage & LOC History (Selected Scope)",
             None,
-            {"h": 8, "w": 8, "x": 8, "y": 24},
+            {"h": 8, "w": 8, "x": 8, "y": 25},
             unit="none",
             targets=[
                 {
                     "refId": "A",
-                    "expr": f'max_over_time(platform_quality_gate_workspace_line_coverage_percent{{suite=~"{suite_var}"}}[$__interval])',
+                    "expr": f'max_over_time(platform_quality_gate_workspace_line_coverage_percent{{{workspace_coverage_selector}}}[$__interval])',
                     "legendFormat": "{{suite}} coverage %",
                 },
                 {
                     "refId": "B",
-                    "expr": f'max_over_time(platform_quality_gate_source_lines_over_500_total{{suite=~"{suite_var}"}}[$__interval])',
+                    "expr": f'max_over_time(platform_quality_gate_source_lines_over_500_total{{{smell_selector}}}[$__interval])',
                     "legendFormat": "{{suite}} files >500 LOC",
                 },
             ],
@@ -4351,41 +3374,34 @@ def build_testing_dashboard():
             legend_calcs=["lastNotNull", "max"],
         )
     )
+    run_mix_panel = pie_panel(
+        14,
+        "Run Status Mix (30d)",
+        f'sum by (status) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[30d]))',
+        {"h": 8, "w": 8, "x": 16, "y": 25},
+    )
+    run_mix_panel["targets"][0]["legendFormat"] = "{{status}}"
+    run_mix_panel["fieldConfig"]["defaults"]["unit"] = "none"
+    panels.append(run_mix_panel)
+
     panels.append(
-        pie_panel(
-            14,
-            "Run Status Mix (30d)",
-            f'sum by (status) (increase(platform_quality_gate_runs_total{{suite=~"{suite_var}"}}[30d]))',
-            {"h": 8, "w": 8, "x": 16, "y": 24},
-            legend="{{status}}",
+        bargauge_panel(
+            15,
+            "Latest Test Counters (Suite + Result)",
+            f'sum by (suite, result) ({{{tests_selector}}})',
+            {"h": 8, "w": 12, "x": 0, "y": 33},
             unit="none",
             instant=True,
+            legend="{{suite}} · {{result}}",
+            sort_order="desc",
+            limit=24,
         )
     )
-    latest_tests_panel = bargauge_panel(
-        15,
-        "Latest Test Counters (Suite + Result)",
-        f'sum by (suite, result) ({{__name__=~".*_quality_gate_tests_total",suite=~"{suite_var}"}})',
-        {"h": 8, "w": 12, "x": 0, "y": 32},
-        unit="none",
-        instant=True,
-        legend="{{suite}} · {{result}}",
-        sort_order="desc",
-        limit=24,
-    )
-    latest_tests_panel["description"] = (
-        "Latest emitted test counters per suite/result. "
-        "If a suite is missing here, that exporter is not sending *_quality_gate_tests_total."
-    )
-    panels.append(latest_tests_panel)
     failing_checks_panel = bargauge_panel(
         16,
         "Failing Checks (Suite + Check)",
-        (
-            f'sum by (suite, check) '
-            f'({{__name__=~".*_quality_gate_checks_total",suite=~"{suite_var}",result!~"{success}"}})'
-        ),
-        {"h": 8, "w": 12, "x": 12, "y": 32},
+        f'sum by (suite, check) ({{{checks_selector},result!~"{success}"}})',
+        {"h": 8, "w": 12, "x": 12, "y": 33},
         unit="none",
         instant=True,
         legend="{{suite}} · {{check}}",
@@ -4400,23 +3416,24 @@ def build_testing_dashboard():
         17,
         "Coverage by Suite (Latest, gate 95)",
         coverage_with_missing,
-        {"h": 8, "w": 12, "x": 0, "y": 40},
+        {"h": 8, "w": 12, "x": 0, "y": 41},
         unit="percent",
         instant=True,
         legend="{{suite}}",
         sort_order="asc",
-        thresholds=pass_rate_thresholds,
+        thresholds=success_thresholds,
         decimals=2,
     )
     coverage_panel["fieldConfig"]["defaults"]["mappings"] = [
         {"type": "value", "options": {"-1": {"text": "missing"}}}
     ]
     panels.append(coverage_panel)
+
     smell_panel = bargauge_panel(
         18,
         "Files >500 LOC by Suite (Latest)",
         smell_with_missing,
-        {"h": 8, "w": 12, "x": 12, "y": 40},
+        {"h": 8, "w": 12, "x": 12, "y": 41},
         unit="none",
         instant=True,
         legend="{{suite}}",
@@ -4428,8 +3445,125 @@ def build_testing_dashboard():
     ]
     panels.append(smell_panel)
 
+    panels.append(
+        bargauge_panel(
+            27,
+            "Missing Tests Metrics by Suite",
+            missing_tests_by_suite,
+            {"h": 7, "w": 6, "x": 0, "y": 49},
+            unit="none",
+            instant=True,
+            legend="{{suite}}",
+            sort_order="desc",
+            thresholds=missing_thresholds,
+            decimals=0,
+        )
+    )
+    panels.append(
+        bargauge_panel(
+            28,
+            "Missing Checks Metrics by Suite",
+            missing_checks_by_suite,
+            {"h": 7, "w": 6, "x": 6, "y": 49},
+            unit="none",
+            instant=True,
+            legend="{{suite}}",
+            sort_order="desc",
+            thresholds=missing_thresholds,
+            decimals=0,
+        )
+    )
+    panels.append(
+        bargauge_panel(
+            29,
+            "Missing Coverage Metrics by Suite",
+            missing_coverage_by_suite,
+            {"h": 7, "w": 6, "x": 12, "y": 49},
+            unit="none",
+            instant=True,
+            legend="{{suite}}",
+            sort_order="desc",
+            thresholds=missing_thresholds,
+            decimals=0,
+        )
+    )
+    panels.append(
+        bargauge_panel(
+            30,
+            "Missing LOC Metrics by Suite",
+            missing_loc_by_suite,
+            {"h": 7, "w": 6, "x": 18, "y": 49},
+            unit="none",
+            instant=True,
+            legend="{{suite}}",
+            sort_order="desc",
+            thresholds=missing_thresholds,
+            decimals=0,
+        )
+    )
+    panels.append(
+        stat_panel(
+            31,
+            "SonarQube API Up",
+            "(max(sonarqube_up) or on() vector(0))",
+            {"h": 6, "w": 4, "x": 0, "y": 56},
+            unit="none",
+            instant=True,
+            thresholds={
+                "mode": "absolute",
+                "steps": [
+                    {"color": "red", "value": None},
+                    {"color": "green", "value": 1},
+                ],
+            },
+        )
+    )
+    panels.append(
+        stat_panel(
+            32,
+            "Sonar Projects (Selected)",
+            f'(count(sonarqube_project_quality_gate_pass{{project_key=~"{suite_var}"}}) or on() vector(0))',
+            {"h": 6, "w": 4, "x": 4, "y": 56},
+            unit="none",
+            instant=True,
+            thresholds=failures_thresholds,
+        )
+    )
+    panels.append(
+        stat_panel(
+            33,
+            "Sonar Gate Fetch Errors",
+            "(max(sonarqube_quality_gate_fetch_errors_total) or on() vector(0))",
+            {"h": 6, "w": 4, "x": 8, "y": 56},
+            unit="none",
+            instant=True,
+            thresholds=failures_thresholds,
+        )
+    )
+    sonar_status_mix_panel = pie_panel(
+        34,
+        "Sonar Gate Status Mix (Selected)",
+        f'count by (status) (sonarqube_project_quality_gate_pass{{project_key=~"{suite_var}"}})',
+        {"h": 6, "w": 6, "x": 12, "y": 56},
+    )
+    sonar_status_mix_panel["targets"][0]["legendFormat"] = "{{status}}"
+    panels.append(sonar_status_mix_panel)
+    panels.append(
+        bargauge_panel(
+            35,
+            "Projects Failing Sonar Gate",
+            f'sort_desc(count by (project_key) (sonarqube_project_quality_gate_pass{{project_key=~"{suite_var}",status!~"OK|ok"}}))',
+            {"h": 6, "w": 6, "x": 18, "y": 56},
+            unit="none",
+            instant=True,
+            legend="{{project_key}}",
+            sort_order="desc",
+            thresholds=failures_thresholds,
+        )
+    )
+
     return {
-        "uid": "atlas-testing",
+        "uid": "atlas-jobs",
         "title": "Atlas Testing",
         "folderUid": PRIVATE_FOLDER,
         "editable": True,
@@ -4438,35 +3572,74 @@ def build_testing_dashboard():
         "annotations": {"list": []},
         "schemaVersion": 39,
         "style": "dark",
-        "tags": ["atlas", "testing", "quality"],
-        "templating": {"list": [testing_suite_variable()]},
+        "tags": ["atlas", "testing", "quality-gate", "ci"],
+        "templating": {
+            "list": [
+                testing_suite_variable(),
+            ]
+        },
     }
 
 
 def build_power_dashboard():
     panels = []
+    status_mapping = [
+        {
+            "type": "value",
+            "options": {
+                "0": {"text": "⚡ Charging"},
+                "1": {"text": "🔋 Discharging"},
+            },
+        }
+    ]
 
     panels.append(
         stat_panel(
             1,
             "UPS Current Load",
-            UPS_CURRENT_ROW_EXPR,
+            None,
             {"h": 8, "w": 12, "x": 0, "y": 0},
             unit="none",
             decimals=1,
             text_mode="name_and_value",
-            legend="{{ups}} {{metric}}",
-            instant=True,
-            field_overrides=[
-                {"matcher": {"id": "byRegexp", "options": ".*Draw$"}, "properties": [{"id": "unit", "value": "watt"}]},
-                {"matcher": {"id": "byRegexp", "options": ".*Runtime$"}, "properties": [{"id": "unit", "value": "s"}]},
+            targets=[
+                {"refId": "A", "expr": ANANKE_UPS_DRAW_WATTS_DB, "legendFormat": f"{ANANKE_UPS_DB_NAME} Draw (W)", "instant": True},
+                {"refId": "B", "expr": ANANKE_UPS_RUNTIME_DB, "legendFormat": f"{ANANKE_UPS_DB_NAME} Discharge", "instant": True},
+                {"refId": "C", "expr": ANANKE_UPS_ON_BATTERY_DB, "legendFormat": f"{ANANKE_UPS_DB_NAME} Status", "instant": True},
+                {"refId": "D", "expr": ANANKE_UPS_DRAW_WATTS_TETHYS, "legendFormat": f"{ANANKE_UPS_TETHYS_NAME} Draw (W)", "instant": True},
+                {"refId": "E", "expr": ANANKE_UPS_RUNTIME_TETHYS, "legendFormat": f"{ANANKE_UPS_TETHYS_NAME} Discharge", "instant": True},
+                {"refId": "F", "expr": ANANKE_UPS_ON_BATTERY_TETHYS, "legendFormat": f"{ANANKE_UPS_TETHYS_NAME} Status", "instant": True},
             ],
-            orientation="vertical",
-            wide_layout=False,
-            title_size=14,
-            value_size=24,
+            field_overrides=[
+                {
+                    "matcher": {"id": "byName", "options": f"{ANANKE_UPS_DB_NAME} Draw (W)"},
+                    "properties": [{"id": "unit", "value": "watt"}, {"id": "description", "value": f"Attached node: {ANANKE_UPS_DB_NODE}"}],
+                },
+                {
+                    "matcher": {"id": "byName", "options": f"{ANANKE_UPS_TETHYS_NAME} Draw (W)"},
+                    "properties": [{"id": "unit", "value": "watt"}, {"id": "description", "value": f"Attached node: {ANANKE_UPS_TETHYS_NODE}"}],
+                },
+                {
+                    "matcher": {"id": "byName", "options": f"{ANANKE_UPS_DB_NAME} Discharge"},
+                    "properties": [{"id": "unit", "value": "s"}, {"id": "description", "value": f"Attached node: {ANANKE_UPS_DB_NODE}"}],
+                },
+                {
+                    "matcher": {"id": "byName", "options": f"{ANANKE_UPS_TETHYS_NAME} Discharge"},
+                    "properties": [{"id": "unit", "value": "s"}, {"id": "description", "value": f"Attached node: {ANANKE_UPS_TETHYS_NODE}"}],
+                },
+                {
+                    "matcher": {"id": "byName", "options": f"{ANANKE_UPS_DB_NAME} Status"},
+                    "properties": [{"id": "mappings", "value": status_mapping}, {"id": "description", "value": f"Attached node: {ANANKE_UPS_DB_NODE}"}],
+                },
+                {
+                    "matcher": {"id": "byName", "options": f"{ANANKE_UPS_TETHYS_NAME} Status"},
+                    "properties": [{"id": "mappings", "value": status_mapping}, {"id": "description", "value": f"Attached node: {ANANKE_UPS_TETHYS_NODE}"}],
+                },
+            ],
+            orientation="horizontal",
+            wide_layout=True,
             description=(
-                "Per-UPS live snapshot: draw, discharge runtime, and charging/discharging status."
+                "Per-UPS live snapshot: current draw in watts, estimated battery runtime if discharge started now, and charging/discharging status."
             ),
         )
     )
@@ -4491,24 +3664,26 @@ def build_power_dashboard():
         stat_panel(
             3,
             "Current Climate",
-            CLIMATE_CURRENT_ROW_EXPR,
+            None,
             {"h": 8, "w": 12, "x": 0, "y": 8},
             unit="none",
             decimals=2,
             text_mode="name_and_value",
-            legend="{{metric}}",
-            instant=True,
-            field_overrides=[
-                {"matcher": {"id": "byName", "options": "Temp °C"}, "properties": [{"id": "unit", "value": "celsius"}]},
-                {"matcher": {"id": "byName", "options": "Temp °F"}, "properties": [{"id": "unit", "value": "fahrenheit"}]},
-                {"matcher": {"id": "byName", "options": "Humidity"}, "properties": [{"id": "unit", "value": "percent"}]},
-                {"matcher": {"id": "byName", "options": "Pressure"}, "properties": [{"id": "unit", "value": "suffix:kPa"}]},
+            targets=[
+                {"refId": "A", "expr": CLIMATE_TEMP_MAX, "legendFormat": "Tent Temp (°C)", "instant": True},
+                {"refId": "B", "expr": CLIMATE_PRESSURE_CURRENT, "legendFormat": "Tent VPD (kPa)", "instant": True},
+                {"refId": "C", "expr": CLIMATE_HUMIDITY_MAX, "legendFormat": "Tent RH (%)", "instant": True},
+                {"refId": "D", "expr": CLIMATE_DEWPOINT_CURRENT, "legendFormat": "Dew Point (°C)", "instant": True},
             ],
-            orientation="vertical",
-            wide_layout=False,
-            title_size=16,
-            value_size=28,
-            description="Current tent values: Temp °C, Temp °F, Humidity, Pressure.",
+            field_overrides=[
+                {"matcher": {"id": "byName", "options": "Tent Temp (°C)"}, "properties": [{"id": "unit", "value": "celsius"}]},
+                {"matcher": {"id": "byName", "options": "Tent VPD (kPa)"}, "properties": [{"id": "unit", "value": "suffix:kPa"}]},
+                {"matcher": {"id": "byName", "options": "Tent RH (%)"}, "properties": [{"id": "unit", "value": "percent"}]},
+                {"matcher": {"id": "byName", "options": "Dew Point (°C)"}, "properties": [{"id": "unit", "value": "celsius"}]},
+            ],
+            orientation="horizontal",
+            wide_layout=True,
+            description="Current tent temperature, humidity, VPD, and dew point. These render once Typhon climate telemetry is online.",
         )
     )
     panels.append(
@@ -4517,65 +3692,50 @@ def build_power_dashboard():
             "Climate History",
             None,
             {"h": 8, "w": 12, "x": 12, "y": 8},
-            unit="none",
+            unit="celsius",
             targets=[
                 {"refId": "A", "expr": CLIMATE_TEMP_SERIES, "legendFormat": "Temperature (°C)"},
-                {"refId": "B", "expr": CLIMATE_TEMP_FAHRENHEIT_SERIES, "legendFormat": "Temperature (°F)"},
-                {"refId": "C", "expr": CLIMATE_HUMIDITY_SERIES, "legendFormat": "Humidity (%)"},
-                {"refId": "D", "expr": CLIMATE_PRESSURE_SERIES, "legendFormat": "Pressure (VPD kPa)"},
+                {"refId": "B", "expr": CLIMATE_HUMIDITY_SERIES, "legendFormat": "Humidity (%)"},
+                {"refId": "C", "expr": CLIMATE_PRESSURE_SERIES, "legendFormat": "VPD (kPa)"},
+                {"refId": "D", "expr": CLIMATE_DEWPOINT_SERIES, "legendFormat": "Dew Point (°C)"},
             ],
             field_overrides=[
                 {
-                    "matcher": {"id": "byName", "options": "Temperature (°C)"},
-                    "properties": [
-                        {"id": "unit", "value": "suffix:°C"},
-                        {"id": "decimals", "value": 2},
-                        {"id": "custom.axisCenteredZero", "value": False},
-                    ],
-                },
-                {
-                    "matcher": {"id": "byName", "options": "Temperature (°F)"},
-                    "properties": [
-                        {"id": "unit", "value": "suffix:°F"},
-                        {"id": "decimals", "value": 2},
-                        {"id": "custom.axisCenteredZero", "value": False},
-                    ],
-                },
-                {
                     "matcher": {"id": "byName", "options": "Humidity (%)"},
                     "properties": [
-                        {"id": "unit", "value": "suffix:%"},
-                        {"id": "decimals", "value": 2},
-                        {"id": "custom.axisPlacement", "value": "right"},
-                        {"id": "custom.axisCenteredZero", "value": False},
+                        {"id": "unit", "value": "percent"},
                     ],
                 },
                 {
-                    "matcher": {"id": "byName", "options": "Pressure (VPD kPa)"},
+                    "matcher": {"id": "byName", "options": "VPD (kPa)"},
                     "properties": [
-                        {"id": "unit", "value": "suffix:kPa"},
+                        {"id": "unit", "value": "none"},
                         {"id": "custom.axisPlacement", "value": "right"},
+                        {"id": "custom.axisLabel", "value": "kPa"},
                         {"id": "decimals", "value": 2},
-                        {"id": "custom.axisCenteredZero", "value": False},
                     ],
                 }
             ],
             legend_display="table",
             legend_placement="right",
-            description="Historical tent temperature (C/F), humidity, and pressure proxy (VPD kPa).",
+            description="Two-axis chart: tent temperature/humidity/dew point (left axis) and tent VPD in kPa (right axis).",
         )
     )
     panels.append(
         stat_panel(
             5,
             "Fan Activity",
-            CLIMATE_FAN_CURRENT_ROW_EXPR,
+            None,
             {"h": 8, "w": 12, "x": 0, "y": 16},
             unit="none",
             decimals=0,
             text_mode="name_and_value",
-            legend="{{metric}}",
-            instant=True,
+            targets=[
+                {"refId": "A", "expr": f"round({CLIMATE_FAN_OUTLET_CURRENT})", "legendFormat": "Inside Outlet", "instant": True},
+                {"refId": "B", "expr": f"round({CLIMATE_FAN_INSIDE_INLET_CURRENT})", "legendFormat": "Inside Inlet", "instant": True},
+                {"refId": "C", "expr": f"round({CLIMATE_FAN_OUTSIDE_INLET_CURRENT})", "legendFormat": "Outside Inlet", "instant": True},
+                {"refId": "D", "expr": f"round({CLIMATE_FAN_INTERIOR_CURRENT})", "legendFormat": "Interior Fans", "instant": True},
+            ],
             thresholds={
                 "mode": "absolute",
                 "steps": [
@@ -4584,15 +3744,9 @@ def build_power_dashboard():
                     {"color": "red", "value": 9},
                 ],
             },
-            field_overrides=[
-                {"matcher": {"id": "byName", "options": "Outlet"}, "properties": [{"id": "decimals", "value": 0}]},
-                {"matcher": {"id": "byName", "options": "Inlet - In"}, "properties": [{"id": "decimals", "value": 0}]},
-                {"matcher": {"id": "byName", "options": "Inlet - Out"}, "properties": [{"id": "decimals", "value": 0}]},
-                {"matcher": {"id": "byName", "options": "Interior"}, "properties": [{"id": "decimals", "value": 0}]},
-            ],
-            orientation="vertical",
-            wide_layout=False,
-            description="Current fan activity levels: outlet, inlet in, inlet out, interior (0-10).",
+            orientation="horizontal",
+            wide_layout=True,
+            description="Current fan activity levels (0-10): inside outlet, inside inlet, outside inlet, and interior fans.",
         )
     )
     panels.append(
@@ -4604,10 +3758,10 @@ def build_power_dashboard():
             unit="none",
             max_value=10,
             targets=[
-                {"refId": "A", "expr": CLIMATE_FAN_OUTLET_SERIES, "legendFormat": "Outlet"},
-                {"refId": "B", "expr": CLIMATE_FAN_INSIDE_INLET_SERIES, "legendFormat": "Inlet - Inside"},
-                {"refId": "C", "expr": CLIMATE_FAN_OUTSIDE_INLET_SERIES, "legendFormat": "Inlet - Outside"},
-                {"refId": "D", "expr": CLIMATE_FAN_INTERIOR_SERIES, "legendFormat": "Interior"},
+                {"refId": "A", "expr": CLIMATE_FAN_OUTLET_SERIES, "legendFormat": "Inside Outlet"},
+                {"refId": "B", "expr": CLIMATE_FAN_INSIDE_INLET_SERIES, "legendFormat": "Inside Inlet"},
+                {"refId": "C", "expr": CLIMATE_FAN_OUTSIDE_INLET_SERIES, "legendFormat": "Outside Inlet"},
+                {"refId": "D", "expr": CLIMATE_FAN_INTERIOR_SERIES, "legendFormat": "Interior Fans"},
             ],
             legend_display="table",
             legend_placement="right",
@@ -4725,10 +3879,6 @@ DASHBOARDS = {
     "atlas-jobs": {
         "builder": build_jobs_dashboard,
         "configmap": ROOT / "services" / "monitoring" / "grafana-dashboard-jobs.yaml",
-    },
-    "atlas-testing": {
-        "builder": build_testing_dashboard,
-        "configmap": ROOT / "services" / "monitoring" / "grafana-dashboard-testing.yaml",
     },
     "atlas-power": {
         "builder": build_power_dashboard,
