@@ -642,10 +642,6 @@ ANANKE_UPS_DRAW_WATTS_TETHYS = (
     f'max((ananke_ups_load_percent{{{ANANKE_UPS_TETHYS_SELECTOR}}} '
     f'* ananke_ups_power_nominal_watts{{{ANANKE_UPS_TETHYS_SELECTOR}}}) / 100) or on() vector(0)'
 )
-ANANKE_UPS_DRAW_WATTS_TOTAL = (
-    f'sum((ananke_ups_load_percent{{{ANANKE_SELECTOR}}} * ananke_ups_power_nominal_watts{{{ANANKE_SELECTOR}}}) / 100) '
-    "or on() vector(0)"
-)
 ANANKE_UPS_DRAW_WATTS_DB_SERIES = (
     f'((ananke_ups_load_percent{{{ANANKE_UPS_DB_SELECTOR}}} '
     f'* ananke_ups_power_nominal_watts{{{ANANKE_UPS_DB_SELECTOR}}}) / 100)'
@@ -653,9 +649,6 @@ ANANKE_UPS_DRAW_WATTS_DB_SERIES = (
 ANANKE_UPS_DRAW_WATTS_TETHYS_SERIES = (
     f'((ananke_ups_load_percent{{{ANANKE_UPS_TETHYS_SELECTOR}}} '
     f'* ananke_ups_power_nominal_watts{{{ANANKE_UPS_TETHYS_SELECTOR}}}) / 100)'
-)
-ANANKE_UPS_DRAW_WATTS_TOTAL_SERIES = (
-    f'sum((ananke_ups_load_percent{{{ANANKE_SELECTOR}}} * ananke_ups_power_nominal_watts{{{ANANKE_SELECTOR}}}) / 100)'
 )
 ANANKE_UPS_RUNTIME_BY_SOURCE = f"ananke_ups_runtime_seconds{{{ANANKE_SELECTOR}}}"
 ANANKE_UPS_LOAD_BY_SOURCE = f"ananke_ups_load_percent{{{ANANKE_SELECTOR}}}"
@@ -2994,9 +2987,12 @@ def build_jobs_dashboard():
     failures_by_suite_24h = (
         f'sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_failure_selector}}}[24h]))'
     )
+    success_history_by_suite_core = (
+        f'100 * (sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_success_selector}}}[$__interval])) '
+        f'/ clamp_min((sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[$__interval]))), 1))'
+    )
     success_history_by_suite = (
-        f'(100 * (sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_success_selector}}}[$__interval])) '
-        f'/ clamp_min((sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[$__interval]))), 1))) '
+        f'({success_history_by_suite_core}) '
         f'or on(suite) (0 * sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[$__range])))'
     )
     coverage_by_suite = (
@@ -3036,22 +3032,32 @@ def build_jobs_dashboard():
     checks_failed_supply_chain = (
         f'(sum(count by (suite) ({{{checks_selector},check=~"ironbank|supply_chain|image_compliance|artifact_security",result!~"{success}"}})) or on() vector(0))'
     )
+    check_regex_tests = "tests|unit|build"
+    check_regex_coverage = "coverage"
+    check_regex_loc = "loc|smell"
+    check_regex_style = "docs|naming|hygiene|lint|docs_naming|style"
+    check_regex_gate_glue = "gate|glue|gate_glue"
+    check_regex_sonarqube = "sonarqube|sonar"
+    check_regex_supply_chain = "ironbank|supply_chain|image_compliance|artifact_security"
+
+    def _check_state_series(regex: str, failed: bool) -> str:
+        state = f'result!~"{success}"' if failed else f'result=~"{success}"'
+        core = (
+            f'sum by (suite) (max_over_time(({{{checks_selector},check=~"{regex}",{state}}})[$__interval]))'
+        )
+        return f'({core}) or on(suite) (0 * ({suite_universe}))'
 
     missing_tests_by_suite = (
-        f'sort_desc((({suite_universe}) unless on(suite) count by (suite) ({{__name__=~".*_quality_gate_tests_total",{exported}}})) '
-        f'or on(suite) (0 * ({suite_universe})))'
+        f'(({suite_universe}) unless on(suite) count by (suite) ({{__name__=~".*_quality_gate_tests_total",{exported}}}))'
     )
     missing_checks_by_suite = (
-        f'sort_desc((({suite_universe}) unless on(suite) count by (suite) ({{__name__=~".*_quality_gate_checks_total",{exported}}})) '
-        f'or on(suite) (0 * ({suite_universe})))'
+        f'(({suite_universe}) unless on(suite) count by (suite) ({{__name__=~".*_quality_gate_checks_total",{exported}}}))'
     )
     missing_coverage_by_suite = (
-        f'sort_desc((({suite_universe}) unless on(suite) count by (suite) (platform_quality_gate_workspace_line_coverage_percent{{{exported}}})) '
-        f'or on(suite) (0 * ({suite_universe})))'
+        f'(({suite_universe}) unless on(suite) count by (suite) (platform_quality_gate_workspace_line_coverage_percent{{{exported}}}))'
     )
     missing_loc_by_suite = (
-        f'sort_desc((({suite_universe}) unless on(suite) count by (suite) (platform_quality_gate_source_lines_over_500_total{{{exported}}})) '
-        f'or on(suite) (0 * ({suite_universe})))'
+        f'(({suite_universe}) unless on(suite) count by (suite) (platform_quality_gate_source_lines_over_500_total{{{exported}}}))'
     )
 
     success_thresholds = {
@@ -3389,11 +3395,193 @@ def build_jobs_dashboard():
     panels.append(run_mix_panel)
 
     panels.append(
+        timeseries_panel(
+            130,
+            "Fail Trend: Tests",
+            _check_state_series(check_regex_tests, True),
+            {"h": 6, "w": 3, "x": 0, "y": 33},
+            unit="none",
+            legend="{{suite}}",
+            legend_display="list",
+            legend_placement="bottom",
+            legend_calcs=["lastNotNull", "max"],
+        )
+    )
+    panels.append(
+        timeseries_panel(
+            131,
+            "Fail Trend: Coverage",
+            _check_state_series(check_regex_coverage, True),
+            {"h": 6, "w": 3, "x": 3, "y": 33},
+            unit="none",
+            legend="{{suite}}",
+            legend_display="list",
+            legend_placement="bottom",
+            legend_calcs=["lastNotNull", "max"],
+        )
+    )
+    panels.append(
+        timeseries_panel(
+            132,
+            "Fail Trend: LOC",
+            _check_state_series(check_regex_loc, True),
+            {"h": 6, "w": 3, "x": 6, "y": 33},
+            unit="none",
+            legend="{{suite}}",
+            legend_display="list",
+            legend_placement="bottom",
+            legend_calcs=["lastNotNull", "max"],
+        )
+    )
+    panels.append(
+        timeseries_panel(
+            133,
+            "Fail Trend: Style",
+            _check_state_series(check_regex_style, True),
+            {"h": 6, "w": 3, "x": 9, "y": 33},
+            unit="none",
+            legend="{{suite}}",
+            legend_display="list",
+            legend_placement="bottom",
+            legend_calcs=["lastNotNull", "max"],
+        )
+    )
+    panels.append(
+        timeseries_panel(
+            134,
+            "Fail Trend: Gate Glue",
+            _check_state_series(check_regex_gate_glue, True),
+            {"h": 6, "w": 3, "x": 12, "y": 33},
+            unit="none",
+            legend="{{suite}}",
+            legend_display="list",
+            legend_placement="bottom",
+            legend_calcs=["lastNotNull", "max"],
+        )
+    )
+    panels.append(
+        timeseries_panel(
+            135,
+            "Fail Trend: SonarQube",
+            _check_state_series(check_regex_sonarqube, True),
+            {"h": 6, "w": 3, "x": 15, "y": 33},
+            unit="none",
+            legend="{{suite}}",
+            legend_display="list",
+            legend_placement="bottom",
+            legend_calcs=["lastNotNull", "max"],
+        )
+    )
+    panels.append(
+        timeseries_panel(
+            136,
+            "Fail Trend: Supply Chain",
+            _check_state_series(check_regex_supply_chain, True),
+            {"h": 6, "w": 3, "x": 18, "y": 33},
+            unit="none",
+            legend="{{suite}}",
+            legend_display="list",
+            legend_placement="bottom",
+            legend_calcs=["lastNotNull", "max"],
+        )
+    )
+    panels.append(
+        timeseries_panel(
+            138,
+            "Pass Trend: Tests",
+            _check_state_series(check_regex_tests, False),
+            {"h": 6, "w": 3, "x": 0, "y": 39},
+            unit="none",
+            legend="{{suite}}",
+            legend_display="list",
+            legend_placement="bottom",
+            legend_calcs=["lastNotNull", "max"],
+        )
+    )
+    panels.append(
+        timeseries_panel(
+            139,
+            "Pass Trend: Coverage",
+            _check_state_series(check_regex_coverage, False),
+            {"h": 6, "w": 3, "x": 3, "y": 39},
+            unit="none",
+            legend="{{suite}}",
+            legend_display="list",
+            legend_placement="bottom",
+            legend_calcs=["lastNotNull", "max"],
+        )
+    )
+    panels.append(
+        timeseries_panel(
+            140,
+            "Pass Trend: LOC",
+            _check_state_series(check_regex_loc, False),
+            {"h": 6, "w": 3, "x": 6, "y": 39},
+            unit="none",
+            legend="{{suite}}",
+            legend_display="list",
+            legend_placement="bottom",
+            legend_calcs=["lastNotNull", "max"],
+        )
+    )
+    panels.append(
+        timeseries_panel(
+            141,
+            "Pass Trend: Style",
+            _check_state_series(check_regex_style, False),
+            {"h": 6, "w": 3, "x": 9, "y": 39},
+            unit="none",
+            legend="{{suite}}",
+            legend_display="list",
+            legend_placement="bottom",
+            legend_calcs=["lastNotNull", "max"],
+        )
+    )
+    panels.append(
+        timeseries_panel(
+            142,
+            "Pass Trend: Gate Glue",
+            _check_state_series(check_regex_gate_glue, False),
+            {"h": 6, "w": 3, "x": 12, "y": 39},
+            unit="none",
+            legend="{{suite}}",
+            legend_display="list",
+            legend_placement="bottom",
+            legend_calcs=["lastNotNull", "max"],
+        )
+    )
+    panels.append(
+        timeseries_panel(
+            143,
+            "Pass Trend: SonarQube",
+            _check_state_series(check_regex_sonarqube, False),
+            {"h": 6, "w": 3, "x": 15, "y": 39},
+            unit="none",
+            legend="{{suite}}",
+            legend_display="list",
+            legend_placement="bottom",
+            legend_calcs=["lastNotNull", "max"],
+        )
+    )
+    panels.append(
+        timeseries_panel(
+            144,
+            "Pass Trend: Supply Chain",
+            _check_state_series(check_regex_supply_chain, False),
+            {"h": 6, "w": 3, "x": 18, "y": 39},
+            unit="none",
+            legend="{{suite}}",
+            legend_display="list",
+            legend_placement="bottom",
+            legend_calcs=["lastNotNull", "max"],
+        )
+    )
+    panels.append(
         bargauge_panel(
             15,
             "Latest Test Counters (Suite + Result)",
             f'sum by (suite, result) ({{{tests_selector}}})',
-            {"h": 8, "w": 12, "x": 0, "y": 33},
+            {"h": 6, "w": 3, "x": 21, "y": 39},
             unit="none",
             instant=True,
             legend="{{suite}} · {{result}}",
@@ -3401,26 +3589,12 @@ def build_jobs_dashboard():
             limit=24,
         )
     )
-    failing_checks_panel = bargauge_panel(
-        16,
-        "Failing Checks (Suite + Check)",
-        f'sum by (suite, check) ({{{checks_selector},result!~"{success}"}})',
-        {"h": 8, "w": 12, "x": 12, "y": 33},
-        unit="none",
-        instant=True,
-        legend="{{suite}} · {{check}}",
-        sort_order="desc",
-        limit=24,
-        thresholds=failures_thresholds,
-    )
-    failing_checks_panel["description"] = "Top failing checks in the selected scope. Empty is healthy."
-    panels.append(failing_checks_panel)
 
     coverage_panel = bargauge_panel(
         17,
         "Coverage by Suite (Latest, gate 95)",
         coverage_with_missing,
-        {"h": 8, "w": 12, "x": 0, "y": 41},
+        {"h": 8, "w": 12, "x": 0, "y": 45},
         unit="percent",
         instant=True,
         legend="{{suite}}",
@@ -3437,7 +3611,7 @@ def build_jobs_dashboard():
         18,
         "Files >500 LOC by Suite (Latest)",
         smell_with_missing,
-        {"h": 8, "w": 12, "x": 12, "y": 41},
+        {"h": 8, "w": 12, "x": 12, "y": 45},
         unit="none",
         instant=True,
         legend="{{suite}}",
@@ -3454,7 +3628,7 @@ def build_jobs_dashboard():
             27,
             "Missing Tests Metrics by Suite",
             missing_tests_by_suite,
-            {"h": 7, "w": 6, "x": 0, "y": 49},
+            {"h": 7, "w": 6, "x": 0, "y": 53},
             unit="none",
             instant=True,
             legend="{{suite}}",
@@ -3468,7 +3642,7 @@ def build_jobs_dashboard():
             28,
             "Missing Checks Metrics by Suite",
             missing_checks_by_suite,
-            {"h": 7, "w": 6, "x": 6, "y": 49},
+            {"h": 7, "w": 6, "x": 6, "y": 53},
             unit="none",
             instant=True,
             legend="{{suite}}",
@@ -3482,7 +3656,7 @@ def build_jobs_dashboard():
             29,
             "Missing Coverage Metrics by Suite",
             missing_coverage_by_suite,
-            {"h": 7, "w": 6, "x": 12, "y": 49},
+            {"h": 7, "w": 6, "x": 12, "y": 53},
             unit="none",
             instant=True,
             legend="{{suite}}",
@@ -3496,7 +3670,7 @@ def build_jobs_dashboard():
             30,
             "Missing LOC Metrics by Suite",
             missing_loc_by_suite,
-            {"h": 7, "w": 6, "x": 18, "y": 49},
+            {"h": 7, "w": 6, "x": 18, "y": 53},
             unit="none",
             instant=True,
             legend="{{suite}}",
@@ -3510,7 +3684,7 @@ def build_jobs_dashboard():
             31,
             "SonarQube API Up",
             "(max(sonarqube_up) or on() vector(0))",
-            {"h": 6, "w": 4, "x": 0, "y": 56},
+            {"h": 6, "w": 4, "x": 0, "y": 60},
             unit="none",
             instant=True,
             thresholds={
@@ -3527,7 +3701,7 @@ def build_jobs_dashboard():
             32,
             "Sonar Projects (Selected)",
             f'(count(sonarqube_project_quality_gate_pass{{project_key=~"{suite_var}"}}) or on() vector(0))',
-            {"h": 6, "w": 4, "x": 4, "y": 56},
+            {"h": 6, "w": 4, "x": 4, "y": 60},
             unit="none",
             instant=True,
             thresholds=failures_thresholds,
@@ -3538,7 +3712,7 @@ def build_jobs_dashboard():
             33,
             "Sonar Gate Fetch Errors",
             "(max(sonarqube_quality_gate_fetch_errors_total) or on() vector(0))",
-            {"h": 6, "w": 4, "x": 8, "y": 56},
+            {"h": 6, "w": 4, "x": 8, "y": 60},
             unit="none",
             instant=True,
             thresholds=failures_thresholds,
@@ -3547,9 +3721,8 @@ def build_jobs_dashboard():
     sonar_status_mix_panel = pie_panel(
         34,
         "Sonar Gate Status Mix (Selected)",
-        f'count by (status) (sonarqube_project_quality_gate_pass{{project_key=~"{suite_var}"}}) '
-        f'or on() label_replace(vector(0), "status", "none", "__name__", ".*")',
-        {"h": 6, "w": 6, "x": 12, "y": 56},
+        f'count by (status) (sonarqube_project_quality_gate_pass{{project_key=~"{suite_var}"}})',
+        {"h": 6, "w": 6, "x": 12, "y": 60},
     )
     sonar_status_mix_panel["targets"][0]["legendFormat"] = "{{status}}"
     panels.append(sonar_status_mix_panel)
@@ -3557,9 +3730,8 @@ def build_jobs_dashboard():
         bargauge_panel(
             35,
             "Projects Failing Sonar Gate",
-            f'sort_desc(count by (project_key) (sonarqube_project_quality_gate_pass{{project_key=~"{suite_var}",status!~"OK|ok"}}) '
-            f'or on() label_replace(vector(0), "project_key", "none", "__name__", ".*"))',
-            {"h": 6, "w": 6, "x": 18, "y": 56},
+            f'sort_desc(count by (project_key) (sonarqube_project_quality_gate_pass{{project_key=~"{suite_var}",status!~"OK|ok"}}))',
+            {"h": 6, "w": 6, "x": 18, "y": 60},
             unit="none",
             instant=True,
             legend="{{project_key}}",
@@ -3585,12 +3757,6 @@ def build_jobs_dashboard():
             ]
         },
     }
-
-
-def build_testing_dashboard():
-    dashboard = build_jobs_dashboard()
-    dashboard["uid"] = "atlas-testing"
-    return dashboard
 
 
 def build_power_dashboard():
@@ -3665,11 +3831,10 @@ def build_power_dashboard():
             targets=[
                 {"refId": "A", "expr": ANANKE_UPS_DRAW_WATTS_DB_SERIES, "legendFormat": ANANKE_UPS_DB_NAME},
                 {"refId": "B", "expr": ANANKE_UPS_DRAW_WATTS_TETHYS_SERIES, "legendFormat": ANANKE_UPS_TETHYS_NAME},
-                {"refId": "C", "expr": ANANKE_UPS_DRAW_WATTS_TOTAL_SERIES, "legendFormat": "combined"},
             ],
             legend_display="table",
             legend_placement="right",
-            description="Historical UPS power consumption in watts for titan-db, tethys, and combined load.",
+            description="Historical UPS power consumption in watts for titan-db and tethys.",
         )
     )
     panels.append(
@@ -3891,10 +4056,6 @@ DASHBOARDS = {
     "atlas-jobs": {
         "builder": build_jobs_dashboard,
         "configmap": ROOT / "services" / "monitoring" / "grafana-dashboard-jobs.yaml",
-    },
-    "atlas-testing": {
-        "builder": build_testing_dashboard,
-        "configmap": ROOT / "services" / "monitoring" / "grafana-dashboard-testing.yaml",
     },
     "atlas-power": {
         "builder": build_power_dashboard,
