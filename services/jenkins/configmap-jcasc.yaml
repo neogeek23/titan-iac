@@ -45,6 +45,12 @@ data:
               username: "${HARBOR_ROBOT_USERNAME}"
               password: "${HARBOR_ROBOT_PASSWORD}"
               description: "Harbor robot for pipelines"
+          - usernamePassword:
+              scope: GLOBAL
+              id: harbor-robot-streaming
+              username: "${HARBOR_STREAMING_ROBOT_USERNAME}"
+              password: "${HARBOR_STREAMING_ROBOT_PASSWORD}"
+              description: "Harbor robot for streaming pushes"
   jobs.yaml: |
     jobs:
       - script: |
