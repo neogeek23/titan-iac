@@ -3065,12 +3065,14 @@ def build_jobs_dashboard():
         )
         return f'({core}) or on(suite) (0 * ({suite_universe}))'
 
-    problematic_tests_history = (
+    problematic_tests_history_core = (
         f'topk(12, sum by (suite, test) (increase(platform_quality_gate_test_case_result{{suite=~"{suite_var}",status="failed",{exported}}}[$__interval])))'
     )
-    worst_test_per_suite = (
+    problematic_tests_history = f"({problematic_tests_history_core}) or on() vector(0)"
+    worst_test_per_suite_core = (
         f'topk by (suite) (1, sum by (suite, test) (increase(platform_quality_gate_test_case_result{{suite=~"{suite_var}",status="failed",{exported}}}[30d])))'
     )
+    worst_test_per_suite = f"({worst_test_per_suite_core}) or on() vector(0)"
     selected_test_pass_fail = [
         {
             "refId": "A",
