@@ -48,11 +48,11 @@ resources:
   - metis-ingress.yaml
 images:
   - name: registry.bstein.dev/bstein/ariadne
-    newTag: 0.1.0-22 # {"$imagepolicy": "maintenance:ariadne:tag"}
+    newTag: 0.1.0-118 # {"$imagepolicy": "maintenance:ariadne:tag"}
   - name: registry.bstein.dev/bstein/metis
     newTag: 0.1.0-23-amd64
   - name: registry.bstein.dev/bstein/soteria
-    newTag: 0.1.0-35 # {"$imagepolicy": "maintenance:soteria:tag"}
+    newTag: 0.1.0-36 # {"$imagepolicy": "maintenance:soteria:tag"}
 configMapGenerator:
   - name: metis-inventory
     namespace: maintenance
