@@ -240,6 +240,8 @@ data_prepper_quality_gate_tests_total{suite="${suite}",result="skipped"} 0
 platform_quality_gate_workspace_line_coverage_percent{suite="${suite}"} 0
 # TYPE platform_quality_gate_source_lines_over_500_total gauge
 platform_quality_gate_source_lines_over_500_total{suite="${suite}"} 0
+# TYPE platform_quality_gate_test_case_result gauge
+platform_quality_gate_test_case_result{suite="${suite}",test="__no_test_cases__",status="skipped"} 1
 # TYPE data_prepper_quality_gate_checks_total gauge
 data_prepper_quality_gate_checks_total{suite="${suite}",check="tests",result="not_applicable"} 1
 data_prepper_quality_gate_checks_total{suite="${suite}",check="coverage",result="not_applicable"} 1
