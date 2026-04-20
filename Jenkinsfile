@@ -274,6 +274,11 @@ PY
         withCredentials([usernamePassword(credentialsId: 'gitea-pat', usernameVariable: 'GIT_USER', passwordVariable: 'GIT_TOKEN')]) {
           sh '''
             set +x
+            cd "${WORKSPACE}"
+            if [ ! -d .git ]; then
+              echo "workspace is not a git checkout; skipping promote"
+              exit 0
+            fi
             git config user.email "jenkins@bstein.dev"
             git config user.name "jenkins"
             git remote set-url origin https://${GIT_USER}:${GIT_TOKEN}@scm.bstein.dev/bstein/titan-iac.git
