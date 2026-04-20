@@ -313,6 +313,8 @@ data_prepper_quality_gate_checks_total{suite="${suite}",check="docs_naming",resu
 data_prepper_quality_gate_checks_total{suite="${suite}",check="gate_glue",result="${gate_glue_check}"} 1
 data_prepper_quality_gate_checks_total{suite="${suite}",check="sonarqube",result="${sonarqube_check}"} 1
 data_prepper_quality_gate_checks_total{suite="${suite}",check="supply_chain",result="${supply_chain_check}"} 1
+# TYPE platform_quality_gate_test_case_result gauge
+platform_quality_gate_test_case_result{suite="${suite}",test="__no_test_cases__",status="skipped"} 1
 METRICS
         '''
       }
