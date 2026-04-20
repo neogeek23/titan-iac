@@ -10,6 +10,18 @@ import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 
+from ci.scripts import publish_test_metrics_quality as _quality_helpers
+
+CANONICAL_CHECKS = _quality_helpers.CANONICAL_CHECKS
+_build_check_statuses = _quality_helpers._build_check_statuses
+_combine_statuses = _quality_helpers._combine_statuses
+_infer_sonarqube_status = _quality_helpers._infer_sonarqube_status
+_infer_source_lines_over_500 = _quality_helpers._infer_source_lines_over_500
+_infer_supply_chain_status = _quality_helpers._infer_supply_chain_status
+_infer_workspace_coverage_percent = _quality_helpers._infer_workspace_coverage_percent
+_load_optional_json = _quality_helpers._load_optional_json
+_normalize_result_status = _quality_helpers._normalize_result_status
+
 
 def _escape_label(value: str) -> str:
     """Escape a Prometheus label value without changing its content."""
@@ -78,45 +90,33 @@ def _collect_junit_totals(pattern: str) -> dict[str, int]:
     return totals
 
 
-def _load_junit_cases(path: str) -> list[tuple[str, str]]:
-    """Parse individual JUnit test case outcomes for flakiness panels."""
-    if not os.path.exists(path):
-        return []
-
-    tree = ET.parse(path)
-    root = tree.getroot()
-    suites: list[ET.Element]
-    if root.tag == "testsuite":
-        suites = [root]
-    elif root.tag == "testsuites":
-        suites = [elem for elem in root if elem.tag == "testsuite"]
-    else:
-        suites = []
-
-    cases: list[tuple[str, str]] = []
-    for suite in suites:
-        for case in suite.findall("testcase"):
-            name = (case.attrib.get("name") or "").strip()
-            classname = (case.attrib.get("classname") or "").strip()
-            if not name:
-                continue
-            test_id = f"{classname}::{name}" if classname else name
-            status = "passed"
-            if case.find("failure") is not None:
-                status = "failed"
-            elif case.find("error") is not None:
-                status = "error"
-            elif case.find("skipped") is not None:
-                status = "skipped"
-            cases.append((test_id, status))
-    return cases
-
-
 def _collect_junit_cases(pattern: str) -> list[tuple[str, str]]:
-    """Collect test-case statuses across all matching JUnit XML files."""
+    """Collect individual JUnit test-case statuses for flaky-test trend panels."""
     cases: list[tuple[str, str]] = []
     for path in sorted(glob(pattern)):
-        cases.extend(_load_junit_cases(path))
+        if not os.path.exists(path):
+            continue
+        root = ET.parse(path).getroot()
+        suites: list[ET.Element]
+        if root.tag == "testsuite":
+            suites = [root]
+        elif root.tag == "testsuites":
+            suites = [elem for elem in root if elem.tag == "testsuite"]
+        else:
+            suites = []
+        for suite in suites:
+            for test_case in suite.findall("testcase"):
+                case_name = test_case.attrib.get("name", "").strip()
+                class_name = test_case.attrib.get("classname", "").strip()
+                if not case_name:
+                    continue
+                full_name = f"{class_name}.{case_name}" if class_name else case_name
+                status = "passed"
+                if test_case.find("failure") is not None or test_case.find("error") is not None:
+                    status = "failed"
+                elif test_case.find("skipped") is not None:
+                    status = "skipped"
+                cases.append((full_name, status))
     return cases
 
 
@@ -186,6 +186,7 @@ def _build_payload(
     summary: dict | None = None,
     workspace_line_coverage_percent: float = 0.0,
     source_lines_over_500: int = 0,
+    check_statuses: dict[str, str] | None = None,
 ) -> str:
     """Build the Pushgateway payload for the current suite run."""
     passed = max(tests["tests"] - tests["failures"] - tests["errors"] - tests["skipped"], 0)
@@ -214,23 +215,24 @@ def _build_payload(
         f'platform_quality_gate_workspace_line_coverage_percent{{suite="{suite}"}} {workspace_line_coverage_percent:.3f}',
         "# TYPE platform_quality_gate_source_lines_over_500_total gauge",
         f'platform_quality_gate_source_lines_over_500_total{{suite="{suite}"}} {source_lines_over_500}',
-        "# TYPE platform_quality_gate_test_case_result gauge",
     ]
-    lines.extend(
-        f'platform_quality_gate_test_case_result{{suite="{suite}",test="{_escape_label(test_name)}",status="{_escape_label(test_status)}"}} 1'
-        for test_name, test_status in test_cases
-    )
-    results = summary.get("results", []) if isinstance(summary, dict) else []
-    if results:
+    if check_statuses:
         lines.append("# TYPE titan_iac_quality_gate_checks_total gauge")
-        for result in results:
-            check_name = result.get("name")
-            check_status = result.get("status")
-            if not check_name or not check_status:
-                continue
+        for check_name in CANONICAL_CHECKS:
+            check_status = check_statuses.get(check_name, "not_applicable")
             lines.append(
-                f'titan_iac_quality_gate_checks_total{{suite="{suite}",check="{_escape_label(str(check_name))}",result="{_escape_label(str(check_status))}"}} 1'
+                f'titan_iac_quality_gate_checks_total{{suite="{suite}",check="{_escape_label(check_name)}",result="{_escape_label(check_status)}"}} 1'
             )
+    lines.append("# TYPE platform_quality_gate_test_case_result gauge")
+    if test_cases:
+        for test_name, test_status in test_cases:
+            lines.append(
+                f'platform_quality_gate_test_case_result{{suite="{suite}",test="{_escape_label(test_name)}",status="{_escape_label(test_status)}"}} 1'
+            )
+    else:
+        lines.append(
+            f'platform_quality_gate_test_case_result{{suite="{suite}",test="__no_test_cases__",status="skipped"}} 1'
+        )
     return "\n".join(lines) + "\n"
 
 
@@ -251,7 +253,23 @@ def main() -> int:
     status = "ok" if exit_code == 0 else "failed"
     summary = _load_summary(summary_path)
     workspace_line_coverage_percent = _summary_float(summary, "workspace_line_coverage_percent")
+    if workspace_line_coverage_percent <= 0:
+        workspace_line_coverage_percent = _infer_workspace_coverage_percent(summary, "build/coverage-unit.xml")
     source_lines_over_500 = _summary_int(summary, "source_lines_over_500")
+    if source_lines_over_500 <= 0:
+        source_lines_over_500 = _infer_source_lines_over_500(summary)
+    sonarqube_report = _load_optional_json(os.getenv("QUALITY_GATE_SONARQUBE_REPORT", "build/sonarqube-quality-gate.json"))
+    supply_chain_report = _load_optional_json(os.getenv("QUALITY_GATE_IRONBANK_REPORT", "build/ironbank-compliance.json"))
+    supply_chain_required = os.getenv("QUALITY_GATE_IRONBANK_REQUIRED", "0").strip().lower() in {"1", "true", "yes", "on"}
+    check_statuses = _build_check_statuses(
+        summary=summary,
+        tests=tests,
+        workspace_line_coverage_percent=workspace_line_coverage_percent,
+        source_lines_over_500=source_lines_over_500,
+        sonarqube_report=sonarqube_report,
+        supply_chain_report=supply_chain_report,
+        supply_chain_required=supply_chain_required,
+    )
 
     ok_count = int(
         _fetch_existing_counter(
@@ -284,6 +302,7 @@ def main() -> int:
         summary=summary,
         workspace_line_coverage_percent=workspace_line_coverage_percent,
         source_lines_over_500=source_lines_over_500,
+        check_statuses=check_statuses,
     )
     push_url = f"{pushgateway_url.rstrip('/')}/metrics/job/{job_name}/suite/{suite}"
     _post_text(push_url, payload)
@@ -297,7 +316,7 @@ def main() -> int:
         "tests_skipped": tests["skipped"],
         "ok_count": ok_count,
         "failed_count": failed_count,
-        "checks_recorded": len(summary.get("results", [])) if isinstance(summary, dict) else 0,
+        "checks_recorded": len(check_statuses),
         "workspace_line_coverage_percent": workspace_line_coverage_percent,
         "source_lines_over_500": source_lines_over_500,
     }
@@ -305,5 +324,5 @@ def main() -> int:
     return 0
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":  # pragma: no cover
     raise SystemExit(main())

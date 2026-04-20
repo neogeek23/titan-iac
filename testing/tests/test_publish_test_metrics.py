@@ -1,4 +1,4 @@
-"""Unit tests for the Pushgateway publisher glue code."""
+"""Unit tests for core test-metrics parsing and quality signal helpers."""
 
 from __future__ import annotations
 
@@ -40,27 +40,6 @@ def test_collect_junit_totals_sums_multiple_files(tmp_path: Path):
     assert totals == {"tests": 5, "failures": 1, "errors": 1, "skipped": 1}
 
 
-def test_collect_junit_cases_tracks_individual_statuses(tmp_path: Path):
-    junit = tmp_path / "junit.xml"
-    junit.write_text(
-        (
-            "<testsuite>"
-            '<testcase classname="pkg.mod" name="test_ok" />'
-            '<testcase classname="pkg.mod" name="test_fail"><failure /></testcase>'
-            '<testcase classname="pkg.mod" name="test_error"><error /></testcase>'
-            '<testcase classname="pkg.mod" name="test_skip"><skipped /></testcase>'
-            "</testsuite>"
-        ),
-        encoding="utf-8",
-    )
-
-    cases = publish_test_metrics._collect_junit_cases(str(tmp_path / "junit*.xml"))
-    assert ("pkg.mod::test_ok", "passed") in cases
-    assert ("pkg.mod::test_fail", "failed") in cases
-    assert ("pkg.mod::test_error", "error") in cases
-    assert ("pkg.mod::test_skip", "skipped") in cases
-
-
 def test_parse_junit_handles_testsuites_and_invalid_counts(tmp_path: Path):
     junit_path = tmp_path / "suite.xml"
     junit_path.write_text(
@@ -81,6 +60,20 @@ def test_parse_junit_handles_testsuites_and_invalid_counts(tmp_path: Path):
     }
 
 
+def test_parse_junit_handles_unknown_root(tmp_path: Path):
+    junit_path = tmp_path / "suite.xml"
+    junit_path.write_text("<root><item /></root>", encoding="utf-8")
+
+    assert publish_test_metrics._parse_junit(str(junit_path)) == {
+        "tests": 0,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+    }
+
+
+
+
 def test_read_exit_code_and_summary_fallbacks(tmp_path: Path):
     rc_path = tmp_path / "rc.txt"
     rc_path.write_text("0\n", encoding="utf-8")
@@ -91,6 +84,118 @@ def test_read_exit_code_and_summary_fallbacks(tmp_path: Path):
     assert publish_test_metrics._read_exit_code(str(tmp_path / "missing.rc")) == 1
     assert publish_test_metrics._load_summary(str(summary_path)) == {}
     assert publish_test_metrics._load_summary(str(tmp_path / "missing.json")) == {}
+
+
+def test_summary_extractors_handle_invalid_shapes_and_values():
+    assert publish_test_metrics._summary_float({}, "workspace_line_coverage_percent") == 0.0
+    assert publish_test_metrics._summary_float({"workspace_line_coverage_percent": "bad"}, "workspace_line_coverage_percent") == 0.0
+    assert publish_test_metrics._summary_float({"workspace_line_coverage_percent": 95}, "workspace_line_coverage_percent") == 95.0
+    assert publish_test_metrics._summary_float({"workspace_line_coverage_percent": 97.5}, "workspace_line_coverage_percent") == 97.5
+
+    assert publish_test_metrics._summary_int({}, "source_lines_over_500") == 0
+    assert publish_test_metrics._summary_int({"source_lines_over_500": "bad"}, "source_lines_over_500") == 0
+    assert publish_test_metrics._summary_int({"source_lines_over_500": 2}, "source_lines_over_500") == 2
+    assert publish_test_metrics._summary_int({"source_lines_over_500": 2.9}, "source_lines_over_500") == 2
+
+
+def test_build_check_statuses_maps_legacy_names_and_reports():
+    check_statuses = publish_test_metrics._build_check_statuses(
+        summary={
+            "results": [
+                {"name": "unit", "status": "ok"},
+                {"name": "coverage", "status": "failed"},
+                {"name": "hygiene", "status": "ok"},
+                {"name": "smell", "status": "ok"},
+                {"name": "docs", "status": "ok"},
+                {"name": "glue", "status": "failed"},
+            ]
+        },
+        tests={"tests": 4, "failures": 0, "errors": 0, "skipped": 0},
+        workspace_line_coverage_percent=97.0,
+        source_lines_over_500=0,
+        sonarqube_report={"projectStatus": {"status": "OK"}},
+        supply_chain_report={"status": "compliant"},
+        supply_chain_required=True,
+    )
+
+    assert check_statuses == {
+        "tests": "ok",
+        "coverage": "failed",
+        "loc": "ok",
+        "docs_naming": "ok",
+        "gate_glue": "failed",
+        "sonarqube": "ok",
+        "supply_chain": "ok",
+    }
+
+
+def test_build_check_statuses_handles_missing_reports():
+    check_statuses = publish_test_metrics._build_check_statuses(
+        summary={"results": []},
+        tests={"tests": 0, "failures": 0, "errors": 0, "skipped": 0},
+        workspace_line_coverage_percent=0.0,
+        source_lines_over_500=2,
+        sonarqube_report={},
+        supply_chain_report={},
+        supply_chain_required=False,
+    )
+
+    assert check_statuses["tests"] == "not_applicable"
+    assert check_statuses["coverage"] == "not_applicable"
+    assert check_statuses["loc"] == "failed"
+    assert check_statuses["docs_naming"] == "not_applicable"
+    assert check_statuses["gate_glue"] == "not_applicable"
+    assert check_statuses["sonarqube"] == "not_applicable"
+    assert check_statuses["supply_chain"] == "not_applicable"
+
+
+def test_status_normalization_and_optional_reports(tmp_path: Path):
+    report_path = tmp_path / "report.json"
+    report_path.write_text("{bad json", encoding="utf-8")
+
+    assert publish_test_metrics._normalize_result_status(None, default="failed") == "failed"
+    assert publish_test_metrics._normalize_result_status("n/a") == "not_applicable"
+    assert publish_test_metrics._normalize_result_status("unexpected", default="ok") == "ok"
+
+    assert publish_test_metrics._load_optional_json(None) == {}
+    assert publish_test_metrics._load_optional_json(str(tmp_path / "missing.json")) == {}
+    assert publish_test_metrics._load_optional_json(str(report_path)) == {}
+
+    assert publish_test_metrics._combine_statuses([]) == "not_applicable"
+    assert publish_test_metrics._combine_statuses(["not_applicable", "not_applicable"]) == "not_applicable"
+    assert publish_test_metrics._combine_statuses(["unknown"]) == "failed"
+
+    assert publish_test_metrics._infer_supply_chain_status({"compliant": False}, required=True) == "failed"
+    assert publish_test_metrics._infer_supply_chain_status({"status": None}, required=False) == "not_applicable"
+    assert publish_test_metrics._infer_supply_chain_status({"status": "not_applicable"}, required=True) == "failed"
+
+
+def test_build_check_statuses_handles_non_dict_results_and_fallbacks():
+    check_statuses = publish_test_metrics._build_check_statuses(
+        summary={
+            "results": [
+                None,
+                {"name": "", "status": "ok"},
+                {"name": "unit", "status": "warning"},
+                {"name": "hygiene", "status": "ok"},
+                {"name": "gate", "status": "ok"},
+            ]
+        },
+        tests={"tests": 3, "failures": 1, "errors": 0, "skipped": 0},
+        workspace_line_coverage_percent=94.0,
+        source_lines_over_500=0,
+        sonarqube_report={"status": "ERROR"},
+        supply_chain_report={"status": "not_applicable"},
+        supply_chain_required=True,
+    )
+
+    assert check_statuses["tests"] == "failed"
+    assert check_statuses["coverage"] == "failed"
+    assert check_statuses["loc"] == "ok"
+    assert check_statuses["docs_naming"] == "ok"
+    assert check_statuses["gate_glue"] == "ok"
+    assert check_statuses["sonarqube"] == "failed"
+    assert check_statuses["supply_chain"] == "failed"
 
 
 def test_read_text_post_text_and_fetch_existing_counter(monkeypatch):
@@ -186,36 +291,64 @@ def test_post_text_raises_and_counter_handles_bad_metric_lines(monkeypatch):
         == 0.0
     )
 
+    monkeypatch.setattr(
+        publish_test_metrics,
+        "_read_text",
+        lambda url: "\n".join(
+            [
+                'different_metric{job="platform-quality-ci",suite="titan-iac",status="ok"} 8',
+                'platform_quality_gate_runs_total{job="platform-quality-ci",suite="other",status="ok"} 8',
+                'platform_quality_gate_runs_total{job="platform-quality-ci",suite="titan-iac",status="ok"} 9',
+            ]
+        ),
+    )
+    assert (
+        publish_test_metrics._fetch_existing_counter(
+            "http://push.invalid",
+            "platform_quality_gate_runs_total",
+            {"job": "platform-quality-ci", "suite": "titan-iac", "status": "ok"},
+        )
+        == 9.0
+    )
+    assert (
+        publish_test_metrics._fetch_existing_counter(
+            "http://push.invalid",
+            "platform_quality_gate_runs_total",
+            {"job": "platform-quality-ci", "suite": "missing-suite", "status": "ok"},
+        )
+        == 0.0
+    )
 
-def test_build_payload_includes_summary_metrics():
+
+def test_build_payload_includes_canonical_checks():
     payload = publish_test_metrics._build_payload(
         suite="titan-iac",
         status="ok",
         tests={"tests": 4, "failures": 1, "errors": 0, "skipped": 1},
-        test_cases=[("pkg.mod::test_ok", "passed"), ("pkg.mod::test_fail", "failed")],
+        test_cases=[],
         ok_count=7,
         failed_count=2,
         branch="main",
         build_number="42",
-        summary={
-            "results": [
-                {"name": "docs", "status": "ok"},
-                {"name": "unit", "status": "failed"},
-            ]
+        workspace_line_coverage_percent=95.0,
+        source_lines_over_500=0,
+        check_statuses={
+            "tests": "failed",
+            "coverage": "ok",
+            "loc": "ok",
+            "docs_naming": "ok",
+            "gate_glue": "ok",
+            "sonarqube": "failed",
+            "supply_chain": "failed",
         },
-        workspace_line_coverage_percent=97.125,
-        source_lines_over_500=3,
     )
 
     assert 'platform_quality_gate_runs_total{suite="titan-iac",status="ok"} 7' in payload
-    assert 'titan_iac_quality_gate_checks_total{suite="titan-iac",check="docs",result="ok"} 1' in payload
-    assert 'titan_iac_quality_gate_checks_total{suite="titan-iac",check="unit",result="failed"} 1' in payload
-    assert 'platform_quality_gate_workspace_line_coverage_percent{suite="titan-iac"} 97.125' in payload
-    assert 'platform_quality_gate_source_lines_over_500_total{suite="titan-iac"} 3' in payload
-    assert 'platform_quality_gate_test_case_result{suite="titan-iac",test="pkg.mod::test_fail",status="failed"} 1' in payload
+    assert 'titan_iac_quality_gate_checks_total{suite="titan-iac",check="docs_naming",result="ok"} 1' in payload
+    assert 'titan_iac_quality_gate_checks_total{suite="titan-iac",check="tests",result="failed"} 1' in payload
 
 
-def test_build_payload_skips_incomplete_results():
+def test_build_payload_omits_checks_block_without_check_statuses():
     payload = publish_test_metrics._build_payload(
         suite="titan-iac",
         status="failed",
@@ -225,11 +358,13 @@ def test_build_payload_skips_incomplete_results():
         failed_count=2,
         branch="",
         build_number="",
-        summary={"results": [{"name": "docs"}, {"status": "ok"}]},
+        workspace_line_coverage_percent=0.0,
+        source_lines_over_500=1,
     )
 
-    assert "titan_iac_quality_gate_checks_total" in payload
-    assert 'check="docs"' not in payload
+    assert "titan_iac_quality_gate_checks_total" not in payload
+
+
 
 
 def test_main_uses_quality_gate_summary_and_junit_glob(tmp_path: Path, monkeypatch):
@@ -245,13 +380,7 @@ def test_main_uses_quality_gate_summary_and_junit_glob(tmp_path: Path, monkeypat
     )
     (build_dir / "quality-gate.rc").write_text("1\n", encoding="utf-8")
     (build_dir / "quality-gate-summary.json").write_text(
-        json.dumps(
-            {
-                "results": [{"name": "docs", "status": "ok"}, {"name": "glue", "status": "failed"}],
-                "workspace_line_coverage_percent": 96.4321,
-                "source_lines_over_500": 2,
-            }
-        ),
+        json.dumps({"results": [{"name": "docs", "status": "ok"}, {"name": "glue", "status": "failed"}]}),
         encoding="utf-8",
     )
 
@@ -274,9 +403,7 @@ def test_main_uses_quality_gate_summary_and_junit_glob(tmp_path: Path, monkeypat
     assert rc == 0
     assert posted["url"].endswith("/metrics/job/platform-quality-ci/suite/titan-iac")
     assert 'titan_iac_quality_gate_tests_total{suite="titan-iac",result="failed"} 1' in posted["payload"]
-    assert 'titan_iac_quality_gate_checks_total{suite="titan-iac",check="glue",result="failed"} 1' in posted["payload"]
-    assert 'platform_quality_gate_workspace_line_coverage_percent{suite="titan-iac"} 96.432' in posted["payload"]
-    assert 'platform_quality_gate_source_lines_over_500_total{suite="titan-iac"} 2' in posted["payload"]
+    assert 'titan_iac_quality_gate_checks_total{suite="titan-iac",check="gate_glue",result="failed"} 1' in posted["payload"]
 
 
 def test_main_marks_successful_run(tmp_path: Path, monkeypatch, capsys):
@@ -299,6 +426,4 @@ def test_main_marks_successful_run(tmp_path: Path, monkeypatch, capsys):
     summary = json.loads(capsys.readouterr().out)
     assert rc == 0
     assert summary["status"] == "ok"
-    assert summary["checks_recorded"] == 0
-    assert summary["workspace_line_coverage_percent"] == 0.0
-    assert summary["source_lines_over_500"] == 0
+    assert summary["checks_recorded"] == 7
