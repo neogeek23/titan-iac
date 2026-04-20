@@ -1113,7 +1113,7 @@ def testing_case_variable():
         "name": "test",
         "label": "Test Case",
         "type": "query",
-        "query": 'label_values(platform_quality_gate_test_case_result{suite=~"${suite:regex}",job="platform-quality-ci"}, test)',
+        "query": f'label_values(platform_quality_gate_test_case_result{{suite=~"${{suite:regex}}",{PLATFORM_TEST_EXPORT_FILTER}}}, test)',
         "current": {"text": "All", "value": "$__all", "selected": True},
         "options": [],
         "hide": 0,
