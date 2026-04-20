@@ -40,6 +40,27 @@ def test_collect_junit_totals_sums_multiple_files(tmp_path: Path):
     assert totals == {"tests": 5, "failures": 1, "errors": 1, "skipped": 1}
 
 
+def test_collect_junit_cases_tracks_individual_statuses(tmp_path: Path):
+    junit = tmp_path / "junit.xml"
+    junit.write_text(
+        (
+            "<testsuite>"
+            '<testcase classname="pkg.mod" name="test_ok" />'
+            '<testcase classname="pkg.mod" name="test_fail"><failure /></testcase>'
+            '<testcase classname="pkg.mod" name="test_error"><error /></testcase>'
+            '<testcase classname="pkg.mod" name="test_skip"><skipped /></testcase>'
+            "</testsuite>"
+        ),
+        encoding="utf-8",
+    )
+
+    cases = publish_test_metrics._collect_junit_cases(str(tmp_path / "junit*.xml"))
+    assert ("pkg.mod::test_ok", "passed") in cases
+    assert ("pkg.mod::test_fail", "failed") in cases
+    assert ("pkg.mod::test_error", "error") in cases
+    assert ("pkg.mod::test_skip", "skipped") in cases
+
+
 def test_parse_junit_handles_testsuites_and_invalid_counts(tmp_path: Path):
     junit_path = tmp_path / "suite.xml"
     junit_path.write_text(
@@ -171,6 +192,7 @@ def test_build_payload_includes_summary_metrics():
         suite="titan-iac",
         status="ok",
         tests={"tests": 4, "failures": 1, "errors": 0, "skipped": 1},
+        test_cases=[("pkg.mod::test_ok", "passed"), ("pkg.mod::test_fail", "failed")],
         ok_count=7,
         failed_count=2,
         branch="main",
@@ -190,6 +212,7 @@ def test_build_payload_includes_summary_metrics():
     assert 'titan_iac_quality_gate_checks_total{suite="titan-iac",check="unit",result="failed"} 1' in payload
     assert 'platform_quality_gate_workspace_line_coverage_percent{suite="titan-iac"} 97.125' in payload
     assert 'platform_quality_gate_source_lines_over_500_total{suite="titan-iac"} 3' in payload
+    assert 'platform_quality_gate_test_case_result{suite="titan-iac",test="pkg.mod::test_fail",status="failed"} 1' in payload
 
 
 def test_build_payload_skips_incomplete_results():
@@ -197,6 +220,7 @@ def test_build_payload_skips_incomplete_results():
         suite="titan-iac",
         status="failed",
         tests={"tests": 0, "failures": 0, "errors": 0, "skipped": 0},
+        test_cases=[],
         ok_count=1,
         failed_count=2,
         branch="",
