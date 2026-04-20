@@ -512,6 +512,18 @@ PLATFORM_TEST_SUITE_VALUE_BY_NAME = {
     "bstein_home": "bstein_home|bstein-home",
     "data_prepper": "data_prepper|data-prepper",
 }
+PLATFORM_TEST_JENKINS_JOB_BY_SUITE = {
+    "ariadne": "ariadne",
+    "metis": "metis",
+    "ananke": "ananke",
+    "atlasbot": "atlasbot",
+    "pegasus": "pegasus",
+    "soteria": "Soteria",
+    "titan_iac": "titan-iac",
+    "bstein_home": "bstein-dev-home",
+    "data_prepper": "data-prepper",
+}
+JENKINS_UI_BASE_DEFAULT = "https://ci.bstein.dev"
 PLATFORM_TEST_SUITE_MATCHER = "|".join(
     PLATFORM_TEST_SUITE_VALUE_BY_NAME.get(suite, suite) for suite in PLATFORM_TEST_SUITE_NAMES
 )
@@ -1124,6 +1136,44 @@ def testing_case_variable():
         "sort": 1,
         "skipUrlSync": False,
     }
+
+
+def jenkins_base_variable():
+    return {
+        "name": "jenkins_base",
+        "label": "Jenkins Base URL",
+        "type": "textbox",
+        "query": JENKINS_UI_BASE_DEFAULT,
+        "current": {
+            "text": JENKINS_UI_BASE_DEFAULT,
+            "value": JENKINS_UI_BASE_DEFAULT,
+            "selected": True,
+        },
+        "hide": 0,
+        "skipUrlSync": False,
+    }
+
+
+def jenkins_suite_links(base_var="${jenkins_base}"):
+    links = [{"title": "Open Jenkins", "url": f"{base_var}/", "targetBlank": True}]
+    for suite in PLATFORM_TEST_SUITE_NAMES:
+        job = PLATFORM_TEST_JENKINS_JOB_BY_SUITE.get(suite, suite)
+        encoded_job = urllib.parse.quote(job, safe="")
+        links.append(
+            {
+                "title": f"{suite}: Job",
+                "url": f"{base_var}/job/{encoded_job}/",
+                "targetBlank": True,
+            }
+        )
+        links.append(
+            {
+                "title": f"{suite}: Last Artifacts",
+                "url": f"{base_var}/job/{encoded_job}/lastCompletedBuild/artifact/",
+                "targetBlank": True,
+            }
+        )
+    return links
 
 
 def bargauge_panel(
@@ -3015,10 +3065,14 @@ def build_jobs_dashboard():
         f'(max by (suite) ({{{coverage_metric_selector}}})) '
         f'or on(suite) (max by (suite) (platform_quality_gate_workspace_line_coverage_percent{{{workspace_coverage_selector}}}))'
     )
-    coverage_with_missing = coverage_by_suite
+    coverage_with_missing = (
+        f"({coverage_by_suite}) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[30d])))) - 1)"
+    )
     coverage_gap = f"clamp_min(95 - ({coverage_by_suite}), 0)"
     smell_by_suite = f'max by (suite) (platform_quality_gate_source_lines_over_500_total{{{smell_selector}}})'
-    smell_with_missing = smell_by_suite
+    smell_with_missing = (
+        f"({smell_by_suite}) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[30d])))) - 1)"
+    )
     average_coverage = f"(avg(({coverage_by_suite})) or on() vector(0))"
     suites_loc_violating = f'(sum((({smell_by_suite}) > bool 0)) or on() vector(0))'
 
@@ -3096,6 +3150,9 @@ def build_jobs_dashboard():
     )
     missing_loc_by_suite = (
         f'(({suite_universe}) unless on(suite) count by (suite) (platform_quality_gate_source_lines_over_500_total{{{exported}}}))'
+    )
+    missing_test_case_by_suite = (
+        f'(({suite_universe}) unless on(suite) count by (suite) (platform_quality_gate_test_case_result{{{exported}}}))'
     )
 
     success_thresholds = {
@@ -3638,6 +3695,7 @@ def build_jobs_dashboard():
             legend_display="list",
             legend_placement="bottom",
             legend_calcs=["lastNotNull", "max", "sum"],
+            links=jenkins_suite_links(),
         )
     )
     panels.append(
@@ -3651,6 +3709,7 @@ def build_jobs_dashboard():
             legend_display="list",
             legend_placement="bottom",
             legend_calcs=["lastNotNull", "sum"],
+            links=jenkins_suite_links(),
         )
     )
     panels.append(
@@ -3665,6 +3724,7 @@ def build_jobs_dashboard():
             sort_order="desc",
             thresholds=failures_thresholds,
             limit=9,
+            links=jenkins_suite_links(),
         )
     )
 
@@ -3817,6 +3877,20 @@ def build_jobs_dashboard():
             thresholds=failures_thresholds,
         )
     )
+    panels.append(
+        bargauge_panel(
+            148,
+            "Missing Test-Case Metrics by Suite",
+            missing_test_case_by_suite,
+            {"h": 6, "w": 24, "x": 0, "y": 74},
+            unit="none",
+            instant=True,
+            legend="{{suite}}",
+            sort_order="desc",
+            thresholds=missing_thresholds,
+            decimals=0,
+        )
+    )
 
     return {
         "uid": "atlas-jobs",
@@ -3833,6 +3907,7 @@ def build_jobs_dashboard():
             "list": [
                 testing_suite_variable(),
                 testing_case_variable(),
+                jenkins_base_variable(),
             ]
         },
     }

@@ -2084,7 +2084,104 @@
         "tooltip": {
           "mode": "multi"
         }
-      }
+      },
+      "links": [
+        {
+          "title": "Open Jenkins",
+          "url": "${jenkins_base}/",
+          "targetBlank": true
+        },
+        {
+          "title": "ariadne: Job",
+          "url": "${jenkins_base}/job/ariadne/",
+          "targetBlank": true
+        },
+        {
+          "title": "ariadne: Last Artifacts",
+          "url": "${jenkins_base}/job/ariadne/lastCompletedBuild/artifact/",
+          "targetBlank": true
+        },
+        {
+          "title": "metis: Job",
+          "url": "${jenkins_base}/job/metis/",
+          "targetBlank": true
+        },
+        {
+          "title": "metis: Last Artifacts",
+          "url": "${jenkins_base}/job/metis/lastCompletedBuild/artifact/",
+          "targetBlank": true
+        },
+        {
+          "title": "ananke: Job",
+          "url": "${jenkins_base}/job/ananke/",
+          "targetBlank": true
+        },
+        {
+          "title": "ananke: Last Artifacts",
+          "url": "${jenkins_base}/job/ananke/lastCompletedBuild/artifact/",
+          "targetBlank": true
+        },
+        {
+          "title": "atlasbot: Job",
+          "url": "${jenkins_base}/job/atlasbot/",
+          "targetBlank": true
+        },
+        {
+          "title": "atlasbot: Last Artifacts",
+          "url": "${jenkins_base}/job/atlasbot/lastCompletedBuild/artifact/",
+          "targetBlank": true
+        },
+        {
+          "title": "pegasus: Job",
+          "url": "${jenkins_base}/job/pegasus/",
+          "targetBlank": true
+        },
+        {
+          "title": "pegasus: Last Artifacts",
+          "url": "${jenkins_base}/job/pegasus/lastCompletedBuild/artifact/",
+          "targetBlank": true
+        },
+        {
+          "title": "soteria: Job",
+          "url": "${jenkins_base}/job/Soteria/",
+          "targetBlank": true
+        },
+        {
+          "title": "soteria: Last Artifacts",
+          "url": "${jenkins_base}/job/Soteria/lastCompletedBuild/artifact/",
+          "targetBlank": true
+        },
+        {
+          "title": "titan_iac: Job",
+          "url": "${jenkins_base}/job/titan-iac/",
+          "targetBlank": true
+        },
+        {
+          "title": "titan_iac: Last Artifacts",
+          "url": "${jenkins_base}/job/titan-iac/lastCompletedBuild/artifact/",
+          "targetBlank": true
+        },
+        {
+          "title": "bstein_home: Job",
+          "url": "${jenkins_base}/job/bstein-dev-home/",
+          "targetBlank": true
+        },
+        {
+          "title": "bstein_home: Last Artifacts",
+          "url": "${jenkins_base}/job/bstein-dev-home/lastCompletedBuild/artifact/",
+          "targetBlank": true
+        },
+        {
+          "title": "data_prepper: Job",
+          "url": "${jenkins_base}/job/data-prepper/",
+          "targetBlank": true
+        },
+        {
+          "title": "data_prepper: Last Artifacts",
+          "url": "${jenkins_base}/job/data-prepper/lastCompletedBuild/artifact/",
+          "targetBlank": true
+        }
+      ]
     },
     {
       "id": 146,
@@ -2135,7 +2232,104 @@
         "tooltip": {
           "mode": "multi"
         }
-      }
+      },
+      "links": [
+        {
+          "title": "Open Jenkins",
+          "url": "${jenkins_base}/",
+          "targetBlank": true
+        },
+        {
+          "title": "ariadne: Job",
+          "url": "${jenkins_base}/job/ariadne/",
+          "targetBlank": true
+        },
+        {
+          "title": "ariadne: Last Artifacts",
+          "url": "${jenkins_base}/job/ariadne/lastCompletedBuild/artifact/",
+          "targetBlank": true
+        },
+        {
+          "title": "metis: Job",
+          "url": "${jenkins_base}/job/metis/",
+          "targetBlank": true
+        },
+        {
+          "title": "metis: Last Artifacts",
+          "url": "${jenkins_base}/job/metis/lastCompletedBuild/artifact/",
+          "targetBlank": true
+        },
+        {
+          "title": "ananke: Job",
+          "url": "${jenkins_base}/job/ananke/",
+          "targetBlank": true
+        },
+        {
+          "title": "ananke: Last Artifacts",
+          "url": "${jenkins_base}/job/ananke/lastCompletedBuild/artifact/",
+          "targetBlank": true
+        },
+        {
+          "title": "atlasbot: Job",
+          "url": "${jenkins_base}/job/atlasbot/",
+          "targetBlank": true
+        },
+        {
+          "title": "atlasbot: Last Artifacts",
+          "url": "${jenkins_base}/job/atlasbot/lastCompletedBuild/artifact/",
+          "targetBlank": true
+        },
+        {
+          "title": "pegasus: Job",
+          "url": "${jenkins_base}/job/pegasus/",
+          "targetBlank": true
+        },
+        {
+          "title": "pegasus: Last Artifacts",
+          "url": "${jenkins_base}/job/pegasus/lastCompletedBuild/artifact/",
+          "targetBlank": true
+        },
+        {
+          "title": "soteria: Job",
+          "url": "${jenkins_base}/job/Soteria/",
+          "targetBlank": true
+        },
+        {
+          "title": "soteria: Last Artifacts",
+          "url": "${jenkins_base}/job/Soteria/lastCompletedBuild/artifact/",
+          "targetBlank": true
+        },
+        {
+          "title": "titan_iac: Job",
+          "url": "${jenkins_base}/job/titan-iac/",
+          "targetBlank": true
+        },
+        {
+          "title": "titan_iac: Last Artifacts",
+          "url": "${jenkins_base}/job/titan-iac/lastCompletedBuild/artifact/",
+          "targetBlank": true
+        },
+        {
+          "title": "bstein_home: Job",
+          "url": "${jenkins_base}/job/bstein-dev-home/",
+          "targetBlank": true
+        },
+        {
+          "title": "bstein_home: Last Artifacts",
+          "url": "${jenkins_base}/job/bstein-dev-home/lastCompletedBuild/artifact/",
+          "targetBlank": true
+        },
+        {
+          "title": "data_prepper: Job",
+          "url": "${jenkins_base}/job/data-prepper/",
+          "targetBlank": true
+        },
+        {
+          "title": "data_prepper: Last Artifacts",
+          "url": "${jenkins_base}/job/data-prepper/lastCompletedBuild/artifact/",
+          "targetBlank": true
+        }
+      ]
     },
     {
       "id": 147,
@@ -2199,6 +2393,103 @@
           "values": false
         }
       },
+      "links": [
+        {
+          "title": "Open Jenkins",
+          "url": "${jenkins_base}/",
+          "targetBlank": true
+        },
+        {
+          "title": "ariadne: Job",
+          "url": "${jenkins_base}/job/ariadne/",
+          "targetBlank": true
+        },
+        {
+          "title": "ariadne: Last Artifacts",
+          "url": "${jenkins_base}/job/ariadne/lastCompletedBuild/artifact/",
+          "targetBlank": true
+        },
+        {
+          "title": "metis: Job",
+          "url": "${jenkins_base}/job/metis/",
+          "targetBlank": true
+        },
+        {
+          "title": "metis: Last Artifacts",
+          "url": "${jenkins_base}/job/metis/lastCompletedBuild/artifact/",
+          "targetBlank": true
+        },
+        {
+          "title": "ananke: Job",
+          "url": "${jenkins_base}/job/ananke/",
+          "targetBlank": true
+        },
+        {
+          "title": "ananke: Last Artifacts",
+          "url": "${jenkins_base}/job/ananke/lastCompletedBuild/artifact/",
+          "targetBlank": true
+        },
+        {
+          "title": "atlasbot: Job",
+          "url": "${jenkins_base}/job/atlasbot/",
+          "targetBlank": true
+        },
+        {
+          "title": "atlasbot: Last Artifacts",
+          "url": "${jenkins_base}/job/atlasbot/lastCompletedBuild/artifact/",
+          "targetBlank": true
+        },
+        {
+          "title": "pegasus: Job",
+          "url": "${jenkins_base}/job/pegasus/",
+          "targetBlank": true
+        },
+        {
+          "title": "pegasus: Last Artifacts",
+          "url": "${jenkins_base}/job/pegasus/lastCompletedBuild/artifact/",
+          "targetBlank": true
+        },
+        {
+          "title": "soteria: Job",
+          "url": "${jenkins_base}/job/Soteria/",
+          "targetBlank": true
+        },
+        {
+          "title": "soteria: Last Artifacts",
+          "url": "${jenkins_base}/job/Soteria/lastCompletedBuild/artifact/",
+          "targetBlank": true
+        },
+        {
+          "title": "titan_iac: Job",
+          "url": "${jenkins_base}/job/titan-iac/",
+          "targetBlank": true
+        },
+        {
+          "title": "titan_iac: Last Artifacts",
+          "url": "${jenkins_base}/job/titan-iac/lastCompletedBuild/artifact/",
+          "targetBlank": true
+        },
+        {
+          "title": "bstein_home: Job",
+          "url": "${jenkins_base}/job/bstein-dev-home/",
+          "targetBlank": true
+        },
+        {
+          "title": "bstein_home: Last Artifacts",
+          "url": "${jenkins_base}/job/bstein-dev-home/lastCompletedBuild/artifact/",
+          "targetBlank": true
+        },
+        {
+          "title": "data_prepper: Job",
+          "url": "${jenkins_base}/job/data-prepper/",
+          "targetBlank": true
+        },
+        {
+          "title": "data_prepper: Last Artifacts",
+          "url": "${jenkins_base}/job/data-prepper/lastCompletedBuild/artifact/",
+          "targetBlank": true
+        }
+      ],
       "transformations": [
         {
           "id": "sortBy",
@@ -2233,7 +2524,7 @@
       },
       "targets": [
         {
-          "expr": "sort((max by (suite) ({__name__=~\".*_quality_gate_coverage_percent\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"})) or on(suite) (max by (suite) (platform_quality_gate_workspace_line_coverage_percent{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"})))",
+          "expr": "sort(((max by (suite) ({__name__=~\".*_quality_gate_coverage_percent\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"})) or on(suite) (max by (suite) (platform_quality_gate_workspace_line_coverage_percent{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])))) - 1))",
           "refId": "A",
           "legendFormat": "{{suite}}",
           "instant": true
@@ -2318,7 +2609,7 @@
       },
       "targets": [
         {
-          "expr": "sort_desc(max by (suite) (platform_quality_gate_source_lines_over_500_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}))",
+          "expr": "sort_desc((max by (suite) (platform_quality_gate_source_lines_over_500_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"})) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])))) - 1))",
           "refId": "A",
           "legendFormat": "{{suite}}",
           "instant": true
@@ -2981,6 +3272,73 @@
           }
         }
       ]
+    },
+    {
+      "id": 148,
+      "type": "bargauge",
+      "title": "Missing Test-Case Metrics by Suite",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "atlas-vm"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 74
+      },
+      "targets": [
+        {
+          "expr": "sort_desc(((label_replace(vector(1), \"suite\", \"ariadne\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"metis\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"ananke\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"atlasbot\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"pegasus\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"soteria\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"titan_iac\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"bstein_home\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"data_prepper\", \"__name__\", \".*\")) unless on(suite) count by (suite) (platform_quality_gate_test_case_result{exported_job=\"platform-quality-ci\"})))",
+          "refId": "A",
+          "legendFormat": "{{suite}}",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "max": null,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "displayMode": "gradient",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": [
+              "Value"
+            ],
+            "order": "desc"
+          }
+        }
+      ]
     }
   ],
   "time": {
@@ -3082,6 +3440,19 @@
         "allValue": ".*",
         "refresh": 2,
         "sort": 1,
+        "skipUrlSync": false
+      },
+      {
+        "name": "jenkins_base",
+        "label": "Jenkins Base URL",
+        "type": "textbox",
+        "query": "https://ci.bstein.dev",
+        "current": {
+          "text": "https://ci.bstein.dev",
+          "value": "https://ci.bstein.dev",
+          "selected": true
+        },
+        "hide": 0,
         "skipUrlSync": false
       }
     ]
