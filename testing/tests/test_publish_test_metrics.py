@@ -1,3 +1,5 @@
+"""Unit tests for core test-metrics parsing and quality signal helpers."""
+
 from __future__ import annotations
 
 import json
@@ -68,6 +70,8 @@ def test_parse_junit_handles_unknown_root(tmp_path: Path):
         "errors": 0,
         "skipped": 0,
     }
+
+
 
 
 def test_read_exit_code_and_summary_fallbacks(tmp_path: Path):
@@ -359,6 +363,8 @@ def test_build_payload_omits_checks_block_without_check_statuses():
     )
 
     assert "titan_iac_quality_gate_checks_total" not in payload
+
+
 
 
 def test_main_uses_quality_gate_summary_and_junit_glob(tmp_path: Path, monkeypatch):
