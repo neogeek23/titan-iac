@@ -36,6 +36,10 @@ spec:
           HARBOR_STREAMING_ROBOT_USERNAME={{ .Data.data.username }}
           HARBOR_STREAMING_ROBOT_PASSWORD={{ .Data.data.password }}
           {{ end }}
+          {{ with secret "kv/data/atlas/jenkins/harbor-streaming-robot-creds" }}
+          HARBOR_STREAMING_ROBOT_USERNAME={{ .Data.data.username }}
+          HARBOR_STREAMING_ROBOT_PASSWORD={{ .Data.data.password }}
+          {{ end }}
           {{ with secret "kv/data/atlas/shared/harbor-pull" }}
           {{- if and .Data.data.username .Data.data.password }}
           HARBOR_PULL_USERNAME={{ .Data.data.username }}
