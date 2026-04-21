@@ -8,7 +8,6 @@ spec:
   restartPolicy: Never
   serviceAccountName: jenkins
   nodeSelector:
-    hardware: rpi5
     node-role.kubernetes.io/worker: "true"
   containers:
     - name: git
