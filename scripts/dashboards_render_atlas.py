@@ -3201,20 +3201,24 @@ def build_jobs_dashboard():
         f'sort_desc(count by (suite, branch) (max_over_time(platform_quality_gate_build_info{{{build_info_selector},branch!~"main|master|origin/main|origin/master|unknown"}}[30d])))'
     )
 
-    missing_tests_by_suite = (
-        f'(({suite_universe}) unless on(suite) count by (suite) ({{__name__=~".*_quality_gate_tests_total",{exported}}}))'
+    def _missing_suite_series(presence_expr: str) -> str:
+        missing = f"(({suite_universe}) unless on(suite) {presence_expr})"
+        return f"({missing}) or on(suite) (0 * ({suite_universe}))"
+
+    missing_tests_by_suite = _missing_suite_series(
+        f'count by (suite) ({{__name__=~".*_quality_gate_tests_total",{exported}}})'
     )
-    missing_checks_by_suite = (
-        f'(({suite_universe}) unless on(suite) count by (suite) ({{__name__=~".*_quality_gate_checks_total",{exported}}}))'
+    missing_checks_by_suite = _missing_suite_series(
+        f'count by (suite) ({{__name__=~".*_quality_gate_checks_total",{exported}}})'
     )
-    missing_coverage_by_suite = (
-        f'(({suite_universe}) unless on(suite) count by (suite) (platform_quality_gate_workspace_line_coverage_percent{{{exported}}}))'
+    missing_coverage_by_suite = _missing_suite_series(
+        f"count by (suite) (platform_quality_gate_workspace_line_coverage_percent{{{exported}}})"
     )
-    missing_loc_by_suite = (
-        f'(({suite_universe}) unless on(suite) count by (suite) (platform_quality_gate_source_lines_over_500_total{{{exported}}}))'
+    missing_loc_by_suite = _missing_suite_series(
+        f"count by (suite) (platform_quality_gate_source_lines_over_500_total{{{exported}}})"
     )
-    missing_test_case_by_suite = (
-        f'(({suite_universe}) unless on(suite) count by (suite) (platform_quality_gate_test_case_result{{{exported}}}))'
+    missing_test_case_by_suite = _missing_suite_series(
+        f"count by (suite) (platform_quality_gate_test_case_result{{{exported}}})"
     )
 
     success_thresholds = {
