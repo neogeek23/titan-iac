@@ -48,7 +48,7 @@ resources:
   - metis-ingress.yaml
 images:
   - name: registry.bstein.dev/bstein/ariadne
-    newTag: 0.1.0-121 # {"$imagepolicy": "maintenance:ariadne:tag"}
+    newTag: 0.1.0-129 # {"$imagepolicy": "maintenance:ariadne:tag"}
   - name: registry.bstein.dev/bstein/metis
     newTag: 0.1.0-25-amd64
   - name: registry.bstein.dev/bstein/soteria
