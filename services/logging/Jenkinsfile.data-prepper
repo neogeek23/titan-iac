@@ -322,7 +322,7 @@ platform_quality_gate_test_case_result{suite="${suite}",test="__no_test_cases__"
 METRICS
         '''
       }
-      archiveArtifacts artifacts: 'build/**/*.json,build/**/*.xml,build/**/*.txt,build/**/*.rc', allowEmptyArchive: true, fingerprint: true
+      archiveArtifacts artifacts: 'build/**', allowEmptyArchive: true, fingerprint: true
     }
   }
 }
