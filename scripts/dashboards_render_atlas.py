@@ -1138,6 +1138,24 @@ def testing_case_variable():
     }
 
 
+def testing_branch_variable():
+    return {
+        "name": "branch",
+        "label": "Branch",
+        "type": "query",
+        "query": f'label_values(platform_quality_gate_build_info{{suite=~"${{suite:regex}}",{PLATFORM_TEST_EXPORT_FILTER}}}, branch)',
+        "current": {"text": "All", "value": "$__all", "selected": True},
+        "options": [],
+        "hide": 0,
+        "multi": False,
+        "includeAll": True,
+        "allValue": ".*",
+        "refresh": 2,
+        "sort": 1,
+        "skipUrlSync": False,
+    }
+
+
 def jenkins_base_variable():
     return {
         "name": "jenkins_base",
@@ -3020,6 +3038,7 @@ def build_jobs_dashboard():
     panels = []
     suite_var = "${suite:regex}"
     test_var = "${test:regex}"
+    branch_var = "${branch:regex}"
     success = PLATFORM_TEST_SUCCESS_STATUS
     exported = PLATFORM_TEST_EXPORT_FILTER
     runs_selector = f'suite=~"{suite_var}",{exported}'
@@ -3031,6 +3050,7 @@ def build_jobs_dashboard():
     workspace_coverage_selector = f'suite=~"{suite_var}",{exported}'
     smell_selector = f'suite=~"{suite_var}",{exported}'
     test_case_selector = f'suite=~"{suite_var}",test=~"{test_var}",test!="__no_test_cases__",{exported}'
+    build_info_selector = f'suite=~"{suite_var}",branch=~"{branch_var}",{exported}'
 
     suite_universe = " or ".join(
         f'label_replace(vector(1), "suite", "{suite}", "__name__", ".*")'
@@ -3138,6 +3158,12 @@ def build_jobs_dashboard():
             "legendFormat": "skipped · {{suite}}",
         },
     ]
+    recent_branch_evidence = (
+        f'sort_desc(count by (suite, branch) (max_over_time(platform_quality_gate_build_info{{{build_info_selector}}}[30d])))'
+    )
+    non_primary_branch_evidence = (
+        f'sort_desc(count by (suite, branch) (max_over_time(platform_quality_gate_build_info{{{build_info_selector},branch!~"main|master|origin/main|origin/master|unknown"}}[30d])))'
+    )
 
     missing_tests_by_suite = (
         f'(({suite_universe}) unless on(suite) count by (suite) ({{__name__=~".*_quality_gate_tests_total",{exported}}}))'
@@ -3891,6 +3917,36 @@ def build_jobs_dashboard():
             decimals=0,
         )
     )
+    panels.append(
+        bargauge_panel(
+            149,
+            "Recent Branch Evidence by Suite (30d)",
+            recent_branch_evidence,
+            {"h": 7, "w": 12, "x": 0, "y": 80},
+            unit="none",
+            instant=True,
+            legend="{{suite}} · {{branch}}",
+            sort_order="desc",
+            thresholds=missing_thresholds,
+            decimals=0,
+            links=jenkins_suite_links(),
+        )
+    )
+    panels.append(
+        bargauge_panel(
+            150,
+            "Non-Primary Branch Evidence (30d)",
+            non_primary_branch_evidence,
+            {"h": 7, "w": 12, "x": 12, "y": 80},
+            unit="none",
+            instant=True,
+            legend="{{suite}} · {{branch}}",
+            sort_order="desc",
+            thresholds=failures_thresholds,
+            decimals=0,
+            links=jenkins_suite_links(),
+        )
+    )
 
     return {
         "uid": "atlas-jobs",
@@ -3907,6 +3963,7 @@ def build_jobs_dashboard():
             "list": [
                 testing_suite_variable(),
                 testing_case_variable(),
+                testing_branch_variable(),
                 jenkins_base_variable(),
             ]
         },
