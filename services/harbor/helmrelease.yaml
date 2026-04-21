@@ -53,7 +53,7 @@ spec:
         registry:
           existingClaim: harbor-registry
           accessMode: ReadWriteOnce
-          size: 50Gi
+          size: 100Gi
         jobservice:
           jobLog:
             existingClaim: harbor-jobservice-logs
