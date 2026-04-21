@@ -49,13 +49,20 @@ def test_build_payload_includes_explicit_test_case_series():
         failed_count=1,
         branch="main",
         build_number="5",
+        jenkins_job="titan-iac",
         workspace_line_coverage_percent=95.0,
         source_lines_over_500=0,
         check_statuses={"tests": "failed"},
     )
 
-    assert 'platform_quality_gate_test_case_result{suite="titan-iac",test="alpha::case_one",status="failed"} 1' in payload
-    assert 'platform_quality_gate_test_case_result{suite="titan-iac",test="beta::case_two",status="passed"} 1' in payload
+    assert (
+        'platform_quality_gate_test_case_result{suite="titan-iac",branch="main",build_number="5",jenkins_job="titan-iac",test="alpha::case_one",status="failed"} 1'
+        in payload
+    )
+    assert (
+        'platform_quality_gate_test_case_result{suite="titan-iac",branch="main",build_number="5",jenkins_job="titan-iac",test="beta::case_two",status="passed"} 1'
+        in payload
+    )
 
 
 def test_main_uses_reported_coverage_and_loc_without_fallback(tmp_path: Path, monkeypatch, capsys):

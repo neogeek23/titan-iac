@@ -295,8 +295,11 @@ EOF
           if [ "${status}" != "ok" ]; then
             gate_glue_check="failed"
           fi
-          metric_branch="$(printf '%s' "${BRANCH_NAME:-${GIT_BRANCH:-unknown}}" | jq -Rsa . | sed -e 's/^"//' -e 's/"$//')"
+          metric_branch_raw="${BRANCH_NAME:-${GIT_BRANCH:-unknown}}"
+          metric_branch_raw="${metric_branch_raw#origin/}"
+          metric_branch="$(printf '%s' "${metric_branch_raw}" | jq -Rsa . | sed -e 's/^"//' -e 's/"$//')"
           metric_build_number="$(printf '%s' "${BUILD_NUMBER:-unknown}" | jq -Rsa . | sed -e 's/^"//' -e 's/"$//')"
+          metric_jenkins_job="$(printf '%s' "${JOB_NAME:-data-prepper}" | jq -Rsa . | sed -e 's/^"//' -e 's/"$//')"
           cat <<METRICS | curl -fsS -X PUT --data-binary @- "${gateway}/metrics/job/platform-quality-ci/suite/${suite}" >/dev/null || \
             echo "warning: metrics push failed for suite=${suite}" >&2
 # TYPE platform_quality_gate_runs_total counter
@@ -312,7 +315,7 @@ platform_quality_gate_workspace_line_coverage_percent{suite="${suite}"} 0
 # TYPE platform_quality_gate_source_lines_over_500_total gauge
 platform_quality_gate_source_lines_over_500_total{suite="${suite}"} 0
 # TYPE platform_quality_gate_build_info gauge
-platform_quality_gate_build_info{suite="${suite}",branch="${metric_branch}",build_number="${metric_build_number}"} 1
+platform_quality_gate_build_info{suite="${suite}",branch="${metric_branch}",build_number="${metric_build_number}",jenkins_job="${metric_jenkins_job}"} 1
 # TYPE data_prepper_quality_gate_checks_total gauge
 data_prepper_quality_gate_checks_total{suite="${suite}",check="tests",result="not_applicable"} 1
 data_prepper_quality_gate_checks_total{suite="${suite}",check="coverage",result="not_applicable"} 1
@@ -322,7 +325,7 @@ data_prepper_quality_gate_checks_total{suite="${suite}",check="gate_glue",result
 data_prepper_quality_gate_checks_total{suite="${suite}",check="sonarqube",result="${sonarqube_check}"} 1
 data_prepper_quality_gate_checks_total{suite="${suite}",check="supply_chain",result="${supply_chain_check}"} 1
 # TYPE platform_quality_gate_test_case_result gauge
-platform_quality_gate_test_case_result{suite="${suite}",test="__no_test_cases__",status="skipped"} 1
+platform_quality_gate_test_case_result{suite="${suite}",branch="${metric_branch}",build_number="${metric_build_number}",jenkins_job="${metric_jenkins_job}",test="__no_test_cases__",status="skipped"} 1
 METRICS
         '''
       }

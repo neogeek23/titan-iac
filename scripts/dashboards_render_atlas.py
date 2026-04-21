@@ -920,6 +920,7 @@ def timeseries_panel(
     targets=None,
     field_overrides=None,
     description=None,
+    data_links=None,
 ):
     """Return a Grafana time-series panel definition."""
     target_list = targets if targets is not None else [{"expr": expr, "refId": "A"}]
@@ -949,6 +950,8 @@ def timeseries_panel(
         panel["timeFrom"] = time_from
     if links:
         panel["links"] = links
+    if data_links:
+        panel["fieldConfig"]["defaults"]["links"] = data_links
     if description:
         panel["description"] = description
     return panel
@@ -1125,7 +1128,7 @@ def testing_case_variable():
         "name": "test",
         "label": "Test Case",
         "type": "query",
-        "query": f'label_values(platform_quality_gate_test_case_result{{suite=~"${{suite:regex}}",test!="__no_test_cases__",{PLATFORM_TEST_EXPORT_FILTER}}}, test)',
+        "query": f'label_values(platform_quality_gate_test_case_result{{suite=~"${{suite:regex}}",branch=~"${{branch:regex}}",test!="__no_test_cases__",{PLATFORM_TEST_EXPORT_FILTER}}}, test)',
         "current": {"text": "All", "value": "$__all", "selected": True},
         "options": [],
         "hide": 0,
@@ -1194,6 +1197,36 @@ def jenkins_suite_links(base_var="${jenkins_base}"):
     return links
 
 
+def jenkins_artifact_data_links(base_var="${jenkins_base}"):
+    return [
+        {
+            "title": "Open build artifacts",
+            "url": f"{base_var}/job/${{__field.labels.jenkins_job}}/${{__field.labels.build_number}}/artifact/",
+            "targetBlank": True,
+        },
+        {
+            "title": "Open build",
+            "url": f"{base_var}/job/${{__field.labels.jenkins_job}}/${{__field.labels.build_number}}/",
+            "targetBlank": True,
+        },
+    ]
+
+
+def jenkins_latest_artifact_data_links(base_var="${jenkins_base}"):
+    return [
+        {
+            "title": "Open latest artifacts",
+            "url": f"{base_var}/job/${{__field.labels.jenkins_job}}/lastCompletedBuild/artifact/",
+            "targetBlank": True,
+        },
+        {
+            "title": "Open Jenkins job",
+            "url": f"{base_var}/job/${{__field.labels.jenkins_job}}/",
+            "targetBlank": True,
+        },
+    ]
+
+
 def bargauge_panel(
     panel_id,
     title,
@@ -1209,6 +1242,7 @@ def bargauge_panel(
     decimals=None,
     instant=False,
     overrides=None,
+    data_links=None,
 ):
     """Return a bar gauge panel with label-aware reduction."""
     cleaned_expr = expr.strip()
@@ -1265,6 +1299,8 @@ def bargauge_panel(
         panel["fieldConfig"]["defaults"]["decimals"] = decimals
     if links:
         panel["links"] = links
+    if data_links:
+        panel["fieldConfig"]["defaults"]["links"] = data_links
     # Keep bars ordered by value descending for readability.
     panel["transformations"] = [
         {
@@ -3049,7 +3085,7 @@ def build_jobs_dashboard():
     coverage_metric_selector = f'__name__=~".*_quality_gate_coverage_percent",suite=~"{suite_var}",{exported}'
     workspace_coverage_selector = f'suite=~"{suite_var}",{exported}'
     smell_selector = f'suite=~"{suite_var}",{exported}'
-    test_case_selector = f'suite=~"{suite_var}",test=~"{test_var}",test!="__no_test_cases__",{exported}'
+    test_case_selector = f'suite=~"{suite_var}",branch=~"{branch_var}",test=~"{test_var}",test!="__no_test_cases__",{exported}'
     build_info_selector = f'suite=~"{suite_var}",branch=~"{branch_var}",{exported}'
 
     suite_universe = " or ".join(
@@ -3134,28 +3170,28 @@ def build_jobs_dashboard():
         return f'({core}) or on(suite) (0 * ({suite_universe}))'
 
     problematic_tests_history_core = (
-        f'topk(12, sum by (suite, test) (increase(platform_quality_gate_test_case_result{{suite=~"{suite_var}",test!="__no_test_cases__",status="failed",{exported}}}[$__interval])))'
+        f'topk(12, sum by (suite, test, jenkins_job) (increase(platform_quality_gate_test_case_result{{suite=~"{suite_var}",branch=~"{branch_var}",test!="__no_test_cases__",status="failed",{exported}}}[$__interval])))'
     )
     problematic_tests_history = f"({problematic_tests_history_core}) or on() vector(0)"
     worst_test_per_suite_core = (
-        f'topk by (suite) (1, sum by (suite, test) (increase(platform_quality_gate_test_case_result{{suite=~"{suite_var}",test!="__no_test_cases__",status="failed",{exported}}}[30d])))'
+        f'topk by (suite) (1, sum by (suite, test, jenkins_job) (increase(platform_quality_gate_test_case_result{{suite=~"{suite_var}",branch=~"{branch_var}",test!="__no_test_cases__",status="failed",{exported}}}[30d])))'
     )
     worst_test_per_suite = f"({worst_test_per_suite_core}) or on() vector(0)"
     selected_test_pass_fail = [
         {
             "refId": "A",
-            "expr": f'sum by (suite) (increase(platform_quality_gate_test_case_result{{{test_case_selector},status="passed"}}[$__interval])) or on() vector(0)',
-            "legendFormat": "passed · {{suite}}",
+            "expr": f'sum by (suite, test, status, jenkins_job, build_number) (max_over_time(platform_quality_gate_test_case_result{{{test_case_selector},status="passed"}}[$__interval])) or on() vector(0)',
+            "legendFormat": "passed · {{suite}} · #{{build_number}}",
         },
         {
             "refId": "B",
-            "expr": f'sum by (suite) (increase(platform_quality_gate_test_case_result{{{test_case_selector},status="failed"}}[$__interval])) or on() vector(0)',
-            "legendFormat": "failed · {{suite}}",
+            "expr": f'sum by (suite, test, status, jenkins_job, build_number) (max_over_time(platform_quality_gate_test_case_result{{{test_case_selector},status="failed"}}[$__interval])) or on() vector(0)',
+            "legendFormat": "failed · {{suite}} · #{{build_number}}",
         },
         {
             "refId": "C",
-            "expr": f'sum by (suite) (increase(platform_quality_gate_test_case_result{{{test_case_selector},status="skipped"}}[$__interval])) or on() vector(0)',
-            "legendFormat": "skipped · {{suite}}",
+            "expr": f'sum by (suite, test, status, jenkins_job, build_number) (max_over_time(platform_quality_gate_test_case_result{{{test_case_selector},status="skipped"}}[$__interval])) or on() vector(0)',
+            "legendFormat": "skipped · {{suite}} · #{{build_number}}",
         },
     ]
     recent_branch_evidence = (
@@ -3722,6 +3758,7 @@ def build_jobs_dashboard():
             legend_placement="bottom",
             legend_calcs=["lastNotNull", "max", "sum"],
             links=jenkins_suite_links(),
+            data_links=jenkins_latest_artifact_data_links(),
         )
     )
     panels.append(
@@ -3736,6 +3773,7 @@ def build_jobs_dashboard():
             legend_placement="bottom",
             legend_calcs=["lastNotNull", "sum"],
             links=jenkins_suite_links(),
+            data_links=jenkins_artifact_data_links(),
         )
     )
     panels.append(
@@ -3751,6 +3789,7 @@ def build_jobs_dashboard():
             thresholds=failures_thresholds,
             limit=9,
             links=jenkins_suite_links(),
+            data_links=jenkins_latest_artifact_data_links(),
         )
     )
 
@@ -3962,8 +4001,8 @@ def build_jobs_dashboard():
         "templating": {
             "list": [
                 testing_suite_variable(),
-                testing_case_variable(),
                 testing_branch_variable(),
+                testing_case_variable(),
                 jenkins_base_variable(),
             ]
         },

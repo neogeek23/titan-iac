@@ -2069,14 +2069,26 @@ data:
           },
           "targets": [
             {
-              "expr": "(topk(12, sum by (suite, test) (increase(platform_quality_gate_test_case_result{suite=~\"${suite:regex}\",test!=\"__no_test_cases__\",status=\"failed\",exported_job=\"platform-quality-ci\"}[$__interval])))) or on() vector(0)",
+              "expr": "(topk(12, sum by (suite, test, jenkins_job) (increase(platform_quality_gate_test_case_result{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test!=\"__no_test_cases__\",status=\"failed\",exported_job=\"platform-quality-ci\"}[$__interval])))) or on() vector(0)",
               "refId": "A",
               "legendFormat": "{{suite}} \u00b7 {{test}}"
             }
           ],
           "fieldConfig": {
             "defaults": {
-              "unit": "none"
+              "unit": "none",
+              "links": [
+                {
+                  "title": "Open latest artifacts",
+                  "url": "${jenkins_base}/job/${__field.labels.jenkins_job}/lastCompletedBuild/artifact/",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Open Jenkins job",
+                  "url": "${jenkins_base}/job/${__field.labels.jenkins_job}/",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -2209,23 +2221,35 @@ data:
           "targets": [
             {
               "refId": "A",
-              "expr": "sum by (suite) (increase(platform_quality_gate_test_case_result{suite=~\"${suite:regex}\",test=~\"${test:regex}\",test!=\"__no_test_cases__\",exported_job=\"platform-quality-ci\",status=\"passed\"}[$__interval])) or on() vector(0)",
-              "legendFormat": "passed \u00b7 {{suite}}"
+              "expr": "sum by (suite, test, status, jenkins_job, build_number) (max_over_time(platform_quality_gate_test_case_result{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test=~\"${test:regex}\",test!=\"__no_test_cases__\",exported_job=\"platform-quality-ci\",status=\"passed\"}[$__interval])) or on() vector(0)",
+              "legendFormat": "passed \u00b7 {{suite}} \u00b7 #{{build_number}}"
             },
             {
               "refId": "B",
-              "expr": "sum by (suite) (increase(platform_quality_gate_test_case_result{suite=~\"${suite:regex}\",test=~\"${test:regex}\",test!=\"__no_test_cases__\",exported_job=\"platform-quality-ci\",status=\"failed\"}[$__interval])) or on() vector(0)",
-              "legendFormat": "failed \u00b7 {{suite}}"
+              "expr": "sum by (suite, test, status, jenkins_job, build_number) (max_over_time(platform_quality_gate_test_case_result{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test=~\"${test:regex}\",test!=\"__no_test_cases__\",exported_job=\"platform-quality-ci\",status=\"failed\"}[$__interval])) or on() vector(0)",
+              "legendFormat": "failed \u00b7 {{suite}} \u00b7 #{{build_number}}"
             },
             {
               "refId": "C",
-              "expr": "sum by (suite) (increase(platform_quality_gate_test_case_result{suite=~\"${suite:regex}\",test=~\"${test:regex}\",test!=\"__no_test_cases__\",exported_job=\"platform-quality-ci\",status=\"skipped\"}[$__interval])) or on() vector(0)",
-              "legendFormat": "skipped \u00b7 {{suite}}"
+              "expr": "sum by (suite, test, status, jenkins_job, build_number) (max_over_time(platform_quality_gate_test_case_result{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test=~\"${test:regex}\",test!=\"__no_test_cases__\",exported_job=\"platform-quality-ci\",status=\"skipped\"}[$__interval])) or on() vector(0)",
+              "legendFormat": "skipped \u00b7 {{suite}} \u00b7 #{{build_number}}"
             }
           ],
           "fieldConfig": {
             "defaults": {
-              "unit": "none"
+              "unit": "none",
+              "links": [
+                {
+                  "title": "Open build artifacts",
+                  "url": "${jenkins_base}/job/${__field.labels.jenkins_job}/${__field.labels.build_number}/artifact/",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Open build",
+                  "url": "${jenkins_base}/job/${__field.labels.jenkins_job}/${__field.labels.build_number}/",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -2356,7 +2380,7 @@ data:
           },
           "targets": [
             {
-              "expr": "sort_desc((topk by (suite) (1, sum by (suite, test) (increase(platform_quality_gate_test_case_result{suite=~\"${suite:regex}\",test!=\"__no_test_cases__\",status=\"failed\",exported_job=\"platform-quality-ci\"}[30d])))) or on() vector(0))",
+              "expr": "sort_desc((topk by (suite) (1, sum by (suite, test, jenkins_job) (increase(platform_quality_gate_test_case_result{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test!=\"__no_test_cases__\",status=\"failed\",exported_job=\"platform-quality-ci\"}[30d])))) or on() vector(0))",
               "refId": "A",
               "legendFormat": "{{suite}} \u00b7 {{test}}",
               "instant": true
@@ -2387,7 +2411,19 @@ data:
                     "value": 5
                   }
                 ]
-              }
+              },
+              "links": [
+                {
+                  "title": "Open latest artifacts",
+                  "url": "${jenkins_base}/job/${__field.labels.jenkins_job}/lastCompletedBuild/artifact/",
+                  "targetBlank": true
+                },
+                {
+                  "title": "Open Jenkins job",
+                  "url": "${jenkins_base}/job/${__field.labels.jenkins_job}/",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -3769,10 +3805,10 @@ data:
             "skipUrlSync": false
           },
           {
-            "name": "test",
-            "label": "Test Case",
+            "name": "branch",
+            "label": "Branch",
             "type": "query",
-            "query": "label_values(platform_quality_gate_test_case_result{suite=~\"${suite:regex}\",test!=\"__no_test_cases__\",exported_job=\"platform-quality-ci\"}, test)",
+            "query": "label_values(platform_quality_gate_build_info{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}, branch)",
             "current": {
               "text": "All",
               "value": "$__all",
@@ -3788,10 +3824,10 @@ data:
             "skipUrlSync": false
           },
           {
-            "name": "branch",
-            "label": "Branch",
+            "name": "test",
+            "label": "Test Case",
             "type": "query",
-            "query": "label_values(platform_quality_gate_build_info{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}, branch)",
+            "query": "label_values(platform_quality_gate_test_case_result{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test!=\"__no_test_cases__\",exported_job=\"platform-quality-ci\"}, test)",
             "current": {
               "text": "All",
               "value": "$__all",

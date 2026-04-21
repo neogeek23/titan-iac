@@ -330,6 +330,7 @@ def test_build_payload_includes_canonical_checks():
         failed_count=2,
         branch="main",
         build_number="42",
+        jenkins_job="titan-iac",
         workspace_line_coverage_percent=95.0,
         source_lines_over_500=0,
         check_statuses={
@@ -358,6 +359,7 @@ def test_build_payload_omits_checks_block_without_check_statuses():
         failed_count=2,
         branch="",
         build_number="",
+        jenkins_job="titan-iac",
         workspace_line_coverage_percent=0.0,
         source_lines_over_500=1,
     )
