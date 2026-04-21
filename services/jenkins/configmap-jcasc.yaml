@@ -51,6 +51,11 @@ data:
               username: "${HARBOR_STREAMING_ROBOT_USERNAME}"
               password: "${HARBOR_STREAMING_ROBOT_PASSWORD}"
               description: "Harbor robot for streaming pushes"
+          - string:
+              scope: GLOBAL
+              id: sonarqube-token
+              secret: "${SONARQUBE_TOKEN}"
+              description: "SonarQube token for quality-gate evidence collection"
   jobs.yaml: |
     jobs:
       - script: |
