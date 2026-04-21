@@ -1,5 +1,4 @@
 {
-  "scope_note": "Quality-gate LOC/naming/coverage checks apply to managed automation and testing modules only, not broad Flux/Kubernetes manifest trees.",
   "required_docs": [
     {
       "path": "README.md",
@@ -16,20 +15,27 @@
   ],
   "managed_modules": [
     "ci/scripts/publish_test_metrics.py",
-    "services/mailu/scripts/mailu_sync.py",
+    "ci/scripts/publish_test_metrics_quality.py",
     "testing/__init__.py",
     "testing/quality_contract.py",
     "testing/quality_docs.py",
     "testing/quality_hygiene.py",
     "testing/quality_coverage.py",
-    "testing/quality_gate.py"
+    "testing/quality_gate.py",
+    "ci/tests/glue/test_ariadne_schedules.py",
+    "ci/tests/glue/test_glue_metrics.py",
+    "testing/tests/test_publish_test_metrics.py",
+    "testing/tests/test_quality_contract.py",
+    "testing/tests/test_quality_gate.py"
   ],
   "lint_paths": [
     "ci/scripts/publish_test_metrics.py",
+    "ci/scripts/publish_test_metrics_quality.py",
     "ci/tests/glue",
     "scripts/tests",
     "services/comms/scripts/tests",
     "services/mailu/scripts/mailu_sync.py",
+    "testing/tests",
     "testing"
   ],
   "pytest_suites": {
@@ -70,6 +76,8 @@
       "hygiene",
       "unit",
       "coverage",
+      "sonarqube",
+      "ironbank",
       "glue"
     ]
   },
@@ -151,6 +159,7 @@
     "minimum_percent": 95.0,
     "tracked_files": [
       "ci/scripts/publish_test_metrics.py",
+      "ci/scripts/publish_test_metrics_quality.py",
       "testing/quality_contract.py",
       "testing/quality_docs.py",
       "testing/quality_hygiene.py",
