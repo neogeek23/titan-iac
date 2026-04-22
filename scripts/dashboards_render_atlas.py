@@ -3939,7 +3939,8 @@ def build_jobs_dashboard():
         bargauge_panel(
             35,
             "Projects Failing Sonar Gate",
-            f'sort_desc(count by (project_key) (sonarqube_project_quality_gate_pass{{project_key=~"{suite_var}",status!~"OK|ok"}}))',
+            f'(sort_desc(count by (project_key) (sonarqube_project_quality_gate_pass{{project_key=~"{suite_var}",status!~"OK|ok"}})) '
+            f'or on() label_replace(vector(0), "project_key", "none", "__name__", ".*"))',
             {"h": 6, "w": 6, "x": 18, "y": 68},
             unit="none",
             instant=True,
@@ -4013,6 +4014,12 @@ def build_jobs_dashboard():
             ]
         },
     }
+
+
+def build_testing_dashboard():
+    dashboard = build_jobs_dashboard()
+    dashboard["uid"] = "atlas-testing"
+    return dashboard
 
 
 def build_power_dashboard():
@@ -4312,6 +4319,10 @@ DASHBOARDS = {
     "atlas-jobs": {
         "builder": build_jobs_dashboard,
         "configmap": ROOT / "services" / "monitoring" / "grafana-dashboard-jobs.yaml",
+    },
+    "atlas-testing": {
+        "builder": build_testing_dashboard,
+        "configmap": ROOT / "services" / "monitoring" / "grafana-dashboard-testing.yaml",
     },
     "atlas-power": {
         "builder": build_power_dashboard,
