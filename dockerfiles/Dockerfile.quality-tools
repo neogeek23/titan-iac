@@ -3,6 +3,7 @@ FROM debian:bookworm-slim
 
 ARG SONAR_SCANNER_VERSION=8.0.1.6346
 ARG TRIVY_VERSION=0.70.0
+ENV TRIVY_CACHE_DIR=/opt/trivy-cache
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
@@ -34,5 +35,9 @@ RUN set -eux; \
   trivy --version; \
   sonar-scanner -v
 
-WORKDIR /workspace
+RUN set -eux; \
+  mkdir -p "${TRIVY_CACHE_DIR}"; \
+  trivy image --download-db-only --cache-dir "${TRIVY_CACHE_DIR}"; \
+  chmod -R a+rX "${TRIVY_CACHE_DIR}"
 
+WORKDIR /workspace
