@@ -54,6 +54,7 @@
       "junit": "build/junit-unit.xml",
       "coverage_sources": [
         "ci/scripts",
+        "scripts.dashboards_render_atlas",
         "services/mailu/scripts",
         "testing"
       ],
