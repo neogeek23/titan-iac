@@ -17,6 +17,8 @@
     "ci/scripts/publish_test_metrics.py",
     "ci/scripts/publish_test_metrics_quality.py",
     "ci/scripts/supply_chain_report.py",
+    "services/mailu/scripts/mailu_sync.py",
+    "services/mailu/scripts/mailu_sync_listener.py",
     "testing/__init__.py",
     "testing/quality_contract.py",
     "testing/quality_docs.py",
@@ -37,6 +39,7 @@
     "scripts/tests",
     "services/comms/scripts/tests",
     "services/mailu/scripts/mailu_sync.py",
+    "services/mailu/scripts/mailu_sync_listener.py",
     "testing/tests",
     "testing"
   ],
@@ -117,7 +120,8 @@
       "ci/tests/**/*.py",
       "scripts/tests/**/*.py",
       "services/*/scripts/tests/**/*.py",
-      "services/mailu/scripts/mailu_sync.py"
+      "services/mailu/scripts/mailu_sync.py",
+      "services/mailu/scripts/mailu_sync_listener.py"
     ],
     "naming_rules": [
       {
@@ -163,6 +167,8 @@
       "ci/scripts/publish_test_metrics.py",
       "ci/scripts/publish_test_metrics_quality.py",
       "ci/scripts/supply_chain_report.py",
+      "services/mailu/scripts/mailu_sync.py",
+      "services/mailu/scripts/mailu_sync_listener.py",
       "testing/quality_contract.py",
       "testing/quality_docs.py",
       "testing/quality_hygiene.py",

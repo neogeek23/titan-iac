@@ -1,3 +1,5 @@
+"""HTTP debounce wrapper for triggering the Mailu Keycloak sync job."""
+
 import http.server
 import json
 import os
