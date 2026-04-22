@@ -10,6 +10,8 @@ spec:
       app: metis-sentinel-amd64
   updateStrategy:
     type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 25%
   template:
     metadata:
       labels:
