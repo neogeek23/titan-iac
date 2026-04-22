@@ -182,6 +182,56 @@ EOF
         }
       }
     }
+    stage('Validation tests') {
+      steps {
+        container('git') {
+          sh '''#!/usr/bin/env sh
+            set -eu
+            mkdir -p build
+            failures=0
+            cases=""
+
+            add_case() {
+              name="$1"
+              message="$2"
+              if [ -n "${message}" ]; then
+                failures=$((failures + 1))
+                cases="${cases}<testcase classname=\"data_prepper.packaging\" name=\"${name}\"><failure message=\"${message}\" /></testcase>"
+              else
+                cases="${cases}<testcase classname=\"data_prepper.packaging\" name=\"${name}\" />"
+              fi
+            }
+
+            if [ -s dockerfiles/Dockerfile.data-prepper ]; then
+              add_case "dockerfile_present" ""
+            else
+              add_case "dockerfile_present" "dockerfiles/Dockerfile.data-prepper is missing or empty"
+            fi
+
+            if [ -s services/logging/scripts/data_prepper_pipelines.yaml ]; then
+              add_case "pipeline_config_present" ""
+            else
+              add_case "pipeline_config_present" "data_prepper_pipelines.yaml is missing or empty"
+            fi
+
+            if grep -q 'data-prepper-helmrelease.yaml' services/logging/kustomization.yaml; then
+              add_case "logging_kustomization_includes_data_prepper" ""
+            else
+              add_case "logging_kustomization_includes_data_prepper" "services/logging/kustomization.yaml does not include data-prepper HelmRelease"
+            fi
+
+            cat > build/junit-data-prepper.xml <<EOF
+<testsuite name="data_prepper.packaging" tests="3" failures="${failures}" errors="0" skipped="0">
+${cases}
+</testsuite>
+EOF
+            if [ "${failures}" -ne 0 ]; then
+              exit 1
+            fi
+          '''
+        }
+      }
+    }
     stage('Enforce quality gate') {
       steps {
         container('git') {
@@ -290,7 +340,7 @@ EOF
       container('git') {
         sh '''
           set -euo pipefail
-          apk add --no-cache curl jq >/dev/null 2>&1 || true
+          apk add --no-cache curl jq python3 >/dev/null 2>&1 || true
           suite="${SUITE_NAME}"
           gateway="${PUSHGATEWAY_URL}"
           status="${QUALITY_OUTCOME:-failed}"
@@ -350,16 +400,90 @@ EOF
           metric_branch="$(printf '%s' "${metric_branch_raw}" | jq -Rsa . | sed -e 's/^"//' -e 's/"$//')"
           metric_build_number="$(printf '%s' "${BUILD_NUMBER:-unknown}" | jq -Rsa . | sed -e 's/^"//' -e 's/"$//')"
           metric_jenkins_job="$(printf '%s' "${JOB_NAME:-data-prepper}" | jq -Rsa . | sed -e 's/^"//' -e 's/"$//')"
-          cat <<METRICS | curl -fsS -X PUT --data-binary @- "${gateway}/metrics/job/platform-quality-ci/suite/${suite}" >/dev/null || \
-            echo "warning: metrics push failed for suite=${suite}" >&2
+          export METRIC_SUITE="${suite}"
+          export METRIC_BRANCH_RAW="${metric_branch_raw}"
+          export METRIC_BUILD_NUMBER_RAW="${BUILD_NUMBER:-unknown}"
+          export METRIC_JENKINS_JOB_RAW="${JOB_NAME:-data-prepper}"
+          python3 - <<'PY'
+import glob
+import os
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+
+def label_value(value: str) -> str:
+    return value.replace("\\", "\\\\").replace("\n", "\\n").replace('"', '\\"')
+
+
+totals = {"passed": 0, "failed": 0, "error": 0, "skipped": 0}
+case_lines = []
+suite = os.environ["METRIC_SUITE"]
+branch = os.environ["METRIC_BRANCH_RAW"]
+build_number = os.environ["METRIC_BUILD_NUMBER_RAW"]
+jenkins_job = os.environ["METRIC_JENKINS_JOB_RAW"]
+
+for path in glob.glob("build/junit-*.xml"):
+    try:
+        root = ET.parse(path).getroot()
+    except ET.ParseError:
+        totals["error"] += 1
+        continue
+    for case in root.findall(".//testcase"):
+        name = case.get("name") or "unnamed"
+        classname = case.get("classname") or Path(path).stem
+        test_name = f"{classname}::{name}" if classname else name
+        status = "passed"
+        if case.find("error") is not None:
+            status = "error"
+        elif case.find("failure") is not None:
+            status = "failed"
+        elif case.find("skipped") is not None:
+            status = "skipped"
+        totals[status] += 1
+        labels = {
+            "suite": suite,
+            "branch": branch,
+            "build_number": build_number,
+            "jenkins_job": jenkins_job,
+            "test": test_name,
+            "status": status,
+        }
+        label_blob = ",".join(f'{key}="{label_value(value)}"' for key, value in labels.items())
+        case_lines.append(f"platform_quality_gate_test_case_result{{{label_blob}}} 1")
+
+if not case_lines:
+    totals["skipped"] += 1
+    labels = {
+        "suite": suite,
+        "branch": branch,
+        "build_number": build_number,
+        "jenkins_job": jenkins_job,
+        "test": "__no_test_cases__",
+        "status": "skipped",
+    }
+    label_blob = ",".join(f'{key}="{label_value(value)}"' for key, value in labels.items())
+    case_lines.append(f"platform_quality_gate_test_case_result{{{label_blob}}} 1")
+
+Path("build/test-counts.env").write_text(
+    "\n".join(f"test_{key}_count={value}" for key, value in totals.items()) + "\n",
+    encoding="utf-8",
+)
+Path("build/testcase-metrics.prom").write_text("\n".join(case_lines) + "\n", encoding="utf-8")
+PY
+          . build/test-counts.env
+          tests_check="ok"
+          if [ "$((test_failed_count + test_error_count))" -gt 0 ]; then
+            tests_check="failed"
+          fi
+          cat > build/platform-quality-metrics.prom <<METRICS
 # TYPE platform_quality_gate_runs_total counter
 platform_quality_gate_runs_total{suite="${suite}",status="ok"} ${ok_count}
 platform_quality_gate_runs_total{suite="${suite}",status="failed"} ${failed_count}
 # TYPE data_prepper_quality_gate_tests_total gauge
-data_prepper_quality_gate_tests_total{suite="${suite}",result="passed"} 0
-data_prepper_quality_gate_tests_total{suite="${suite}",result="failed"} 0
-data_prepper_quality_gate_tests_total{suite="${suite}",result="error"} 0
-data_prepper_quality_gate_tests_total{suite="${suite}",result="skipped"} 0
+data_prepper_quality_gate_tests_total{suite="${suite}",result="passed"} ${test_passed_count}
+data_prepper_quality_gate_tests_total{suite="${suite}",result="failed"} ${test_failed_count}
+data_prepper_quality_gate_tests_total{suite="${suite}",result="error"} ${test_error_count}
+data_prepper_quality_gate_tests_total{suite="${suite}",result="skipped"} ${test_skipped_count}
 # TYPE platform_quality_gate_workspace_line_coverage_percent gauge
 # No coverable project source is present in this packaging suite; report full
 # non-applicable coverage so rollups do not confuse N/A with uncovered code.
@@ -369,7 +493,7 @@ platform_quality_gate_source_lines_over_500_total{suite="${suite}"} 0
 # TYPE platform_quality_gate_build_info gauge
 platform_quality_gate_build_info{suite="${suite}",branch="${metric_branch}",build_number="${metric_build_number}",jenkins_job="${metric_jenkins_job}"} 1
 # TYPE data_prepper_quality_gate_checks_total gauge
-data_prepper_quality_gate_checks_total{suite="${suite}",check="tests",result="not_applicable"} 1
+data_prepper_quality_gate_checks_total{suite="${suite}",check="tests",result="${tests_check}"} 1
 data_prepper_quality_gate_checks_total{suite="${suite}",check="coverage",result="not_applicable"} 1
 data_prepper_quality_gate_checks_total{suite="${suite}",check="loc",result="not_applicable"} 1
 data_prepper_quality_gate_checks_total{suite="${suite}",check="docs_naming",result="not_applicable"} 1
@@ -377,9 +501,16 @@ data_prepper_quality_gate_checks_total{suite="${suite}",check="gate_glue",result
 data_prepper_quality_gate_checks_total{suite="${suite}",check="sonarqube",result="${sonarqube_check}"} 1
 data_prepper_quality_gate_checks_total{suite="${suite}",check="supply_chain",result="${supply_chain_check}"} 1
 # TYPE platform_quality_gate_test_case_result gauge
-platform_quality_gate_test_case_result{suite="${suite}",branch="${metric_branch}",build_number="${metric_build_number}",jenkins_job="${metric_jenkins_job}",test="__no_test_cases__",status="skipped"} 1
 METRICS
+          cat build/testcase-metrics.prom >> build/platform-quality-metrics.prom
+          curl -fsS -X PUT --data-binary @build/platform-quality-metrics.prom "${gateway}/metrics/job/platform-quality-ci/suite/${suite}" >/dev/null || \
+            echo "warning: metrics push failed for suite=${suite}" >&2
         '''
+      }
+      script {
+        if (fileExists('build/junit-data-prepper.xml')) {
+          junit allowEmptyResults: true, testResults: 'build/junit-*.xml'
+        }
       }
       archiveArtifacts artifacts: 'build/**', allowEmptyArchive: true, fingerprint: true
     }
