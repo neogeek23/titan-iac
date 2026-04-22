@@ -15,7 +15,9 @@ RUN apt-get update \
     git \
     jq \
     unzip \
-  && rm -rf /var/lib/apt/lists/*
+  && rm -rf /var/lib/apt/lists/* \
+  && groupadd --system quality-tools \
+  && useradd --system --uid 65532 --gid quality-tools --home-dir /nonexistent --shell /usr/sbin/nologin quality-tools
 
 RUN set -eux; \
   scanner_zip="sonar-scanner-cli-${SONAR_SCANNER_VERSION}-linux-aarch64.zip"; \
@@ -38,6 +40,9 @@ RUN set -eux; \
 RUN set -eux; \
   mkdir -p "${TRIVY_CACHE_DIR}"; \
   trivy image --download-db-only --cache-dir "${TRIVY_CACHE_DIR}"; \
-  chmod -R a+rX "${TRIVY_CACHE_DIR}"
+  chmod -R a+rX "${TRIVY_CACHE_DIR}"; \
+  mkdir -p /workspace; \
+  chown quality-tools:quality-tools /workspace
 
 WORKDIR /workspace
+USER quality-tools
