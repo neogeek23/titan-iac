@@ -11,6 +11,14 @@ def load_module():
     return module
 
 
+def flatten_panels(panels):
+    flat = []
+    for panel in panels:
+        flat.append(panel)
+        flat.extend(panel.get("panels", []))
+    return flat
+
+
 def test_table_panel_options_and_filterable():
     mod = load_module()
     panel = mod.table_panel(
@@ -73,7 +81,7 @@ def test_testing_suite_variable_uses_canonical_values_only():
 def test_jobs_dashboard_separates_current_gate_health_from_reliability():
     mod = load_module()
     dashboard = mod.build_jobs_dashboard()
-    panels_by_title = {panel["title"]: panel for panel in dashboard["panels"]}
+    panels_by_title = {panel["title"]: panel for panel in flatten_panels(dashboard["panels"])}
 
     assert "Current Gate Health by Suite" in panels_by_title
     assert "Run Reliability by Suite (24h)" in panels_by_title
@@ -93,3 +101,34 @@ def test_jobs_dashboard_separates_current_gate_health_from_reliability():
     assert reliability_panel["fieldConfig"]["defaults"]["mappings"] == [
         {"type": "value", "options": {"-1": {"text": "no runs"}}}
     ]
+
+
+def test_jobs_dashboard_collapses_heavy_drilldowns_for_light_first_paint():
+    mod = load_module()
+    dashboard = mod.build_jobs_dashboard()
+    panels = dashboard["panels"]
+    rows = [panel for panel in panels if panel["type"] == "row"]
+    visible_query_panels = [panel for panel in panels if panel["type"] != "row"]
+    nested_panels_by_title = {
+        child["title"]: child
+        for row in rows
+        for child in row.get("panels", [])
+    }
+
+    assert len(panels) == 16
+    assert len(visible_query_panels) == 11
+    assert sum(len(panel.get("targets", [])) for panel in visible_query_panels) == 11
+    assert [row["title"] for row in rows] == [
+        "Reliability And Run History",
+        "Failure Trends By Check",
+        "Success Trends By Check",
+        "Test Drilldowns And Problem Tests",
+        "Telemetry Completeness, SonarQube, And Branches",
+    ]
+    assert all(row["collapsed"] for row in rows)
+
+    assert "Failure Trend: Coverage" in nested_panels_by_title
+    assert "Success Trend: Supply Chain" in nested_panels_by_title
+    assert "Selected Test Pass Rate History" in nested_panels_by_title
+    assert "Missing Coverage Metrics by Suite" in nested_panels_by_title
+    assert "SonarQube API Up" in nested_panels_by_title

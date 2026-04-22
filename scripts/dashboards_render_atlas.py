@@ -1322,6 +1322,18 @@ def text_panel(panel_id, title, content, grid):
     }
 
 
+def row_panel(panel_id, title, y, *, collapsed=True, panels=None):
+    """Return a Grafana row, optionally carrying collapsed child panels."""
+    return {
+        "id": panel_id,
+        "type": "row",
+        "title": title,
+        "gridPos": {"h": 1, "w": 24, "x": 0, "y": y},
+        "collapsed": collapsed,
+        **({"panels": panels or []} if collapsed else {}),
+    }
+
+
 DASHBOARD_LINK_TITLES = {
     "atlas-overview": "Open Atlas Overview",
     "atlas-pods": "Open Atlas Pods",
@@ -3820,6 +3832,63 @@ def build_jobs_dashboard():
             links=jenkins_suite_links(),
         )
     )
+
+    # Keep the first paint intentionally light. The detailed matrices remain
+    # available, but they stay collapsed so browsers do not render every series
+    # and legend before the operator asks for them.
+    panel_by_id = {panel["id"]: panel for panel in panels}
+    visible_layout = {
+        2: {"h": 4, "w": 4, "x": 0, "y": 0},
+        3: {"h": 4, "w": 4, "x": 4, "y": 0},
+        4: {"h": 4, "w": 4, "x": 8, "y": 0},
+        5: {"h": 4, "w": 4, "x": 12, "y": 0},
+        6: {"h": 4, "w": 4, "x": 16, "y": 0},
+        7: {"h": 4, "w": 4, "x": 20, "y": 0},
+        8: {"h": 7, "w": 8, "x": 0, "y": 4},
+        9: {"h": 7, "w": 8, "x": 8, "y": 4},
+        10: {"h": 7, "w": 8, "x": 16, "y": 4},
+        17: {"h": 7, "w": 12, "x": 0, "y": 11},
+        18: {"h": 7, "w": 12, "x": 12, "y": 11},
+    }
+    compact_panels = []
+    for panel_id, grid in visible_layout.items():
+        panel = panel_by_id[panel_id]
+        panel["gridPos"] = grid
+        compact_panels.append(panel)
+
+    def children(ids):
+        return [panel_by_id[panel_id] for panel_id in ids]
+
+    compact_panels.extend(
+        [
+            row_panel(500, "Reliability And Run History", 18, panels=children([11, 12, 13, 14])),
+            row_panel(
+                501,
+                "Failure Trends By Check",
+                19,
+                panels=children([130, 131, 132, 133, 134, 135, 136]),
+            ),
+            row_panel(
+                502,
+                "Success Trends By Check",
+                20,
+                panels=children([138, 139, 140, 141, 142, 143, 144]),
+            ),
+            row_panel(
+                503,
+                "Test Drilldowns And Problem Tests",
+                21,
+                panels=children([145, 147, 146, 152]),
+            ),
+            row_panel(
+                504,
+                "Telemetry Completeness, SonarQube, And Branches",
+                22,
+                panels=children([27, 28, 29, 30, 31, 32, 33, 34, 35, 148, 151, 149, 150]),
+            ),
+        ]
+    )
+    panels = compact_panels
 
     return {
         "uid": "atlas-jobs",
