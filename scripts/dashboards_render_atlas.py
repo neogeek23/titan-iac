@@ -529,7 +529,7 @@ PLATFORM_TEST_SUITE_MATCHER = "|".join(
     PLATFORM_TEST_SUITE_VALUE_BY_NAME.get(suite, suite) for suite in PLATFORM_TEST_SUITE_NAMES
 )
 PLATFORM_TEST_SUITE_CANONICAL_MATCHER = "|".join(PLATFORM_TEST_SUITE_NAMES)
-PLATFORM_TEST_SUITE_VARIABLE_ALL_MATCHER = PLATFORM_TEST_SUITE_MATCHER
+PLATFORM_TEST_SUITE_VARIABLE_ALL_MATCHER = PLATFORM_TEST_SUITE_CANONICAL_MATCHER
 PLATFORM_TEST_SUCCESS_EVENTS_30D = (
     f'(sum(increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",status=~"{PLATFORM_TEST_SUCCESS_STATUS}",{PLATFORM_TEST_EXPORT_FILTER}}}[30d])) or on() vector(0))'
 )
@@ -1098,15 +1098,12 @@ def testing_suite_variable():
     options = [
         {
             "text": suite,
-            "value": PLATFORM_TEST_SUITE_VALUE_BY_NAME.get(suite, suite),
+            "value": suite,
             "selected": False,
         }
         for suite in PLATFORM_TEST_SUITE_NAMES
     ]
-    query = ",".join(
-        f"{suite} : {PLATFORM_TEST_SUITE_VALUE_BY_NAME.get(suite, suite)}"
-        for suite in PLATFORM_TEST_SUITE_NAMES
-    )
+    query = ",".join(f"{suite} : {suite}" for suite in PLATFORM_TEST_SUITE_NAMES)
     return {
         "name": "suite",
         "label": "Suite",
@@ -3111,12 +3108,23 @@ def build_jobs_dashboard():
     )
     success_rate_24h = f"100 * ({success_24h}) / clamp_min(({runs_24h}), 1)"
     success_rate_30d = f"100 * ({success_30d}) / clamp_min(({runs_30d}), 1)"
+    runs_by_suite_24h = f'sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[24h]))'
+    success_by_suite_24h = (
+        f'sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_success_selector}}}[24h]))'
+    )
     success_rate_by_suite_24h = (
-        f'sort_desc(100 * (sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_success_selector}}}[24h]))) '
-        f'/ clamp_min((sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[24h]))), 1))'
+        f'sort_desc(((100 * ({success_by_suite_24h}) / clamp_min(({runs_by_suite_24h}), 1)) '
+        f'and on(suite) (({runs_by_suite_24h}) > 0)) '
+        f'or on(suite) ((0 * ({runs_by_suite_24h})) - 1))'
     )
     failures_by_suite_24h = (
         f'sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_failure_selector}}}[24h]))'
+    )
+    non_failure = PLATFORM_TEST_NON_FAILURE_STATUS
+    current_gate_health_by_suite = (
+        f'(100 * sum by (suite) (max by (suite, check) (({{{checks_selector},result=~"{non_failure}"}} > bool 0))) '
+        f'/ clamp_min(sum by (suite) (max by (suite, check) (({{{checks_selector}}} > bool 0))), 1)) '
+        f'or on(suite) ({selected_suite_zero})'
     )
     success_history_by_suite = (
         f'100 * (sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_success_selector}}}[$__interval])) '
@@ -3137,7 +3145,6 @@ def build_jobs_dashboard():
     average_coverage = f"(avg(({coverage_by_suite})) or on() vector(0))"
     suites_loc_violating = f'(sum((({smell_by_suite}) > bool 0)) or on() vector(0))'
 
-    non_failure = PLATFORM_TEST_NON_FAILURE_STATUS
     checks_failed_total = f'(sum({{{checks_selector},result!~"{non_failure}"}}) or on() vector(0))'
     checks_failed_tests = (
         f'(sum(count by (suite) ({{{checks_selector},check=~"tests|unit|build",result!~"{non_failure}"}})) or on() vector(0))'
@@ -3284,7 +3291,7 @@ def build_jobs_dashboard():
     panels.append(
         stat_panel(
             2,
-            "Success Rate (24h)",
+            "Run Reliability (24h)",
             success_rate_24h,
             {"h": 5, "w": 4, "x": 0, "y": 0},
             unit="percent",
@@ -3296,7 +3303,7 @@ def build_jobs_dashboard():
     panels.append(
         stat_panel(
             3,
-            "Success Rate (30d)",
+            "Run Reliability (30d)",
             success_rate_30d,
             {"h": 5, "w": 4, "x": 4, "y": 0},
             unit="percent",
@@ -3308,7 +3315,7 @@ def build_jobs_dashboard():
     panels.append(
         stat_panel(
             4,
-            "Failures (24h)",
+            "Failed Runs (24h)",
             failures_24h,
             {"h": 5, "w": 4, "x": 8, "y": 0},
             unit="none",
@@ -3357,21 +3364,9 @@ def build_jobs_dashboard():
     panels.append(
         bargauge_panel(
             8,
-            "Failures by Suite (24h)",
-            failures_by_suite_24h,
+            "Current Gate Health by Suite",
+            current_gate_health_by_suite,
             {"h": 8, "w": 8, "x": 0, "y": 5},
-            unit="none",
-            instant=True,
-            legend="{{suite}}",
-            thresholds=failures_thresholds,
-        )
-    )
-    panels.append(
-        bargauge_panel(
-            9,
-            "Success Rate by Suite (24h)",
-            success_rate_by_suite_24h,
-            {"h": 8, "w": 8, "x": 8, "y": 5},
             unit="percent",
             instant=True,
             legend="{{suite}}",
@@ -3380,6 +3375,30 @@ def build_jobs_dashboard():
             decimals=2,
         )
     )
+    panels[-1]["description"] = (
+        "Current pass percentage across the required gate dimensions reported by each suite. "
+        "This is the fastest place to answer whether the latest suite quality signal is healthy."
+    )
+    reliability_suite_panel = bargauge_panel(
+        9,
+        "Run Reliability by Suite (24h)",
+        success_rate_by_suite_24h,
+        {"h": 8, "w": 8, "x": 8, "y": 5},
+        unit="percent",
+        instant=True,
+        legend="{{suite}}",
+        sort_order="asc",
+        thresholds=success_thresholds,
+        decimals=2,
+    )
+    reliability_suite_panel["description"] = (
+        "Rolling CI run success rate. This can stay low after failed/debug runs even when "
+        "Current Gate Health is green."
+    )
+    reliability_suite_panel["fieldConfig"]["defaults"]["mappings"] = [
+        {"type": "value", "options": {"-1": {"text": "no runs"}}}
+    ]
+    panels.append(reliability_suite_panel)
     coverage_gap_panel = bargauge_panel(
         10,
         "Coverage Gap to 95% by Suite",
@@ -3397,7 +3416,7 @@ def build_jobs_dashboard():
 
     history_panel = timeseries_panel(
         11,
-        "Success History by Suite",
+        "Run Reliability History by Suite",
         success_history_by_suite,
         {"h": 8, "w": 24, "x": 0, "y": 13},
         unit="percent",

@@ -16,7 +16,7 @@ data:
         {
           "id": 2,
           "type": "stat",
-          "title": "Success Rate (24h)",
+          "title": "Run Reliability (24h)",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -90,7 +90,7 @@ data:
         {
           "id": 3,
           "type": "stat",
-          "title": "Success Rate (30d)",
+          "title": "Run Reliability (30d)",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -164,7 +164,7 @@ data:
         {
           "id": 4,
           "type": "stat",
-          "title": "Failures (24h)",
+          "title": "Failed Runs (24h)",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -441,7 +441,7 @@ data:
         {
           "id": 8,
           "type": "bargauge",
-          "title": "Failures by Suite (24h)",
+          "title": "Current Gate Health by Suite",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -454,81 +454,7 @@ data:
           },
           "targets": [
             {
-              "expr": "sort_desc(sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",status!~\"ok|passed|success\"}[24h])))",
-              "refId": "A",
-              "legendFormat": "{{suite}}",
-              "instant": true
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "unit": "none",
-              "min": 0,
-              "max": null,
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
-                  },
-                  {
-                    "color": "yellow",
-                    "value": 1
-                  },
-                  {
-                    "color": "orange",
-                    "value": 3
-                  },
-                  {
-                    "color": "red",
-                    "value": 5
-                  }
-                ]
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "displayMode": "gradient",
-            "orientation": "horizontal",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            }
-          },
-          "transformations": [
-            {
-              "id": "sortBy",
-              "options": {
-                "fields": [
-                  "Value"
-                ],
-                "order": "desc"
-              }
-            }
-          ]
-        },
-        {
-          "id": 9,
-          "type": "bargauge",
-          "title": "Success Rate by Suite (24h)",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "atlas-vm"
-          },
-          "gridPos": {
-            "h": 8,
-            "w": 8,
-            "x": 8,
-            "y": 5
-          },
-          "targets": [
-            {
-              "expr": "sort_desc(100 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",status=~\"ok|passed|success\"}[24h]))) / clamp_min((sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[24h]))), 1))",
+              "expr": "sort((100 * sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",result=~\"ok|passed|success|not_applicable|skipped|na|n/a\"} > bool 0))) / clamp_min(sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"} > bool 0))), 1)) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0))))",
               "refId": "A",
               "legendFormat": "{{suite}}",
               "instant": true
@@ -589,7 +515,98 @@ data:
                 "order": "asc"
               }
             }
-          ]
+          ],
+          "description": "Current pass percentage across the required gate dimensions reported by each suite. This is the fastest place to answer whether the latest suite quality signal is healthy."
+        },
+        {
+          "id": 9,
+          "type": "bargauge",
+          "title": "Run Reliability by Suite (24h)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-vm"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 8,
+            "y": 5
+          },
+          "targets": [
+            {
+              "expr": "sort_desc(((100 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",status=~\"ok|passed|success\"}[24h]))) / clamp_min((sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[24h]))), 1)) and on(suite) ((sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[24h]))) > 0)) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[24h])))) - 1))",
+              "refId": "A",
+              "legendFormat": "{{suite}}",
+              "instant": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "min": 0,
+              "max": 100,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "red",
+                    "value": null
+                  },
+                  {
+                    "color": "orange",
+                    "value": 90
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 93
+                  },
+                  {
+                    "color": "green",
+                    "value": 95
+                  },
+                  {
+                    "color": "blue",
+                    "value": 100
+                  }
+                ]
+              },
+              "decimals": 2,
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "-1": {
+                      "text": "no runs"
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          },
+          "options": {
+            "displayMode": "gradient",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "transformations": [
+            {
+              "id": "sortBy",
+              "options": {
+                "fields": [
+                  "Value"
+                ],
+                "order": "asc"
+              }
+            }
+          ],
+          "description": "Rolling CI run success rate. This can stay low after failed/debug runs even when Current Gate Health is green."
         },
         {
           "id": 10,
@@ -670,7 +687,7 @@ data:
         {
           "id": 11,
           "type": "timeseries",
-          "title": "Success History by Suite",
+          "title": "Run Reliability History by Suite",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -3389,7 +3406,7 @@ data:
             "name": "suite",
             "label": "Suite",
             "type": "custom",
-            "query": "ariadne : ariadne,metis : metis,ananke : ananke,atlasbot : atlasbot,pegasus : pegasus|pegasus-health|pegasus_health,soteria : soteria,titan_iac : titan_iac|titan-iac,bstein_home : bstein_home|bstein-home,data_prepper : data_prepper|data-prepper",
+            "query": "ariadne : ariadne,metis : metis,ananke : ananke,atlasbot : atlasbot,pegasus : pegasus,soteria : soteria,titan_iac : titan_iac,bstein_home : bstein_home,data_prepper : data_prepper",
             "current": {
               "text": "All",
               "value": "$__all",
@@ -3418,7 +3435,7 @@ data:
               },
               {
                 "text": "pegasus",
-                "value": "pegasus|pegasus-health|pegasus_health",
+                "value": "pegasus",
                 "selected": false
               },
               {
@@ -3428,24 +3445,24 @@ data:
               },
               {
                 "text": "titan_iac",
-                "value": "titan_iac|titan-iac",
+                "value": "titan_iac",
                 "selected": false
               },
               {
                 "text": "bstein_home",
-                "value": "bstein_home|bstein-home",
+                "value": "bstein_home",
                 "selected": false
               },
               {
                 "text": "data_prepper",
-                "value": "data_prepper|data-prepper",
+                "value": "data_prepper",
                 "selected": false
               }
             ],
             "hide": 0,
             "multi": false,
             "includeAll": true,
-            "allValue": "ariadne|metis|ananke|atlasbot|pegasus|pegasus-health|pegasus_health|soteria|titan_iac|titan-iac|bstein_home|bstein-home|data_prepper|data-prepper",
+            "allValue": "ariadne|metis|ananke|atlasbot|pegasus|soteria|titan_iac|bstein_home|data_prepper",
             "refresh": 1,
             "sort": 1,
             "skipUrlSync": false
