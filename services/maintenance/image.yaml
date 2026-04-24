@@ -36,11 +36,29 @@ spec:
 apiVersion: image.toolkit.fluxcd.io/v1beta2
 kind: ImagePolicy
 metadata:
-  name: metis
+  name: metis-amd64
   namespace: maintenance
 spec:
   imageRepositoryRef:
     name: metis
+  filterTags:
+    pattern: '^(?P<version>0\.1\.0-\d+)-amd64$'
+    extract: '$version'
+  policy:
+    semver:
+      range: ">=0.1.0-0"
+---
+apiVersion: image.toolkit.fluxcd.io/v1beta2
+kind: ImagePolicy
+metadata:
+  name: metis-arm64
+  namespace: maintenance
+spec:
+  imageRepositoryRef:
+    name: metis
+  filterTags:
+    pattern: '^(?P<version>0\.1\.0-\d+)-arm64$'
+    extract: '$version'
   policy:
     semver:
       range: ">=0.1.0-0"
@@ -59,11 +77,29 @@ spec:
 apiVersion: image.toolkit.fluxcd.io/v1beta2
 kind: ImagePolicy
 metadata:
-  name: metis-sentinel
+  name: metis-sentinel-amd64
   namespace: maintenance
 spec:
   imageRepositoryRef:
     name: metis-sentinel
+  filterTags:
+    pattern: '^(?P<version>0\.1\.0-\d+)-amd64$'
+    extract: '$version'
+  policy:
+    semver:
+      range: ">=0.1.0-0"
+---
+apiVersion: image.toolkit.fluxcd.io/v1beta2
+kind: ImagePolicy
+metadata:
+  name: metis-sentinel-arm64
+  namespace: maintenance
+spec:
+  imageRepositoryRef:
+    name: metis-sentinel
+  filterTags:
+    pattern: '^(?P<version>0\.1\.0-\d+)-arm64$'
+    extract: '$version'
   policy:
     semver:
       range: ">=0.1.0-0"
