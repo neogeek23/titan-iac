@@ -12,10 +12,10 @@ metadata:
 spec:
   ingressClassName: traefik
   tls:
-    - hosts: ["sentinel.bstein.dev"]
-      secretName: sentinel-tls
+    - hosts: ["recovery.bstein.dev"]
+      secretName: recovery-tls
   rules:
-    - host: sentinel.bstein.dev
+    - host: recovery.bstein.dev
       http:
         paths:
           - path: /
