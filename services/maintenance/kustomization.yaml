@@ -50,7 +50,7 @@ images:
   - name: registry.bstein.dev/bstein/ariadne
     newTag: 0.1.0-188 # {"$imagepolicy": "maintenance:ariadne:tag"}
   - name: registry.bstein.dev/bstein/metis
-    newTag: 0.1.0-99-amd64 # {"$imagepolicy": "maintenance:metis-amd64:tag"}
+    newTag: 0.1.0-100-amd64 # {"$imagepolicy": "maintenance:metis-amd64:tag"}
   - name: registry.bstein.dev/bstein/soteria
     newTag: 0.1.0-36 # {"$imagepolicy": "maintenance:soteria:tag"}
 configMapGenerator:
