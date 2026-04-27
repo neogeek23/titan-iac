@@ -106,7 +106,7 @@ trim_constrained_pod_logs() {
       continue
     fi
     usage="$(df -P "${base}" | awk 'NR==2 {gsub(/%/, "", $5); print $5}')"
-    if [ -z "${usage}" ] || [ "${usage}" -lt 85 ]; then
+    if [ -z "${usage}" ] || [ "${usage}" -lt 75 ]; then
       continue
     fi
     find "${base}/pods" -type f -name '[1-9]*.log' -size +1M -print -exec truncate -s 0 {} \; 2>/dev/null || true
