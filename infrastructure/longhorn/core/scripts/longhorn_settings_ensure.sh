@@ -44,3 +44,4 @@ update_setting support-bundle-manager-image "registry.bstein.dev/infra/longhorn-
 # Keep storage-heavy nodes from getting hammered by rebuild storms and skew.
 update_setting replica-auto-balance "best-effort"
 update_setting concurrent-replica-rebuild-per-node-limit "2"
+update_setting node-down-pod-deletion-policy "delete-both-statefulset-and-deployment-pod"

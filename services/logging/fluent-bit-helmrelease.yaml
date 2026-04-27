@@ -44,8 +44,7 @@ spec:
           path: /var/log/journal
       - name: fluentbit-state
         emptyDir:
-          medium: Memory
-          sizeLimit: 64Mi
+          sizeLimit: 1Gi
     extraVolumeMounts:
       - name: runlogjournal
         mountPath: /run/log/journal
