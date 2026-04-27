@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: longhorn-settings-ensure-6
+  name: longhorn-settings-ensure-7
   namespace: longhorn-system
 spec:
   backoffLimit: 0
