@@ -12,6 +12,8 @@ spec:
     type: RollingUpdate
   template:
     metadata:
+      annotations:
+        logging.bstein.dev/node-log-rotation-rev: "2026-04-27-1"
       labels:
         app: node-log-rotation
     spec:
