@@ -109,7 +109,7 @@ trim_constrained_pod_logs() {
     if [ -z "${usage}" ] || [ "${usage}" -lt 75 ]; then
       continue
     fi
-    find "${base}/pods" -type f -name '[1-9]*.log' -size +1M -print -exec truncate -s 0 {} \; 2>/dev/null || true
+    find "${base}/pods" -type f \( -name '[1-9]*.log' -o -name '*.log.20*' \) -size +1M -print -exec truncate -s 0 {} \; 2>/dev/null || true
     if [ -d "${base}/containers" ]; then
       find "${base}/containers" -xtype l -print -delete 2>/dev/null || true
     fi
