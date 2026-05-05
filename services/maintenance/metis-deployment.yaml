@@ -43,10 +43,34 @@ spec:
     spec:
       serviceAccountName: metis
       terminationGracePeriodSeconds: 30
-      nodeSelector:
-        kubernetes.io/hostname: titan-22
-        kubernetes.io/arch: amd64
-        node-role.kubernetes.io/accelerator: "true"
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/arch
+                    operator: In
+                    values:
+                      - arm64
+                  - key: accelerator
+                    operator: In
+                    values:
+                      - nvidia
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                      - titan-20
+            - weight: 80
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                      - titan-21
       containers:
         - name: metis
           image: registry.bstein.dev/bstein/metis:latest
