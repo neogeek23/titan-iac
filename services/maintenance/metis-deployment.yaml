@@ -133,7 +133,7 @@ spec:
             defaultMode: 0444
         - name: metis-data
           persistentVolumeClaim:
-            claimName: metis-data
+            claimName: metis-data-longhorn
         - name: host-dev
           hostPath:
             path: /dev
