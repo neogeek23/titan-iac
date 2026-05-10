@@ -222,7 +222,7 @@ data:
         {
           "id": 27,
           "type": "stat",
-          "title": "Atlas Availability (30d)",
+          "title": "Atlas Availability (365d)",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -235,7 +235,7 @@ data:
           },
           "targets": [
             {
-              "expr": "avg_over_time((min(((sum(kube_node_status_condition{condition=\"Ready\",status=\"true\",node=~\"titan-0a|titan-0b|titan-0c\"}) / 3)), ((sum(kube_deployment_status_replicas_available{namespace=~\"traefik|kube-system\",deployment=\"traefik\"}) / clamp_min(sum(kube_deployment_spec_replicas{namespace=~\"traefik|kube-system\",deployment=\"traefik\"}), 1)))))[30d:1h])",
+              "expr": "atlas:availability:ratio_365d{scope=\"atlas\"}",
               "refId": "A",
               "instant": true
             }
@@ -292,7 +292,7 @@ data:
             },
             "textMode": "value"
           },
-          "description": "Rolling 30-day availability from control-plane readiness and Traefik readiness. Kept to 30d so missing pre-metric history is not counted as downtime."
+          "description": "Rolling 365-day availability from vmalert's precomputed atlas:availability:ratio_365d series. vmalert evaluates the larger rollup in the background so Grafana does not recompute a year of raw samples on every dashboard load."
         },
         {
           "id": 4,

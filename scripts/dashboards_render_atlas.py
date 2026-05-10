@@ -312,9 +312,9 @@ STUCK_TERMINATING_EXPR = (
     ')) '
     "or on() vector(0)"
 )
-UPTIME_WINDOW = "30d"
-# Keep the subquery step coarse so we don't request an excessive number of points.
-UPTIME_STEP = "1h"
+UPTIME_WINDOW = "365d"
+# vmalert precomputes the expensive long-window rollup so Grafana only reads one compact series.
+UPTIME_RECORDING_EXPR = f'atlas:availability:ratio_{UPTIME_WINDOW}{{scope="atlas"}}'
 TRAEFIK_READY_EXPR = (
     "("
     'sum(kube_deployment_status_replicas_available{namespace=~"traefik|kube-system",deployment="traefik"})'
@@ -335,7 +335,7 @@ NODE_TIEBREAKER = " + ".join(
     f"({node_filter(node)}) * 1e-6 * {idx}"
     for idx, node in enumerate(CONTROL_ALL + WORKER_NODES, start=1)
 )
-UPTIME_AVG_EXPR = f"avg_over_time(({UPTIME_AVAIL_EXPR})[{UPTIME_WINDOW}:{UPTIME_STEP}])"
+UPTIME_AVG_EXPR = UPTIME_RECORDING_EXPR
 UPTIME_PERCENT_EXPR = UPTIME_AVG_EXPR
 UPTIME_NINES_EXPR = f"-log10(1 - clamp_max({UPTIME_AVG_EXPR}, 0.999999999))"
 UPTIME_THRESHOLDS = {
@@ -1433,7 +1433,7 @@ def build_overview():
         },
         {
             "id": 27,
-            "title": "Atlas Availability (30d)",
+            "title": "Atlas Availability (365d)",
             "expr": UPTIME_PERCENT_EXPR,
             "kind": "stat",
             "thresholds": UPTIME_PERCENT_THRESHOLDS,
@@ -1441,7 +1441,7 @@ def build_overview():
             "decimals": 4,
             "text_mode": "value",
             "instant": True,
-            "description": "Rolling 30-day availability from control-plane readiness and Traefik readiness. Kept to 30d so missing pre-metric history is not counted as downtime.",
+            "description": "Rolling 365-day availability from vmalert's precomputed atlas:availability:ratio_365d series. vmalert evaluates the larger rollup in the background so Grafana does not recompute a year of raw samples on every dashboard load.",
         },
         {
             "id": 4,

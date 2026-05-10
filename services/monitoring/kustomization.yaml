@@ -17,6 +17,7 @@ resources:
   - grafana-dashboard-mail.yaml
   - grafana-dashboard-jobs.yaml
   - grafana-dashboard-testing.yaml
+  - vmalert-atlas-availability.yaml
   - dcgm-exporter.yaml
   - jetson-tegrastats-exporter.yaml
   - postmark-exporter-service.yaml
