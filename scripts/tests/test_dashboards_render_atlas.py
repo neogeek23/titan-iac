@@ -56,9 +56,10 @@ def test_overview_availability_panel_uses_recorded_365d_rollup():
     panel = next(panel for panel in flatten_panels(dashboard["panels"]) if panel["id"] == 27)
 
     assert panel["title"] == "Atlas Availability (365d)"
-    assert panel["targets"][0]["expr"] == 'atlas:availability:ratio_365d{scope="atlas"}'
+    assert panel["targets"][0]["expr"] == 'last_over_time(atlas:availability:ratio_365d{scope="atlas"}[30m])'
     assert panel["targets"][0]["instant"] is True
     assert "precomputed" in panel["description"]
+    assert "pre-telemetry" in panel["description"]
 
 
 def test_render_configmap_writes(tmp_path):

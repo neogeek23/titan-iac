@@ -9,7 +9,7 @@ data:
     groups:
       - name: atlas.availability
         interval: 15m
-        eval_offset: 7m
+        eval_offset: 14m
         rules:
           - record: atlas:availability:ratio_1h
             expr: |
@@ -30,18 +30,23 @@ data:
               rollup: hourly
           - record: atlas:availability:ratio_365d
             expr: |
-              avg_over_time((
-                min(
-                  (
-                    sum(kube_node_status_condition{condition="Ready",status="true",node=~"titan-0a|titan-0b|titan-0c"})
-                    / 3
-                  ),
-                  (
-                    sum(kube_deployment_status_replicas_available{namespace=~"traefik|kube-system",deployment="traefik"})
-                    / clamp_min(sum(kube_deployment_spec_replicas{namespace=~"traefik|kube-system",deployment="traefik"}), 1)
-                  )
+              (
+                (
+                  sum(sum_over_time(atlas:availability:ratio_1h{scope="atlas",rollup="hourly"}[365d]))
+                  or on() vector(0)
                 )
-              )[365d:6h])
+                +
+                clamp_min(
+                  35040
+                  -
+                  (
+                    sum(count_over_time(atlas:availability:ratio_1h{scope="atlas",rollup="hourly"}[365d]))
+                    or on() vector(0)
+                  ),
+                  0
+                )
+              )
+              / 35040
             labels:
               scope: atlas
               rollup: yearly
@@ -74,7 +79,7 @@ spec:
       labels:
         app: vmalert-atlas-availability
       annotations:
-        bstein.dev/rules-revision: "2026-05-10-availability-rollup-v2"
+        bstein.dev/rules-revision: "2026-05-10-availability-rollup-v4"
     spec:
       serviceAccountName: vmalert-atlas-availability
       affinity:

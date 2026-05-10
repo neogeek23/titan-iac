@@ -235,7 +235,7 @@ data:
           },
           "targets": [
             {
-              "expr": "atlas:availability:ratio_365d{scope=\"atlas\"}",
+              "expr": "last_over_time(atlas:availability:ratio_365d{scope=\"atlas\"}[30m])",
               "refId": "A",
               "instant": true
             }
@@ -292,7 +292,7 @@ data:
             },
             "textMode": "value"
           },
-          "description": "Rolling 365-day availability from vmalert's precomputed atlas:availability:ratio_365d series. vmalert evaluates the larger rollup in the background so Grafana does not recompute a year of raw samples on every dashboard load."
+          "description": "Rolling 365-day availability from vmalert's precomputed atlas:availability:ratio_365d series. Missing pre-telemetry slots are filled as 100% up, and Grafana reads the latest recorded value instead of recomputing a year of raw samples."
         },
         {
           "id": 4,
