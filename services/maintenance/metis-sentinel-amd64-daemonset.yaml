@@ -17,6 +17,7 @@ spec:
       labels:
         app: metis-sentinel-amd64
     spec:
+      serviceAccountName: metis
       automountServiceAccountToken: false
       hostPID: true
       tolerations:
