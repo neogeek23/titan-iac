@@ -213,7 +213,7 @@
     {
       "id": 27,
       "type": "stat",
-      "title": "Atlas Availability",
+      "title": "Atlas Availability (30d)",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -226,8 +226,9 @@
       },
       "targets": [
         {
-          "expr": "avg_over_time((min(((sum(kube_node_status_condition{condition=\"Ready\",status=\"true\",node=~\"titan-0a|titan-0b|titan-0c\"}) / 3)), ((sum(kube_deployment_status_replicas_available{namespace=~\"traefik|kube-system\",deployment=\"traefik\"}) / clamp_min(sum(kube_deployment_spec_replicas{namespace=~\"traefik|kube-system\",deployment=\"traefik\"}), 1)))))[365d:1h])",
-          "refId": "A"
+          "expr": "avg_over_time((min(((sum(kube_node_status_condition{condition=\"Ready\",status=\"true\",node=~\"titan-0a|titan-0b|titan-0c\"}) / 3)), ((sum(kube_deployment_status_replicas_available{namespace=~\"traefik|kube-system\",deployment=\"traefik\"}) / clamp_min(sum(kube_deployment_spec_replicas{namespace=~\"traefik|kube-system\",deployment=\"traefik\"}), 1)))))[30d:1h])",
+          "refId": "A",
+          "instant": true
         }
       ],
       "fieldConfig": {
@@ -281,7 +282,8 @@
           "values": false
         },
         "textMode": "value"
-      }
+      },
+      "description": "Rolling 30-day availability from control-plane readiness and Traefik readiness. Kept to 30d so missing pre-metric history is not counted as downtime."
     },
     {
       "id": 4,

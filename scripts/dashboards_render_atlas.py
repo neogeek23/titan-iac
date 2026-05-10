@@ -312,7 +312,7 @@ STUCK_TERMINATING_EXPR = (
     ')) '
     "or on() vector(0)"
 )
-UPTIME_WINDOW = "365d"
+UPTIME_WINDOW = "30d"
 # Keep the subquery step coarse so we don't request an excessive number of points.
 UPTIME_STEP = "1h"
 TRAEFIK_READY_EXPR = (
@@ -1433,13 +1433,15 @@ def build_overview():
         },
         {
             "id": 27,
-            "title": "Atlas Availability",
+            "title": "Atlas Availability (30d)",
             "expr": UPTIME_PERCENT_EXPR,
             "kind": "stat",
             "thresholds": UPTIME_PERCENT_THRESHOLDS,
             "unit": "percentunit",
             "decimals": 4,
             "text_mode": "value",
+            "instant": True,
+            "description": "Rolling 30-day availability from control-plane readiness and Traefik readiness. Kept to 30d so missing pre-metric history is not counted as downtime.",
         },
         {
             "id": 4,
@@ -1509,14 +1511,16 @@ def build_overview():
                     item["expr"],
                     grid,
                     thresholds=item.get("thresholds"),
-            legend=None,
-            links=item.get("links"),
-            text_mode=item.get("text_mode", "value"),
-            value_suffix=item.get("value_suffix"),
-            unit=item.get("unit", "none"),
-            decimals=item.get("decimals"),
-        )
-    )
+                    legend=None,
+                    links=item.get("links"),
+                    text_mode=item.get("text_mode", "value"),
+                    value_suffix=item.get("value_suffix"),
+                    unit=item.get("unit", "none"),
+                    decimals=item.get("decimals"),
+                    instant=item.get("instant", False),
+                    description=item.get("description"),
+                )
+            )
         else:
             panels.append(
                 gauge_panel(

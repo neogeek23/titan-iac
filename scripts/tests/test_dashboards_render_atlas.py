@@ -50,6 +50,18 @@ def test_node_filter_and_expr_helpers():
     assert "node_memory_MemAvailable_bytes" in mem_expr
 
 
+def test_overview_availability_panel_is_recent_and_instant():
+    mod = load_module()
+    dashboard = mod.build_overview()
+    panel = next(panel for panel in flatten_panels(dashboard["panels"]) if panel["id"] == 27)
+
+    assert panel["title"] == "Atlas Availability (30d)"
+    assert "[30d:1h]" in panel["targets"][0]["expr"]
+    assert "365d" not in panel["targets"][0]["expr"]
+    assert panel["targets"][0]["instant"] is True
+    assert "pre-metric history" in panel["description"]
+
+
 def test_render_configmap_writes(tmp_path):
     mod = load_module()
     mod.DASHBOARD_DIR = tmp_path / "dash"
