@@ -30,6 +30,13 @@ spec:
                   - titan-15
                   - titan-17
                   - titan-19
+  topologySpreadConstraints:
+    - maxSkew: 1
+      topologyKey: kubernetes.io/hostname
+      whenUnsatisfiable: ScheduleAnyway
+      labelSelector:
+        matchLabels:
+          jenkins/jenkins-jenkins-agent: "true"
   containers:
     - name: jnlp
       image: jenkins/inbound-agent:3355.v388858a_47b_33-2-jdk21
