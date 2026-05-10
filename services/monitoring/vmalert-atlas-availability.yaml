@@ -81,7 +81,61 @@ data:
                   0
                 )
               )
-              / 8761, 1)
+              /
+              clamp_min(
+                (
+                  (
+                    sum(count_over_time((
+                      min(
+                        (
+                          sum(kube_node_status_condition{condition="Ready",status="true",node=~"titan-0a|titan-0b|titan-0c"})
+                          / 3
+                        ),
+                        (
+                          sum(kube_deployment_status_replicas_available{namespace=~"traefik|kube-system",deployment="traefik"})
+                          / clamp_min(sum(kube_deployment_spec_replicas{namespace=~"traefik|kube-system",deployment="traefik"}), 1)
+                        )
+                      )
+                    )[365d:1h]))
+                    or on() vector(0)
+                  )
+                  +
+                  clamp_min(
+                    8761
+                    -
+                    (
+                      clamp_min(
+                        floor(
+                          (
+                            time()
+                            -
+                            (
+                              min(min_over_time(timestamp(
+                                min(
+                                  (
+                                    sum(kube_node_status_condition{condition="Ready",status="true",node=~"titan-0a|titan-0b|titan-0c"})
+                                    / 3
+                                  ),
+                                  (
+                                    sum(kube_deployment_status_replicas_available{namespace=~"traefik|kube-system",deployment="traefik"})
+                                    / clamp_min(sum(kube_deployment_spec_replicas{namespace=~"traefik|kube-system",deployment="traefik"}), 1)
+                                  )
+                                )
+                              )[365d:1h]))
+                              or on() vector(time() + 3600)
+                            )
+                          )
+                          / 3600
+                        )
+                        + 1,
+                        0
+                      )
+                    ),
+                    0
+                  )
+                ),
+                1
+              ), 1)
             labels:
               scope: atlas
               rollup: yearly
@@ -114,7 +168,7 @@ spec:
       labels:
         app: vmalert-atlas-availability
       annotations:
-        bstein.dev/rules-revision: "2026-05-10-availability-rollup-v5"
+        bstein.dev/rules-revision: "2026-05-10-availability-rollup-v6"
     spec:
       serviceAccountName: vmalert-atlas-availability
       affinity:

@@ -59,7 +59,7 @@ def test_overview_availability_panel_uses_recorded_365d_rollup():
     assert panel["targets"][0]["expr"] == 'last_over_time(atlas:availability:ratio_365d{scope="atlas"}[30m])'
     assert panel["targets"][0]["instant"] is True
     assert "precomputed" in panel["description"]
-    assert "after that first sample count as down" in panel["description"]
+    assert "scrape gaps are ignored" in panel["description"]
 
 
 def test_render_configmap_writes(tmp_path):
