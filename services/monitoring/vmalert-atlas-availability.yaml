@@ -73,6 +73,8 @@ spec:
     metadata:
       labels:
         app: vmalert-atlas-availability
+      annotations:
+        bstein.dev/rules-revision: "2026-05-10-availability-rollup-v2"
     spec:
       serviceAccountName: vmalert-atlas-availability
       affinity:
