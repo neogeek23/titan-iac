@@ -92,6 +92,9 @@ data:
                     scmpoll_spec('H/2 * * * *')
                     ignorePostCommitHooks(false)
                   }
+                  cron {
+                    spec('H H * * *')
+                  }
                 }
               }
             }
@@ -117,6 +120,9 @@ data:
                   scmTrigger {
                     scmpoll_spec('H/2 * * * *')
                     ignorePostCommitHooks(false)
+                  }
+                  cron {
+                    spec('H H * * *')
                   }
                 }
               }
@@ -144,6 +150,9 @@ data:
                     scmpoll_spec('H/5 * * * *')
                     ignorePostCommitHooks(false)
                   }
+                  cron {
+                    spec('H H * * *')
+                  }
                 }
               }
             }
@@ -169,6 +178,9 @@ data:
                   scmTrigger {
                     scmpoll_spec('H/5 * * * *')
                     ignorePostCommitHooks(false)
+                  }
+                  cron {
+                    spec('H H * * *')
                   }
                 }
               }
@@ -248,6 +260,9 @@ data:
                     scmpoll_spec('H/5 * * * *')
                     ignorePostCommitHooks(false)
                   }
+                  cron {
+                    spec('H H * * *')
+                  }
                 }
               }
             }
@@ -273,6 +288,9 @@ data:
                   scmTrigger {
                     scmpoll_spec('H/5 * * * *')
                     ignorePostCommitHooks(false)
+                  }
+                  cron {
+                    spec('H H * * *')
                   }
                 }
               }
@@ -300,6 +318,9 @@ data:
                     scmpoll_spec('H/5 * * * *')
                     ignorePostCommitHooks(false)
                   }
+                  cron {
+                    spec('H H * * *')
+                  }
                 }
               }
             }
@@ -326,6 +347,9 @@ data:
                     scmpoll_spec('H/5 * * * *')
                     ignorePostCommitHooks(false)
                   }
+                  cron {
+                    spec('H H * * *')
+                  }
                 }
               }
             }
@@ -351,6 +375,9 @@ data:
                   scmTrigger {
                     scmpoll_spec('H/5 * * * *')
                     ignorePostCommitHooks(false)
+                  }
+                  cron {
+                    spec('H H * * *')
                   }
                 }
               }
