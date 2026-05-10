@@ -517,8 +517,19 @@ data:
               slaveConnectTimeoutStr: "100"
               yaml: |
                 spec:
+                  nodeSelector:
+                    hardware: rpi5
+                    kubernetes.io/arch: arm64
+                    node-role.kubernetes.io/worker: "true"
                   affinity:
                     nodeAffinity:
+                      requiredDuringSchedulingIgnoredDuringExecution:
+                        nodeSelectorTerms:
+                          - matchExpressions:
+                              - key: kubernetes.io/hostname
+                                operator: NotIn
+                                values:
+                                  - titan-06
                       preferredDuringSchedulingIgnoredDuringExecution:
                         - weight: 100
                           preference:
