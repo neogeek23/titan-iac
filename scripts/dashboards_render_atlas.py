@@ -1284,7 +1284,7 @@ def bargauge_panel(
             "overrides": [],
         },
         "options": {
-            "displayMode": "gradient",
+            "displayMode": "basic",
             "orientation": "horizontal",
             "reduceOptions": {
                 "calcs": ["lastNotNull"],
@@ -3153,8 +3153,30 @@ def build_jobs_dashboard():
     )
     coverage_gap = f"clamp_min(95 - ({coverage_by_suite}), 0)"
     smell_by_suite = f'max by (suite) (platform_quality_gate_source_lines_over_500_total{{{smell_selector}}})'
+    loc_files_by_suite = f'max by (suite) (platform_quality_gate_source_files_total{{{smell_selector}}})'
     smell_with_missing = (
         f"({smell_by_suite}) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[30d])))) - 1)"
+    )
+    loc_limit_compliance_by_suite = (
+        f"(100 * clamp_min(({loc_files_by_suite}) - ({smell_by_suite}), 0) / ({loc_files_by_suite})) "
+        f"and on(suite) (({loc_files_by_suite}) > 0)"
+    )
+    loc_limit_compliance_with_missing = (
+        f"({loc_limit_compliance_by_suite}) "
+        f"or on(suite) (100 * (1 - clamp_max(({smell_by_suite}), 1))) "
+        f"or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[30d])))) - 1)"
+    )
+    loc_files_history = (
+        f"max by (suite) (max_over_time(platform_quality_gate_source_files_total{{{smell_selector}}}[$__interval]))"
+    )
+    loc_violations_history = (
+        f"max by (suite) (max_over_time(platform_quality_gate_source_lines_over_500_total{{{smell_selector}}}[$__interval]))"
+    )
+    loc_limit_compliance_history = (
+        f"(100 * clamp_min(({loc_files_history}) - ({loc_violations_history}), 0) / ({loc_files_history})) "
+        f"and on(suite) (({loc_files_history}) > 0) "
+        f"or on(suite) (100 * (1 - clamp_max(({loc_violations_history}), 1))) "
+        f"or on(suite) ({selected_suite_zero})"
     )
     average_coverage = f"(avg(({coverage_by_suite})) or on() vector(0))"
     suites_loc_violating = f'(sum((({smell_by_suite}) > bool 0)) or on() vector(0))'
@@ -3224,7 +3246,8 @@ def build_jobs_dashboard():
         f"count by (suite) (platform_quality_gate_workspace_line_coverage_percent{{{exported}}})"
     )
     missing_loc_by_suite = _missing_suite_series(
-        f"count by (suite) (platform_quality_gate_source_lines_over_500_total{{{exported}}})"
+        f"count by (suite) (platform_quality_gate_source_lines_over_500_total{{{exported}}}) "
+        f"and on(suite) count by (suite) (platform_quality_gate_source_files_total{{{exported}}})"
     )
     missing_test_case_by_suite = _missing_suite_series(
         f"count by (suite) (platform_quality_gate_test_case_result{{{exported}}})"
@@ -3461,10 +3484,10 @@ def build_jobs_dashboard():
     panels.append(
         timeseries_panel(
             13,
-            "Coverage & LOC History (Selected Scope)",
+            "Coverage & LOC Compliance History",
             None,
             {"h": 8, "w": 8, "x": 8, "y": 21},
-            unit="none",
+            unit="percent",
             targets=[
                 {
                     "refId": "A",
@@ -3473,8 +3496,8 @@ def build_jobs_dashboard():
                 },
                 {
                     "refId": "B",
-                    "expr": f'max_over_time(platform_quality_gate_source_lines_over_500_total{{{smell_selector}}}[$__interval])',
-                    "legendFormat": "{{suite}} files >500 LOC",
+                    "expr": loc_limit_compliance_history,
+                    "legendFormat": "{{suite}} files <=500 LOC %",
                 },
             ],
             legend_display="list",
@@ -3623,18 +3646,20 @@ def build_jobs_dashboard():
 
     smell_panel = bargauge_panel(
         18,
-        "Files >500 LOC by Suite (Latest)",
-        smell_with_missing,
+        "Files <=500 LOC by Suite (Latest)",
+        loc_limit_compliance_with_missing,
         {"h": 8, "w": 12, "x": 12, "y": 73},
-        unit="none",
+        unit="percent",
         instant=True,
         legend="{{suite}}",
-        sort_order="desc",
-        thresholds=smell_thresholds,
+        sort_order="asc",
+        thresholds=success_thresholds,
+        decimals=0,
     )
     smell_panel["fieldConfig"]["defaults"]["mappings"] = [
         {"type": "value", "options": {"-1": {"text": "missing"}}}
     ]
+    smell_panel["description"] = "Percent of managed LOC-gated files at or under 500 lines. Older suite payloads fall back to 100%/0% until they emit platform_quality_gate_source_files_total."
     panels.append(smell_panel)
 
     panels.append(
@@ -3682,7 +3707,7 @@ def build_jobs_dashboard():
     panels.append(
         bargauge_panel(
             30,
-            "Missing LOC Metrics by Suite",
+            "Missing LOC Compliance Metrics by Suite",
             missing_loc_by_suite,
             {"h": 7, "w": 6, "x": 18, "y": 81},
             unit="none",

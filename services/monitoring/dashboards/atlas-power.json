@@ -20,9 +20,39 @@
       },
       "targets": [
         {
-          "expr": "label_replace(label_replace((max((ananke_ups_load_percent{job=\"ananke-power\",source=\"Pyrphoros\"} * ananke_ups_power_nominal_watts{job=\"ananke-power\",source=\"Pyrphoros\"}) / 100) or on() vector(0)), \"ups\", \"Pyrphoros\", \"__name__\", \".*\"), \"metric\", \"Draw\", \"__name__\", \".*\") or label_replace(label_replace((max(ananke_ups_runtime_seconds{job=\"ananke-power\",source=\"Pyrphoros\"}) or on() vector(0)), \"ups\", \"Pyrphoros\", \"__name__\", \".*\"), \"metric\", \"Runtime\", \"__name__\", \".*\") or label_replace(label_replace((max((ananke_ups_load_percent{job=\"ananke-power\",source=\"Statera\"} * ananke_ups_power_nominal_watts{job=\"ananke-power\",source=\"Statera\"}) / 100) or on() vector(0)), \"ups\", \"Statera\", \"__name__\", \".*\"), \"metric\", \"Draw\", \"__name__\", \".*\") or label_replace(label_replace((max(ananke_ups_runtime_seconds{job=\"ananke-power\",source=\"Statera\"}) or on() vector(0)), \"ups\", \"Statera\", \"__name__\", \".*\"), \"metric\", \"Runtime\", \"__name__\", \".*\")",
           "refId": "A",
-          "legendFormat": "{{ups}} {{metric}}",
+          "expr": "max((ananke_ups_load_percent{job=\"ananke-power\",source=\"Pyrphoros\"} * ananke_ups_power_nominal_watts{job=\"ananke-power\",source=\"Pyrphoros\"}) / 100) or on() vector(0)",
+          "legendFormat": "Pyrphoros Draw (W)",
+          "instant": true
+        },
+        {
+          "refId": "B",
+          "expr": "max(ananke_ups_runtime_seconds{job=\"ananke-power\",source=\"Pyrphoros\"}) or on() vector(0)",
+          "legendFormat": "Pyrphoros Discharge",
+          "instant": true
+        },
+        {
+          "refId": "C",
+          "expr": "max(ananke_ups_on_battery{job=\"ananke-power\",source=\"Pyrphoros\"}) or on() vector(0)",
+          "legendFormat": "Pyrphoros Status",
+          "instant": true
+        },
+        {
+          "refId": "D",
+          "expr": "max((ananke_ups_load_percent{job=\"ananke-power\",source=\"Statera\"} * ananke_ups_power_nominal_watts{job=\"ananke-power\",source=\"Statera\"}) / 100) or on() vector(0)",
+          "legendFormat": "Statera Draw (W)",
+          "instant": true
+        },
+        {
+          "refId": "E",
+          "expr": "max(ananke_ups_runtime_seconds{job=\"ananke-power\",source=\"Statera\"}) or on() vector(0)",
+          "legendFormat": "Statera Discharge",
+          "instant": true
+        },
+        {
+          "refId": "F",
+          "expr": "max(ananke_ups_on_battery{job=\"ananke-power\",source=\"Statera\"}) or on() vector(0)",
+          "legendFormat": "Statera Status",
           "instant": true
         }
       ],
@@ -54,25 +84,121 @@
         "overrides": [
           {
             "matcher": {
-              "id": "byRegexp",
-              "options": ".*Draw$"
+              "id": "byName",
+              "options": "Pyrphoros Draw (W)"
             },
             "properties": [
               {
                 "id": "unit",
                 "value": "watt"
+              },
+              {
+                "id": "description",
+                "value": "Attached node: titan-db"
               }
             ]
           },
           {
             "matcher": {
-              "id": "byRegexp",
-              "options": ".*Runtime$"
+              "id": "byName",
+              "options": "Statera Draw (W)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "watt"
+              },
+              {
+                "id": "description",
+                "value": "Attached node: titan-24"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pyrphoros Discharge"
             },
             "properties": [
               {
                 "id": "unit",
                 "value": "s"
+              },
+              {
+                "id": "description",
+                "value": "Attached node: titan-db"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Statera Discharge"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "description",
+                "value": "Attached node: titan-24"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pyrphoros Status"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "\u26a1 Charging"
+                      },
+                      "1": {
+                        "text": "\ud83d\udd0b Discharging"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "description",
+                "value": "Attached node: titan-db"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Statera Status"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "\u26a1 Charging"
+                      },
+                      "1": {
+                        "text": "\ud83d\udd0b Discharging"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "description",
+                "value": "Attached node: titan-24"
               }
             ]
           }
@@ -90,14 +216,10 @@
           "values": false
         },
         "textMode": "name_and_value",
-        "orientation": "vertical",
-        "wideLayout": false,
-        "text": {
-          "titleSize": 14,
-          "valueSize": 24
-        }
+        "orientation": "horizontal",
+        "wideLayout": true
       },
-      "description": "Per-UPS live snapshot: draw, discharge runtime, and charging/discharging status."
+      "description": "Per-UPS live snapshot: current draw in watts, estimated battery runtime if discharge started now, and charging/discharging status."
     },
     {
       "id": 2,
@@ -158,9 +280,27 @@
       },
       "targets": [
         {
-          "expr": "label_replace((max(max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_temperature_celsius != 0)) or on() vector(0)), \"metric\", \"Temp \u00b0C\", \"__name__\", \".*\") or label_replace((max((max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_temperature_celsius != 0)) * 9 / 5 + 32) or on() vector(0)), \"metric\", \"Temp \u00b0F\", \"__name__\", \".*\") or label_replace((max(max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_relative_humidity_percent != 0)) or on() vector(0)), \"metric\", \"Humidity\", \"__name__\", \".*\") or label_replace((max(max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_vpd_kpa != 0)) or on() vector(0)), \"metric\", \"Pressure\", \"__name__\", \".*\")",
           "refId": "A",
-          "legendFormat": "{{metric}}",
+          "expr": "max(typhon_temperature_celsius) or on() vector(0)",
+          "legendFormat": "Tent Temp (\u00b0C)",
+          "instant": true
+        },
+        {
+          "refId": "B",
+          "expr": "max(typhon_vpd_kpa) or on() vector(0)",
+          "legendFormat": "Tent VPD (kPa)",
+          "instant": true
+        },
+        {
+          "refId": "C",
+          "expr": "max(typhon_relative_humidity_percent) or on() vector(0)",
+          "legendFormat": "Tent RH (%)",
+          "instant": true
+        },
+        {
+          "refId": "D",
+          "expr": "max((243.12 * (ln(clamp_min(typhon_relative_humidity_percent, 1) / 100) + (17.62 * typhon_temperature_celsius) / (243.12 + typhon_temperature_celsius))) / (17.62 - (ln(clamp_min(typhon_relative_humidity_percent, 1) / 100) + (17.62 * typhon_temperature_celsius) / (243.12 + typhon_temperature_celsius)))) or on() vector(0)",
+          "legendFormat": "Dew Point (\u00b0C)",
           "instant": true
         }
       ],
@@ -193,7 +333,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Temp \u00b0C"
+              "options": "Tent Temp (\u00b0C)"
             },
             "properties": [
               {
@@ -205,19 +345,19 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Temp \u00b0F"
+              "options": "Tent VPD (kPa)"
             },
             "properties": [
               {
                 "id": "unit",
-                "value": "fahrenheit"
+                "value": "suffix:kPa"
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "Humidity"
+              "options": "Tent RH (%)"
             },
             "properties": [
               {
@@ -229,12 +369,12 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Pressure"
+              "options": "Dew Point (\u00b0C)"
             },
             "properties": [
               {
                 "id": "unit",
-                "value": "suffix:kPa"
+                "value": "celsius"
               }
             ]
           }
@@ -252,14 +392,10 @@
           "values": false
         },
         "textMode": "name_and_value",
-        "orientation": "vertical",
-        "wideLayout": false,
-        "text": {
-          "titleSize": 16,
-          "valueSize": 28
-        }
+        "orientation": "horizontal",
+        "wideLayout": true
       },
-      "description": "Current tent values: Temp \u00b0C, Temp \u00b0F, Humidity, Pressure."
+      "description": "Current tent temperature, humidity, VPD, and dew point. These render once Typhon climate telemetry is online."
     },
     {
       "id": 4,
@@ -278,70 +414,30 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_temperature_celsius != 0)",
+          "expr": "typhon_temperature_celsius",
           "legendFormat": "Temperature (\u00b0C)"
         },
         {
           "refId": "B",
-          "expr": "(max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_temperature_celsius != 0)) * 9 / 5 + 32",
-          "legendFormat": "Temperature (\u00b0F)"
-        },
-        {
-          "refId": "C",
-          "expr": "max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_relative_humidity_percent != 0)",
+          "expr": "typhon_relative_humidity_percent",
           "legendFormat": "Humidity (%)"
         },
         {
+          "refId": "C",
+          "expr": "typhon_vpd_kpa",
+          "legendFormat": "VPD (kPa)"
+        },
+        {
           "refId": "D",
-          "expr": "max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_vpd_kpa != 0)",
-          "legendFormat": "Pressure (VPD kPa)"
+          "expr": "(243.12 * (ln(clamp_min(typhon_relative_humidity_percent, 1) / 100) + (17.62 * typhon_temperature_celsius) / (243.12 + typhon_temperature_celsius))) / (17.62 - (ln(clamp_min(typhon_relative_humidity_percent, 1) / 100) + (17.62 * typhon_temperature_celsius) / (243.12 + typhon_temperature_celsius)))",
+          "legendFormat": "Dew Point (\u00b0C)"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "none"
+          "unit": "celsius"
         },
         "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Temperature (\u00b0C)"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "suffix:\u00b0C"
-              },
-              {
-                "id": "decimals",
-                "value": 2
-              },
-              {
-                "id": "custom.axisCenteredZero",
-                "value": false
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Temperature (\u00b0F)"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "suffix:\u00b0F"
-              },
-              {
-                "id": "decimals",
-                "value": 2
-              },
-              {
-                "id": "custom.axisCenteredZero",
-                "value": false
-              }
-            ]
-          },
           {
             "matcher": {
               "id": "byName",
@@ -350,43 +446,31 @@
             "properties": [
               {
                 "id": "unit",
-                "value": "suffix:%"
-              },
-              {
-                "id": "decimals",
-                "value": 2
-              },
-              {
-                "id": "custom.axisPlacement",
-                "value": "right"
-              },
-              {
-                "id": "custom.axisCenteredZero",
-                "value": false
+                "value": "percent"
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "Pressure (VPD kPa)"
+              "options": "VPD (kPa)"
             },
             "properties": [
               {
                 "id": "unit",
-                "value": "suffix:kPa"
+                "value": "none"
               },
               {
                 "id": "custom.axisPlacement",
                 "value": "right"
               },
               {
-                "id": "decimals",
-                "value": 2
+                "id": "custom.axisLabel",
+                "value": "kPa"
               },
               {
-                "id": "custom.axisCenteredZero",
-                "value": false
+                "id": "decimals",
+                "value": 2
               }
             ]
           }
@@ -401,7 +485,7 @@
           "mode": "multi"
         }
       },
-      "description": "Historical tent temperature (C/F), humidity, and pressure proxy (VPD kPa)."
+      "description": "Two-axis chart: tent temperature/humidity/dew point (left axis) and tent VPD in kPa (right axis)."
     },
     {
       "id": 5,
@@ -419,9 +503,27 @@
       },
       "targets": [
         {
-          "expr": "label_replace((round(max(max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_fan_speed_level{port=\"1\"})) or on() vector(0))), \"metric\", \"Outlet\", \"__name__\", \".*\") or label_replace((round(max(max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_fan_speed_level{port=\"2\"})) or on() vector(0))), \"metric\", \"Inlet - In\", \"__name__\", \".*\") or label_replace((round(max(max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_fan_speed_level{port=\"3\"})) or on() vector(0))), \"metric\", \"Inlet - Out\", \"__name__\", \".*\") or label_replace((round(max(max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_fan_speed_level{port=\"4\"})) or on() vector(0))), \"metric\", \"Interior\", \"__name__\", \".*\")",
           "refId": "A",
-          "legendFormat": "{{metric}}",
+          "expr": "round(max(typhon_fan_speed_level{fan_group=\"outlet\"}) or on() vector(0))",
+          "legendFormat": "Inside Outlet",
+          "instant": true
+        },
+        {
+          "refId": "B",
+          "expr": "round(max(typhon_fan_speed_level{fan_group=\"inside_inlet\"}) or on() vector(0))",
+          "legendFormat": "Inside Inlet",
+          "instant": true
+        },
+        {
+          "refId": "C",
+          "expr": "round(max(typhon_fan_speed_level{fan_group=\"outside_inlet\"}) or on() vector(0))",
+          "legendFormat": "Outside Inlet",
+          "instant": true
+        },
+        {
+          "refId": "D",
+          "expr": "round(max(typhon_fan_speed_level{fan_group=\"interior\"}) or on() vector(0))",
+          "legendFormat": "Interior Fans",
           "instant": true
         }
       ],
@@ -454,56 +556,7 @@
           },
           "decimals": 0
         },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Outlet"
-            },
-            "properties": [
-              {
-                "id": "decimals",
-                "value": 0
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Inlet - In"
-            },
-            "properties": [
-              {
-                "id": "decimals",
-                "value": 0
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Inlet - Out"
-            },
-            "properties": [
-              {
-                "id": "decimals",
-                "value": 0
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Interior"
-            },
-            "properties": [
-              {
-                "id": "decimals",
-                "value": 0
-              }
-            ]
-          }
-        ]
+        "overrides": []
       },
       "options": {
         "colorMode": "value",
@@ -517,10 +570,10 @@
           "values": false
         },
         "textMode": "name_and_value",
-        "orientation": "vertical",
-        "wideLayout": false
+        "orientation": "horizontal",
+        "wideLayout": true
       },
-      "description": "Current fan activity levels: outlet, inlet in, inlet out, interior (0-10)."
+      "description": "Current fan activity levels (0-10): inside outlet, inside inlet, outside inlet, and interior fans."
     },
     {
       "id": 6,
@@ -539,23 +592,23 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_fan_speed_level{port=\"1\"})",
-          "legendFormat": "Outlet"
+          "expr": "typhon_fan_speed_level{fan_group=\"outlet\"}",
+          "legendFormat": "Inside Outlet"
         },
         {
           "refId": "B",
-          "expr": "max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_fan_speed_level{port=\"2\"})",
-          "legendFormat": "Inlet - Inside"
+          "expr": "typhon_fan_speed_level{fan_group=\"inside_inlet\"}",
+          "legendFormat": "Inside Inlet"
         },
         {
           "refId": "C",
-          "expr": "max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_fan_speed_level{port=\"3\"})",
-          "legendFormat": "Inlet - Outside"
+          "expr": "typhon_fan_speed_level{fan_group=\"outside_inlet\"}",
+          "legendFormat": "Outside Inlet"
         },
         {
           "refId": "D",
-          "expr": "max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_fan_speed_level{port=\"4\"})",
-          "legendFormat": "Interior"
+          "expr": "typhon_fan_speed_level{fan_group=\"interior\"}",
+          "legendFormat": "Interior Fans"
         }
       ],
       "fieldConfig": {

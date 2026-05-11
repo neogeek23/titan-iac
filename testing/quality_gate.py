@@ -23,6 +23,7 @@ from testing.quality_coverage import (
 from testing.quality_docs import run_check as run_docs_check
 from testing.quality_hygiene import (
     count_files_over_line_limit,
+    count_files_with_line_limit,
     run_check as run_hygiene_check,
 )
 
@@ -366,6 +367,7 @@ def run_profile(
         "results": results,
         "manual_scripts": contract.get("manual_scripts", []),
         "workspace_line_coverage_percent": workspace_line_coverage_percent,
+        "source_files_total": count_files_with_line_limit(contract, root),
         "source_lines_over_500": count_files_over_line_limit(contract, root),
     }
 

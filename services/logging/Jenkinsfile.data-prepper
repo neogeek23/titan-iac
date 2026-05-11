@@ -522,6 +522,8 @@ data_prepper_quality_gate_tests_total{suite="${suite}",result="skipped"} ${test_
 # No coverable project source is present in this packaging suite; report full
 # non-applicable coverage so rollups do not confuse N/A with uncovered code.
 platform_quality_gate_workspace_line_coverage_percent{suite="${suite}"} 100
+# TYPE platform_quality_gate_source_files_total gauge
+platform_quality_gate_source_files_total{suite="${suite}"} 0
 # TYPE platform_quality_gate_source_lines_over_500_total gauge
 platform_quality_gate_source_lines_over_500_total{suite="${suite}"} 0
 # TYPE platform_quality_gate_build_info gauge

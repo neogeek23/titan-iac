@@ -190,6 +190,7 @@ def _build_payload(
     jenkins_job: str,
     summary: dict | None = None,
     workspace_line_coverage_percent: float = 0.0,
+    source_files_total: int = 0,
     source_lines_over_500: int = 0,
     check_statuses: dict[str, str] | None = None,
 ) -> str:
@@ -227,6 +228,8 @@ def _build_payload(
         f"titan_iac_quality_gate_build_info{build_labels} 1",
         "# TYPE platform_quality_gate_workspace_line_coverage_percent gauge",
         f'platform_quality_gate_workspace_line_coverage_percent{{suite="{suite}"}} {workspace_line_coverage_percent:.3f}',
+        "# TYPE platform_quality_gate_source_files_total gauge",
+        f'platform_quality_gate_source_files_total{{suite="{suite}"}} {source_files_total}',
         "# TYPE platform_quality_gate_source_lines_over_500_total gauge",
         f'platform_quality_gate_source_lines_over_500_total{{suite="{suite}"}} {source_lines_over_500}',
     ]
@@ -278,6 +281,7 @@ def main() -> int:
     workspace_line_coverage_percent = _summary_float(summary, "workspace_line_coverage_percent")
     if workspace_line_coverage_percent <= 0:
         workspace_line_coverage_percent = _infer_workspace_coverage_percent(summary, "build/coverage-unit.xml")
+    source_files_total = _summary_int(summary, "source_files_total")
     source_lines_over_500 = _summary_int(summary, "source_lines_over_500")
     if source_lines_over_500 <= 0:
         source_lines_over_500 = _infer_source_lines_over_500(summary)
@@ -325,6 +329,7 @@ def main() -> int:
         jenkins_job=jenkins_job,
         summary=summary,
         workspace_line_coverage_percent=workspace_line_coverage_percent,
+        source_files_total=source_files_total,
         source_lines_over_500=source_lines_over_500,
         check_statuses=check_statuses,
     )
@@ -342,6 +347,7 @@ def main() -> int:
         "failed_count": failed_count,
         "checks_recorded": len(check_statuses),
         "workspace_line_coverage_percent": workspace_line_coverage_percent,
+        "source_files_total": source_files_total,
         "source_lines_over_500": source_lines_over_500,
     }
     print(json.dumps(summary, sort_keys=True))

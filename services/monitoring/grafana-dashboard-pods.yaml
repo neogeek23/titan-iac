@@ -456,6 +456,9 @@ data:
           ],
           "fieldConfig": {
             "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
               "unit": "none",
               "min": 0,
               "max": null,
@@ -485,7 +488,7 @@ data:
             "overrides": []
           },
           "options": {
-            "displayMode": "gradient",
+            "displayMode": "basic",
             "orientation": "horizontal",
             "reduceOptions": {
               "calcs": [

@@ -51,3 +51,10 @@ def count_files_over_line_limit(contract: dict[str, Any], root: Path) -> int:
         if line_count > max_lines:
             count += 1
     return count
+
+
+def count_files_with_line_limit(contract: dict[str, Any], root: Path) -> int:
+    """Return the number of managed files included in the LOC cap."""
+
+    config = contract.get("hygiene", {})
+    return len(_expand_globs(root, config.get("line_limit_globs", [])))
