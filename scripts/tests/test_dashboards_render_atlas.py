@@ -115,6 +115,28 @@ def test_jobs_dashboard_separates_current_gate_health_from_reliability():
     ]
 
 
+def test_jobs_dashboard_bar_gauges_use_solid_threshold_colors():
+    mod = load_module()
+    dashboard = mod.build_jobs_dashboard()
+    panels = flatten_panels(dashboard["panels"])
+    bar_gauges = [panel for panel in panels if panel["type"] == "bargauge"]
+
+    assert bar_gauges
+    assert all(panel["options"]["displayMode"] == "basic" for panel in bar_gauges)
+    assert all(
+        panel["fieldConfig"]["defaults"]["color"]["mode"] == "thresholds"
+        for panel in bar_gauges
+    )
+
+    reliability_panel = next(
+        panel for panel in panels if panel["title"] == "Run Reliability by Suite (24h)"
+    )
+    threshold_steps = reliability_panel["fieldConfig"]["defaults"]["thresholds"]["steps"]
+
+    assert {"color": "yellow", "value": 93} in threshold_steps
+    assert {"color": "blue", "value": 100} in threshold_steps
+
+
 def test_jobs_dashboard_collapses_heavy_drilldowns_for_light_first_paint():
     mod = load_module()
     dashboard = mod.build_jobs_dashboard()

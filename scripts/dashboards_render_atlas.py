@@ -265,7 +265,7 @@ def gpu_usage_by_namespace(scope_var):
 
 
 def jetson_gpu_usage_by_namespace(scope_var):
-    requests_by_ns = jetson_gpu_requests(scope_var)
+    requests_by_ns = gpu_requests_by_namespace_node(scope_var)
     total_by_node = f"sum by (node) ({requests_by_ns})"
     return (
         "sum by (namespace) ("
@@ -1266,6 +1266,7 @@ def bargauge_panel(
         ],
         "fieldConfig": {
             "defaults": {
+                "color": {"mode": "thresholds"},
                 "unit": unit,
                 "min": 0,
                 "max": 100 if unit == "percent" else None,
@@ -1310,6 +1311,15 @@ def bargauge_panel(
     if limit:
         panel["transformations"].append({"id": "limit", "options": {"limit": limit}})
     return panel
+
+
+def set_bargauge_display_mode(panels, display_mode):
+    """Apply a display mode to bar gauges, including gauges inside collapsed rows."""
+    for panel in panels:
+        if panel.get("type") == "bargauge":
+            panel["options"]["displayMode"] = display_mode
+        if panel.get("panels"):
+            set_bargauge_display_mode(panel["panels"], display_mode)
 
 
 def text_panel(panel_id, title, content, grid):
@@ -1366,15 +1376,6 @@ def link_to(uid):
 def build_overview():
     panels = []
 
-    count_thresholds = {
-        "mode": "absolute",
-        "steps": [
-            {"color": "green", "value": None},
-            {"color": "yellow", "value": 1},
-            {"color": "orange", "value": 2},
-            {"color": "red", "value": 3},
-        ],
-    }
     age_thresholds = {
         "mode": "absolute",
         "steps": [
@@ -3096,7 +3097,6 @@ def build_jobs_dashboard():
     runs_success_selector = f'{runs_selector},status=~"{success}"'
     runs_failure_selector = f'{runs_selector},status!~"{success}"'
     checks_selector = f'__name__=~".*_quality_gate_checks_total",suite=~"{suite_var}",{exported}'
-    tests_selector = f'__name__=~".*_quality_gate_tests_total",suite=~"{suite_var}",{exported}'
     coverage_metric_selector = f'__name__=~".*_quality_gate_coverage_percent",suite=~"{suite_var}",{exported}'
     workspace_coverage_selector = f'suite=~"{suite_var}",{exported}'
     smell_selector = f'suite=~"{suite_var}",{exported}'
@@ -3134,9 +3134,6 @@ def build_jobs_dashboard():
         f'and on(suite) (({runs_by_suite_24h}) > 0)) '
         f'or on(suite) ((0 * ({runs_by_suite_24h})) - 1))'
     )
-    failures_by_suite_24h = (
-        f'sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_failure_selector}}}[24h]))'
-    )
     non_failure = PLATFORM_TEST_NON_FAILURE_STATUS
     current_gate_health_by_suite = (
         f'(100 * sum by (suite) (max by (suite, check) (({{{checks_selector},result=~"{non_failure}"}} > bool 0))) '
@@ -3162,28 +3159,6 @@ def build_jobs_dashboard():
     average_coverage = f"(avg(({coverage_by_suite})) or on() vector(0))"
     suites_loc_violating = f'(sum((({smell_by_suite}) > bool 0)) or on() vector(0))'
 
-    checks_failed_total = f'(sum({{{checks_selector},result!~"{non_failure}"}}) or on() vector(0))'
-    checks_failed_tests = (
-        f'(sum(count by (suite) ({{{checks_selector},check=~"tests|unit|build",result!~"{non_failure}"}})) or on() vector(0))'
-    )
-    checks_failed_coverage = (
-        f'(sum(count by (suite) ({{{checks_selector},check=~"coverage",result!~"{non_failure}"}})) or on() vector(0))'
-    )
-    checks_failed_loc = (
-        f'(sum(count by (suite) ({{{checks_selector},check=~"loc|smell",result!~"{non_failure}"}})) or on() vector(0))'
-    )
-    checks_failed_docs = (
-        f'(sum(count by (suite) ({{{checks_selector},check=~"docs|naming|hygiene|lint|docs_naming",result!~"{non_failure}"}})) or on() vector(0))'
-    )
-    checks_failed_gate = (
-        f'(sum(count by (suite) ({{{checks_selector},check=~"gate|glue|gate_glue",result!~"{non_failure}"}})) or on() vector(0))'
-    )
-    checks_failed_sonarqube = (
-        f'(sum(count by (suite) ({{{checks_selector},check=~"sonarqube|sonar",result!~"{non_failure}"}})) or on() vector(0))'
-    )
-    checks_failed_supply_chain = (
-        f'(sum(count by (suite) ({{{checks_selector},check=~"ironbank|supply_chain|image_compliance|artifact_security",result!~"{non_failure}"}})) or on() vector(0))'
-    )
     check_regex_tests = "tests|unit|build"
     check_regex_coverage = "coverage"
     check_regex_loc = "loc|smell"
@@ -3894,6 +3869,7 @@ def build_jobs_dashboard():
         ]
     )
     panels = compact_panels
+    set_bargauge_display_mode(panels, "basic")
 
     return {
         "uid": "atlas-jobs",

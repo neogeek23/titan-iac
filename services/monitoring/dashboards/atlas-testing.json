@@ -453,6 +453,9 @@
       ],
       "fieldConfig": {
         "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
           "unit": "percent",
           "min": 0,
           "max": 100,
@@ -486,7 +489,7 @@
         "overrides": []
       },
       "options": {
-        "displayMode": "gradient",
+        "displayMode": "basic",
         "orientation": "horizontal",
         "reduceOptions": {
           "calcs": [
@@ -533,6 +536,9 @@
       ],
       "fieldConfig": {
         "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
           "unit": "percent",
           "min": 0,
           "max": 100,
@@ -576,7 +582,7 @@
         "overrides": []
       },
       "options": {
-        "displayMode": "gradient",
+        "displayMode": "basic",
         "orientation": "horizontal",
         "reduceOptions": {
           "calcs": [
@@ -623,6 +629,9 @@
       ],
       "fieldConfig": {
         "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
           "unit": "percent",
           "min": 0,
           "max": 100,
@@ -652,7 +661,7 @@
         "overrides": []
       },
       "options": {
-        "displayMode": "gradient",
+        "displayMode": "basic",
         "orientation": "horizontal",
         "reduceOptions": {
           "calcs": [
@@ -699,6 +708,9 @@
       ],
       "fieldConfig": {
         "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
           "unit": "percent",
           "min": 0,
           "max": 100,
@@ -742,7 +754,7 @@
         "overrides": []
       },
       "options": {
-        "displayMode": "gradient",
+        "displayMode": "basic",
         "orientation": "horizontal",
         "reduceOptions": {
           "calcs": [
@@ -788,6 +800,9 @@
       ],
       "fieldConfig": {
         "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
           "unit": "none",
           "min": 0,
           "max": null,
@@ -830,7 +845,7 @@
         "overrides": []
       },
       "options": {
-        "displayMode": "gradient",
+        "displayMode": "basic",
         "orientation": "horizontal",
         "reduceOptions": {
           "calcs": [
@@ -1865,6 +1880,9 @@
           ],
           "fieldConfig": {
             "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
               "unit": "none",
               "min": 0,
               "max": null,
@@ -1905,7 +1923,7 @@
             "overrides": []
           },
           "options": {
-            "displayMode": "gradient",
+            "displayMode": "basic",
             "orientation": "horizontal",
             "reduceOptions": {
               "calcs": [
@@ -2405,6 +2423,9 @@
           ],
           "fieldConfig": {
             "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
               "unit": "none",
               "min": 0,
               "max": null,
@@ -2426,7 +2447,7 @@
             "overrides": []
           },
           "options": {
-            "displayMode": "gradient",
+            "displayMode": "basic",
             "orientation": "horizontal",
             "reduceOptions": {
               "calcs": [
@@ -2472,6 +2493,9 @@
           ],
           "fieldConfig": {
             "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
               "unit": "none",
               "min": 0,
               "max": null,
@@ -2493,7 +2517,7 @@
             "overrides": []
           },
           "options": {
-            "displayMode": "gradient",
+            "displayMode": "basic",
             "orientation": "horizontal",
             "reduceOptions": {
               "calcs": [
@@ -2539,6 +2563,9 @@
           ],
           "fieldConfig": {
             "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
               "unit": "none",
               "min": 0,
               "max": null,
@@ -2560,7 +2587,7 @@
             "overrides": []
           },
           "options": {
-            "displayMode": "gradient",
+            "displayMode": "basic",
             "orientation": "horizontal",
             "reduceOptions": {
               "calcs": [
@@ -2606,6 +2633,9 @@
           ],
           "fieldConfig": {
             "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
               "unit": "none",
               "min": 0,
               "max": null,
@@ -2627,7 +2657,7 @@
             "overrides": []
           },
           "options": {
-            "displayMode": "gradient",
+            "displayMode": "basic",
             "orientation": "horizontal",
             "reduceOptions": {
               "calcs": [
@@ -2923,6 +2953,9 @@
           ],
           "fieldConfig": {
             "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
               "unit": "none",
               "min": 0,
               "max": null,
@@ -2951,7 +2984,7 @@
             "overrides": []
           },
           "options": {
-            "displayMode": "gradient",
+            "displayMode": "basic",
             "orientation": "horizontal",
             "reduceOptions": {
               "calcs": [
@@ -2997,6 +3030,9 @@
           ],
           "fieldConfig": {
             "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
               "unit": "none",
               "min": 0,
               "max": null,
@@ -3018,7 +3054,7 @@
             "overrides": []
           },
           "options": {
-            "displayMode": "gradient",
+            "displayMode": "basic",
             "orientation": "horizontal",
             "reduceOptions": {
               "calcs": [
@@ -3064,6 +3100,9 @@
           ],
           "fieldConfig": {
             "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
               "unit": "none",
               "min": 0,
               "max": null,
@@ -3085,7 +3124,7 @@
             "overrides": []
           },
           "options": {
-            "displayMode": "gradient",
+            "displayMode": "basic",
             "orientation": "horizontal",
             "reduceOptions": {
               "calcs": [
@@ -3131,6 +3170,9 @@
           ],
           "fieldConfig": {
             "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
               "unit": "none",
               "min": 0,
               "max": null,
@@ -3152,7 +3194,7 @@
             "overrides": []
           },
           "options": {
-            "displayMode": "gradient",
+            "displayMode": "basic",
             "orientation": "horizontal",
             "reduceOptions": {
               "calcs": [
@@ -3295,6 +3337,9 @@
           ],
           "fieldConfig": {
             "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
               "unit": "none",
               "min": 0,
               "max": null,
@@ -3324,7 +3369,7 @@
             "overrides": []
           },
           "options": {
-            "displayMode": "gradient",
+            "displayMode": "basic",
             "orientation": "horizontal",
             "reduceOptions": {
               "calcs": [
