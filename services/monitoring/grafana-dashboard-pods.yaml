@@ -488,7 +488,7 @@ data:
             "overrides": []
           },
           "options": {
-            "displayMode": "basic",
+            "displayMode": "gradient",
             "orientation": "horizontal",
             "reduceOptions": {
               "calcs": [
