@@ -1284,7 +1284,7 @@ def bargauge_panel(
             "overrides": [],
         },
         "options": {
-            "displayMode": "basic",
+            "displayMode": "gradient",
             "orientation": "horizontal",
             "reduceOptions": {
                 "calcs": ["lastNotNull"],
