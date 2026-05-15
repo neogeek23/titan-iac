@@ -44,23 +44,23 @@ data:
                 "mode": "absolute",
                 "steps": [
                   {
-                    "color": "red",
+                    "color": "dark-red",
                     "value": null
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 90
                   },
                   {
-                    "color": "yellow",
+                    "color": "dark-yellow",
                     "value": 93
                   },
                   {
-                    "color": "green",
+                    "color": "dark-green",
                     "value": 95
                   },
                   {
-                    "color": "blue",
+                    "color": "dark-blue",
                     "value": 100
                   }
                 ]
@@ -118,23 +118,23 @@ data:
                 "mode": "absolute",
                 "steps": [
                   {
-                    "color": "red",
+                    "color": "dark-red",
                     "value": null
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 90
                   },
                   {
-                    "color": "yellow",
+                    "color": "dark-yellow",
                     "value": 93
                   },
                   {
-                    "color": "green",
+                    "color": "dark-green",
                     "value": 95
                   },
                   {
-                    "color": "blue",
+                    "color": "dark-blue",
                     "value": 100
                   }
                 ]
@@ -192,19 +192,19 @@ data:
                 "mode": "absolute",
                 "steps": [
                   {
-                    "color": "green",
+                    "color": "dark-green",
                     "value": null
                   },
                   {
-                    "color": "yellow",
+                    "color": "dark-yellow",
                     "value": 1
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 3
                   },
                   {
-                    "color": "red",
+                    "color": "dark-red",
                     "value": 5
                   }
                 ]
@@ -261,11 +261,11 @@ data:
                 "mode": "absolute",
                 "steps": [
                   {
-                    "color": "red",
+                    "color": "dark-red",
                     "value": null
                   },
                   {
-                    "color": "green",
+                    "color": "dark-green",
                     "value": 1
                   }
                 ]
@@ -322,23 +322,23 @@ data:
                 "mode": "absolute",
                 "steps": [
                   {
-                    "color": "red",
+                    "color": "dark-red",
                     "value": null
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 90
                   },
                   {
-                    "color": "yellow",
+                    "color": "dark-yellow",
                     "value": 93
                   },
                   {
-                    "color": "green",
+                    "color": "dark-green",
                     "value": 95
                   },
                   {
-                    "color": "blue",
+                    "color": "dark-blue",
                     "value": 100
                   }
                 ]
@@ -396,23 +396,23 @@ data:
                 "mode": "absolute",
                 "steps": [
                   {
-                    "color": "red",
+                    "color": "dark-red",
                     "value": null
                   },
                   {
-                    "color": "green",
+                    "color": "dark-green",
                     "value": 0
                   },
                   {
-                    "color": "yellow",
+                    "color": "dark-yellow",
                     "value": 1
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 3
                   },
                   {
-                    "color": "red",
+                    "color": "dark-red",
                     "value": 5
                   }
                 ]
@@ -448,7 +448,7 @@ data:
           },
           "gridPos": {
             "h": 7,
-            "w": 8,
+            "w": 12,
             "x": 0,
             "y": 4
           },
@@ -472,23 +472,23 @@ data:
                 "mode": "absolute",
                 "steps": [
                   {
-                    "color": "red",
+                    "color": "dark-red",
                     "value": null
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 90
                   },
                   {
-                    "color": "yellow",
+                    "color": "dark-yellow",
                     "value": 93
                   },
                   {
-                    "color": "green",
+                    "color": "dark-green",
                     "value": 95
                   },
                   {
-                    "color": "blue",
+                    "color": "dark-blue",
                     "value": 100
                   }
                 ]
@@ -531,8 +531,8 @@ data:
           },
           "gridPos": {
             "h": 7,
-            "w": 8,
-            "x": 8,
+            "w": 12,
+            "x": 12,
             "y": 4
           },
           "targets": [
@@ -555,23 +555,23 @@ data:
                 "mode": "absolute",
                 "steps": [
                   {
-                    "color": "red",
+                    "color": "dark-red",
                     "value": null
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 90
                   },
                   {
-                    "color": "yellow",
+                    "color": "dark-yellow",
                     "value": 93
                   },
                   {
-                    "color": "green",
+                    "color": "dark-green",
                     "value": 95
                   },
                   {
-                    "color": "blue",
+                    "color": "dark-blue",
                     "value": 100
                   }
                 ]
@@ -615,85 +615,6 @@ data:
           "description": "Rolling CI run success rate. This can stay low after failed/debug runs even when Current Gate Health is green."
         },
         {
-          "id": 10,
-          "type": "bargauge",
-          "title": "Coverage Gap to 95% by Suite",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "atlas-vm"
-          },
-          "gridPos": {
-            "h": 7,
-            "w": 8,
-            "x": 16,
-            "y": 4
-          },
-          "targets": [
-            {
-              "expr": "sort_desc(clamp_min(95 - ((max by (suite) ({__name__=~\".*_quality_gate_coverage_percent\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"})) or on(suite) (max by (suite) (platform_quality_gate_workspace_line_coverage_percent{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}))), 0))",
-              "refId": "A",
-              "legendFormat": "{{suite}}",
-              "instant": true
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "thresholds"
-              },
-              "unit": "percent",
-              "min": 0,
-              "max": 100,
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
-                  },
-                  {
-                    "color": "yellow",
-                    "value": 1
-                  },
-                  {
-                    "color": "orange",
-                    "value": 5
-                  },
-                  {
-                    "color": "red",
-                    "value": 10
-                  }
-                ]
-              },
-              "decimals": 2
-            },
-            "overrides": []
-          },
-          "options": {
-            "displayMode": "basic",
-            "orientation": "horizontal",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            }
-          },
-          "transformations": [
-            {
-              "id": "sortBy",
-              "options": {
-                "fields": [
-                  "Value"
-                ],
-                "order": "desc"
-              }
-            }
-          ],
-          "description": "Gap from the 95% target. 0 means the suite is at or above target."
-        },
-        {
           "id": 17,
           "type": "bargauge",
           "title": "Coverage by Suite (Latest, gate 95)",
@@ -727,23 +648,23 @@ data:
                 "mode": "absolute",
                 "steps": [
                   {
-                    "color": "red",
+                    "color": "dark-red",
                     "value": null
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 90
                   },
                   {
-                    "color": "yellow",
+                    "color": "dark-yellow",
                     "value": 93
                   },
                   {
-                    "color": "green",
+                    "color": "dark-green",
                     "value": 95
                   },
                   {
-                    "color": "blue",
+                    "color": "dark-blue",
                     "value": 100
                   }
                 ]
@@ -819,23 +740,23 @@ data:
                 "mode": "absolute",
                 "steps": [
                   {
-                    "color": "red",
+                    "color": "dark-red",
                     "value": null
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 90
                   },
                   {
-                    "color": "yellow",
+                    "color": "dark-yellow",
                     "value": 93
                   },
                   {
-                    "color": "green",
+                    "color": "dark-green",
                     "value": 95
                   },
                   {
-                    "color": "blue",
+                    "color": "dark-blue",
                     "value": 100
                   }
                 ]
@@ -900,13 +821,13 @@ data:
               },
               "gridPos": {
                 "h": 8,
-                "w": 24,
+                "w": 12,
                 "x": 0,
-                "y": 13
+                "y": 19
               },
               "targets": [
                 {
-                  "expr": "100 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",status=~\"ok|passed|success\"}[$__interval])) / clamp_min((sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[$__interval]))), 1))",
+                  "expr": "(100 * sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",status=~\"ok|passed|success\"}[$__interval])) / (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[$__interval])))) and on(suite) ((sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[$__interval]))) > 0)",
                   "refId": "A",
                   "legendFormat": "{{suite}}"
                 }
@@ -948,9 +869,9 @@ data:
               },
               "gridPos": {
                 "h": 8,
-                "w": 8,
-                "x": 0,
-                "y": 21
+                "w": 12,
+                "x": 12,
+                "y": 19
               },
               "targets": [
                 {
@@ -962,11 +883,6 @@ data:
                   "refId": "B",
                   "expr": "sum(increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",status!~\"ok|passed|success\"}[$__interval])) or on() vector(0)",
                   "legendFormat": "Failure"
-                },
-                {
-                  "refId": "C",
-                  "expr": "sum(increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[$__interval])) or on() vector(0)",
-                  "legendFormat": "Total"
                 }
               ],
               "fieldConfig": {
@@ -978,11 +894,7 @@ data:
               "options": {
                 "legend": {
                   "displayMode": "list",
-                  "placement": "bottom",
-                  "calcs": [
-                    "lastNotNull",
-                    "sum"
-                  ]
+                  "placement": "bottom"
                 },
                 "tooltip": {
                   "mode": "multi"
@@ -999,20 +911,15 @@ data:
               },
               "gridPos": {
                 "h": 8,
-                "w": 8,
-                "x": 8,
-                "y": 21
+                "w": 12,
+                "x": 0,
+                "y": 27
               },
               "targets": [
                 {
                   "refId": "A",
-                  "expr": "max_over_time(platform_quality_gate_workspace_line_coverage_percent{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[$__interval])",
-                  "legendFormat": "{{suite}} coverage %"
-                },
-                {
-                  "refId": "B",
-                  "expr": "(100 * clamp_min((max by (suite) (max_over_time(platform_quality_gate_source_files_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[$__interval]))) - (max by (suite) (max_over_time(platform_quality_gate_source_lines_over_500_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[$__interval]))), 0) / (max by (suite) (max_over_time(platform_quality_gate_source_files_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[$__interval])))) and on(suite) ((max by (suite) (max_over_time(platform_quality_gate_source_files_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[$__interval]))) > 0) or on(suite) (100 * (1 - clamp_max((max by (suite) (max_over_time(platform_quality_gate_source_lines_over_500_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[$__interval]))), 1))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
-                  "legendFormat": "{{suite}} files <=500 LOC %"
+                  "expr": "min by (suite) (label_replace(max_over_time(platform_quality_gate_workspace_line_coverage_percent{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[$__interval]), \"dimension\", \"coverage\", \"__name__\", \".*\") or label_replace(((100 * clamp_min((max by (suite) (max_over_time(platform_quality_gate_source_files_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[$__interval]))) - (max by (suite) (max_over_time(platform_quality_gate_source_lines_over_500_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[$__interval]))), 0) / (max by (suite) (max_over_time(platform_quality_gate_source_files_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[$__interval])))) and on(suite) ((max by (suite) (max_over_time(platform_quality_gate_source_files_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[$__interval]))) > 0) or on(suite) (100 * (1 - clamp_max((max by (suite) (max_over_time(platform_quality_gate_source_lines_over_500_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[$__interval]))), 1))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))), \"dimension\", \"loc\", \"__name__\", \".*\"))",
+                  "legendFormat": "{{suite}}"
                 }
               ],
               "fieldConfig": {
@@ -1024,11 +931,7 @@ data:
               "options": {
                 "legend": {
                   "displayMode": "list",
-                  "placement": "bottom",
-                  "calcs": [
-                    "lastNotNull",
-                    "max"
-                  ]
+                  "placement": "bottom"
                 },
                 "tooltip": {
                   "mode": "multi"
@@ -1045,9 +948,9 @@ data:
               },
               "gridPos": {
                 "h": 8,
-                "w": 8,
-                "x": 16,
-                "y": 21
+                "w": 12,
+                "x": 12,
+                "y": 27
               },
               "targets": [
                 {
@@ -1116,31 +1019,31 @@ data:
               },
               "targets": [
                 {
-                  "expr": "(sum by (suite) (max_over_time(({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"tests|unit|build\",result!~\"ok|passed|success|not_applicable|skipped|na|n/a\"})[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
+                  "expr": "(sum by (suite) (increase({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"tests|unit|build\",result!~\"ok|passed|success|not_applicable|skipped|na|n/a\"}[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
                   "refId": "A",
                   "legendFormat": "{{suite}}"
                 }
               ],
               "fieldConfig": {
                 "defaults": {
-                  "unit": "none"
+                  "unit": "none",
+                  "min": 0,
+                  "custom": {
+                    "spanNulls": true
+                  }
                 },
                 "overrides": []
               },
               "options": {
                 "legend": {
                   "displayMode": "list",
-                  "placement": "bottom",
-                  "calcs": [
-                    "lastNotNull",
-                    "max"
-                  ]
+                  "placement": "bottom"
                 },
                 "tooltip": {
                   "mode": "multi"
                 }
               },
-              "description": "One line per selected suite. 1 means this check dimension was in that state during the bucket; 0 means the suite reported the dimension and it was not in that state."
+              "description": "One line per selected suite, counting check events in this state during each bucket. Intervals without runs stay at zero rather than being treated as failures."
             },
             {
               "id": 131,
@@ -1158,31 +1061,31 @@ data:
               },
               "targets": [
                 {
-                  "expr": "(sum by (suite) (max_over_time(({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"coverage\",result!~\"ok|passed|success|not_applicable|skipped|na|n/a\"})[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
+                  "expr": "(sum by (suite) (increase({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"coverage\",result!~\"ok|passed|success|not_applicable|skipped|na|n/a\"}[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
                   "refId": "A",
                   "legendFormat": "{{suite}}"
                 }
               ],
               "fieldConfig": {
                 "defaults": {
-                  "unit": "none"
+                  "unit": "none",
+                  "min": 0,
+                  "custom": {
+                    "spanNulls": true
+                  }
                 },
                 "overrides": []
               },
               "options": {
                 "legend": {
                   "displayMode": "list",
-                  "placement": "bottom",
-                  "calcs": [
-                    "lastNotNull",
-                    "max"
-                  ]
+                  "placement": "bottom"
                 },
                 "tooltip": {
                   "mode": "multi"
                 }
               },
-              "description": "One line per selected suite. 1 means this check dimension was in that state during the bucket; 0 means the suite reported the dimension and it was not in that state."
+              "description": "One line per selected suite, counting check events in this state during each bucket. Intervals without runs stay at zero rather than being treated as failures."
             },
             {
               "id": 132,
@@ -1200,31 +1103,31 @@ data:
               },
               "targets": [
                 {
-                  "expr": "(sum by (suite) (max_over_time(({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"loc|smell\",result!~\"ok|passed|success|not_applicable|skipped|na|n/a\"})[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
+                  "expr": "(sum by (suite) (increase({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"loc|smell\",result!~\"ok|passed|success|not_applicable|skipped|na|n/a\"}[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
                   "refId": "A",
                   "legendFormat": "{{suite}}"
                 }
               ],
               "fieldConfig": {
                 "defaults": {
-                  "unit": "none"
+                  "unit": "none",
+                  "min": 0,
+                  "custom": {
+                    "spanNulls": true
+                  }
                 },
                 "overrides": []
               },
               "options": {
                 "legend": {
                   "displayMode": "list",
-                  "placement": "bottom",
-                  "calcs": [
-                    "lastNotNull",
-                    "max"
-                  ]
+                  "placement": "bottom"
                 },
                 "tooltip": {
                   "mode": "multi"
                 }
               },
-              "description": "One line per selected suite. 1 means this check dimension was in that state during the bucket; 0 means the suite reported the dimension and it was not in that state."
+              "description": "One line per selected suite, counting check events in this state during each bucket. Intervals without runs stay at zero rather than being treated as failures."
             },
             {
               "id": 133,
@@ -1242,31 +1145,31 @@ data:
               },
               "targets": [
                 {
-                  "expr": "(sum by (suite) (max_over_time(({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"docs|naming|hygiene|lint|docs_naming|style\",result!~\"ok|passed|success|not_applicable|skipped|na|n/a\"})[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
+                  "expr": "(sum by (suite) (increase({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"docs|naming|hygiene|lint|docs_naming|style\",result!~\"ok|passed|success|not_applicable|skipped|na|n/a\"}[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
                   "refId": "A",
                   "legendFormat": "{{suite}}"
                 }
               ],
               "fieldConfig": {
                 "defaults": {
-                  "unit": "none"
+                  "unit": "none",
+                  "min": 0,
+                  "custom": {
+                    "spanNulls": true
+                  }
                 },
                 "overrides": []
               },
               "options": {
                 "legend": {
                   "displayMode": "list",
-                  "placement": "bottom",
-                  "calcs": [
-                    "lastNotNull",
-                    "max"
-                  ]
+                  "placement": "bottom"
                 },
                 "tooltip": {
                   "mode": "multi"
                 }
               },
-              "description": "One line per selected suite. 1 means this check dimension was in that state during the bucket; 0 means the suite reported the dimension and it was not in that state."
+              "description": "One line per selected suite, counting check events in this state during each bucket. Intervals without runs stay at zero rather than being treated as failures."
             },
             {
               "id": 134,
@@ -1284,31 +1187,31 @@ data:
               },
               "targets": [
                 {
-                  "expr": "(sum by (suite) (max_over_time(({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"gate|glue|gate_glue\",result!~\"ok|passed|success|not_applicable|skipped|na|n/a\"})[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
+                  "expr": "(sum by (suite) (increase({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"gate|glue|gate_glue\",result!~\"ok|passed|success|not_applicable|skipped|na|n/a\"}[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
                   "refId": "A",
                   "legendFormat": "{{suite}}"
                 }
               ],
               "fieldConfig": {
                 "defaults": {
-                  "unit": "none"
+                  "unit": "none",
+                  "min": 0,
+                  "custom": {
+                    "spanNulls": true
+                  }
                 },
                 "overrides": []
               },
               "options": {
                 "legend": {
                   "displayMode": "list",
-                  "placement": "bottom",
-                  "calcs": [
-                    "lastNotNull",
-                    "max"
-                  ]
+                  "placement": "bottom"
                 },
                 "tooltip": {
                   "mode": "multi"
                 }
               },
-              "description": "One line per selected suite. 1 means this check dimension was in that state during the bucket; 0 means the suite reported the dimension and it was not in that state."
+              "description": "One line per selected suite, counting check events in this state during each bucket. Intervals without runs stay at zero rather than being treated as failures."
             },
             {
               "id": 135,
@@ -1326,31 +1229,31 @@ data:
               },
               "targets": [
                 {
-                  "expr": "(sum by (suite) (max_over_time(({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"sonarqube|sonar\",result!~\"ok|passed|success|not_applicable|skipped|na|n/a\"})[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
+                  "expr": "(sum by (suite) (increase({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"sonarqube|sonar\",result!~\"ok|passed|success|not_applicable|skipped|na|n/a\"}[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
                   "refId": "A",
                   "legendFormat": "{{suite}}"
                 }
               ],
               "fieldConfig": {
                 "defaults": {
-                  "unit": "none"
+                  "unit": "none",
+                  "min": 0,
+                  "custom": {
+                    "spanNulls": true
+                  }
                 },
                 "overrides": []
               },
               "options": {
                 "legend": {
                   "displayMode": "list",
-                  "placement": "bottom",
-                  "calcs": [
-                    "lastNotNull",
-                    "max"
-                  ]
+                  "placement": "bottom"
                 },
                 "tooltip": {
                   "mode": "multi"
                 }
               },
-              "description": "One line per selected suite. 1 means this check dimension was in that state during the bucket; 0 means the suite reported the dimension and it was not in that state."
+              "description": "One line per selected suite, counting check events in this state during each bucket. Intervals without runs stay at zero rather than being treated as failures."
             },
             {
               "id": 136,
@@ -1368,31 +1271,31 @@ data:
               },
               "targets": [
                 {
-                  "expr": "(sum by (suite) (max_over_time(({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"ironbank|supply_chain|image_compliance|artifact_security\",result!~\"ok|passed|success|not_applicable|skipped|na|n/a\"})[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
+                  "expr": "(sum by (suite) (increase({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"ironbank|supply_chain|image_compliance|artifact_security\",result!~\"ok|passed|success|not_applicable|skipped|na|n/a\"}[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
                   "refId": "A",
                   "legendFormat": "{{suite}}"
                 }
               ],
               "fieldConfig": {
                 "defaults": {
-                  "unit": "none"
+                  "unit": "none",
+                  "min": 0,
+                  "custom": {
+                    "spanNulls": true
+                  }
                 },
                 "overrides": []
               },
               "options": {
                 "legend": {
                   "displayMode": "list",
-                  "placement": "bottom",
-                  "calcs": [
-                    "lastNotNull",
-                    "max"
-                  ]
+                  "placement": "bottom"
                 },
                 "tooltip": {
                   "mode": "multi"
                 }
               },
-              "description": "One line per selected suite. 1 means this check dimension was in that state during the bucket; 0 means the suite reported the dimension and it was not in that state."
+              "description": "One line per selected suite, counting check events in this state during each bucket. Intervals without runs stay at zero rather than being treated as failures."
             }
           ]
         },
@@ -1424,31 +1327,31 @@ data:
               },
               "targets": [
                 {
-                  "expr": "(sum by (suite) (max_over_time(({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"tests|unit|build\",result=~\"ok|passed|success\"})[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
+                  "expr": "(sum by (suite) (increase({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"tests|unit|build\",result=~\"ok|passed|success\"}[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
                   "refId": "A",
                   "legendFormat": "{{suite}}"
                 }
               ],
               "fieldConfig": {
                 "defaults": {
-                  "unit": "none"
+                  "unit": "none",
+                  "min": 0,
+                  "custom": {
+                    "spanNulls": true
+                  }
                 },
                 "overrides": []
               },
               "options": {
                 "legend": {
                   "displayMode": "list",
-                  "placement": "bottom",
-                  "calcs": [
-                    "lastNotNull",
-                    "max"
-                  ]
+                  "placement": "bottom"
                 },
                 "tooltip": {
                   "mode": "multi"
                 }
               },
-              "description": "One line per selected suite. 1 means this check dimension was in that state during the bucket; 0 means the suite reported the dimension and it was not in that state."
+              "description": "One line per selected suite, counting check events in this state during each bucket. Intervals without runs stay at zero rather than being treated as failures."
             },
             {
               "id": 139,
@@ -1466,31 +1369,31 @@ data:
               },
               "targets": [
                 {
-                  "expr": "(sum by (suite) (max_over_time(({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"coverage\",result=~\"ok|passed|success\"})[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
+                  "expr": "(sum by (suite) (increase({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"coverage\",result=~\"ok|passed|success\"}[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
                   "refId": "A",
                   "legendFormat": "{{suite}}"
                 }
               ],
               "fieldConfig": {
                 "defaults": {
-                  "unit": "none"
+                  "unit": "none",
+                  "min": 0,
+                  "custom": {
+                    "spanNulls": true
+                  }
                 },
                 "overrides": []
               },
               "options": {
                 "legend": {
                   "displayMode": "list",
-                  "placement": "bottom",
-                  "calcs": [
-                    "lastNotNull",
-                    "max"
-                  ]
+                  "placement": "bottom"
                 },
                 "tooltip": {
                   "mode": "multi"
                 }
               },
-              "description": "One line per selected suite. 1 means this check dimension was in that state during the bucket; 0 means the suite reported the dimension and it was not in that state."
+              "description": "One line per selected suite, counting check events in this state during each bucket. Intervals without runs stay at zero rather than being treated as failures."
             },
             {
               "id": 140,
@@ -1508,31 +1411,31 @@ data:
               },
               "targets": [
                 {
-                  "expr": "(sum by (suite) (max_over_time(({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"loc|smell\",result=~\"ok|passed|success\"})[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
+                  "expr": "(sum by (suite) (increase({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"loc|smell\",result=~\"ok|passed|success\"}[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
                   "refId": "A",
                   "legendFormat": "{{suite}}"
                 }
               ],
               "fieldConfig": {
                 "defaults": {
-                  "unit": "none"
+                  "unit": "none",
+                  "min": 0,
+                  "custom": {
+                    "spanNulls": true
+                  }
                 },
                 "overrides": []
               },
               "options": {
                 "legend": {
                   "displayMode": "list",
-                  "placement": "bottom",
-                  "calcs": [
-                    "lastNotNull",
-                    "max"
-                  ]
+                  "placement": "bottom"
                 },
                 "tooltip": {
                   "mode": "multi"
                 }
               },
-              "description": "One line per selected suite. 1 means this check dimension was in that state during the bucket; 0 means the suite reported the dimension and it was not in that state."
+              "description": "One line per selected suite, counting check events in this state during each bucket. Intervals without runs stay at zero rather than being treated as failures."
             },
             {
               "id": 141,
@@ -1550,31 +1453,31 @@ data:
               },
               "targets": [
                 {
-                  "expr": "(sum by (suite) (max_over_time(({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"docs|naming|hygiene|lint|docs_naming|style\",result=~\"ok|passed|success\"})[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
+                  "expr": "(sum by (suite) (increase({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"docs|naming|hygiene|lint|docs_naming|style\",result=~\"ok|passed|success\"}[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
                   "refId": "A",
                   "legendFormat": "{{suite}}"
                 }
               ],
               "fieldConfig": {
                 "defaults": {
-                  "unit": "none"
+                  "unit": "none",
+                  "min": 0,
+                  "custom": {
+                    "spanNulls": true
+                  }
                 },
                 "overrides": []
               },
               "options": {
                 "legend": {
                   "displayMode": "list",
-                  "placement": "bottom",
-                  "calcs": [
-                    "lastNotNull",
-                    "max"
-                  ]
+                  "placement": "bottom"
                 },
                 "tooltip": {
                   "mode": "multi"
                 }
               },
-              "description": "One line per selected suite. 1 means this check dimension was in that state during the bucket; 0 means the suite reported the dimension and it was not in that state."
+              "description": "One line per selected suite, counting check events in this state during each bucket. Intervals without runs stay at zero rather than being treated as failures."
             },
             {
               "id": 142,
@@ -1592,31 +1495,31 @@ data:
               },
               "targets": [
                 {
-                  "expr": "(sum by (suite) (max_over_time(({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"gate|glue|gate_glue\",result=~\"ok|passed|success\"})[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
+                  "expr": "(sum by (suite) (increase({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"gate|glue|gate_glue\",result=~\"ok|passed|success\"}[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
                   "refId": "A",
                   "legendFormat": "{{suite}}"
                 }
               ],
               "fieldConfig": {
                 "defaults": {
-                  "unit": "none"
+                  "unit": "none",
+                  "min": 0,
+                  "custom": {
+                    "spanNulls": true
+                  }
                 },
                 "overrides": []
               },
               "options": {
                 "legend": {
                   "displayMode": "list",
-                  "placement": "bottom",
-                  "calcs": [
-                    "lastNotNull",
-                    "max"
-                  ]
+                  "placement": "bottom"
                 },
                 "tooltip": {
                   "mode": "multi"
                 }
               },
-              "description": "One line per selected suite. 1 means this check dimension was in that state during the bucket; 0 means the suite reported the dimension and it was not in that state."
+              "description": "One line per selected suite, counting check events in this state during each bucket. Intervals without runs stay at zero rather than being treated as failures."
             },
             {
               "id": 143,
@@ -1634,31 +1537,31 @@ data:
               },
               "targets": [
                 {
-                  "expr": "(sum by (suite) (max_over_time(({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"sonarqube|sonar\",result=~\"ok|passed|success\"})[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
+                  "expr": "(sum by (suite) (increase({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"sonarqube|sonar\",result=~\"ok|passed|success\"}[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
                   "refId": "A",
                   "legendFormat": "{{suite}}"
                 }
               ],
               "fieldConfig": {
                 "defaults": {
-                  "unit": "none"
+                  "unit": "none",
+                  "min": 0,
+                  "custom": {
+                    "spanNulls": true
+                  }
                 },
                 "overrides": []
               },
               "options": {
                 "legend": {
                   "displayMode": "list",
-                  "placement": "bottom",
-                  "calcs": [
-                    "lastNotNull",
-                    "max"
-                  ]
+                  "placement": "bottom"
                 },
                 "tooltip": {
                   "mode": "multi"
                 }
               },
-              "description": "One line per selected suite. 1 means this check dimension was in that state during the bucket; 0 means the suite reported the dimension and it was not in that state."
+              "description": "One line per selected suite, counting check events in this state during each bucket. Intervals without runs stay at zero rather than being treated as failures."
             },
             {
               "id": 144,
@@ -1676,31 +1579,31 @@ data:
               },
               "targets": [
                 {
-                  "expr": "(sum by (suite) (max_over_time(({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"ironbank|supply_chain|image_compliance|artifact_security\",result=~\"ok|passed|success\"})[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
+                  "expr": "(sum by (suite) (increase({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"ironbank|supply_chain|image_compliance|artifact_security\",result=~\"ok|passed|success\"}[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
                   "refId": "A",
                   "legendFormat": "{{suite}}"
                 }
               ],
               "fieldConfig": {
                 "defaults": {
-                  "unit": "none"
+                  "unit": "none",
+                  "min": 0,
+                  "custom": {
+                    "spanNulls": true
+                  }
                 },
                 "overrides": []
               },
               "options": {
                 "legend": {
                   "displayMode": "list",
-                  "placement": "bottom",
-                  "calcs": [
-                    "lastNotNull",
-                    "max"
-                  ]
+                  "placement": "bottom"
                 },
                 "tooltip": {
                   "mode": "multi"
                 }
               },
-              "description": "One line per selected suite. 1 means this check dimension was in that state during the bucket; 0 means the suite reported the dimension and it was not in that state."
+              "description": "One line per selected suite, counting check events in this state during each bucket. Intervals without runs stay at zero rather than being treated as failures."
             }
           ]
         },
@@ -1725,16 +1628,16 @@ data:
                 "uid": "atlas-vm"
               },
               "gridPos": {
-                "h": 8,
-                "w": 12,
+                "h": 10,
+                "w": 24,
                 "x": 0,
-                "y": 57
+                "y": 63
               },
               "targets": [
                 {
-                  "expr": "(topk(12, sum by (suite, test, jenkins_job) (increase(platform_quality_gate_test_case_result{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test!=\"__no_test_cases__\",status=\"failed\",exported_job=\"platform-quality-ci\"}[$__interval])))) or on() vector(0)",
+                  "expr": "(topk(12, sum by (suite, test) (platform_quality:test_case_status:count_1h{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test!=\"__no_test_cases__\",status=\"failed\"}))) or on() vector(0)",
                   "refId": "A",
-                  "legendFormat": "{{suite}} \u00b7 {{test}}"
+                  "legendFormat": "{{suite}} - {{test}}"
                 }
               ],
               "fieldConfig": {
@@ -1758,12 +1661,7 @@ data:
               "options": {
                 "legend": {
                   "displayMode": "list",
-                  "placement": "bottom",
-                  "calcs": [
-                    "lastNotNull",
-                    "max",
-                    "sum"
-                  ]
+                  "placement": "right"
                 },
                 "tooltip": {
                   "mode": "multi"
@@ -1877,13 +1775,13 @@ data:
               },
               "gridPos": {
                 "h": 8,
-                "w": 12,
-                "x": 12,
-                "y": 57
+                "w": 24,
+                "x": 0,
+                "y": 74
               },
               "targets": [
                 {
-                  "expr": "sort_desc((topk by (suite) (1, sum by (suite, test, jenkins_job) (increase(platform_quality_gate_test_case_result{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test!=\"__no_test_cases__\",status=\"failed\",exported_job=\"platform-quality-ci\"}[30d])))) or on() vector(0))",
+                  "expr": "sort_desc((topk by (suite) (1, sum by (suite, test) (increase(platform_quality_gate_test_case_result{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test!=\"__no_test_cases__\",status=\"failed\",exported_job=\"platform-quality-ci\"}[30d])))) or on() vector(0))",
                   "refId": "A",
                   "legendFormat": "{{suite}} \u00b7 {{test}}",
                   "instant": true
@@ -1901,19 +1799,19 @@ data:
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
+                        "color": "dark-green",
                         "value": null
                       },
                       {
-                        "color": "yellow",
+                        "color": "dark-yellow",
                         "value": 1
                       },
                       {
-                        "color": "orange",
+                        "color": "dark-orange",
                         "value": 3
                       },
                       {
-                        "color": "red",
+                        "color": "dark-red",
                         "value": 5
                       }
                     ]
@@ -2071,23 +1969,23 @@ data:
                 "h": 8,
                 "w": 12,
                 "x": 0,
-                "y": 65
+                "y": 83
               },
               "targets": [
                 {
                   "refId": "A",
-                  "expr": "sum by (suite, test, status, jenkins_job, build_number) (max_over_time(platform_quality_gate_test_case_result{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test=~\"${test:regex}\",test!=\"__no_test_cases__\",exported_job=\"platform-quality-ci\",status=\"passed\"}[$__interval])) or on() vector(0)",
-                  "legendFormat": "passed \u00b7 {{suite}} \u00b7 #{{build_number}}"
+                  "expr": "sum by (suite) (platform_quality:test_case_status:count_1h{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test=~\"${test:regex}\",test!=\"__no_test_cases__\",status=\"passed\"}) or on() vector(0)",
+                  "legendFormat": "{{suite}} passed"
                 },
                 {
                   "refId": "B",
-                  "expr": "sum by (suite, test, status, jenkins_job, build_number) (max_over_time(platform_quality_gate_test_case_result{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test=~\"${test:regex}\",test!=\"__no_test_cases__\",exported_job=\"platform-quality-ci\",status=\"failed\"}[$__interval])) or on() vector(0)",
-                  "legendFormat": "failed \u00b7 {{suite}} \u00b7 #{{build_number}}"
+                  "expr": "sum by (suite) (platform_quality:test_case_status:count_1h{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test=~\"${test:regex}\",test!=\"__no_test_cases__\",status=\"failed\"}) or on() vector(0)",
+                  "legendFormat": "{{suite}} failed"
                 },
                 {
                   "refId": "C",
-                  "expr": "sum by (suite, test, status, jenkins_job, build_number) (max_over_time(platform_quality_gate_test_case_result{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test=~\"${test:regex}\",test!=\"__no_test_cases__\",exported_job=\"platform-quality-ci\",status=\"skipped\"}[$__interval])) or on() vector(0)",
-                  "legendFormat": "skipped \u00b7 {{suite}} \u00b7 #{{build_number}}"
+                  "expr": "sum by (suite) (platform_quality:test_case_status:count_1h{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test=~\"${test:regex}\",test!=\"__no_test_cases__\",status=\"skipped\"}) or on() vector(0)",
+                  "legendFormat": "{{suite}} skipped"
                 }
               ],
               "fieldConfig": {
@@ -2111,11 +2009,7 @@ data:
               "options": {
                 "legend": {
                   "displayMode": "list",
-                  "placement": "bottom",
-                  "calcs": [
-                    "lastNotNull",
-                    "sum"
-                  ]
+                  "placement": "bottom"
                 },
                 "tooltip": {
                   "mode": "multi"
@@ -2231,13 +2125,13 @@ data:
                 "h": 8,
                 "w": 12,
                 "x": 12,
-                "y": 65
+                "y": 83
               },
               "targets": [
                 {
-                  "expr": "100 * (sum by (suite, test) (max_over_time(platform_quality_gate_test_case_result{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test=~\"${test:regex}\",test!=\"__no_test_cases__\",exported_job=\"platform-quality-ci\",status=\"passed\"}[$__interval]))) / clamp_min((sum by (suite, test) (max_over_time(platform_quality_gate_test_case_result{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test=~\"${test:regex}\",test!=\"__no_test_cases__\",exported_job=\"platform-quality-ci\",status=~\"passed|failed|error|skipped\"}[$__interval]))), 1)",
+                  "expr": "avg by (suite) (platform_quality:test_case_pass_rate:percent_1h{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test=~\"${test:regex}\",test!=\"__no_test_cases__\"})",
                   "refId": "A",
-                  "legendFormat": "{{suite}} \u00b7 {{test}}"
+                  "legendFormat": "{{suite}}"
                 }
               ],
               "fieldConfig": {
@@ -2261,23 +2155,23 @@ data:
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "red",
+                        "color": "dark-red",
                         "value": null
                       },
                       {
-                        "color": "orange",
+                        "color": "dark-orange",
                         "value": 90
                       },
                       {
-                        "color": "yellow",
+                        "color": "dark-yellow",
                         "value": 93
                       },
                       {
-                        "color": "green",
+                        "color": "dark-green",
                         "value": 95
                       },
                       {
-                        "color": "blue",
+                        "color": "dark-blue",
                         "value": 100
                       }
                     ]
@@ -2288,11 +2182,7 @@ data:
               "options": {
                 "legend": {
                   "displayMode": "list",
-                  "placement": "bottom",
-                  "calcs": [
-                    "lastNotNull",
-                    "min"
-                  ]
+                  "placement": "bottom"
                 },
                 "tooltip": {
                   "mode": "multi"
@@ -2401,7 +2291,7 @@ data:
         {
           "id": 504,
           "type": "row",
-          "title": "Telemetry Completeness, SonarQube, And Branches",
+          "title": "Telemetry Completeness And Branches",
           "gridPos": {
             "h": 1,
             "w": 24,
@@ -2413,7 +2303,7 @@ data:
             {
               "id": 27,
               "type": "bargauge",
-              "title": "Missing Tests Metrics by Suite",
+              "title": "Tests Metrics Present by Suite",
               "datasource": {
                 "type": "prometheus",
                 "uid": "atlas-vm"
@@ -2426,7 +2316,7 @@ data:
               },
               "targets": [
                 {
-                  "expr": "sort_desc((((label_replace(vector(1), \"suite\", \"ariadne\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"metis\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"ananke\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"atlasbot\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"pegasus\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"soteria\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"titan_iac\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"bstein_home\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"data_prepper\", \"__name__\", \".*\")) unless on(suite) count by (suite) ({__name__=~\".*_quality_gate_tests_total\",exported_job=\"platform-quality-ci\"}))) or on(suite) (0 * (label_replace(vector(1), \"suite\", \"ariadne\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"metis\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"ananke\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"atlasbot\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"pegasus\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"soteria\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"titan_iac\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"bstein_home\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"data_prepper\", \"__name__\", \".*\"))))",
+                  "expr": "sort_desc((100 * (((label_replace(vector(1), \"suite\", \"ariadne\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"metis\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"ananke\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"atlasbot\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"pegasus\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"soteria\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"titan_iac\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"bstein_home\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"data_prepper\", \"__name__\", \".*\")) and on(suite) count by (suite) ({__name__=~\".*_quality_gate_tests_total\",exported_job=\"platform-quality-ci\"})))) or on(suite) (0 * (label_replace(vector(1), \"suite\", \"ariadne\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"metis\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"ananke\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"atlasbot\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"pegasus\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"soteria\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"titan_iac\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"bstein_home\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"data_prepper\", \"__name__\", \".*\"))))",
                   "refId": "A",
                   "legendFormat": "{{suite}}",
                   "instant": true
@@ -2437,19 +2327,31 @@ data:
                   "color": {
                     "mode": "thresholds"
                   },
-                  "unit": "none",
+                  "unit": "percent",
                   "min": 0,
-                  "max": null,
+                  "max": 100,
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
+                        "color": "dark-red",
                         "value": null
                       },
                       {
-                        "color": "red",
-                        "value": 1
+                        "color": "dark-orange",
+                        "value": 90
+                      },
+                      {
+                        "color": "dark-yellow",
+                        "value": 93
+                      },
+                      {
+                        "color": "dark-green",
+                        "value": 95
+                      },
+                      {
+                        "color": "dark-blue",
+                        "value": 100
                       }
                     ]
                   },
@@ -2483,7 +2385,7 @@ data:
             {
               "id": 28,
               "type": "bargauge",
-              "title": "Missing Checks Metrics by Suite",
+              "title": "Checks Metrics Present by Suite",
               "datasource": {
                 "type": "prometheus",
                 "uid": "atlas-vm"
@@ -2496,7 +2398,7 @@ data:
               },
               "targets": [
                 {
-                  "expr": "sort_desc((((label_replace(vector(1), \"suite\", \"ariadne\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"metis\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"ananke\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"atlasbot\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"pegasus\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"soteria\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"titan_iac\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"bstein_home\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"data_prepper\", \"__name__\", \".*\")) unless on(suite) count by (suite) ({__name__=~\".*_quality_gate_checks_total\",exported_job=\"platform-quality-ci\"}))) or on(suite) (0 * (label_replace(vector(1), \"suite\", \"ariadne\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"metis\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"ananke\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"atlasbot\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"pegasus\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"soteria\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"titan_iac\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"bstein_home\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"data_prepper\", \"__name__\", \".*\"))))",
+                  "expr": "sort_desc((100 * (((label_replace(vector(1), \"suite\", \"ariadne\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"metis\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"ananke\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"atlasbot\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"pegasus\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"soteria\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"titan_iac\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"bstein_home\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"data_prepper\", \"__name__\", \".*\")) and on(suite) count by (suite) ({__name__=~\".*_quality_gate_checks_total\",exported_job=\"platform-quality-ci\"})))) or on(suite) (0 * (label_replace(vector(1), \"suite\", \"ariadne\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"metis\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"ananke\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"atlasbot\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"pegasus\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"soteria\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"titan_iac\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"bstein_home\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"data_prepper\", \"__name__\", \".*\"))))",
                   "refId": "A",
                   "legendFormat": "{{suite}}",
                   "instant": true
@@ -2507,19 +2409,31 @@ data:
                   "color": {
                     "mode": "thresholds"
                   },
-                  "unit": "none",
+                  "unit": "percent",
                   "min": 0,
-                  "max": null,
+                  "max": 100,
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
+                        "color": "dark-red",
                         "value": null
                       },
                       {
-                        "color": "red",
-                        "value": 1
+                        "color": "dark-orange",
+                        "value": 90
+                      },
+                      {
+                        "color": "dark-yellow",
+                        "value": 93
+                      },
+                      {
+                        "color": "dark-green",
+                        "value": 95
+                      },
+                      {
+                        "color": "dark-blue",
+                        "value": 100
                       }
                     ]
                   },
@@ -2553,7 +2467,7 @@ data:
             {
               "id": 29,
               "type": "bargauge",
-              "title": "Missing Coverage Metrics by Suite",
+              "title": "Coverage Metrics Present by Suite",
               "datasource": {
                 "type": "prometheus",
                 "uid": "atlas-vm"
@@ -2566,7 +2480,7 @@ data:
               },
               "targets": [
                 {
-                  "expr": "sort_desc((((label_replace(vector(1), \"suite\", \"ariadne\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"metis\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"ananke\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"atlasbot\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"pegasus\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"soteria\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"titan_iac\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"bstein_home\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"data_prepper\", \"__name__\", \".*\")) unless on(suite) count by (suite) (platform_quality_gate_workspace_line_coverage_percent{exported_job=\"platform-quality-ci\"}))) or on(suite) (0 * (label_replace(vector(1), \"suite\", \"ariadne\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"metis\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"ananke\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"atlasbot\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"pegasus\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"soteria\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"titan_iac\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"bstein_home\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"data_prepper\", \"__name__\", \".*\"))))",
+                  "expr": "sort_desc((100 * (((label_replace(vector(1), \"suite\", \"ariadne\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"metis\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"ananke\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"atlasbot\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"pegasus\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"soteria\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"titan_iac\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"bstein_home\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"data_prepper\", \"__name__\", \".*\")) and on(suite) count by (suite) (platform_quality_gate_workspace_line_coverage_percent{exported_job=\"platform-quality-ci\"})))) or on(suite) (0 * (label_replace(vector(1), \"suite\", \"ariadne\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"metis\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"ananke\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"atlasbot\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"pegasus\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"soteria\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"titan_iac\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"bstein_home\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"data_prepper\", \"__name__\", \".*\"))))",
                   "refId": "A",
                   "legendFormat": "{{suite}}",
                   "instant": true
@@ -2577,19 +2491,31 @@ data:
                   "color": {
                     "mode": "thresholds"
                   },
-                  "unit": "none",
+                  "unit": "percent",
                   "min": 0,
-                  "max": null,
+                  "max": 100,
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
+                        "color": "dark-red",
                         "value": null
                       },
                       {
-                        "color": "red",
-                        "value": 1
+                        "color": "dark-orange",
+                        "value": 90
+                      },
+                      {
+                        "color": "dark-yellow",
+                        "value": 93
+                      },
+                      {
+                        "color": "dark-green",
+                        "value": 95
+                      },
+                      {
+                        "color": "dark-blue",
+                        "value": 100
                       }
                     ]
                   },
@@ -2623,7 +2549,7 @@ data:
             {
               "id": 30,
               "type": "bargauge",
-              "title": "Missing LOC Compliance Metrics by Suite",
+              "title": "LOC Compliance Metrics Present by Suite",
               "datasource": {
                 "type": "prometheus",
                 "uid": "atlas-vm"
@@ -2636,7 +2562,7 @@ data:
               },
               "targets": [
                 {
-                  "expr": "sort_desc((((label_replace(vector(1), \"suite\", \"ariadne\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"metis\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"ananke\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"atlasbot\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"pegasus\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"soteria\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"titan_iac\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"bstein_home\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"data_prepper\", \"__name__\", \".*\")) unless on(suite) count by (suite) (platform_quality_gate_source_lines_over_500_total{exported_job=\"platform-quality-ci\"}) and on(suite) count by (suite) (platform_quality_gate_source_files_total{exported_job=\"platform-quality-ci\"}))) or on(suite) (0 * (label_replace(vector(1), \"suite\", \"ariadne\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"metis\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"ananke\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"atlasbot\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"pegasus\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"soteria\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"titan_iac\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"bstein_home\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"data_prepper\", \"__name__\", \".*\"))))",
+                  "expr": "sort_desc((100 * (((label_replace(vector(1), \"suite\", \"ariadne\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"metis\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"ananke\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"atlasbot\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"pegasus\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"soteria\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"titan_iac\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"bstein_home\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"data_prepper\", \"__name__\", \".*\")) and on(suite) count by (suite) (platform_quality_gate_source_lines_over_500_total{exported_job=\"platform-quality-ci\"}) and on(suite) count by (suite) (platform_quality_gate_source_files_total{exported_job=\"platform-quality-ci\"})))) or on(suite) (0 * (label_replace(vector(1), \"suite\", \"ariadne\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"metis\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"ananke\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"atlasbot\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"pegasus\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"soteria\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"titan_iac\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"bstein_home\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"data_prepper\", \"__name__\", \".*\"))))",
                   "refId": "A",
                   "legendFormat": "{{suite}}",
                   "instant": true
@@ -2647,19 +2573,31 @@ data:
                   "color": {
                     "mode": "thresholds"
                   },
-                  "unit": "none",
+                  "unit": "percent",
                   "min": 0,
-                  "max": null,
+                  "max": 100,
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
+                        "color": "dark-red",
                         "value": null
                       },
                       {
-                        "color": "red",
-                        "value": 1
+                        "color": "dark-orange",
+                        "value": 90
+                      },
+                      {
+                        "color": "dark-yellow",
+                        "value": 93
+                      },
+                      {
+                        "color": "dark-green",
+                        "value": 95
+                      },
+                      {
+                        "color": "dark-blue",
+                        "value": 100
                       }
                     ]
                   },
@@ -2691,336 +2629,9 @@ data:
               ]
             },
             {
-              "id": 31,
-              "type": "stat",
-              "title": "SonarQube API Up",
-              "datasource": {
-                "type": "prometheus",
-                "uid": "atlas-vm"
-              },
-              "gridPos": {
-                "h": 6,
-                "w": 4,
-                "x": 0,
-                "y": 88
-              },
-              "targets": [
-                {
-                  "expr": "(max(sonarqube_up) or on() vector(0))",
-                  "refId": "A",
-                  "instant": true
-                }
-              ],
-              "fieldConfig": {
-                "defaults": {
-                  "color": {
-                    "mode": "thresholds"
-                  },
-                  "mappings": [],
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "color": "red",
-                        "value": null
-                      },
-                      {
-                        "color": "green",
-                        "value": 1
-                      }
-                    ]
-                  },
-                  "unit": "none",
-                  "custom": {
-                    "displayMode": "auto"
-                  }
-                },
-                "overrides": []
-              },
-              "options": {
-                "colorMode": "value",
-                "graphMode": "area",
-                "justifyMode": "center",
-                "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
-                  "fields": "",
-                  "values": false
-                },
-                "textMode": "value"
-              }
-            },
-            {
-              "id": 32,
-              "type": "stat",
-              "title": "Sonar Projects (Selected)",
-              "datasource": {
-                "type": "prometheus",
-                "uid": "atlas-vm"
-              },
-              "gridPos": {
-                "h": 6,
-                "w": 4,
-                "x": 4,
-                "y": 88
-              },
-              "targets": [
-                {
-                  "expr": "(count(sonarqube_project_quality_gate_pass{project_key=~\"${suite:regex}\"}) or on() vector(0))",
-                  "refId": "A",
-                  "instant": true
-                }
-              ],
-              "fieldConfig": {
-                "defaults": {
-                  "color": {
-                    "mode": "thresholds"
-                  },
-                  "mappings": [],
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "color": "green",
-                        "value": null
-                      },
-                      {
-                        "color": "yellow",
-                        "value": 1
-                      },
-                      {
-                        "color": "orange",
-                        "value": 3
-                      },
-                      {
-                        "color": "red",
-                        "value": 5
-                      }
-                    ]
-                  },
-                  "unit": "none",
-                  "custom": {
-                    "displayMode": "auto"
-                  }
-                },
-                "overrides": []
-              },
-              "options": {
-                "colorMode": "value",
-                "graphMode": "area",
-                "justifyMode": "center",
-                "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
-                  "fields": "",
-                  "values": false
-                },
-                "textMode": "value"
-              }
-            },
-            {
-              "id": 33,
-              "type": "stat",
-              "title": "Sonar Gate Fetch Errors",
-              "datasource": {
-                "type": "prometheus",
-                "uid": "atlas-vm"
-              },
-              "gridPos": {
-                "h": 6,
-                "w": 4,
-                "x": 8,
-                "y": 88
-              },
-              "targets": [
-                {
-                  "expr": "(max(sonarqube_quality_gate_fetch_errors_total) or on() vector(0))",
-                  "refId": "A",
-                  "instant": true
-                }
-              ],
-              "fieldConfig": {
-                "defaults": {
-                  "color": {
-                    "mode": "thresholds"
-                  },
-                  "mappings": [],
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "color": "green",
-                        "value": null
-                      },
-                      {
-                        "color": "yellow",
-                        "value": 1
-                      },
-                      {
-                        "color": "orange",
-                        "value": 3
-                      },
-                      {
-                        "color": "red",
-                        "value": 5
-                      }
-                    ]
-                  },
-                  "unit": "none",
-                  "custom": {
-                    "displayMode": "auto"
-                  }
-                },
-                "overrides": []
-              },
-              "options": {
-                "colorMode": "value",
-                "graphMode": "area",
-                "justifyMode": "center",
-                "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
-                  "fields": "",
-                  "values": false
-                },
-                "textMode": "value"
-              }
-            },
-            {
-              "id": 34,
-              "type": "piechart",
-              "title": "Sonar Gate Status Mix (Selected)",
-              "datasource": {
-                "type": "prometheus",
-                "uid": "atlas-vm"
-              },
-              "gridPos": {
-                "h": 6,
-                "w": 6,
-                "x": 12,
-                "y": 88
-              },
-              "targets": [
-                {
-                  "expr": "count by (status) (sonarqube_project_quality_gate_pass{project_key=~\"${suite:regex}\"})",
-                  "refId": "A",
-                  "legendFormat": "{{status}}"
-                }
-              ],
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "percent",
-                  "color": {
-                    "mode": "palette-classic"
-                  }
-                },
-                "overrides": []
-              },
-              "options": {
-                "legend": {
-                  "displayMode": "list",
-                  "placement": "right"
-                },
-                "pieType": "pie",
-                "displayLabels": [],
-                "tooltip": {
-                  "mode": "single"
-                },
-                "colorScheme": "interpolateSpectral",
-                "colorBy": "value",
-                "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
-                  "fields": "",
-                  "values": false
-                }
-              }
-            },
-            {
-              "id": 35,
-              "type": "bargauge",
-              "title": "Projects Failing Sonar Gate",
-              "datasource": {
-                "type": "prometheus",
-                "uid": "atlas-vm"
-              },
-              "gridPos": {
-                "h": 6,
-                "w": 6,
-                "x": 18,
-                "y": 88
-              },
-              "targets": [
-                {
-                  "expr": "sort_desc((sort_desc(count by (project_key) (sonarqube_project_quality_gate_pass{project_key=~\"${suite:regex}\",status!~\"OK|ok\"})) or on() label_replace(vector(0), \"project_key\", \"none\", \"__name__\", \".*\")))",
-                  "refId": "A",
-                  "legendFormat": "{{project_key}}",
-                  "instant": true
-                }
-              ],
-              "fieldConfig": {
-                "defaults": {
-                  "color": {
-                    "mode": "thresholds"
-                  },
-                  "unit": "none",
-                  "min": 0,
-                  "max": null,
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "color": "green",
-                        "value": null
-                      },
-                      {
-                        "color": "yellow",
-                        "value": 1
-                      },
-                      {
-                        "color": "orange",
-                        "value": 3
-                      },
-                      {
-                        "color": "red",
-                        "value": 5
-                      }
-                    ]
-                  }
-                },
-                "overrides": []
-              },
-              "options": {
-                "displayMode": "basic",
-                "orientation": "horizontal",
-                "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
-                  "fields": "",
-                  "values": false
-                }
-              },
-              "transformations": [
-                {
-                  "id": "sortBy",
-                  "options": {
-                    "fields": [
-                      "Value"
-                    ],
-                    "order": "desc"
-                  }
-                }
-              ]
-            },
-            {
               "id": 148,
               "type": "bargauge",
-              "title": "Missing Test-Case Metrics by Suite",
+              "title": "Test-Case Metrics Present by Suite",
               "datasource": {
                 "type": "prometheus",
                 "uid": "atlas-vm"
@@ -3033,7 +2644,7 @@ data:
               },
               "targets": [
                 {
-                  "expr": "sort_desc((((label_replace(vector(1), \"suite\", \"ariadne\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"metis\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"ananke\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"atlasbot\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"pegasus\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"soteria\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"titan_iac\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"bstein_home\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"data_prepper\", \"__name__\", \".*\")) unless on(suite) count by (suite) (platform_quality_gate_test_case_result{exported_job=\"platform-quality-ci\"}))) or on(suite) (0 * (label_replace(vector(1), \"suite\", \"ariadne\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"metis\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"ananke\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"atlasbot\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"pegasus\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"soteria\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"titan_iac\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"bstein_home\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"data_prepper\", \"__name__\", \".*\"))))",
+                  "expr": "sort_desc((100 * (((label_replace(vector(1), \"suite\", \"ariadne\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"metis\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"ananke\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"atlasbot\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"pegasus\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"soteria\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"titan_iac\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"bstein_home\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"data_prepper\", \"__name__\", \".*\")) and on(suite) count by (suite) (platform_quality_gate_test_case_result{exported_job=\"platform-quality-ci\"})))) or on(suite) (0 * (label_replace(vector(1), \"suite\", \"ariadne\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"metis\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"ananke\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"atlasbot\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"pegasus\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"soteria\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"titan_iac\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"bstein_home\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"data_prepper\", \"__name__\", \".*\"))))",
                   "refId": "A",
                   "legendFormat": "{{suite}}",
                   "instant": true
@@ -3044,19 +2655,31 @@ data:
                   "color": {
                     "mode": "thresholds"
                   },
-                  "unit": "none",
+                  "unit": "percent",
                   "min": 0,
-                  "max": null,
+                  "max": 100,
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
+                        "color": "dark-red",
                         "value": null
                       },
                       {
-                        "color": "red",
-                        "value": 1
+                        "color": "dark-orange",
+                        "value": 90
+                      },
+                      {
+                        "color": "dark-yellow",
+                        "value": 93
+                      },
+                      {
+                        "color": "dark-green",
+                        "value": 95
+                      },
+                      {
+                        "color": "dark-blue",
+                        "value": 100
                       }
                     ]
                   },
@@ -3090,7 +2713,7 @@ data:
             {
               "id": 151,
               "type": "bargauge",
-              "title": "No Real Test Cases by Suite",
+              "title": "Real Test Cases Present by Suite",
               "datasource": {
                 "type": "prometheus",
                 "uid": "atlas-vm"
@@ -3103,7 +2726,7 @@ data:
               },
               "targets": [
                 {
-                  "expr": "sort_desc((((label_replace(vector(1), \"suite\", \"ariadne\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"metis\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"ananke\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"atlasbot\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"pegasus\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"soteria\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"titan_iac\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"bstein_home\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"data_prepper\", \"__name__\", \".*\")) unless on(suite) count by (suite) (platform_quality_gate_test_case_result{exported_job=\"platform-quality-ci\",test!=\"__no_test_cases__\"}))) or on(suite) (0 * (label_replace(vector(1), \"suite\", \"ariadne\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"metis\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"ananke\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"atlasbot\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"pegasus\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"soteria\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"titan_iac\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"bstein_home\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"data_prepper\", \"__name__\", \".*\"))))",
+                  "expr": "sort_desc((100 * (((label_replace(vector(1), \"suite\", \"ariadne\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"metis\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"ananke\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"atlasbot\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"pegasus\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"soteria\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"titan_iac\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"bstein_home\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"data_prepper\", \"__name__\", \".*\")) and on(suite) count by (suite) (platform_quality_gate_test_case_result{exported_job=\"platform-quality-ci\",test!=\"__no_test_cases__\"})))) or on(suite) (0 * (label_replace(vector(1), \"suite\", \"ariadne\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"metis\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"ananke\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"atlasbot\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"pegasus\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"soteria\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"titan_iac\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"bstein_home\", \"__name__\", \".*\") or label_replace(vector(1), \"suite\", \"data_prepper\", \"__name__\", \".*\"))))",
                   "refId": "A",
                   "legendFormat": "{{suite}}",
                   "instant": true
@@ -3114,19 +2737,31 @@ data:
                   "color": {
                     "mode": "thresholds"
                   },
-                  "unit": "none",
+                  "unit": "percent",
                   "min": 0,
-                  "max": null,
+                  "max": 100,
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
+                        "color": "dark-red",
                         "value": null
                       },
                       {
-                        "color": "red",
-                        "value": 1
+                        "color": "dark-orange",
+                        "value": 90
+                      },
+                      {
+                        "color": "dark-yellow",
+                        "value": 93
+                      },
+                      {
+                        "color": "dark-green",
+                        "value": 95
+                      },
+                      {
+                        "color": "dark-blue",
+                        "value": 100
                       }
                     ]
                   },
@@ -3191,11 +2826,11 @@ data:
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
+                        "color": "dark-green",
                         "value": null
                       },
                       {
-                        "color": "red",
+                        "color": "dark-red",
                         "value": 1
                       }
                     ]
@@ -3358,19 +2993,19 @@ data:
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "green",
+                        "color": "dark-green",
                         "value": null
                       },
                       {
-                        "color": "yellow",
+                        "color": "dark-yellow",
                         "value": 1
                       },
                       {
-                        "color": "orange",
+                        "color": "dark-orange",
                         "value": 3
                       },
                       {
-                        "color": "red",
+                        "color": "dark-red",
                         "value": 5
                       }
                     ]
@@ -3487,6 +3122,347 @@ data:
                   "targetBlank": true
                 }
               ],
+              "transformations": [
+                {
+                  "id": "sortBy",
+                  "options": {
+                    "fields": [
+                      "Value"
+                    ],
+                    "order": "desc"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": 505,
+          "type": "row",
+          "title": "SonarQube Project Health",
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 23
+          },
+          "collapsed": true,
+          "panels": [
+            {
+              "id": 31,
+              "type": "stat",
+              "title": "SonarQube API Up",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "atlas-vm"
+              },
+              "gridPos": {
+                "h": 6,
+                "w": 4,
+                "x": 0,
+                "y": 111
+              },
+              "targets": [
+                {
+                  "expr": "(max(sonarqube_up) or on() vector(0))",
+                  "refId": "A",
+                  "instant": true
+                }
+              ],
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "mappings": [],
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "dark-red",
+                        "value": null
+                      },
+                      {
+                        "color": "dark-green",
+                        "value": 1
+                      }
+                    ]
+                  },
+                  "unit": "none",
+                  "custom": {
+                    "displayMode": "auto"
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "center",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "textMode": "value"
+              }
+            },
+            {
+              "id": 32,
+              "type": "stat",
+              "title": "Sonar Projects (Selected)",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "atlas-vm"
+              },
+              "gridPos": {
+                "h": 6,
+                "w": 4,
+                "x": 4,
+                "y": 111
+              },
+              "targets": [
+                {
+                  "expr": "(count(sonarqube_project_quality_gate_pass{project_key=~\"${suite:regex}\"}) or on() vector(0))",
+                  "refId": "A",
+                  "instant": true
+                }
+              ],
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "mappings": [],
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "dark-green",
+                        "value": null
+                      },
+                      {
+                        "color": "dark-yellow",
+                        "value": 1
+                      },
+                      {
+                        "color": "dark-orange",
+                        "value": 3
+                      },
+                      {
+                        "color": "dark-red",
+                        "value": 5
+                      }
+                    ]
+                  },
+                  "unit": "none",
+                  "custom": {
+                    "displayMode": "auto"
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "center",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "textMode": "value"
+              }
+            },
+            {
+              "id": 33,
+              "type": "stat",
+              "title": "Sonar Gate Fetch Errors",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "atlas-vm"
+              },
+              "gridPos": {
+                "h": 6,
+                "w": 4,
+                "x": 8,
+                "y": 111
+              },
+              "targets": [
+                {
+                  "expr": "(max(sonarqube_quality_gate_fetch_errors_total) or on() vector(0))",
+                  "refId": "A",
+                  "instant": true
+                }
+              ],
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "mappings": [],
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "dark-green",
+                        "value": null
+                      },
+                      {
+                        "color": "dark-yellow",
+                        "value": 1
+                      },
+                      {
+                        "color": "dark-orange",
+                        "value": 3
+                      },
+                      {
+                        "color": "dark-red",
+                        "value": 5
+                      }
+                    ]
+                  },
+                  "unit": "none",
+                  "custom": {
+                    "displayMode": "auto"
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "center",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "textMode": "value"
+              }
+            },
+            {
+              "id": 34,
+              "type": "piechart",
+              "title": "Sonar Gate Status Mix (Selected)",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "atlas-vm"
+              },
+              "gridPos": {
+                "h": 6,
+                "w": 6,
+                "x": 12,
+                "y": 111
+              },
+              "targets": [
+                {
+                  "expr": "count by (status) (sonarqube_project_quality_gate_pass{project_key=~\"${suite:regex}\"})",
+                  "refId": "A",
+                  "legendFormat": "{{status}}"
+                }
+              ],
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "percent",
+                  "color": {
+                    "mode": "palette-classic"
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "legend": {
+                  "displayMode": "list",
+                  "placement": "right"
+                },
+                "pieType": "pie",
+                "displayLabels": [],
+                "tooltip": {
+                  "mode": "single"
+                },
+                "colorScheme": "interpolateSpectral",
+                "colorBy": "value",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                }
+              }
+            },
+            {
+              "id": 35,
+              "type": "bargauge",
+              "title": "Projects Failing Sonar Gate",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "atlas-vm"
+              },
+              "gridPos": {
+                "h": 6,
+                "w": 6,
+                "x": 18,
+                "y": 111
+              },
+              "targets": [
+                {
+                  "expr": "sort_desc((sort_desc(count by (project_key) (sonarqube_project_quality_gate_pass{project_key=~\"${suite:regex}\",status!~\"OK|ok\"})) or on() label_replace(vector(0), \"project_key\", \"none\", \"__name__\", \".*\")))",
+                  "refId": "A",
+                  "legendFormat": "{{project_key}}",
+                  "instant": true
+                }
+              ],
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "unit": "none",
+                  "min": 0,
+                  "max": null,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "dark-green",
+                        "value": null
+                      },
+                      {
+                        "color": "dark-yellow",
+                        "value": 1
+                      },
+                      {
+                        "color": "dark-orange",
+                        "value": 3
+                      },
+                      {
+                        "color": "dark-red",
+                        "value": 5
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "displayMode": "basic",
+                "orientation": "horizontal",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                }
+              },
               "transformations": [
                 {
                   "id": "sortBy",

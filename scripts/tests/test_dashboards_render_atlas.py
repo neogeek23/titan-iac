@@ -133,8 +133,8 @@ def test_jobs_dashboard_bar_gauges_use_solid_threshold_colors():
     )
     threshold_steps = reliability_panel["fieldConfig"]["defaults"]["thresholds"]["steps"]
 
-    assert {"color": "yellow", "value": 93} in threshold_steps
-    assert {"color": "blue", "value": 100} in threshold_steps
+    assert {"color": "dark-yellow", "value": 93} in threshold_steps
+    assert {"color": "dark-blue", "value": 100} in threshold_steps
 
 
 def test_jobs_dashboard_collapses_heavy_drilldowns_for_light_first_paint():
@@ -150,19 +150,24 @@ def test_jobs_dashboard_collapses_heavy_drilldowns_for_light_first_paint():
     }
 
     assert len(panels) == 16
-    assert len(visible_query_panels) == 11
-    assert sum(len(panel.get("targets", [])) for panel in visible_query_panels) == 11
+    assert len(visible_query_panels) == 10
+    assert sum(len(panel.get("targets", [])) for panel in visible_query_panels) == 10
+    assert all(
+        panel["title"] != "Coverage Gap to 95% by Suite"
+        for panel in visible_query_panels
+    )
     assert [row["title"] for row in rows] == [
         "Reliability And Run History",
         "Failure Trends By Check",
         "Success Trends By Check",
         "Test Drilldowns And Problem Tests",
-        "Telemetry Completeness, SonarQube, And Branches",
+        "Telemetry Completeness And Branches",
+        "SonarQube Project Health",
     ]
     assert all(row["collapsed"] for row in rows)
 
     assert "Failure Trend: Coverage" in nested_panels_by_title
     assert "Success Trend: Supply Chain" in nested_panels_by_title
     assert "Selected Test Pass Rate History" in nested_panels_by_title
-    assert "Missing Coverage Metrics by Suite" in nested_panels_by_title
+    assert "Coverage Metrics Present by Suite" in nested_panels_by_title
     assert "SonarQube API Up" in nested_panels_by_title
