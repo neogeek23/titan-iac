@@ -15,7 +15,6 @@ spec:
     name: flux-system
   targetNamespace: quality
   dependsOn:
-    - name: traefik
     - name: cert-manager
     - name: keycloak
     - name: vault
