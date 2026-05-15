@@ -97,7 +97,13 @@ def test_jobs_dashboard_separates_current_gate_health_from_reliability():
 
     assert "Current Gate Health by Suite" in panels_by_title
     assert "Run Reliability by Suite (24h)" in panels_by_title
-    assert "Run Reliability History by Suite" in panels_by_title
+    assert "Run Reliability by Suite (7d rolling)" in panels_by_title
+    assert "Daily Run Volume (Selected Scope)" in panels_by_title
+    assert "Coverage History by Suite" in panels_by_title
+    assert "Files <=500 LOC History by Suite" in panels_by_title
+    assert "Run Reliability History by Suite" not in panels_by_title
+    assert "Coverage & LOC Compliance History" not in panels_by_title
+    assert "Run Status Mix (30d)" not in panels_by_title
     assert "Failures by Suite (24h)" not in panels_by_title
     assert "Success Rate by Suite (24h)" not in panels_by_title
 
@@ -113,6 +119,20 @@ def test_jobs_dashboard_separates_current_gate_health_from_reliability():
     assert reliability_panel["fieldConfig"]["defaults"]["mappings"] == [
         {"type": "value", "options": {"-1": {"text": "no runs"}}}
     ]
+
+    rolling_panel = panels_by_title["Run Reliability by Suite (7d rolling)"]
+    assert rolling_panel["type"] == "state-timeline"
+    assert "[7d]" in rolling_panel["targets"][0]["expr"]
+
+    coverage_panel = panels_by_title["Coverage History by Suite"]
+    loc_panel = panels_by_title["Files <=500 LOC History by Suite"]
+    assert coverage_panel["type"] == "state-timeline"
+    assert loc_panel["type"] == "state-timeline"
+    assert coverage_panel["targets"][0]["expr"] != loc_panel["targets"][0]["expr"]
+
+    run_volume_panel = panels_by_title["Daily Run Volume (Selected Scope)"]
+    assert run_volume_panel["fieldConfig"]["defaults"]["custom"]["drawStyle"] == "bars"
+    assert "[$__interval]" not in run_volume_panel["targets"][0]["expr"]
 
 
 def test_jobs_dashboard_bar_gauges_use_solid_threshold_colors():

@@ -3426,14 +3426,24 @@ def build_jobs_dashboard():
         f'/ clamp_min(sum by (suite) (max by (suite, check) (({{{checks_selector}}} > bool 0))), 1)) '
         f'or on(suite) ({selected_suite_zero})'
     )
-    success_history_runs = f'sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[$__interval]))'
+    success_history_runs = f'sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[7d]))'
     success_history_by_suite = (
-        f'(100 * sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_success_selector}}}[$__interval])) '
+        f'(100 * sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_success_selector}}}[7d])) '
         f'/ ({success_history_runs})) and on(suite) (({success_history_runs}) > 0)'
+    )
+    daily_success_volume = (
+        f'sum(increase(platform_quality_gate_runs_total{{{runs_success_selector}}}[24h])) or on() vector(0)'
+    )
+    daily_failure_volume = (
+        f'sum(increase(platform_quality_gate_runs_total{{{runs_failure_selector}}}[24h])) or on() vector(0)'
     )
     coverage_by_suite = (
         f'(max by (suite) ({{{coverage_metric_selector}}})) '
         f'or on(suite) (max by (suite) (platform_quality_gate_workspace_line_coverage_percent{{{workspace_coverage_selector}}}))'
+    )
+    coverage_history_by_suite = (
+        f'(max by (suite) (platform_quality_gate_workspace_line_coverage_percent{{{workspace_coverage_selector}}})) '
+        f'or on(suite) (max by (suite) ({{{coverage_metric_selector}}}))'
     )
     coverage_with_missing = (
         f"({coverage_by_suite}) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[30d])))) - 1)"
@@ -3452,25 +3462,9 @@ def build_jobs_dashboard():
         f"or on(suite) (100 * (1 - clamp_max(({smell_by_suite}), 1))) "
         f"or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[30d])))) - 1)"
     )
-    loc_files_history = (
-        f"max by (suite) (max_over_time(platform_quality_gate_source_files_total{{{smell_selector}}}[$__interval]))"
-    )
-    loc_violations_history = (
-        f"max by (suite) (max_over_time(platform_quality_gate_source_lines_over_500_total{{{smell_selector}}}[$__interval]))"
-    )
     loc_limit_compliance_history = (
-        f"(100 * clamp_min(({loc_files_history}) - ({loc_violations_history}), 0) / ({loc_files_history})) "
-        f"and on(suite) (({loc_files_history}) > 0) "
-        f"or on(suite) (100 * (1 - clamp_max(({loc_violations_history}), 1))) "
-        f"or on(suite) ({selected_suite_zero})"
-    )
-    coverage_loc_compliance_history = (
-        "min by (suite) ("
-        f'label_replace(max_over_time(platform_quality_gate_workspace_line_coverage_percent{{{workspace_coverage_selector}}}[$__interval]), '
-        '"dimension", "coverage", "__name__", ".*") '
-        "or "
-        f'label_replace(({loc_limit_compliance_history}), "dimension", "loc", "__name__", ".*")'
-        ")"
+        f"({loc_limit_compliance_by_suite}) "
+        f"or on(suite) (100 * (1 - clamp_max(({smell_by_suite}), 1)))"
     )
     average_coverage = f"(avg(({coverage_by_suite})) or on() vector(0))"
     suites_loc_violating = f'(sum((({smell_by_suite}) > bool 0)) or on() vector(0))'
@@ -3626,6 +3620,47 @@ def build_jobs_dashboard():
         ],
     }
 
+    def _state_timeline_panel(
+        panel_id: int,
+        title: str,
+        expr: str,
+        grid: dict,
+        *,
+        description: str,
+        thresholds: dict,
+    ) -> dict:
+        panel = {
+            "id": panel_id,
+            "type": "state-timeline",
+            "title": title,
+            "description": description,
+            "datasource": PROM_DS,
+            "gridPos": grid,
+            "targets": [{"expr": expr, "refId": "A", "legendFormat": "{{suite}}"}],
+            "fieldConfig": {
+                "defaults": {
+                    "color": {"mode": "thresholds"},
+                    "unit": "percent",
+                    "min": 0,
+                    "max": 100,
+                    "thresholds": thresholds,
+                    "custom": {
+                        "fillOpacity": 70,
+                        "lineWidth": 0,
+                        "spanNulls": True,
+                    },
+                },
+                "overrides": [],
+            },
+            "options": {
+                "mergeValues": True,
+                "showValue": "never",
+                "legend": {"displayMode": "list", "placement": "bottom"},
+                "tooltip": {"mode": "single", "sort": "none"},
+            },
+        }
+        return panel
+
     panels.append(
         stat_panel(
             2,
@@ -3737,81 +3772,73 @@ def build_jobs_dashboard():
         {"type": "value", "options": {"-1": {"text": "no runs"}}}
     ]
     panels.append(reliability_suite_panel)
-    history_panel = timeseries_panel(
+    history_panel = _state_timeline_panel(
         11,
-        "Run Reliability History by Suite",
+        "Run Reliability by Suite (7d rolling)",
         success_history_by_suite,
         {"h": 8, "w": 24, "x": 0, "y": 13},
-        unit="percent",
-        legend="{{suite}}",
-        legend_display="list",
-        legend_placement="bottom",
+        thresholds=success_thresholds,
+        description=(
+            "Seven-day rolling run success rate per suite. Each suite gets its own lane, "
+            "so brief failed/debug runs lower the lane color without creating unreadable 0/100 spikes."
+        ),
     )
-    history_panel["fieldConfig"]["defaults"]["min"] = 0
-    history_panel["fieldConfig"]["defaults"]["max"] = 100
-    history_panel["fieldConfig"]["defaults"]["custom"] = {
-        "drawStyle": "line",
-        "lineInterpolation": "linear",
-        "lineWidth": 2,
-        "fillOpacity": 8,
-        "showPoints": "always",
-        "pointSize": 3,
-        "spanNulls": True,
-    }
     panels.append(history_panel)
 
-    panels.append(
-        timeseries_panel(
-            12,
-            "Run Outcomes (Selected Scope)",
-            None,
-            {"h": 8, "w": 8, "x": 0, "y": 21},
-            unit="none",
-            targets=[
-                {
-                    "refId": "A",
-                    "expr": f'sum(increase(platform_quality_gate_runs_total{{{runs_success_selector}}}[$__interval])) or on() vector(0)',
-                    "legendFormat": "Success",
-                },
-                {
-                    "refId": "B",
-                    "expr": f'sum(increase(platform_quality_gate_runs_total{{{runs_failure_selector}}}[$__interval])) or on() vector(0)',
-                    "legendFormat": "Failure",
-                },
-            ],
-            legend_display="list",
-            legend_placement="bottom",
-            legend_calcs=[],
-        )
+    run_volume_panel = timeseries_panel(
+        12,
+        "Daily Run Volume (Selected Scope)",
+        None,
+        {"h": 8, "w": 8, "x": 0, "y": 21},
+        unit="none",
+        targets=[
+            {"refId": "A", "expr": daily_success_volume, "legendFormat": "Success"},
+            {"refId": "B", "expr": daily_failure_volume, "legendFormat": "Failure"},
+        ],
+        legend_display="list",
+        legend_placement="bottom",
+        legend_calcs=[],
     )
+    run_volume_panel["description"] = (
+        "Twenty-four-hour rolling run counts for the selected suite/branch scope. "
+        "This is volume, not a pass-rate percentage."
+    )
+    run_volume_panel["fieldConfig"]["defaults"]["min"] = 0
+    run_volume_panel["fieldConfig"]["defaults"]["custom"] = {
+        "drawStyle": "bars",
+        "barAlignment": 0,
+        "lineWidth": 0,
+        "fillOpacity": 70,
+        "stacking": {"mode": "normal", "group": "A"},
+    }
+    panels.append(run_volume_panel)
+
     panels.append(
-        timeseries_panel(
+        _state_timeline_panel(
             13,
-            "Coverage & LOC Compliance History",
-            None,
+            "Coverage History by Suite",
+            coverage_history_by_suite,
             {"h": 8, "w": 8, "x": 8, "y": 21},
-            unit="percent",
-            targets=[
-                {
-                    "refId": "A",
-                    "expr": coverage_loc_compliance_history,
-                    "legendFormat": "{{suite}}",
-                },
-            ],
-            legend_display="list",
-            legend_placement="bottom",
-            legend_calcs=[],
+            thresholds=coverage_thresholds,
+            description=(
+                "Latest reported line coverage per suite over time. Coverage is separate "
+                "from LOC compliance so one signal cannot hide the other."
+            ),
         )
     )
-    run_mix_panel = pie_panel(
-        14,
-        "Run Status Mix (30d)",
-        f'sum by (status) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[30d]))',
-        {"h": 8, "w": 8, "x": 16, "y": 21},
+    panels.append(
+        _state_timeline_panel(
+            14,
+            "Files <=500 LOC History by Suite",
+            loc_limit_compliance_history,
+            {"h": 8, "w": 8, "x": 16, "y": 21},
+            thresholds=success_thresholds,
+            description=(
+                "Percent of LOC-gated source files at or under the 500-line limit. "
+                "This uses the existing file-count telemetry; longest-file history needs a new publisher metric."
+            ),
+        )
     )
-    run_mix_panel["targets"][0]["legendFormat"] = "{{status}}"
-    run_mix_panel["fieldConfig"]["defaults"]["unit"] = "none"
-    panels.append(run_mix_panel)
 
     check_dimensions = [
         ("Tests", check_regex_tests),
