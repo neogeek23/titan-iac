@@ -107,17 +107,22 @@ payload="$(jq -nc \
   --arg client_id "vault-oidc" \
   --arg client_secret "${CLIENT_SECRET}" \
   --arg default_role "admin" \
+  --arg token_policies "default" \
   --arg scopes "openid profile email groups" \
   --arg user_claim "preferred_username" \
   --arg groups_claim "groups" \
   --arg redirect_uris "https://secret.bstein.dev/ui/vault/auth/oidc/oidc/callback,http://localhost:8250/oidc/callback" \
   --arg bound_audiences "vault-oidc" \
+  --arg bound_claims_type "string" \
   --arg admin_group "admin" \
   --arg admin_policies "default,vault-admin" \
+  --arg admin_bound_claims '{"groups":"admin"}' \
   --arg dev_group "dev" \
   --arg dev_policies "default,dev-kv" \
   --arg user_group "dev" \
   --arg user_policies "default,dev-kv" \
-  '{data:{discovery_url:$discovery_url,client_id:$client_id,client_secret:$client_secret,default_role:$default_role,scopes:$scopes,user_claim:$user_claim,groups_claim:$groups_claim,redirect_uris:$redirect_uris,bound_audiences:$bound_audiences,admin_group:$admin_group,admin_policies:$admin_policies,dev_group:$dev_group,dev_policies:$dev_policies,user_group:$user_group,user_policies:$user_policies}}')"
+  --arg ui_default_auth_method "oidc" \
+  --arg ui_default_auth_path "oidc" \
+  '{data:{discovery_url:$discovery_url,client_id:$client_id,client_secret:$client_secret,default_role:$default_role,token_policies:$token_policies,scopes:$scopes,user_claim:$user_claim,groups_claim:$groups_claim,redirect_uris:$redirect_uris,bound_audiences:$bound_audiences,bound_claims_type:$bound_claims_type,admin_group:$admin_group,admin_policies:$admin_policies,admin_bound_claims:$admin_bound_claims,dev_group:$dev_group,dev_policies:$dev_policies,user_group:$user_group,user_policies:$user_policies,ui_default_auth_method:$ui_default_auth_method,ui_default_auth_path:$ui_default_auth_path}}')"
 curl -sS -X POST -H "X-Vault-Token: ${vault_token}" \
   -d "${payload}" "${vault_addr}/v1/kv/data/atlas/vault/vault-oidc-config" >/dev/null

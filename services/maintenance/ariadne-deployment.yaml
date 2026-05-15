@@ -86,15 +86,34 @@ spec:
           export VAULT_OIDC_SCOPES="{{ .Data.data.scopes }}"
           export VAULT_OIDC_USER_CLAIM="{{ .Data.data.user_claim }}"
           export VAULT_OIDC_GROUPS_CLAIM="{{ .Data.data.groups_claim }}"
+          {{- if .Data.data.token_policies }}
           export VAULT_OIDC_TOKEN_POLICIES="{{ .Data.data.token_policies }}"
+          {{- else }}
+          export VAULT_OIDC_TOKEN_POLICIES="default"
+          {{- end }}
           export VAULT_OIDC_ADMIN_GROUP="{{ .Data.data.admin_group }}"
           export VAULT_OIDC_ADMIN_POLICIES="{{ .Data.data.admin_policies }}"
+          {{- if .Data.data.admin_bound_claims }}
+          export VAULT_OIDC_ADMIN_BOUND_CLAIMS="{{ .Data.data.admin_bound_claims }}"
+          {{- else }}
+          export VAULT_OIDC_ADMIN_BOUND_CLAIMS="{\"groups\":\"admin\"}"
+          {{- end }}
           export VAULT_OIDC_DEV_GROUP="{{ .Data.data.dev_group }}"
           export VAULT_OIDC_DEV_POLICIES="{{ .Data.data.dev_policies }}"
           export VAULT_OIDC_USER_GROUP="{{ .Data.data.user_group }}"
           export VAULT_OIDC_USER_POLICIES="{{ .Data.data.user_policies }}"
           export VAULT_OIDC_REDIRECT_URIS="{{ .Data.data.redirect_uris }}"
           export VAULT_OIDC_BOUND_AUDIENCES="{{ .Data.data.bound_audiences }}"
+          {{- if .Data.data.ui_default_auth_method }}
+          export VAULT_UI_DEFAULT_AUTH_METHOD="{{ .Data.data.ui_default_auth_method }}"
+          {{- else }}
+          export VAULT_UI_DEFAULT_AUTH_METHOD="oidc"
+          {{- end }}
+          {{- if .Data.data.ui_default_auth_path }}
+          export VAULT_UI_DEFAULT_AUTH_PATH="{{ .Data.data.ui_default_auth_path }}"
+          {{- else }}
+          export VAULT_UI_DEFAULT_AUTH_PATH="oidc"
+          {{- end }}
           {{- if .Data.data.bound_claims_type }}
           export VAULT_OIDC_BOUND_CLAIMS_TYPE="{{ .Data.data.bound_claims_type }}"
           {{- else }}
