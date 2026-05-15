@@ -624,6 +624,28 @@ ANANKE_UPS_RUNTIME_HEADROOM_PERCENT = (
     f"clamp_min(max(ananke_ups_threshold_seconds{{{ANANKE_SELECTOR}}}), 1)"
 )
 ANANKE_UPS_TRIGGER_COUNT_1D = f"increase(ananke_shutdown_triggers_total{{{ANANKE_SELECTOR}}}[1d]) or on() vector(0)"
+GITOPS_SELECTOR = ANANKE_SELECTOR
+GITOPS_SOURCE_INFO = (
+    f'max by (branch, revision) (ananke_gitops_flux_source_info{{{GITOPS_SELECTOR},namespace="flux-system",name="flux-system"}})'
+)
+GITOPS_KUSTOMIZATION_READY_PCT = (
+    f"100 * sum(max by (namespace, name) (ananke_gitops_kustomization_ready{{{GITOPS_SELECTOR}}})) "
+    f"/ clamp_min(count(max by (namespace, name) (ananke_gitops_kustomization_ready{{{GITOPS_SELECTOR}}})), 1)"
+)
+GITOPS_KUSTOMIZATION_SUSPENDED = (
+    f"sum(max by (namespace, name) (ananke_gitops_kustomization_suspended{{{GITOPS_SELECTOR}}})) or on() vector(0)"
+)
+GITOPS_HELM_READY_PCT = (
+    f"100 * sum(max by (namespace, name) (ananke_gitops_helmrelease_ready{{{GITOPS_SELECTOR}}})) "
+    f"/ clamp_min(count(max by (namespace, name) (ananke_gitops_helmrelease_ready{{{GITOPS_SELECTOR}}})), 1)"
+)
+GITOPS_HELM_SUSPENDED = (
+    f"sum(max by (namespace, name) (ananke_gitops_helmrelease_suspended{{{GITOPS_SELECTOR}}})) or on() vector(0)"
+)
+GITOPS_SCRAPE_SUCCESS = f"min(ananke_gitops_scrape_success{{{GITOPS_SELECTOR}}}) or on() vector(0)"
+GITOPS_LAST_SCRAPE_AGE = (
+    f"(time() - max(ananke_gitops_last_scrape_timestamp_seconds{{{GITOPS_SELECTOR}}})) or on() vector(0)"
+)
 ANANKE_UPS_RUNTIME_DB = (
     f'max(ananke_ups_runtime_seconds{{{ANANKE_UPS_DB_SELECTOR}}}) or on() vector(0)'
 )
@@ -973,6 +995,7 @@ def table_panel(
     footer=None,
     format=None,
     description=None,
+    field_overrides=None,
 ):
     """Return a Grafana table panel definition."""
     # Optional PromQL subquery helpers in expr: share(), etc.
@@ -992,7 +1015,7 @@ def table_panel(
         "datasource": PROM_DS,
         "gridPos": grid,
         "targets": [target],
-        "fieldConfig": {"defaults": field_defaults, "overrides": []},
+        "fieldConfig": {"defaults": field_defaults, "overrides": field_overrides or []},
         "options": panel_options,
     }
     if transformations:
@@ -1360,6 +1383,7 @@ DASHBOARD_LINK_TITLES = {
     "atlas-mail": "Open Atlas Mail",
     "atlas-jobs": "Open Atlas Testing",
     "atlas-power": "Open Atlas Power",
+    "atlas-gitops": "Open Atlas GitOps",
     "atlas-gpu": "Open Atlas GPU",
 }
 
@@ -1849,47 +1873,12 @@ def build_overview():
         "showPoints": "never",
         "spanNulls": True,
     }
-    fan_current = (
-        f'label_replace((round(max({climate_drop_labels and "max without (" + climate_drop_labels + ")"} (typhon_fan_speed_level{{port="1"}})) or on() vector(0))), "metric", "Outlet", "__name__", ".*") '
-        f'or label_replace((round(max({"max without (" + climate_drop_labels + ")"} (typhon_fan_speed_level{{port="2"}})) or on() vector(0))), "metric", "Inlet - In", "__name__", ".*") '
-        f'or label_replace((round(max({"max without (" + climate_drop_labels + ")"} (typhon_fan_speed_level{{port="3"}})) or on() vector(0))), "metric", "Inlet - Out", "__name__", ".*") '
-        f'or label_replace((round(max({"max without (" + climate_drop_labels + ")"} (typhon_fan_speed_level{{port="4"}})) or on() vector(0))), "metric", "Interior", "__name__", ".*")'
-    )
-    fan_panel = stat_panel(
-        140,
-        "Fan Activity",
-        None,
-        {"h": 6, "w": 6, "x": 12, "y": 13},
-        unit="none",
-        decimals=0,
-        text_mode="name_and_value",
-        targets=[{"expr": fan_current, "refId": "A", "legendFormat": "{{metric}}", "instant": True}],
-        field_overrides=[
-            {"matcher": {"id": "byName", "options": "Outlet"}, "properties": [{"id": "decimals", "value": 0}]},
-            {"matcher": {"id": "byName", "options": "Inlet - In"}, "properties": [{"id": "decimals", "value": 0}]},
-            {"matcher": {"id": "byName", "options": "Inlet - Out"}, "properties": [{"id": "decimals", "value": 0}]},
-            {"matcher": {"id": "byName", "options": "Interior"}, "properties": [{"id": "decimals", "value": 0}]},
-        ],
-        thresholds={
-            "mode": "absolute",
-            "steps": [
-                {"color": "green", "value": None},
-                {"color": "yellow", "value": 7},
-                {"color": "red", "value": 9},
-            ],
-        },
-        orientation="vertical",
-        wide_layout=False,
-        links=overview_link("atlas-power"),
-    )
-    fan_panel["options"]["text"] = {"valueSize": 26}
-    panels.append(fan_panel)
     panels.append(
         timeseries_panel(
             141,
             "Fan History (0-10)",
             None,
-            {"h": 6, "w": 6, "x": 18, "y": 13},
+            {"h": 6, "w": 6, "x": 12, "y": 13},
             unit="none",
             max_value=10,
             targets=[
@@ -1903,6 +1892,77 @@ def build_overview():
             links=overview_link("atlas-power"),
         )
     )
+    gitops_panel = stat_panel(
+        140,
+        "GitOps Status",
+        None,
+        {"h": 6, "w": 6, "x": 18, "y": 13},
+        unit="none",
+        text_mode="name_and_value",
+        decimals=0,
+        targets=[
+            {"expr": f"{GITOPS_SOURCE_INFO} or on() vector(0)", "refId": "A", "legendFormat": "Flux {{branch}} · {{revision}}", "instant": True},
+            {"expr": GITOPS_KUSTOMIZATION_READY_PCT, "refId": "B", "legendFormat": "Kustomizations Ready %", "instant": True},
+            {"expr": GITOPS_KUSTOMIZATION_SUSPENDED, "refId": "C", "legendFormat": "Kustomizations Suspended", "instant": True},
+            {"expr": GITOPS_HELM_READY_PCT, "refId": "D", "legendFormat": "Helm Ready %", "instant": True},
+            {"expr": GITOPS_HELM_SUSPENDED, "refId": "E", "legendFormat": "Helm Suspended", "instant": True},
+        ],
+        field_overrides=[
+            {
+                "matcher": {"id": "byRegexp", "options": ".*Ready %"},
+                "properties": [
+                    {"id": "unit", "value": "percent"},
+                    {"id": "decimals", "value": 1},
+                    {
+                        "id": "thresholds",
+                        "value": {
+                            "mode": "absolute",
+                            "steps": [
+                                {"color": "red", "value": None},
+                                {"color": "yellow", "value": 99},
+                                {"color": "blue", "value": 100},
+                            ],
+                        },
+                    },
+                ],
+            },
+            {
+                "matcher": {"id": "byRegexp", "options": ".*Suspended"},
+                "properties": [
+                    {
+                        "id": "thresholds",
+                        "value": {
+                            "mode": "absolute",
+                            "steps": [
+                                {"color": "blue", "value": None},
+                                {"color": "red", "value": 1},
+                            ],
+                        },
+                    }
+                ],
+            },
+            {
+                "matcher": {"id": "byRegexp", "options": "Flux .*"},
+                "properties": [
+                    {"id": "color", "value": {"mode": "fixed", "fixedColor": "gray"}},
+                    {"id": "decimals", "value": 0},
+                ],
+            },
+        ],
+        thresholds={
+            "mode": "absolute",
+            "steps": [
+                {"color": "red", "value": None},
+                {"color": "blue", "value": 100},
+            ],
+        },
+        orientation="vertical",
+        wide_layout=False,
+        links=overview_link("atlas-gitops"),
+        description="Flux branch/revision plus compact readiness and suspended counts from Ananke's GitOps object-state exporter.",
+    )
+    gitops_panel["options"]["text"] = {"valueSize": 18}
+    panels.append(gitops_panel)
 
     panels.append(
         bargauge_panel(
@@ -4137,6 +4197,215 @@ def build_testing_dashboard():
     return dashboard
 
 
+def build_gitops_dashboard():
+    gitops_value_overrides = [
+        {
+            "matcher": {"id": "byName", "options": "Value"},
+            "properties": [
+                {
+                    "id": "thresholds",
+                    "value": {
+                        "mode": "absolute",
+                        "steps": [
+                            {"color": "red", "value": None},
+                            {"color": "blue", "value": 1},
+                        ],
+                    },
+                }
+            ],
+        }
+    ]
+    kustomization_table = (
+        f"max by (namespace, name, path, source_namespace, source_name, revision, ready, reason) "
+        f"(ananke_gitops_kustomization_info{{{GITOPS_SELECTOR}}}) "
+        f"* on(namespace, name) group_left() max by (namespace, name) "
+        f"(ananke_gitops_kustomization_ready{{{GITOPS_SELECTOR}}})"
+    )
+    helm_table = (
+        f"max by (namespace, name, chart, version, app_version, revision, ready, reason) "
+        f"(ananke_gitops_helmrelease_info{{{GITOPS_SELECTOR}}}) "
+        f"* on(namespace, name) group_left() max by (namespace, name) "
+        f"(ananke_gitops_helmrelease_ready{{{GITOPS_SELECTOR}}})"
+    )
+    source_table = (
+        f"max by (namespace, name, url, branch, revision, ready, reason) "
+        f"(ananke_gitops_flux_source_info{{{GITOPS_SELECTOR}}}) "
+        f"* on(namespace, name) group_left() max by (namespace, name) "
+        f"(ananke_gitops_flux_source_ready{{{GITOPS_SELECTOR}}})"
+    )
+
+    panels = [
+        stat_panel(
+            1,
+            "Flux Source",
+            f"{GITOPS_SOURCE_INFO} or on() vector(0)",
+            {"h": 4, "w": 8, "x": 0, "y": 0},
+            text_mode="name",
+            targets=[{"expr": f"{GITOPS_SOURCE_INFO} or on() vector(0)", "refId": "A", "legendFormat": "{{branch}} · {{revision}}", "instant": True}],
+            thresholds={
+                "mode": "absolute",
+                "steps": [
+                    {"color": "red", "value": None},
+                    {"color": "blue", "value": 1},
+                ],
+            },
+            description="Branch and revision currently reported by Flux's GitRepository source.",
+        ),
+        stat_panel(
+            2,
+            "Kustomizations Ready",
+            GITOPS_KUSTOMIZATION_READY_PCT,
+            {"h": 4, "w": 4, "x": 8, "y": 0},
+            unit="percent",
+            decimals=1,
+            thresholds={
+                "mode": "absolute",
+                "steps": [
+                    {"color": "red", "value": None},
+                    {"color": "yellow", "value": 99},
+                    {"color": "blue", "value": 100},
+                ],
+            },
+        ),
+        stat_panel(
+            3,
+            "Kustomizations Suspended",
+            GITOPS_KUSTOMIZATION_SUSPENDED,
+            {"h": 4, "w": 4, "x": 12, "y": 0},
+            thresholds={
+                "mode": "absolute",
+                "steps": [
+                    {"color": "blue", "value": None},
+                    {"color": "red", "value": 1},
+                ],
+            },
+        ),
+        stat_panel(
+            4,
+            "HelmReleases Ready",
+            GITOPS_HELM_READY_PCT,
+            {"h": 4, "w": 4, "x": 16, "y": 0},
+            unit="percent",
+            decimals=1,
+            thresholds={
+                "mode": "absolute",
+                "steps": [
+                    {"color": "red", "value": None},
+                    {"color": "yellow", "value": 99},
+                    {"color": "blue", "value": 100},
+                ],
+            },
+        ),
+        stat_panel(
+            5,
+            "HelmReleases Suspended",
+            GITOPS_HELM_SUSPENDED,
+            {"h": 4, "w": 4, "x": 20, "y": 0},
+            thresholds={
+                "mode": "absolute",
+                "steps": [
+                    {"color": "blue", "value": None},
+                    {"color": "red", "value": 1},
+                ],
+            },
+        ),
+        stat_panel(
+            6,
+            "GitOps Exporter",
+            None,
+            {"h": 4, "w": 8, "x": 0, "y": 4},
+            text_mode="name_and_value",
+            targets=[
+                {"expr": GITOPS_SCRAPE_SUCCESS, "refId": "A", "legendFormat": "Scrape Success", "instant": True},
+                {"expr": GITOPS_LAST_SCRAPE_AGE, "refId": "B", "legendFormat": "Sample Age", "instant": True},
+            ],
+            field_overrides=[
+                {"matcher": {"id": "byName", "options": "Sample Age"}, "properties": [{"id": "unit", "value": "s"}]},
+                {
+                    "matcher": {"id": "byName", "options": "Scrape Success"},
+                    "properties": [
+                        {
+                            "id": "thresholds",
+                            "value": {
+                                "mode": "absolute",
+                                "steps": [
+                                    {"color": "red", "value": None},
+                                    {"color": "blue", "value": 1},
+                                ],
+                            },
+                        }
+                    ],
+                },
+            ],
+            thresholds={
+                "mode": "absolute",
+                "steps": [
+                    {"color": "red", "value": None},
+                    {"color": "blue", "value": 1},
+                ],
+            },
+        ),
+        timeseries_panel(
+            7,
+            "Readiness History",
+            None,
+            {"h": 4, "w": 16, "x": 8, "y": 4},
+            unit="percent",
+            targets=[
+                {"expr": GITOPS_KUSTOMIZATION_READY_PCT, "refId": "A", "legendFormat": "Kustomizations"},
+                {"expr": GITOPS_HELM_READY_PCT, "refId": "B", "legendFormat": "HelmReleases"},
+            ],
+            legend_display="table",
+            legend_placement="right",
+        ),
+        table_panel(
+            8,
+            "Flux Sources",
+            source_table,
+            {"h": 8, "w": 24, "x": 0, "y": 8},
+            instant=True,
+            format="table",
+            transformations=[{"id": "labelsToFields", "options": {}}],
+            field_overrides=gitops_value_overrides,
+            description="A Value of 1 means Ready; 0 means not Ready.",
+        ),
+        table_panel(
+            9,
+            "Kustomizations",
+            kustomization_table,
+            {"h": 12, "w": 24, "x": 0, "y": 16},
+            instant=True,
+            format="table",
+            transformations=[{"id": "labelsToFields", "options": {}}],
+            field_overrides=gitops_value_overrides,
+            description="A Value of 1 means Ready; 0 means not Ready. The ready/reason labels come from Flux status.conditions.",
+        ),
+        table_panel(
+            10,
+            "HelmReleases",
+            helm_table,
+            {"h": 12, "w": 24, "x": 0, "y": 28},
+            instant=True,
+            format="table",
+            transformations=[{"id": "labelsToFields", "options": {}}],
+            field_overrides=gitops_value_overrides,
+            description="A Value of 1 means Ready; 0 means not Ready. Chart/version/app_version are included when Flux reports them.",
+        ),
+    ]
+    return {
+        "uid": "atlas-gitops",
+        "title": "Atlas GitOps",
+        "folderUid": PRIVATE_FOLDER,
+        "editable": True,
+        "panels": panels,
+        "time": {"from": "now-12h", "to": "now"},
+        "annotations": {"list": []},
+        "schemaVersion": 39,
+        "style": "dark",
+        "tags": ["atlas", "gitops", "flux"],
+    }
+
+
 def build_power_dashboard():
     panels = []
     status_mapping = [
@@ -4438,6 +4707,10 @@ DASHBOARDS = {
     "atlas-testing": {
         "builder": build_testing_dashboard,
         "configmap": ROOT / "services" / "monitoring" / "grafana-dashboard-testing.yaml",
+    },
+    "atlas-gitops": {
+        "builder": build_gitops_dashboard,
+        "configmap": ROOT / "services" / "monitoring" / "grafana-dashboard-gitops.yaml",
     },
     "atlas-power": {
         "builder": build_power_dashboard,
