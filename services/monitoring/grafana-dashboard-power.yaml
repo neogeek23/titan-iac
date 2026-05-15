@@ -79,7 +79,7 @@ data:
                     "value": null
                   },
                   {
-                    "color": "green",
+                    "color": "dark-green",
                     "value": 1
                   }
                 ]
@@ -327,7 +327,7 @@ data:
                     "value": null
                   },
                   {
-                    "color": "green",
+                    "color": "dark-green",
                     "value": 1
                   }
                 ]
@@ -546,15 +546,15 @@ data:
                 "mode": "absolute",
                 "steps": [
                   {
-                    "color": "green",
+                    "color": "dark-green",
                     "value": null
                   },
                   {
-                    "color": "yellow",
+                    "color": "dark-yellow",
                     "value": 7
                   },
                   {
-                    "color": "red",
+                    "color": "dark-red",
                     "value": 9
                   }
                 ]

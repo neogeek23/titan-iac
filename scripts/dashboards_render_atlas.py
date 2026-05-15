@@ -36,6 +36,25 @@ PROM_DS = {"type": "prometheus", "uid": "atlas-vm"}
 PUBLIC_FOLDER = "overview"
 PRIVATE_FOLDER = "atlas-internal"
 ASTRAIOS_MOUNTPOINT = "/mnt/astraios"
+GLOBAL_STATUS_COLOR_TONES = {
+    "blue": "dark-blue",
+    "green": "dark-green",
+    "yellow": "dark-yellow",
+    "orange": "dark-orange",
+    "red": "dark-red",
+}
+COLOR_VALUE_KEYS = {"color", "fixedColor"}
+
+
+def apply_global_status_palette(value, parent_key=None):
+    """Normalize generated Grafana status colors to the shared Atlas tones."""
+    if isinstance(value, dict):
+        return {key: apply_global_status_palette(item, key) for key, item in value.items()}
+    if isinstance(value, list):
+        return [apply_global_status_palette(item, parent_key) for item in value]
+    if parent_key in COLOR_VALUE_KEYS and isinstance(value, str):
+        return GLOBAL_STATUS_COLOR_TONES.get(value, value)
+    return value
 
 PERCENT_THRESHOLDS = {
     "mode": "absolute",
@@ -3367,6 +3386,7 @@ def build_jobs_dashboard():
     workspace_coverage_selector = f'suite=~"{suite_var}",{exported}'
     smell_selector = f'suite=~"{suite_var}",{exported}'
     test_case_selector = f'suite=~"{suite_var}",branch=~"{branch_var}",test=~"{test_var}",test!="__no_test_cases__",{exported}'
+    all_test_case_selector = f'suite=~"{suite_var}",branch=~"{branch_var}",test!="__no_test_cases__",{exported}'
     build_info_selector = f'suite=~"{suite_var}",branch=~"{branch_var}",{exported}'
     selected_suite_universe = (
         f'(sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[30d])) >= bool 0)'
@@ -3463,38 +3483,70 @@ def build_jobs_dashboard():
     check_regex_sonarqube = "sonarqube|sonar"
     check_regex_supply_chain = "ironbank|supply_chain|image_compliance|artifact_security"
 
-    def _check_state_series(regex: str, failed: bool) -> str:
-        state = f'result!~"{non_failure}"' if failed else f'result=~"{success}"'
-        core = f'sum by (suite) (increase({{{checks_selector},check=~"{regex}",{state}}}[$__interval]))'
-        return f'({core}) or on(suite) ({selected_suite_zero})'
+    def _check_state_percent_series(regex: str, failed: bool) -> str:
+        state = f'result!~"{non_failure}"' if failed else f'result=~"{non_failure}"'
+        state_checks = (
+            f'sum by (suite) (max by (suite, check) (({{{checks_selector},check=~"{regex}",{state}}} > bool 0)))'
+        )
+        total_checks = (
+            f'sum by (suite) (max by (suite, check) (({{{checks_selector},check=~"{regex}"}} > bool 0)))'
+        )
+        return f"(100 * ({state_checks}) / clamp_min(({total_checks}), 1)) and on(suite) (({total_checks}) > 0)"
 
-    problematic_tests_history_core = (
-        f'topk(12, sum by (suite, test) (platform_quality:test_case_status:count_1h{{suite=~"{suite_var}",branch=~"{branch_var}",test!="__no_test_cases__",status="failed"}}))'
+    rollup_failed_tests = (
+        f'sum by (suite, test) (platform_quality:test_case_status:count_1h{{suite=~"{suite_var}",branch=~"{branch_var}",test!="__no_test_cases__",status="failed"}})'
     )
+    raw_failed_tests = (
+        f'sum by (suite, test) (max_over_time(platform_quality_gate_test_case_result{{{all_test_case_selector},status="failed"}}[$__interval]))'
+    )
+    problematic_tests_history_core = f"topk(12, (({rollup_failed_tests}) or on(suite, test) ({raw_failed_tests})))"
     problematic_tests_history = f"({problematic_tests_history_core}) or on() vector(0)"
+    rollup_failed_tests_30d = (
+        f'sum by (suite, test) (sum_over_time(platform_quality:test_case_status:count_1h{{suite=~"{suite_var}",branch=~"{branch_var}",test!="__no_test_cases__",status="failed"}}[30d:1h]))'
+    )
+    raw_failed_tests_30d = (
+        f'sum by (suite, test) (increase(platform_quality_gate_test_case_result{{{all_test_case_selector},status="failed"}}[30d]))'
+    )
     worst_test_per_suite_core = (
-        f'topk by (suite) (1, sum by (suite, test) (increase(platform_quality_gate_test_case_result{{suite=~"{suite_var}",branch=~"{branch_var}",test!="__no_test_cases__",status="failed",{exported}}}[30d])))'
+        f"topk by (suite) (1, (({rollup_failed_tests_30d}) or on(suite, test) ({raw_failed_tests_30d})))"
     )
     worst_test_per_suite = f"({worst_test_per_suite_core}) or on() vector(0)"
+
+    def _selected_status_history(status: str) -> str:
+        rollup = (
+            f'sum by (suite) (platform_quality:test_case_status:count_1h{{suite=~"{suite_var}",branch=~"{branch_var}",test=~"{test_var}",test!="__no_test_cases__",status="{status}"}})'
+        )
+        raw = (
+            f'sum by (suite) (max_over_time(platform_quality_gate_test_case_result{{{test_case_selector},status="{status}"}}[$__interval]))'
+        )
+        return f"(({rollup}) or on(suite) ({raw}) or on(suite) ({selected_suite_zero}))"
+
+    selected_passed_history = _selected_status_history("passed")
+    selected_failed_history = _selected_status_history("failed")
+    selected_skipped_history = _selected_status_history("skipped")
+    selected_total_history = (
+        f'(sum by (suite) (platform_quality:test_case_status:count_1h{{suite=~"{suite_var}",branch=~"{branch_var}",test=~"{test_var}",test!="__no_test_cases__",status=~"passed|failed|error|skipped"}}) '
+        f'or on(suite) sum by (suite) (max_over_time(platform_quality_gate_test_case_result{{{test_case_selector},status=~"passed|failed|error|skipped"}}[$__interval])))'
+    )
     selected_test_pass_fail = [
         {
             "refId": "A",
-            "expr": f'sum by (suite) (platform_quality:test_case_status:count_1h{{suite=~"{suite_var}",branch=~"{branch_var}",test=~"{test_var}",test!="__no_test_cases__",status="passed"}}) or on() vector(0)',
+            "expr": selected_passed_history,
             "legendFormat": "{{suite}} passed",
         },
         {
             "refId": "B",
-            "expr": f'sum by (suite) (platform_quality:test_case_status:count_1h{{suite=~"{suite_var}",branch=~"{branch_var}",test=~"{test_var}",test!="__no_test_cases__",status="failed"}}) or on() vector(0)',
+            "expr": selected_failed_history,
             "legendFormat": "{{suite}} failed",
         },
         {
             "refId": "C",
-            "expr": f'sum by (suite) (platform_quality:test_case_status:count_1h{{suite=~"{suite_var}",branch=~"{branch_var}",test=~"{test_var}",test!="__no_test_cases__",status="skipped"}}) or on() vector(0)',
+            "expr": selected_skipped_history,
             "legendFormat": "{{suite}} skipped",
         },
     ]
     selected_test_pass_rate = (
-        f'avg by (suite) (platform_quality:test_case_pass_rate:percent_1h{{suite=~"{suite_var}",branch=~"{branch_var}",test=~"{test_var}",test!="__no_test_cases__"}})'
+        f"((100 * ({selected_passed_history}) / clamp_min(({selected_total_history}), 1)) or on(suite) ({selected_suite_zero}))"
     )
     recent_branch_evidence = (
         f'sort_desc(count by (suite, branch) (max_over_time(platform_quality_gate_build_info{{{build_info_selector}}}[30d])))'
@@ -3772,47 +3824,57 @@ def build_jobs_dashboard():
     ]
 
     def _append_check_trends(start_id: int, title_prefix: str, failed: bool, y: int) -> None:
+        trend_thresholds = failures_thresholds if failed else success_thresholds
+        trend_description = (
+            "Current bad-state percentage for this check family, evaluated over time. "
+            "Higher means more of the selected suites/checks are failing right now; this is not an event-count spike chart."
+            if failed
+            else "Current acceptable-state percentage for this check family, evaluated over time. "
+            "Higher means more of the selected suites/checks are healthy right now; gaps mean there was no check evidence."
+        )
         for index, (label, regex) in enumerate(check_dimensions[:4]):
             panel = timeseries_panel(
                 start_id + index,
-                f"{title_prefix}: {label}",
-                _check_state_series(regex, failed),
+                f"{label} {title_prefix}",
+                _check_state_percent_series(regex, failed),
                 {"h": 7, "w": 6, "x": index * 6, "y": y},
-                unit="none",
+                unit="percent",
                 legend="{{suite}}",
                 legend_display="list",
                 legend_placement="bottom",
                 legend_calcs=[],
             )
-            panel["description"] = (
-                "One line per selected suite, counting check events in this state during each bucket. "
-                "Intervals without runs stay at zero rather than being treated as failures."
-            )
+            panel["description"] = trend_description
+            panel["fieldConfig"]["defaults"]["thresholds"] = trend_thresholds
             panel["fieldConfig"]["defaults"]["min"] = 0
+            panel["fieldConfig"]["defaults"]["max"] = 100
             panel["fieldConfig"]["defaults"].setdefault("custom", {})["spanNulls"] = True
+            panel["fieldConfig"]["defaults"]["custom"]["showPoints"] = "never"
+            panel["fieldConfig"]["defaults"]["custom"]["lineWidth"] = 2
             panels.append(panel)
         for index, (label, regex) in enumerate(check_dimensions[4:]):
             panel = timeseries_panel(
                 start_id + 4 + index,
-                f"{title_prefix}: {label}",
-                _check_state_series(regex, failed),
+                f"{label} {title_prefix}",
+                _check_state_percent_series(regex, failed),
                 {"h": 7, "w": 8, "x": index * 8, "y": y + 7},
-                unit="none",
+                unit="percent",
                 legend="{{suite}}",
                 legend_display="list",
                 legend_placement="bottom",
                 legend_calcs=[],
             )
-            panel["description"] = (
-                "One line per selected suite, counting check events in this state during each bucket. "
-                "Intervals without runs stay at zero rather than being treated as failures."
-            )
+            panel["description"] = trend_description
+            panel["fieldConfig"]["defaults"]["thresholds"] = trend_thresholds
             panel["fieldConfig"]["defaults"]["min"] = 0
+            panel["fieldConfig"]["defaults"]["max"] = 100
             panel["fieldConfig"]["defaults"].setdefault("custom", {})["spanNulls"] = True
+            panel["fieldConfig"]["defaults"]["custom"]["showPoints"] = "never"
+            panel["fieldConfig"]["defaults"]["custom"]["lineWidth"] = 2
             panels.append(panel)
 
-    _append_check_trends(130, "Failure Trend", True, 29)
-    _append_check_trends(138, "Success Trend", False, 43)
+    _append_check_trends(130, "Failure Rate", True, 29)
+    _append_check_trends(138, "Healthy Rate", False, 43)
     panels.append(
         timeseries_panel(
             145,
@@ -4118,10 +4180,18 @@ def build_jobs_dashboard():
         12: {"h": 8, "w": 12, "x": 12, "y": 19},
         13: {"h": 8, "w": 12, "x": 0, "y": 27},
         14: {"h": 8, "w": 12, "x": 12, "y": 27},
-        145: {"h": 10, "w": 24, "x": 0, "y": 63},
-        147: {"h": 8, "w": 24, "x": 0, "y": 74},
+        145: {"h": 8, "w": 12, "x": 0, "y": 74},
+        147: {"h": 8, "w": 12, "x": 12, "y": 74},
         146: {"h": 8, "w": 12, "x": 0, "y": 83},
         152: {"h": 8, "w": 12, "x": 12, "y": 83},
+        27: {"h": 7, "w": 6, "x": 0, "y": 94},
+        28: {"h": 7, "w": 6, "x": 6, "y": 94},
+        29: {"h": 7, "w": 6, "x": 12, "y": 94},
+        30: {"h": 7, "w": 6, "x": 18, "y": 94},
+        148: {"h": 7, "w": 6, "x": 0, "y": 101},
+        151: {"h": 7, "w": 6, "x": 6, "y": 101},
+        149: {"h": 7, "w": 6, "x": 12, "y": 101},
+        150: {"h": 7, "w": 6, "x": 18, "y": 101},
         31: {"h": 6, "w": 4, "x": 0, "y": 111},
         32: {"h": 6, "w": 4, "x": 4, "y": 111},
         33: {"h": 6, "w": 4, "x": 8, "y": 111},
@@ -4136,13 +4206,13 @@ def build_jobs_dashboard():
             row_panel(500, "Reliability And Run History", 18, panels=children([11, 12, 13, 14])),
             row_panel(
                 501,
-                "Failure Trends By Check",
+                "Check Failure Rates By Suite",
                 19,
                 panels=children([130, 131, 132, 133, 134, 135, 136]),
             ),
             row_panel(
                 502,
-                "Success Trends By Check",
+                "Check Healthy Rates By Suite",
                 20,
                 panels=children([138, 139, 140, 141, 142, 143, 144]),
             ),
@@ -4726,12 +4796,13 @@ DASHBOARDS = {
 def write_json(uid, data):
     DASHBOARD_DIR.mkdir(parents=True, exist_ok=True)
     path = DASHBOARD_DIR / f"{uid}.json"
+    data = apply_global_status_palette(data)
     path.write_text(json.dumps(data, indent=2) + "\n")
 
 
 def render_configmap(uid, info):
     json_path = DASHBOARD_DIR / f"{uid}.json"
-    payload = json.dumps(json.loads(json_path.read_text()), indent=2)
+    payload = json.dumps(apply_global_status_palette(json.loads(json_path.read_text())), indent=2)
     indented = "\n".join("    " + line for line in payload.splitlines())
     output_path = info["configmap"]
     content = CONFIG_TEMPLATE.format(

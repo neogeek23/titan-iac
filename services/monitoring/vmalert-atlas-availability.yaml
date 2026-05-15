@@ -147,7 +147,7 @@ data:
           - record: platform_quality:test_case_status:count_1h
             expr: |
               sum by (suite, branch, test, status) (
-                max_over_time(platform_quality_gate_test_case_result{job="platform-quality-ci",test!="__no_test_cases__"}[1h])
+                max_over_time(platform_quality_gate_test_case_result{exported_job="platform-quality-ci",test!="__no_test_cases__"}[1h])
               )
             labels:
               rollup: hourly
@@ -155,13 +155,13 @@ data:
             expr: |
               100 * (
                 sum by (suite, branch, test) (
-                  max_over_time(platform_quality_gate_test_case_result{job="platform-quality-ci",test!="__no_test_cases__",status="passed"}[1h])
+                  max_over_time(platform_quality_gate_test_case_result{exported_job="platform-quality-ci",test!="__no_test_cases__",status="passed"}[1h])
                 )
               )
               /
               clamp_min(
                 sum by (suite, branch, test) (
-                  max_over_time(platform_quality_gate_test_case_result{job="platform-quality-ci",test!="__no_test_cases__",status=~"passed|failed|error|skipped"}[1h])
+                  max_over_time(platform_quality_gate_test_case_result{exported_job="platform-quality-ci",test!="__no_test_cases__",status=~"passed|failed|error|skipped"}[1h])
                 ),
                 1
               )
@@ -196,7 +196,7 @@ spec:
       labels:
         app: vmalert-atlas-availability
       annotations:
-        bstein.dev/rules-revision: "2026-05-15-platform-quality-rollups-v1"
+        bstein.dev/rules-revision: "2026-05-15-platform-quality-rollups-v2"
     spec:
       serviceAccountName: vmalert-atlas-availability
       affinity:

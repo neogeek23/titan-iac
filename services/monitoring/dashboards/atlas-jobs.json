@@ -985,7 +985,7 @@
     {
       "id": 501,
       "type": "row",
-      "title": "Failure Trends By Check",
+      "title": "Check Failure Rates By Suite",
       "gridPos": {
         "h": 1,
         "w": 24,
@@ -997,7 +997,7 @@
         {
           "id": 130,
           "type": "timeseries",
-          "title": "Failure Trend: Tests",
+          "title": "Tests Failure Rate",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -1010,17 +1010,41 @@
           },
           "targets": [
             {
-              "expr": "(sum by (suite) (increase({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"tests|unit|build\",result!~\"ok|passed|success|not_applicable|skipped|na|n/a\"}[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
+              "expr": "(100 * (sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"tests|unit|build\",result!~\"ok|passed|success|not_applicable|skipped|na|n/a\"} > bool 0)))) / clamp_min((sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"tests|unit|build\"} > bool 0)))), 1)) and on(suite) ((sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"tests|unit|build\"} > bool 0)))) > 0)",
               "refId": "A",
               "legendFormat": "{{suite}}"
             }
           ],
           "fieldConfig": {
             "defaults": {
-              "unit": "none",
+              "unit": "percent",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "dark-green",
+                    "value": null
+                  },
+                  {
+                    "color": "dark-yellow",
+                    "value": 1
+                  },
+                  {
+                    "color": "dark-orange",
+                    "value": 3
+                  },
+                  {
+                    "color": "dark-red",
+                    "value": 5
+                  }
+                ]
+              },
               "min": 0,
+              "max": 100,
               "custom": {
-                "spanNulls": true
+                "spanNulls": true,
+                "showPoints": "never",
+                "lineWidth": 2
               }
             },
             "overrides": []
@@ -1034,12 +1058,12 @@
               "mode": "multi"
             }
           },
-          "description": "One line per selected suite, counting check events in this state during each bucket. Intervals without runs stay at zero rather than being treated as failures."
+          "description": "Current bad-state percentage for this check family, evaluated over time. Higher means more of the selected suites/checks are failing right now; this is not an event-count spike chart."
         },
         {
           "id": 131,
           "type": "timeseries",
-          "title": "Failure Trend: Coverage",
+          "title": "Coverage Failure Rate",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -1052,17 +1076,41 @@
           },
           "targets": [
             {
-              "expr": "(sum by (suite) (increase({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"coverage\",result!~\"ok|passed|success|not_applicable|skipped|na|n/a\"}[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
+              "expr": "(100 * (sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"coverage\",result!~\"ok|passed|success|not_applicable|skipped|na|n/a\"} > bool 0)))) / clamp_min((sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"coverage\"} > bool 0)))), 1)) and on(suite) ((sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"coverage\"} > bool 0)))) > 0)",
               "refId": "A",
               "legendFormat": "{{suite}}"
             }
           ],
           "fieldConfig": {
             "defaults": {
-              "unit": "none",
+              "unit": "percent",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "dark-green",
+                    "value": null
+                  },
+                  {
+                    "color": "dark-yellow",
+                    "value": 1
+                  },
+                  {
+                    "color": "dark-orange",
+                    "value": 3
+                  },
+                  {
+                    "color": "dark-red",
+                    "value": 5
+                  }
+                ]
+              },
               "min": 0,
+              "max": 100,
               "custom": {
-                "spanNulls": true
+                "spanNulls": true,
+                "showPoints": "never",
+                "lineWidth": 2
               }
             },
             "overrides": []
@@ -1076,12 +1124,12 @@
               "mode": "multi"
             }
           },
-          "description": "One line per selected suite, counting check events in this state during each bucket. Intervals without runs stay at zero rather than being treated as failures."
+          "description": "Current bad-state percentage for this check family, evaluated over time. Higher means more of the selected suites/checks are failing right now; this is not an event-count spike chart."
         },
         {
           "id": 132,
           "type": "timeseries",
-          "title": "Failure Trend: LOC",
+          "title": "LOC Failure Rate",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -1094,17 +1142,41 @@
           },
           "targets": [
             {
-              "expr": "(sum by (suite) (increase({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"loc|smell\",result!~\"ok|passed|success|not_applicable|skipped|na|n/a\"}[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
+              "expr": "(100 * (sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"loc|smell\",result!~\"ok|passed|success|not_applicable|skipped|na|n/a\"} > bool 0)))) / clamp_min((sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"loc|smell\"} > bool 0)))), 1)) and on(suite) ((sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"loc|smell\"} > bool 0)))) > 0)",
               "refId": "A",
               "legendFormat": "{{suite}}"
             }
           ],
           "fieldConfig": {
             "defaults": {
-              "unit": "none",
+              "unit": "percent",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "dark-green",
+                    "value": null
+                  },
+                  {
+                    "color": "dark-yellow",
+                    "value": 1
+                  },
+                  {
+                    "color": "dark-orange",
+                    "value": 3
+                  },
+                  {
+                    "color": "dark-red",
+                    "value": 5
+                  }
+                ]
+              },
               "min": 0,
+              "max": 100,
               "custom": {
-                "spanNulls": true
+                "spanNulls": true,
+                "showPoints": "never",
+                "lineWidth": 2
               }
             },
             "overrides": []
@@ -1118,12 +1190,12 @@
               "mode": "multi"
             }
           },
-          "description": "One line per selected suite, counting check events in this state during each bucket. Intervals without runs stay at zero rather than being treated as failures."
+          "description": "Current bad-state percentage for this check family, evaluated over time. Higher means more of the selected suites/checks are failing right now; this is not an event-count spike chart."
         },
         {
           "id": 133,
           "type": "timeseries",
-          "title": "Failure Trend: Style",
+          "title": "Style Failure Rate",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -1136,17 +1208,41 @@
           },
           "targets": [
             {
-              "expr": "(sum by (suite) (increase({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"docs|naming|hygiene|lint|docs_naming|style\",result!~\"ok|passed|success|not_applicable|skipped|na|n/a\"}[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
+              "expr": "(100 * (sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"docs|naming|hygiene|lint|docs_naming|style\",result!~\"ok|passed|success|not_applicable|skipped|na|n/a\"} > bool 0)))) / clamp_min((sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"docs|naming|hygiene|lint|docs_naming|style\"} > bool 0)))), 1)) and on(suite) ((sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"docs|naming|hygiene|lint|docs_naming|style\"} > bool 0)))) > 0)",
               "refId": "A",
               "legendFormat": "{{suite}}"
             }
           ],
           "fieldConfig": {
             "defaults": {
-              "unit": "none",
+              "unit": "percent",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "dark-green",
+                    "value": null
+                  },
+                  {
+                    "color": "dark-yellow",
+                    "value": 1
+                  },
+                  {
+                    "color": "dark-orange",
+                    "value": 3
+                  },
+                  {
+                    "color": "dark-red",
+                    "value": 5
+                  }
+                ]
+              },
               "min": 0,
+              "max": 100,
               "custom": {
-                "spanNulls": true
+                "spanNulls": true,
+                "showPoints": "never",
+                "lineWidth": 2
               }
             },
             "overrides": []
@@ -1160,12 +1256,12 @@
               "mode": "multi"
             }
           },
-          "description": "One line per selected suite, counting check events in this state during each bucket. Intervals without runs stay at zero rather than being treated as failures."
+          "description": "Current bad-state percentage for this check family, evaluated over time. Higher means more of the selected suites/checks are failing right now; this is not an event-count spike chart."
         },
         {
           "id": 134,
           "type": "timeseries",
-          "title": "Failure Trend: Gate Glue",
+          "title": "Gate Glue Failure Rate",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -1178,17 +1274,41 @@
           },
           "targets": [
             {
-              "expr": "(sum by (suite) (increase({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"gate|glue|gate_glue\",result!~\"ok|passed|success|not_applicable|skipped|na|n/a\"}[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
+              "expr": "(100 * (sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"gate|glue|gate_glue\",result!~\"ok|passed|success|not_applicable|skipped|na|n/a\"} > bool 0)))) / clamp_min((sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"gate|glue|gate_glue\"} > bool 0)))), 1)) and on(suite) ((sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"gate|glue|gate_glue\"} > bool 0)))) > 0)",
               "refId": "A",
               "legendFormat": "{{suite}}"
             }
           ],
           "fieldConfig": {
             "defaults": {
-              "unit": "none",
+              "unit": "percent",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "dark-green",
+                    "value": null
+                  },
+                  {
+                    "color": "dark-yellow",
+                    "value": 1
+                  },
+                  {
+                    "color": "dark-orange",
+                    "value": 3
+                  },
+                  {
+                    "color": "dark-red",
+                    "value": 5
+                  }
+                ]
+              },
               "min": 0,
+              "max": 100,
               "custom": {
-                "spanNulls": true
+                "spanNulls": true,
+                "showPoints": "never",
+                "lineWidth": 2
               }
             },
             "overrides": []
@@ -1202,12 +1322,12 @@
               "mode": "multi"
             }
           },
-          "description": "One line per selected suite, counting check events in this state during each bucket. Intervals without runs stay at zero rather than being treated as failures."
+          "description": "Current bad-state percentage for this check family, evaluated over time. Higher means more of the selected suites/checks are failing right now; this is not an event-count spike chart."
         },
         {
           "id": 135,
           "type": "timeseries",
-          "title": "Failure Trend: SonarQube",
+          "title": "SonarQube Failure Rate",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -1220,17 +1340,41 @@
           },
           "targets": [
             {
-              "expr": "(sum by (suite) (increase({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"sonarqube|sonar\",result!~\"ok|passed|success|not_applicable|skipped|na|n/a\"}[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
+              "expr": "(100 * (sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"sonarqube|sonar\",result!~\"ok|passed|success|not_applicable|skipped|na|n/a\"} > bool 0)))) / clamp_min((sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"sonarqube|sonar\"} > bool 0)))), 1)) and on(suite) ((sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"sonarqube|sonar\"} > bool 0)))) > 0)",
               "refId": "A",
               "legendFormat": "{{suite}}"
             }
           ],
           "fieldConfig": {
             "defaults": {
-              "unit": "none",
+              "unit": "percent",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "dark-green",
+                    "value": null
+                  },
+                  {
+                    "color": "dark-yellow",
+                    "value": 1
+                  },
+                  {
+                    "color": "dark-orange",
+                    "value": 3
+                  },
+                  {
+                    "color": "dark-red",
+                    "value": 5
+                  }
+                ]
+              },
               "min": 0,
+              "max": 100,
               "custom": {
-                "spanNulls": true
+                "spanNulls": true,
+                "showPoints": "never",
+                "lineWidth": 2
               }
             },
             "overrides": []
@@ -1244,12 +1388,12 @@
               "mode": "multi"
             }
           },
-          "description": "One line per selected suite, counting check events in this state during each bucket. Intervals without runs stay at zero rather than being treated as failures."
+          "description": "Current bad-state percentage for this check family, evaluated over time. Higher means more of the selected suites/checks are failing right now; this is not an event-count spike chart."
         },
         {
           "id": 136,
           "type": "timeseries",
-          "title": "Failure Trend: Supply Chain",
+          "title": "Supply Chain Failure Rate",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -1262,17 +1406,41 @@
           },
           "targets": [
             {
-              "expr": "(sum by (suite) (increase({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"ironbank|supply_chain|image_compliance|artifact_security\",result!~\"ok|passed|success|not_applicable|skipped|na|n/a\"}[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
+              "expr": "(100 * (sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"ironbank|supply_chain|image_compliance|artifact_security\",result!~\"ok|passed|success|not_applicable|skipped|na|n/a\"} > bool 0)))) / clamp_min((sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"ironbank|supply_chain|image_compliance|artifact_security\"} > bool 0)))), 1)) and on(suite) ((sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"ironbank|supply_chain|image_compliance|artifact_security\"} > bool 0)))) > 0)",
               "refId": "A",
               "legendFormat": "{{suite}}"
             }
           ],
           "fieldConfig": {
             "defaults": {
-              "unit": "none",
+              "unit": "percent",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "dark-green",
+                    "value": null
+                  },
+                  {
+                    "color": "dark-yellow",
+                    "value": 1
+                  },
+                  {
+                    "color": "dark-orange",
+                    "value": 3
+                  },
+                  {
+                    "color": "dark-red",
+                    "value": 5
+                  }
+                ]
+              },
               "min": 0,
+              "max": 100,
               "custom": {
-                "spanNulls": true
+                "spanNulls": true,
+                "showPoints": "never",
+                "lineWidth": 2
               }
             },
             "overrides": []
@@ -1286,14 +1454,14 @@
               "mode": "multi"
             }
           },
-          "description": "One line per selected suite, counting check events in this state during each bucket. Intervals without runs stay at zero rather than being treated as failures."
+          "description": "Current bad-state percentage for this check family, evaluated over time. Higher means more of the selected suites/checks are failing right now; this is not an event-count spike chart."
         }
       ]
     },
     {
       "id": 502,
       "type": "row",
-      "title": "Success Trends By Check",
+      "title": "Check Healthy Rates By Suite",
       "gridPos": {
         "h": 1,
         "w": 24,
@@ -1305,7 +1473,7 @@
         {
           "id": 138,
           "type": "timeseries",
-          "title": "Success Trend: Tests",
+          "title": "Tests Healthy Rate",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -1318,17 +1486,45 @@
           },
           "targets": [
             {
-              "expr": "(sum by (suite) (increase({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"tests|unit|build\",result=~\"ok|passed|success\"}[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
+              "expr": "(100 * (sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"tests|unit|build\",result=~\"ok|passed|success|not_applicable|skipped|na|n/a\"} > bool 0)))) / clamp_min((sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"tests|unit|build\"} > bool 0)))), 1)) and on(suite) ((sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"tests|unit|build\"} > bool 0)))) > 0)",
               "refId": "A",
               "legendFormat": "{{suite}}"
             }
           ],
           "fieldConfig": {
             "defaults": {
-              "unit": "none",
+              "unit": "percent",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "dark-red",
+                    "value": null
+                  },
+                  {
+                    "color": "dark-orange",
+                    "value": 90
+                  },
+                  {
+                    "color": "dark-yellow",
+                    "value": 93
+                  },
+                  {
+                    "color": "dark-green",
+                    "value": 95
+                  },
+                  {
+                    "color": "dark-blue",
+                    "value": 100
+                  }
+                ]
+              },
               "min": 0,
+              "max": 100,
               "custom": {
-                "spanNulls": true
+                "spanNulls": true,
+                "showPoints": "never",
+                "lineWidth": 2
               }
             },
             "overrides": []
@@ -1342,12 +1538,12 @@
               "mode": "multi"
             }
           },
-          "description": "One line per selected suite, counting check events in this state during each bucket. Intervals without runs stay at zero rather than being treated as failures."
+          "description": "Current acceptable-state percentage for this check family, evaluated over time. Higher means more of the selected suites/checks are healthy right now; gaps mean there was no check evidence."
         },
         {
           "id": 139,
           "type": "timeseries",
-          "title": "Success Trend: Coverage",
+          "title": "Coverage Healthy Rate",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -1360,17 +1556,45 @@
           },
           "targets": [
             {
-              "expr": "(sum by (suite) (increase({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"coverage\",result=~\"ok|passed|success\"}[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
+              "expr": "(100 * (sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"coverage\",result=~\"ok|passed|success|not_applicable|skipped|na|n/a\"} > bool 0)))) / clamp_min((sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"coverage\"} > bool 0)))), 1)) and on(suite) ((sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"coverage\"} > bool 0)))) > 0)",
               "refId": "A",
               "legendFormat": "{{suite}}"
             }
           ],
           "fieldConfig": {
             "defaults": {
-              "unit": "none",
+              "unit": "percent",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "dark-red",
+                    "value": null
+                  },
+                  {
+                    "color": "dark-orange",
+                    "value": 90
+                  },
+                  {
+                    "color": "dark-yellow",
+                    "value": 93
+                  },
+                  {
+                    "color": "dark-green",
+                    "value": 95
+                  },
+                  {
+                    "color": "dark-blue",
+                    "value": 100
+                  }
+                ]
+              },
               "min": 0,
+              "max": 100,
               "custom": {
-                "spanNulls": true
+                "spanNulls": true,
+                "showPoints": "never",
+                "lineWidth": 2
               }
             },
             "overrides": []
@@ -1384,12 +1608,12 @@
               "mode": "multi"
             }
           },
-          "description": "One line per selected suite, counting check events in this state during each bucket. Intervals without runs stay at zero rather than being treated as failures."
+          "description": "Current acceptable-state percentage for this check family, evaluated over time. Higher means more of the selected suites/checks are healthy right now; gaps mean there was no check evidence."
         },
         {
           "id": 140,
           "type": "timeseries",
-          "title": "Success Trend: LOC",
+          "title": "LOC Healthy Rate",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -1402,17 +1626,45 @@
           },
           "targets": [
             {
-              "expr": "(sum by (suite) (increase({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"loc|smell\",result=~\"ok|passed|success\"}[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
+              "expr": "(100 * (sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"loc|smell\",result=~\"ok|passed|success|not_applicable|skipped|na|n/a\"} > bool 0)))) / clamp_min((sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"loc|smell\"} > bool 0)))), 1)) and on(suite) ((sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"loc|smell\"} > bool 0)))) > 0)",
               "refId": "A",
               "legendFormat": "{{suite}}"
             }
           ],
           "fieldConfig": {
             "defaults": {
-              "unit": "none",
+              "unit": "percent",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "dark-red",
+                    "value": null
+                  },
+                  {
+                    "color": "dark-orange",
+                    "value": 90
+                  },
+                  {
+                    "color": "dark-yellow",
+                    "value": 93
+                  },
+                  {
+                    "color": "dark-green",
+                    "value": 95
+                  },
+                  {
+                    "color": "dark-blue",
+                    "value": 100
+                  }
+                ]
+              },
               "min": 0,
+              "max": 100,
               "custom": {
-                "spanNulls": true
+                "spanNulls": true,
+                "showPoints": "never",
+                "lineWidth": 2
               }
             },
             "overrides": []
@@ -1426,12 +1678,12 @@
               "mode": "multi"
             }
           },
-          "description": "One line per selected suite, counting check events in this state during each bucket. Intervals without runs stay at zero rather than being treated as failures."
+          "description": "Current acceptable-state percentage for this check family, evaluated over time. Higher means more of the selected suites/checks are healthy right now; gaps mean there was no check evidence."
         },
         {
           "id": 141,
           "type": "timeseries",
-          "title": "Success Trend: Style",
+          "title": "Style Healthy Rate",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -1444,17 +1696,45 @@
           },
           "targets": [
             {
-              "expr": "(sum by (suite) (increase({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"docs|naming|hygiene|lint|docs_naming|style\",result=~\"ok|passed|success\"}[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
+              "expr": "(100 * (sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"docs|naming|hygiene|lint|docs_naming|style\",result=~\"ok|passed|success|not_applicable|skipped|na|n/a\"} > bool 0)))) / clamp_min((sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"docs|naming|hygiene|lint|docs_naming|style\"} > bool 0)))), 1)) and on(suite) ((sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"docs|naming|hygiene|lint|docs_naming|style\"} > bool 0)))) > 0)",
               "refId": "A",
               "legendFormat": "{{suite}}"
             }
           ],
           "fieldConfig": {
             "defaults": {
-              "unit": "none",
+              "unit": "percent",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "dark-red",
+                    "value": null
+                  },
+                  {
+                    "color": "dark-orange",
+                    "value": 90
+                  },
+                  {
+                    "color": "dark-yellow",
+                    "value": 93
+                  },
+                  {
+                    "color": "dark-green",
+                    "value": 95
+                  },
+                  {
+                    "color": "dark-blue",
+                    "value": 100
+                  }
+                ]
+              },
               "min": 0,
+              "max": 100,
               "custom": {
-                "spanNulls": true
+                "spanNulls": true,
+                "showPoints": "never",
+                "lineWidth": 2
               }
             },
             "overrides": []
@@ -1468,12 +1748,12 @@
               "mode": "multi"
             }
           },
-          "description": "One line per selected suite, counting check events in this state during each bucket. Intervals without runs stay at zero rather than being treated as failures."
+          "description": "Current acceptable-state percentage for this check family, evaluated over time. Higher means more of the selected suites/checks are healthy right now; gaps mean there was no check evidence."
         },
         {
           "id": 142,
           "type": "timeseries",
-          "title": "Success Trend: Gate Glue",
+          "title": "Gate Glue Healthy Rate",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -1486,17 +1766,45 @@
           },
           "targets": [
             {
-              "expr": "(sum by (suite) (increase({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"gate|glue|gate_glue\",result=~\"ok|passed|success\"}[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
+              "expr": "(100 * (sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"gate|glue|gate_glue\",result=~\"ok|passed|success|not_applicable|skipped|na|n/a\"} > bool 0)))) / clamp_min((sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"gate|glue|gate_glue\"} > bool 0)))), 1)) and on(suite) ((sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"gate|glue|gate_glue\"} > bool 0)))) > 0)",
               "refId": "A",
               "legendFormat": "{{suite}}"
             }
           ],
           "fieldConfig": {
             "defaults": {
-              "unit": "none",
+              "unit": "percent",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "dark-red",
+                    "value": null
+                  },
+                  {
+                    "color": "dark-orange",
+                    "value": 90
+                  },
+                  {
+                    "color": "dark-yellow",
+                    "value": 93
+                  },
+                  {
+                    "color": "dark-green",
+                    "value": 95
+                  },
+                  {
+                    "color": "dark-blue",
+                    "value": 100
+                  }
+                ]
+              },
               "min": 0,
+              "max": 100,
               "custom": {
-                "spanNulls": true
+                "spanNulls": true,
+                "showPoints": "never",
+                "lineWidth": 2
               }
             },
             "overrides": []
@@ -1510,12 +1818,12 @@
               "mode": "multi"
             }
           },
-          "description": "One line per selected suite, counting check events in this state during each bucket. Intervals without runs stay at zero rather than being treated as failures."
+          "description": "Current acceptable-state percentage for this check family, evaluated over time. Higher means more of the selected suites/checks are healthy right now; gaps mean there was no check evidence."
         },
         {
           "id": 143,
           "type": "timeseries",
-          "title": "Success Trend: SonarQube",
+          "title": "SonarQube Healthy Rate",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -1528,17 +1836,45 @@
           },
           "targets": [
             {
-              "expr": "(sum by (suite) (increase({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"sonarqube|sonar\",result=~\"ok|passed|success\"}[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
+              "expr": "(100 * (sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"sonarqube|sonar\",result=~\"ok|passed|success|not_applicable|skipped|na|n/a\"} > bool 0)))) / clamp_min((sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"sonarqube|sonar\"} > bool 0)))), 1)) and on(suite) ((sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"sonarqube|sonar\"} > bool 0)))) > 0)",
               "refId": "A",
               "legendFormat": "{{suite}}"
             }
           ],
           "fieldConfig": {
             "defaults": {
-              "unit": "none",
+              "unit": "percent",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "dark-red",
+                    "value": null
+                  },
+                  {
+                    "color": "dark-orange",
+                    "value": 90
+                  },
+                  {
+                    "color": "dark-yellow",
+                    "value": 93
+                  },
+                  {
+                    "color": "dark-green",
+                    "value": 95
+                  },
+                  {
+                    "color": "dark-blue",
+                    "value": 100
+                  }
+                ]
+              },
               "min": 0,
+              "max": 100,
               "custom": {
-                "spanNulls": true
+                "spanNulls": true,
+                "showPoints": "never",
+                "lineWidth": 2
               }
             },
             "overrides": []
@@ -1552,12 +1888,12 @@
               "mode": "multi"
             }
           },
-          "description": "One line per selected suite, counting check events in this state during each bucket. Intervals without runs stay at zero rather than being treated as failures."
+          "description": "Current acceptable-state percentage for this check family, evaluated over time. Higher means more of the selected suites/checks are healthy right now; gaps mean there was no check evidence."
         },
         {
           "id": 144,
           "type": "timeseries",
-          "title": "Success Trend: Supply Chain",
+          "title": "Supply Chain Healthy Rate",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -1570,17 +1906,45 @@
           },
           "targets": [
             {
-              "expr": "(sum by (suite) (increase({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"ironbank|supply_chain|image_compliance|artifact_security\",result=~\"ok|passed|success\"}[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0)))",
+              "expr": "(100 * (sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"ironbank|supply_chain|image_compliance|artifact_security\",result=~\"ok|passed|success|not_applicable|skipped|na|n/a\"} > bool 0)))) / clamp_min((sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"ironbank|supply_chain|image_compliance|artifact_security\"} > bool 0)))), 1)) and on(suite) ((sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",check=~\"ironbank|supply_chain|image_compliance|artifact_security\"} > bool 0)))) > 0)",
               "refId": "A",
               "legendFormat": "{{suite}}"
             }
           ],
           "fieldConfig": {
             "defaults": {
-              "unit": "none",
+              "unit": "percent",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "dark-red",
+                    "value": null
+                  },
+                  {
+                    "color": "dark-orange",
+                    "value": 90
+                  },
+                  {
+                    "color": "dark-yellow",
+                    "value": 93
+                  },
+                  {
+                    "color": "dark-green",
+                    "value": 95
+                  },
+                  {
+                    "color": "dark-blue",
+                    "value": 100
+                  }
+                ]
+              },
               "min": 0,
+              "max": 100,
               "custom": {
-                "spanNulls": true
+                "spanNulls": true,
+                "showPoints": "never",
+                "lineWidth": 2
               }
             },
             "overrides": []
@@ -1594,7 +1958,7 @@
               "mode": "multi"
             }
           },
-          "description": "One line per selected suite, counting check events in this state during each bucket. Intervals without runs stay at zero rather than being treated as failures."
+          "description": "Current acceptable-state percentage for this check family, evaluated over time. Higher means more of the selected suites/checks are healthy right now; gaps mean there was no check evidence."
         }
       ]
     },
@@ -1619,14 +1983,14 @@
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 10,
-            "w": 24,
+            "h": 8,
+            "w": 12,
             "x": 0,
-            "y": 63
+            "y": 74
           },
           "targets": [
             {
-              "expr": "(topk(12, sum by (suite, test) (platform_quality:test_case_status:count_1h{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test!=\"__no_test_cases__\",status=\"failed\"}))) or on() vector(0)",
+              "expr": "(topk(12, ((sum by (suite, test) (platform_quality:test_case_status:count_1h{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test!=\"__no_test_cases__\",status=\"failed\"})) or on(suite, test) (sum by (suite, test) (max_over_time(platform_quality_gate_test_case_result{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test!=\"__no_test_cases__\",exported_job=\"platform-quality-ci\",status=\"failed\"}[$__interval])))))) or on() vector(0)",
               "refId": "A",
               "legendFormat": "{{suite}} - {{test}}"
             }
@@ -1766,13 +2130,13 @@
           },
           "gridPos": {
             "h": 8,
-            "w": 24,
-            "x": 0,
+            "w": 12,
+            "x": 12,
             "y": 74
           },
           "targets": [
             {
-              "expr": "sort_desc((topk by (suite) (1, sum by (suite, test) (increase(platform_quality_gate_test_case_result{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test!=\"__no_test_cases__\",status=\"failed\",exported_job=\"platform-quality-ci\"}[30d])))) or on() vector(0))",
+              "expr": "sort_desc((topk by (suite) (1, ((sum by (suite, test) (sum_over_time(platform_quality:test_case_status:count_1h{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test!=\"__no_test_cases__\",status=\"failed\"}[30d:1h]))) or on(suite, test) (sum by (suite, test) (increase(platform_quality_gate_test_case_result{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test!=\"__no_test_cases__\",exported_job=\"platform-quality-ci\",status=\"failed\"}[30d])))))) or on() vector(0))",
               "refId": "A",
               "legendFormat": "{{suite}} \u00b7 {{test}}",
               "instant": true
@@ -1965,17 +2329,17 @@
           "targets": [
             {
               "refId": "A",
-              "expr": "sum by (suite) (platform_quality:test_case_status:count_1h{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test=~\"${test:regex}\",test!=\"__no_test_cases__\",status=\"passed\"}) or on() vector(0)",
+              "expr": "((sum by (suite) (platform_quality:test_case_status:count_1h{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test=~\"${test:regex}\",test!=\"__no_test_cases__\",status=\"passed\"})) or on(suite) (sum by (suite) (max_over_time(platform_quality_gate_test_case_result{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test=~\"${test:regex}\",test!=\"__no_test_cases__\",exported_job=\"platform-quality-ci\",status=\"passed\"}[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0))))",
               "legendFormat": "{{suite}} passed"
             },
             {
               "refId": "B",
-              "expr": "sum by (suite) (platform_quality:test_case_status:count_1h{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test=~\"${test:regex}\",test!=\"__no_test_cases__\",status=\"failed\"}) or on() vector(0)",
+              "expr": "((sum by (suite) (platform_quality:test_case_status:count_1h{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test=~\"${test:regex}\",test!=\"__no_test_cases__\",status=\"failed\"})) or on(suite) (sum by (suite) (max_over_time(platform_quality_gate_test_case_result{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test=~\"${test:regex}\",test!=\"__no_test_cases__\",exported_job=\"platform-quality-ci\",status=\"failed\"}[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0))))",
               "legendFormat": "{{suite}} failed"
             },
             {
               "refId": "C",
-              "expr": "sum by (suite) (platform_quality:test_case_status:count_1h{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test=~\"${test:regex}\",test!=\"__no_test_cases__\",status=\"skipped\"}) or on() vector(0)",
+              "expr": "((sum by (suite) (platform_quality:test_case_status:count_1h{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test=~\"${test:regex}\",test!=\"__no_test_cases__\",status=\"skipped\"})) or on(suite) (sum by (suite) (max_over_time(platform_quality_gate_test_case_result{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test=~\"${test:regex}\",test!=\"__no_test_cases__\",exported_job=\"platform-quality-ci\",status=\"skipped\"}[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0))))",
               "legendFormat": "{{suite}} skipped"
             }
           ],
@@ -2120,7 +2484,7 @@
           },
           "targets": [
             {
-              "expr": "avg by (suite) (platform_quality:test_case_pass_rate:percent_1h{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test=~\"${test:regex}\",test!=\"__no_test_cases__\"})",
+              "expr": "((100 * (((sum by (suite) (platform_quality:test_case_status:count_1h{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test=~\"${test:regex}\",test!=\"__no_test_cases__\",status=\"passed\"})) or on(suite) (sum by (suite) (max_over_time(platform_quality_gate_test_case_result{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test=~\"${test:regex}\",test!=\"__no_test_cases__\",exported_job=\"platform-quality-ci\",status=\"passed\"}[$__interval]))) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0))))) / clamp_min(((sum by (suite) (platform_quality:test_case_status:count_1h{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test=~\"${test:regex}\",test!=\"__no_test_cases__\",status=~\"passed|failed|error|skipped\"}) or on(suite) sum by (suite) (max_over_time(platform_quality_gate_test_case_result{suite=~\"${suite:regex}\",branch=~\"${branch:regex}\",test=~\"${test:regex}\",test!=\"__no_test_cases__\",exported_job=\"platform-quality-ci\",status=~\"passed|failed|error|skipped\"}[$__interval])))), 1)) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}[30d])) >= bool 0))))",
               "refId": "A",
               "legendFormat": "{{suite}}"
             }
@@ -2303,7 +2667,7 @@
             "h": 7,
             "w": 6,
             "x": 0,
-            "y": 81
+            "y": 94
           },
           "targets": [
             {
@@ -2385,7 +2749,7 @@
             "h": 7,
             "w": 6,
             "x": 6,
-            "y": 81
+            "y": 94
           },
           "targets": [
             {
@@ -2467,7 +2831,7 @@
             "h": 7,
             "w": 6,
             "x": 12,
-            "y": 81
+            "y": 94
           },
           "targets": [
             {
@@ -2549,7 +2913,7 @@
             "h": 7,
             "w": 6,
             "x": 18,
-            "y": 81
+            "y": 94
           },
           "targets": [
             {
@@ -2628,10 +2992,10 @@
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 6,
-            "w": 12,
+            "h": 7,
+            "w": 6,
             "x": 0,
-            "y": 94
+            "y": 101
           },
           "targets": [
             {
@@ -2710,10 +3074,10 @@
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 6,
-            "w": 12,
-            "x": 12,
-            "y": 94
+            "h": 7,
+            "w": 6,
+            "x": 6,
+            "y": 101
           },
           "targets": [
             {
@@ -2793,9 +3157,9 @@
           },
           "gridPos": {
             "h": 7,
-            "w": 12,
-            "x": 0,
-            "y": 100
+            "w": 6,
+            "x": 12,
+            "y": 101
           },
           "targets": [
             {
@@ -2960,9 +3324,9 @@
           },
           "gridPos": {
             "h": 7,
-            "w": 12,
-            "x": 12,
-            "y": 100
+            "w": 6,
+            "x": 18,
+            "y": 101
           },
           "targets": [
             {

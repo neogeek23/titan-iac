@@ -36,11 +36,11 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": null
               },
               {
-                "color": "blue",
+                "color": "dark-blue",
                 "value": 1
               }
             ]
@@ -97,15 +97,15 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": null
               },
               {
-                "color": "yellow",
+                "color": "dark-yellow",
                 "value": 99
               },
               {
-                "color": "blue",
+                "color": "dark-blue",
                 "value": 100
               }
             ]
@@ -162,11 +162,11 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "blue",
+                "color": "dark-blue",
                 "value": null
               },
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 1
               }
             ]
@@ -222,15 +222,15 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": null
               },
               {
-                "color": "yellow",
+                "color": "dark-yellow",
                 "value": 99
               },
               {
-                "color": "blue",
+                "color": "dark-blue",
                 "value": 100
               }
             ]
@@ -287,11 +287,11 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "blue",
+                "color": "dark-blue",
                 "value": null
               },
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 1
               }
             ]
@@ -355,11 +355,11 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": null
               },
               {
-                "color": "blue",
+                "color": "dark-blue",
                 "value": 1
               }
             ]
@@ -394,11 +394,11 @@
                   "mode": "absolute",
                   "steps": [
                     {
-                      "color": "red",
+                      "color": "dark-red",
                       "value": null
                     },
                     {
-                      "color": "blue",
+                      "color": "dark-blue",
                       "value": 1
                     }
                   ]
@@ -506,11 +506,11 @@
                   "mode": "absolute",
                   "steps": [
                     {
-                      "color": "red",
+                      "color": "dark-red",
                       "value": null
                     },
                     {
-                      "color": "blue",
+                      "color": "dark-blue",
                       "value": 1
                     }
                   ]
@@ -574,11 +574,11 @@
                   "mode": "absolute",
                   "steps": [
                     {
-                      "color": "red",
+                      "color": "dark-red",
                       "value": null
                     },
                     {
-                      "color": "blue",
+                      "color": "dark-blue",
                       "value": 1
                     }
                   ]
@@ -642,11 +642,11 @@
                   "mode": "absolute",
                   "steps": [
                     {
-                      "color": "red",
+                      "color": "dark-red",
                       "value": null
                     },
                     {
-                      "color": "blue",
+                      "color": "dark-blue",
                       "value": 1
                     }
                   ]

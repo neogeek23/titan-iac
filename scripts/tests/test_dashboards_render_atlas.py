@@ -158,16 +158,25 @@ def test_jobs_dashboard_collapses_heavy_drilldowns_for_light_first_paint():
     )
     assert [row["title"] for row in rows] == [
         "Reliability And Run History",
-        "Failure Trends By Check",
-        "Success Trends By Check",
+        "Check Failure Rates By Suite",
+        "Check Healthy Rates By Suite",
         "Test Drilldowns And Problem Tests",
         "Telemetry Completeness And Branches",
         "SonarQube Project Health",
     ]
     assert all(row["collapsed"] for row in rows)
 
-    assert "Failure Trend: Coverage" in nested_panels_by_title
-    assert "Success Trend: Supply Chain" in nested_panels_by_title
+    assert "Coverage Failure Rate" in nested_panels_by_title
+    assert "Supply Chain Healthy Rate" in nested_panels_by_title
     assert "Selected Test Pass Rate History" in nested_panels_by_title
     assert "Coverage Metrics Present by Suite" in nested_panels_by_title
     assert "SonarQube API Up" in nested_panels_by_title
+
+    failure_rate_panel = nested_panels_by_title["Coverage Failure Rate"]
+    assert failure_rate_panel["fieldConfig"]["defaults"]["unit"] == "percent"
+    assert failure_rate_panel["fieldConfig"]["defaults"]["max"] == 100
+    assert "increase(" not in failure_rate_panel["targets"][0]["expr"]
+
+    pass_rate_panel = nested_panels_by_title["Selected Test Pass Rate History"]
+    assert "platform_quality_gate_test_case_result" in pass_rate_panel["targets"][0]["expr"]
+    assert "platform_quality:test_case_pass_rate:percent_1h" not in pass_rate_panel["targets"][0]["expr"]

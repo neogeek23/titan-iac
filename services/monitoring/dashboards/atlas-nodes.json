@@ -38,7 +38,7 @@
                 "value": null
               },
               {
-                "color": "green",
+                "color": "dark-green",
                 "value": 1
               }
             ]
@@ -99,7 +99,7 @@
                 "value": null
               },
               {
-                "color": "green",
+                "color": "dark-green",
                 "value": 1
               }
             ]
@@ -160,7 +160,7 @@
                 "value": null
               },
               {
-                "color": "green",
+                "color": "dark-green",
                 "value": 1
               }
             ]
@@ -216,19 +216,19 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "dark-green",
                 "value": null
               },
               {
-                "color": "yellow",
+                "color": "dark-yellow",
                 "value": 0.05
               },
               {
-                "color": "orange",
+                "color": "dark-orange",
                 "value": 0.2
               },
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 0.5
               }
             ]
@@ -285,19 +285,19 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "dark-green",
                 "value": null
               },
               {
-                "color": "yellow",
+                "color": "dark-yellow",
                 "value": 250
               },
               {
-                "color": "orange",
+                "color": "dark-orange",
                 "value": 400
               },
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 600
               }
             ]
@@ -354,19 +354,19 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "dark-green",
                 "value": null
               },
               {
-                "color": "yellow",
+                "color": "dark-yellow",
                 "value": 50
               },
               {
-                "color": "orange",
+                "color": "dark-orange",
                 "value": 100
               },
               {
-                "color": "red",
+                "color": "dark-red",
                 "value": 200
               }
             ]
