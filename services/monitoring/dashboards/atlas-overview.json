@@ -2149,8 +2149,8 @@
       },
       "links": [
         {
-          "title": "Open atlas-jobs dashboard",
-          "url": "/d/atlas-jobs",
+          "title": "Open atlas-testing dashboard",
+          "url": "/d/atlas-testing",
           "targetBlank": true
         }
       ],
@@ -2255,8 +2255,8 @@
       },
       "links": [
         {
-          "title": "Open atlas-jobs dashboard",
-          "url": "/d/atlas-jobs",
+          "title": "Open atlas-testing dashboard",
+          "url": "/d/atlas-testing",
           "targetBlank": true
         }
       ]
@@ -2451,8 +2451,8 @@
       ],
       "links": [
         {
-          "title": "Open atlas-jobs dashboard",
-          "url": "/d/atlas-jobs",
+          "title": "Open atlas-testing dashboard",
+          "url": "/d/atlas-testing",
           "targetBlank": true
         }
       ],
@@ -2558,8 +2558,8 @@
       ],
       "links": [
         {
-          "title": "Open atlas-jobs dashboard",
-          "url": "/d/atlas-jobs",
+          "title": "Open atlas-testing dashboard",
+          "url": "/d/atlas-testing",
           "targetBlank": true
         }
       ],

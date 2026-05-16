@@ -2110,7 +2110,7 @@ def build_overview():
             thresholds=age_thresholds,
             limit=12,
             decimals=2,
-            links=overview_link("atlas-jobs"),
+            links=overview_link("atlas-testing"),
             include_color=False,
         )
     )
@@ -2126,7 +2126,7 @@ def build_overview():
         ],
         legend_display="table",
         legend_placement="right",
-        links=overview_link("atlas-jobs"),
+        links=overview_link("atlas-testing"),
     )
     ariadne_volume["fieldConfig"]["overrides"] = fixed_color_overrides(
         {"Attempts": dark_blue, "Failures": dark_red}
@@ -2228,7 +2228,7 @@ def build_overview():
                     "text": {"titleSize": 11, "valueSize": 11},
                 },
                 "transformations": [{"id": "sortBy", "options": {"fields": ["Value"], "order": "asc"}}],
-                "links": overview_link("atlas-jobs"),
+                "links": overview_link("atlas-testing"),
                 "description": description,
             }
         )
@@ -4855,10 +4855,6 @@ DASHBOARDS = {
     "atlas-mail": {
         "builder": build_mail_dashboard,
         "configmap": ROOT / "services" / "monitoring" / "grafana-dashboard-mail.yaml",
-    },
-    "atlas-jobs": {
-        "builder": build_jobs_dashboard,
-        "configmap": ROOT / "services" / "monitoring" / "grafana-dashboard-jobs.yaml",
     },
     "atlas-testing": {
         "builder": build_testing_dashboard,

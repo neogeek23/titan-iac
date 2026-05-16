@@ -70,6 +70,7 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     assert dashboard["links"] == [
         {"title": "Open Atlas Testing", "url": "/d/atlas-testing", "targetBlank": True}
     ]
+    assert "atlas-jobs" not in repr(dashboard)
     assert "Platform Test Success Rate" not in panels_by_title
     assert panels_by_title["Gate Checks Passing by Suite"]["type"] == "bargauge"
     assert panels_by_title["Gate Checks Passing by Suite"]["options"]["displayMode"] == "basic"

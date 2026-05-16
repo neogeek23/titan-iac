@@ -16,7 +16,6 @@ resources:
   - grafana-dashboard-gitops.yaml
   - grafana-dashboard-power.yaml
   - grafana-dashboard-mail.yaml
-  - grafana-dashboard-jobs.yaml
   - grafana-dashboard-testing.yaml
   - vmalert-atlas-availability.yaml
   - dcgm-exporter.yaml

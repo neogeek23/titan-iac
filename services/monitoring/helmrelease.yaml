@@ -506,15 +506,6 @@ spec:
             updateIntervalSeconds: 10
             options:
               path: /var/lib/grafana/dashboards/mail
-          - name: jobs
-            orgId: 1
-            folder: Atlas Internal
-            type: file
-            disableDeletion: false
-            editable: true
-            updateIntervalSeconds: 10
-            options:
-              path: /var/lib/grafana/dashboards/jobs
           - name: testing
             orgId: 1
             folder: Atlas Public
@@ -551,7 +542,6 @@ spec:
       gpu: grafana-dashboard-gpu
       network: grafana-dashboard-network
       mail: grafana-dashboard-mail
-      jobs: grafana-dashboard-jobs
       testing: grafana-dashboard-testing
       testing-public: grafana-dashboard-testing
       power: grafana-dashboard-power
