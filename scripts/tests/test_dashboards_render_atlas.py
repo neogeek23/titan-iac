@@ -82,7 +82,7 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     assert panels_by_title["UPS History (Power Draw)"]["options"]["legend"]["placement"] == "bottom"
     assert panels_by_title["UPS History (Power Draw)"]["options"]["legend"]["displayMode"] == "list"
     assert panels_by_title["UPS History (Power Draw)"]["fieldConfig"]["defaults"]["custom"]["drawStyle"] == "line"
-    assert panels_by_title["UPS History (Power Draw)"]["fieldConfig"]["defaults"]["custom"]["fillOpacity"] == 0
+    assert panels_by_title["UPS History (Power Draw)"]["fieldConfig"]["defaults"]["custom"]["fillOpacity"] == 22
     assert all(target["expr"].startswith("max(") for target in panels_by_title["UPS History (Power Draw)"]["targets"])
     ups_overrides = panels_by_title["UPS History (Power Draw)"]["fieldConfig"]["overrides"]
     ups_override_by_name = {override["matcher"]["options"]: override for override in ups_overrides}
@@ -102,9 +102,13 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     assert panels_by_title["Fan Intensity History"]["targets"][0]["legendFormat"] == "{{fan}}"
     fan_steps = panels_by_title["Fan Intensity History"]["fieldConfig"]["defaults"]["thresholds"]["steps"]
     assert [step["value"] for step in fan_steps] == [None, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-    assert fan_steps[0]["color"] == "#1f60c4"
+    assert fan_steps[0]["color"] == "#8f1d1d"
     assert fan_steps[5]["color"] == "#d4b106"
-    assert fan_steps[-1]["color"] == "#8f1d1d"
+    assert fan_steps[-1]["color"] == "#1f60c4"
+    fan_mappings = panels_by_title["Fan Intensity History"]["fieldConfig"]["defaults"]["mappings"][0]["options"]
+    assert fan_mappings["0"]["text"] == "Off"
+    assert fan_mappings["10"]["text"] == "10"
+    assert "Tent Interior" in panels_by_title["Fan Intensity History"]["targets"][0]["expr"]
     assert panels_by_title["Fan Intensity History"]["options"]["legend"]["displayMode"] == "list"
     assert panels_by_title["Fan Intensity History"]["options"]["mergeValues"] is False
     assert panels_by_title["Fan Intensity History"]["options"]["showValue"] == "auto"
@@ -197,6 +201,11 @@ def test_jobs_dashboard_separates_current_gate_health_from_reliability():
     current_gate_expr = panels_by_title["Current Gate Health by Suite"]["targets"][0]["expr"]
     assert 'check)' in current_gate_expr
     assert 'result=~"ok|passed|success|not_applicable|skipped|na|n/a"' in current_gate_expr
+    assert 'status=~"ok|passed|success|not_applicable|skipped|na|n/a"' in current_gate_expr
+    assert panels_by_title["Current Gate Health by Suite"]["gridPos"]["w"] == 6
+    assert panels_by_title["Run Reliability by Suite (24h)"]["gridPos"]["w"] == 6
+    assert panels_by_title["Coverage by Suite (Latest, gate 95)"]["gridPos"] == {"h": 7, "w": 6, "x": 12, "y": 4}
+    assert panels_by_title["Files <=500 LOC by Suite (Latest)"]["gridPos"] == {"h": 7, "w": 6, "x": 18, "y": 4}
 
     reliability_panel = panels_by_title["Run Reliability by Suite (24h)"]
     reliability_expr = reliability_panel["targets"][0]["expr"]
@@ -210,6 +219,10 @@ def test_jobs_dashboard_separates_current_gate_health_from_reliability():
     rolling_panel = panels_by_title["Run Reliability by Suite (7d rolling)"]
     assert rolling_panel["type"] == "state-timeline"
     assert "[7d]" in rolling_panel["targets"][0]["expr"]
+    category_panel = panels_by_title["Test Category Pass Rate History"]
+    assert category_panel["type"] == "state-timeline"
+    assert "category" in category_panel["targets"][0]["expr"]
+    assert "Use the Suite filter" in category_panel["description"]
 
     coverage_panel = panels_by_title["Coverage History by Suite"]
     loc_panel = panels_by_title["Files <=500 LOC History by Suite"]
@@ -275,6 +288,7 @@ def test_jobs_dashboard_collapses_heavy_drilldowns_for_light_first_paint():
 
     assert "Coverage Failure Rate" in nested_panels_by_title
     assert "Supply Chain Healthy Rate" in nested_panels_by_title
+    assert "Test Category Pass Rate History" in nested_panels_by_title
     assert "Selected Test Pass Rate History" in nested_panels_by_title
     assert "Coverage Metrics Present by Suite" in nested_panels_by_title
     assert "SonarQube API Up" in nested_panels_by_title

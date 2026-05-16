@@ -1310,7 +1310,7 @@ data:
                 "drawStyle": "line",
                 "lineInterpolation": "linear",
                 "lineWidth": 2,
-                "fillOpacity": 0,
+                "fillOpacity": 22,
                 "showPoints": "never",
                 "spanNulls": true
               }
@@ -1885,7 +1885,7 @@ data:
           },
           "targets": [
             {
-              "expr": "label_replace(max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_fan_speed_level{port=\"1\"}), \"fan\", \"Outlet\", \"__name__\", \".*\") or label_replace(max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_fan_speed_level{port=\"2\"}), \"fan\", \"Inlet - Inside\", \"__name__\", \".*\") or label_replace(max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_fan_speed_level{port=\"3\"}), \"fan\", \"Inlet - Outside\", \"__name__\", \".*\") or label_replace(max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_fan_speed_level{port=\"4\"}), \"fan\", \"Interior\", \"__name__\", \".*\")",
+              "expr": "label_replace(max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_fan_speed_level{port=\"1\"}), \"fan\", \"Outlet\", \"__name__\", \".*\") or label_replace(max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_fan_speed_level{port=\"2\"}), \"fan\", \"Inlet - Inside\", \"__name__\", \".*\") or label_replace(max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_fan_speed_level{port=\"3\"}), \"fan\", \"Inlet - Outside\", \"__name__\", \".*\") or label_replace(max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_fan_speed_level{port=\"4\"}), \"fan\", \"Tent Interior\", \"__name__\", \".*\")",
               "refId": "A",
               "legendFormat": "{{fan}}"
             }
@@ -1900,23 +1900,23 @@ data:
                 "mode": "absolute",
                 "steps": [
                   {
-                    "color": "#1f60c4",
+                    "color": "#8f1d1d",
                     "value": null
                   },
                   {
-                    "color": "#2870b8",
+                    "color": "#c92a2a",
                     "value": 1
                   },
                   {
-                    "color": "#2f8599",
+                    "color": "#d95718",
                     "value": 2
                   },
                   {
-                    "color": "#2f9e44",
+                    "color": "#e06c00",
                     "value": 3
                   },
                   {
-                    "color": "#76a935",
+                    "color": "#d69605",
                     "value": 4
                   },
                   {
@@ -1924,23 +1924,23 @@ data:
                     "value": 5
                   },
                   {
-                    "color": "#d69605",
+                    "color": "#76a935",
                     "value": 6
                   },
                   {
-                    "color": "#e06c00",
+                    "color": "#2f9e44",
                     "value": 7
                   },
                   {
-                    "color": "#d95718",
+                    "color": "#2f8599",
                     "value": 8
                   },
                   {
-                    "color": "#c92a2a",
+                    "color": "#2870b8",
                     "value": 9
                   },
                   {
-                    "color": "#8f1d1d",
+                    "color": "#1f60c4",
                     "value": 10
                   }
                 ]
@@ -1951,7 +1951,58 @@ data:
                 "spanNulls": true
               },
               "min": 0,
-              "max": 10
+              "max": 10,
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "Off",
+                      "color": "#8f1d1d"
+                    },
+                    "1": {
+                      "text": "1",
+                      "color": "#c92a2a"
+                    },
+                    "2": {
+                      "text": "2",
+                      "color": "#d95718"
+                    },
+                    "3": {
+                      "text": "3",
+                      "color": "#e06c00"
+                    },
+                    "4": {
+                      "text": "4",
+                      "color": "#d69605"
+                    },
+                    "5": {
+                      "text": "5",
+                      "color": "#d4b106"
+                    },
+                    "6": {
+                      "text": "6",
+                      "color": "#76a935"
+                    },
+                    "7": {
+                      "text": "7",
+                      "color": "#2f9e44"
+                    },
+                    "8": {
+                      "text": "8",
+                      "color": "#2f8599"
+                    },
+                    "9": {
+                      "text": "9",
+                      "color": "#2870b8"
+                    },
+                    "10": {
+                      "text": "10",
+                      "color": "#1f60c4"
+                    }
+                  }
+                }
+              ]
             },
             "overrides": []
           },
@@ -2065,7 +2116,7 @@ data:
           },
           "targets": [
             {
-              "expr": "100 * ((sum(increase(platform_quality_gate_runs_total{suite=~\"ariadne|metis|ananke|atlasbot|pegasus|pegasus-health|pegasus_health|soteria|titan_iac|titan-iac|bstein_home|bstein-home|data_prepper|data-prepper\",status=~\"ok|passed|success\",exported_job=\"platform-quality-ci\"}[24h])) or on() vector(0))) / clamp_min(((sum(increase(platform_quality_gate_runs_total{suite=~\"ariadne|metis|ananke|atlasbot|pegasus|pegasus-health|pegasus_health|soteria|titan_iac|titan-iac|bstein_home|bstein-home|data_prepper|data-prepper\",exported_job=\"platform-quality-ci\"}[24h])) or on() vector(0))), 1)",
+              "expr": "100 * ((sum(increase(platform_quality_gate_runs_total{suite=~\"ariadne|metis|ananke|atlasbot|lesavka|pegasus|pegasus-health|pegasus_health|soteria|titan_iac|titan-iac|bstein_home|bstein-home|data_prepper|data-prepper\",status=~\"ok|passed|success\",exported_job=\"platform-quality-ci\"}[24h])) or on() vector(0))) / clamp_min(((sum(increase(platform_quality_gate_runs_total{suite=~\"ariadne|metis|ananke|atlasbot|lesavka|pegasus|pegasus-health|pegasus_health|soteria|titan_iac|titan-iac|bstein_home|bstein-home|data_prepper|data-prepper\",exported_job=\"platform-quality-ci\"}[24h])) or on() vector(0))), 1)",
               "refId": "A",
               "instant": true
             }
@@ -2150,7 +2201,7 @@ data:
           },
           "targets": [
             {
-              "expr": "(sum(increase(platform_quality_gate_runs_total{suite=~\"ariadne|metis|ananke|atlasbot|pegasus|pegasus-health|pegasus_health|soteria|titan_iac|titan-iac|bstein_home|bstein-home|data_prepper|data-prepper\",status!~\"ok|passed|success\",exported_job=\"platform-quality-ci\"}[24h])) or on() vector(0))",
+              "expr": "(sum(increase(platform_quality_gate_runs_total{suite=~\"ariadne|metis|ananke|atlasbot|lesavka|pegasus|pegasus-health|pegasus_health|soteria|titan_iac|titan-iac|bstein_home|bstein-home|data_prepper|data-prepper\",status!~\"ok|passed|success\",exported_job=\"platform-quality-ci\"}[24h])) or on() vector(0))",
               "refId": "A",
               "instant": true
             }
@@ -2231,7 +2282,7 @@ data:
           },
           "targets": [
             {
-              "expr": "sum((sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"ariadne|metis|ananke|atlasbot|pegasus|pegasus-health|pegasus_health|soteria|titan_iac|titan-iac|bstein_home|bstein-home|data_prepper|data-prepper\",exported_job=\"platform-quality-ci\"}[24h])) > 0)) or on() vector(0)",
+              "expr": "sum((sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"ariadne|metis|ananke|atlasbot|lesavka|pegasus|pegasus-health|pegasus_health|soteria|titan_iac|titan-iac|bstein_home|bstein-home|data_prepper|data-prepper\",exported_job=\"platform-quality-ci\"}[24h])) > 0)) or on() vector(0)",
               "refId": "A",
               "instant": true
             }
@@ -2251,15 +2302,15 @@ data:
                   },
                   {
                     "color": "dark-yellow",
-                    "value": 7
-                  },
-                  {
-                    "color": "dark-green",
                     "value": 8
                   },
                   {
-                    "color": "dark-blue",
+                    "color": "dark-green",
                     "value": 9
+                  },
+                  {
+                    "color": "dark-blue",
+                    "value": 10
                   }
                 ]
               },
@@ -2417,15 +2468,15 @@ data:
                   },
                   {
                     "color": "dark-yellow",
-                    "value": 7
-                  },
-                  {
-                    "color": "dark-green",
                     "value": 8
                   },
                   {
-                    "color": "dark-blue",
+                    "color": "dark-green",
                     "value": 9
+                  },
+                  {
+                    "color": "dark-blue",
+                    "value": 10
                   }
                 ]
               },
@@ -2740,7 +2791,7 @@ data:
           },
           "targets": [
             {
-              "expr": "(100 * sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"ariadne|metis|ananke|atlasbot|pegasus|soteria|titan_iac|bstein_home|data_prepper\",exported_job=\"platform-quality-ci\",result=~\"ok|passed|success|not_applicable|skipped|na|n/a\"} > bool 0))) / clamp_min(sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"ariadne|metis|ananke|atlasbot|pegasus|soteria|titan_iac|bstein_home|data_prepper\",exported_job=\"platform-quality-ci\"} > bool 0))), 1))",
+              "expr": "(100 * sum by (suite) (max by (suite, check) ((({__name__=~\".*_quality_gate_checks_total\",suite=~\"ariadne|metis|ananke|atlasbot|lesavka|pegasus|soteria|titan_iac|bstein_home|data_prepper\",exported_job=\"platform-quality-ci\",result=~\"ok|passed|success|not_applicable|skipped|na|n/a\"} > bool 0) or ({__name__=~\".*_quality_gate_checks_total\",suite=~\"ariadne|metis|ananke|atlasbot|lesavka|pegasus|soteria|titan_iac|bstein_home|data_prepper\",exported_job=\"platform-quality-ci\",status=~\"ok|passed|success|not_applicable|skipped|na|n/a\"} > bool 0)))) / clamp_min(sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"ariadne|metis|ananke|atlasbot|lesavka|pegasus|soteria|titan_iac|bstein_home|data_prepper\",exported_job=\"platform-quality-ci\"} > bool 0))), 1))",
               "refId": "A",
               "legendFormat": "{{suite}}"
             }

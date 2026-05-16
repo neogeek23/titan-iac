@@ -146,22 +146,34 @@ data:
         rules:
           - record: platform_quality:test_case_status:count_1h
             expr: |
-              sum by (suite, branch, test, status) (
-                max_over_time(platform_quality_gate_test_case_result{exported_job="platform-quality-ci",branch!="",test!="",test!="__no_test_cases__"}[1h])
+              sum by (suite, branch, test, category, status) (
+                max_over_time(platform_quality_gate_test_case_result{exported_job="platform-quality-ci",branch!="",test!="",test!="__no_test_cases__",category!=""}[1h])
+                or label_replace(
+                  max_over_time(platform_quality_gate_test_case_result{exported_job="platform-quality-ci",branch!="",test!="",test!="__no_test_cases__",category=""}[1h]),
+                  "category", "uncategorized", "__name__", ".*"
+                )
               )
             labels:
               rollup: hourly
           - record: platform_quality:test_case_pass_rate:percent_1h
             expr: |
               100 * (
-                sum by (suite, branch, test) (
-                  max_over_time(platform_quality_gate_test_case_result{exported_job="platform-quality-ci",branch!="",test!="",test!="__no_test_cases__",status="passed"}[1h])
+                sum by (suite, branch, test, category) (
+                  max_over_time(platform_quality_gate_test_case_result{exported_job="platform-quality-ci",branch!="",test!="",test!="__no_test_cases__",category!="",status="passed"}[1h])
+                  or label_replace(
+                    max_over_time(platform_quality_gate_test_case_result{exported_job="platform-quality-ci",branch!="",test!="",test!="__no_test_cases__",category="",status="passed"}[1h]),
+                    "category", "uncategorized", "__name__", ".*"
+                  )
                 )
               )
               /
               clamp_min(
-                sum by (suite, branch, test) (
-                  max_over_time(platform_quality_gate_test_case_result{exported_job="platform-quality-ci",branch!="",test!="",test!="__no_test_cases__",status=~"passed|failed|error|skipped"}[1h])
+                sum by (suite, branch, test, category) (
+                  max_over_time(platform_quality_gate_test_case_result{exported_job="platform-quality-ci",branch!="",test!="",test!="__no_test_cases__",category!="",status=~"passed|failed|error|skipped"}[1h])
+                  or label_replace(
+                    max_over_time(platform_quality_gate_test_case_result{exported_job="platform-quality-ci",branch!="",test!="",test!="__no_test_cases__",category="",status=~"passed|failed|error|skipped"}[1h]),
+                    "category", "uncategorized", "__name__", ".*"
+                  )
                 ),
                 1
               )

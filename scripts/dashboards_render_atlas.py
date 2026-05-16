@@ -516,6 +516,7 @@ PLATFORM_TEST_SUITE_NAMES = [
     "metis",
     "ananke",
     "atlasbot",
+    "lesavka",
     "pegasus",
     "soteria",
     "titan_iac",
@@ -531,6 +532,7 @@ PLATFORM_TEST_SUITE_VALUE_BY_NAME = {
     "metis": "metis",
     "ananke": "ananke",
     "atlasbot": "atlasbot",
+    "lesavka": "lesavka",
     "pegasus": "pegasus|pegasus-health|pegasus_health",
     "soteria": "soteria",
     "titan_iac": "titan_iac|titan-iac",
@@ -637,7 +639,8 @@ PLATFORM_TEST_CHECKS_SELECTOR = (
 )
 PLATFORM_TEST_CURRENT_GATE_HEALTH_BY_SUITE = (
     f'(100 * sum by (suite) (max by (suite, check) '
-    f'(({{{PLATFORM_TEST_CHECKS_SELECTOR},result=~"{PLATFORM_TEST_NON_FAILURE_STATUS}"}} > bool 0))) '
+    f'((({{{PLATFORM_TEST_CHECKS_SELECTOR},result=~"{PLATFORM_TEST_NON_FAILURE_STATUS}"}} > bool 0) '
+    f'or ({{{PLATFORM_TEST_CHECKS_SELECTOR},status=~"{PLATFORM_TEST_NON_FAILURE_STATUS}"}} > bool 0)))) '
     f'/ clamp_min(sum by (suite) (max by (suite, check) '
     f'(({{{PLATFORM_TEST_CHECKS_SELECTOR}}} > bool 0))), 1))'
 )
@@ -1837,24 +1840,36 @@ def build_overview():
     fan_intensity_thresholds = {
         "mode": "absolute",
         "steps": [
-            {"color": "#1f60c4", "value": None},
-            {"color": "#2870b8", "value": 1},
-            {"color": "#2f8599", "value": 2},
-            {"color": "#2f9e44", "value": 3},
-            {"color": "#76a935", "value": 4},
+            {"color": "#8f1d1d", "value": None},
+            {"color": "#c92a2a", "value": 1},
+            {"color": "#d95718", "value": 2},
+            {"color": "#e06c00", "value": 3},
+            {"color": "#d69605", "value": 4},
             {"color": "#d4b106", "value": 5},
-            {"color": "#d69605", "value": 6},
-            {"color": "#e06c00", "value": 7},
-            {"color": "#d95718", "value": 8},
-            {"color": "#c92a2a", "value": 9},
-            {"color": "#8f1d1d", "value": 10},
+            {"color": "#76a935", "value": 6},
+            {"color": "#2f9e44", "value": 7},
+            {"color": "#2f8599", "value": 8},
+            {"color": "#2870b8", "value": 9},
+            {"color": "#1f60c4", "value": 10},
         ],
     }
+    fan_intensity_mappings = [
+        {
+            "type": "value",
+            "options": {
+                str(value): {
+                    "text": "Off" if value == 0 else str(value),
+                    "color": fan_intensity_thresholds["steps"][value]["color"],
+                }
+                for value in range(0, 11)
+            },
+        }
+    ]
     fan_intensity_expr = (
         f'label_replace(max without ({climate_drop_labels}) (typhon_fan_speed_level{{port="1"}}), "fan", "Outlet", "__name__", ".*") '
         f'or label_replace(max without ({climate_drop_labels}) (typhon_fan_speed_level{{port="2"}}), "fan", "Inlet - Inside", "__name__", ".*") '
         f'or label_replace(max without ({climate_drop_labels}) (typhon_fan_speed_level{{port="3"}}), "fan", "Inlet - Outside", "__name__", ".*") '
-        f'or label_replace(max without ({climate_drop_labels}) (typhon_fan_speed_level{{port="4"}}), "fan", "Interior", "__name__", ".*")'
+        f'or label_replace(max without ({climate_drop_labels}) (typhon_fan_speed_level{{port="4"}}), "fan", "Tent Interior", "__name__", ".*")'
     )
     gitops_health_history_expr = (
         f'label_replace({GITOPS_KUSTOMIZATION_READY_PCT}, "signal", "Kustomizations Ready", "__name__", ".*") '
@@ -1932,7 +1947,7 @@ def build_overview():
         "drawStyle": "line",
         "lineInterpolation": "linear",
         "lineWidth": 2,
-        "fillOpacity": 0,
+        "fillOpacity": 22,
         "showPoints": "never",
         "spanNulls": True,
     }
@@ -2110,6 +2125,7 @@ def build_overview():
     fan_panel["options"]["mergeValues"] = False
     fan_panel["options"]["showValue"] = "auto"
     fan_panel["options"]["tooltip"] = {"mode": "multi", "sort": "none"}
+    fan_panel["fieldConfig"]["defaults"]["mappings"] = fan_intensity_mappings
     panels.append(fan_panel)
     flux_source = stat_panel(
         140,
@@ -3586,9 +3602,10 @@ def build_jobs_dashboard():
     )
     non_failure = PLATFORM_TEST_NON_FAILURE_STATUS
     current_gate_health_by_suite = (
-        f'(100 * sum by (suite) (max by (suite, check) (({{{checks_selector},result=~"{non_failure}"}} > bool 0))) '
+        f'(100 * sum by (suite) (max by (suite, check) ((({{{checks_selector},result=~"{non_failure}"}} > bool 0) '
+        f'or ({{{checks_selector},status=~"{non_failure}"}} > bool 0))) '
         f'/ clamp_min(sum by (suite) (max by (suite, check) (({{{checks_selector}}} > bool 0))), 1)) '
-        f'or on(suite) ({selected_suite_zero})'
+        f'or on(suite) ({selected_suite_zero}))'
     )
     success_history_runs = f'sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[7d]))'
     success_history_by_suite = (
@@ -3642,9 +3659,14 @@ def build_jobs_dashboard():
     check_regex_supply_chain = "ironbank|supply_chain|image_compliance|artifact_security"
 
     def _check_state_percent_series(regex: str, failed: bool) -> str:
-        state = f'result!~"{non_failure}"' if failed else f'result=~"{non_failure}"'
+        result_state = f'result!="",result!~"{non_failure}"' if failed else f'result=~"{non_failure}"'
+        status_state = f'status!="",status!~"{non_failure}"' if failed else f'status=~"{non_failure}"'
+        state_vector = (
+            f'(({{{checks_selector},check=~"{regex}",{result_state}}} > bool 0) '
+            f'or ({{{checks_selector},check=~"{regex}",{status_state}}} > bool 0))'
+        )
         state_checks = (
-            f'sum by (suite) (max by (suite, check) (({{{checks_selector},check=~"{regex}",{state}}} > bool 0)))'
+            f'sum by (suite) (max by (suite, check) ({state_vector}))'
         )
         total_checks = (
             f'sum by (suite) (max by (suite, check) (({{{checks_selector},check=~"{regex}"}} > bool 0)))'
@@ -3698,6 +3720,10 @@ def build_jobs_dashboard():
     selected_test_pass_rate = (
         f'avg by (suite) (platform_quality:test_case_pass_rate:percent_1h{{suite=~"{suite_var}",'
         f'branch!="",branch=~"{branch_var}",test!="",test=~"{test_var}",test!="__no_test_cases__"}})'
+    )
+    category_pass_rate_history = (
+        f'avg by (category) (platform_quality:test_case_pass_rate:percent_1h{{suite=~"{suite_var}",'
+        f'branch!="",branch=~"{branch_var}",test!="",test!="__no_test_cases__",category!=""}})'
     )
     recent_branch_evidence = (
         f'sort_desc(count by (suite, branch) (max_over_time(platform_quality_gate_build_info{{{build_info_selector}}}[30d])))'
@@ -4084,6 +4110,20 @@ def build_jobs_dashboard():
     selected_pass_rate_panel["links"] = jenkins_suite_links()
     selected_pass_rate_panel["fieldConfig"]["defaults"]["links"] = jenkins_artifact_data_links()
     panels.append(selected_pass_rate_panel)
+    category_pass_rate_panel = state_timeline_panel(
+        153,
+        "Test Category Pass Rate History",
+        category_pass_rate_history,
+        {"h": 8, "w": 12, "x": 12, "y": 21},
+        thresholds=success_thresholds,
+        legend="{{category}}",
+        description=(
+            "Pass rate over time grouped by the test category label. Use the Suite filter to focus this "
+            "on one project; suites without category-aware publishers fall back to uncategorized."
+        ),
+    )
+    category_pass_rate_panel["links"] = jenkins_suite_links()
+    panels.append(category_pass_rate_panel)
 
     coverage_panel = bargauge_panel(
         17,
@@ -4310,10 +4350,10 @@ def build_jobs_dashboard():
         5: {"h": 4, "w": 4, "x": 12, "y": 0},
         6: {"h": 4, "w": 4, "x": 16, "y": 0},
         7: {"h": 4, "w": 4, "x": 20, "y": 0},
-        8: {"h": 7, "w": 12, "x": 0, "y": 4},
-        9: {"h": 7, "w": 12, "x": 12, "y": 4},
-        17: {"h": 7, "w": 12, "x": 0, "y": 11},
-        18: {"h": 7, "w": 12, "x": 12, "y": 11},
+        8: {"h": 7, "w": 6, "x": 0, "y": 4},
+        9: {"h": 7, "w": 6, "x": 6, "y": 4},
+        17: {"h": 7, "w": 6, "x": 12, "y": 4},
+        18: {"h": 7, "w": 6, "x": 18, "y": 4},
     }
     compact_panels = []
     for panel_id, grid in visible_layout.items():
@@ -4326,9 +4366,10 @@ def build_jobs_dashboard():
 
     row_layout = {
         11: {"h": 8, "w": 12, "x": 0, "y": 19},
-        12: {"h": 8, "w": 12, "x": 12, "y": 19},
-        13: {"h": 8, "w": 12, "x": 0, "y": 27},
-        14: {"h": 8, "w": 12, "x": 12, "y": 27},
+        153: {"h": 8, "w": 12, "x": 12, "y": 19},
+        12: {"h": 8, "w": 12, "x": 0, "y": 27},
+        13: {"h": 8, "w": 6, "x": 12, "y": 27},
+        14: {"h": 8, "w": 6, "x": 18, "y": 27},
         145: {"h": 8, "w": 24, "x": 0, "y": 74},
         147: {"h": 8, "w": 8, "x": 0, "y": 83},
         146: {"h": 8, "w": 8, "x": 8, "y": 83},
@@ -4352,35 +4393,35 @@ def build_jobs_dashboard():
 
     compact_panels.extend(
         [
-            row_panel(500, "Reliability And Run History", 18, panels=children([11, 12, 13, 14])),
+            row_panel(500, "Reliability And Run History", 11, panels=children([11, 153, 12, 13, 14])),
             row_panel(
                 501,
                 "Check Failure Rates By Suite",
-                19,
+                12,
                 panels=children([130, 131, 132, 133, 134, 135, 136]),
             ),
             row_panel(
                 502,
                 "Check Healthy Rates By Suite",
-                20,
+                13,
                 panels=children([138, 139, 140, 141, 142, 143, 144]),
             ),
             row_panel(
                 503,
                 "Test Drilldowns And Problem Tests",
-                21,
+                14,
                 panels=children([145, 147, 146, 152]),
             ),
             row_panel(
                 504,
                 "Telemetry Completeness And Branches",
-                22,
+                15,
                 panels=children([27, 28, 29, 30, 148, 151, 149, 150]),
             ),
             row_panel(
                 505,
                 "SonarQube Project Health",
-                23,
+                16,
                 panels=children([31, 32, 33, 34, 35]),
             ),
         ]
