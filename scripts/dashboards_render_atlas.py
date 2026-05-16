@@ -2121,7 +2121,7 @@ def build_overview():
         links=overview_link("atlas-power"),
         description="Fan intensity lanes on the 0-10 controller scale. Cooler colors are quiet/low intensity; warmer colors mean the enclosure is pushing harder.",
     )
-    fan_panel["options"]["legend"] = {"displayMode": "list", "placement": "bottom"}
+    fan_panel["options"]["legend"] = {"displayMode": "hidden", "placement": "bottom"}
     fan_panel["options"]["mergeValues"] = False
     fan_panel["options"]["showValue"] = "auto"
     fan_panel["options"]["tooltip"] = {"mode": "multi", "sort": "none"}

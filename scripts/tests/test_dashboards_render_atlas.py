@@ -109,7 +109,7 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     assert fan_mappings["0"]["text"] == "Off"
     assert fan_mappings["10"]["text"] == "10"
     assert "Tent Interior" in panels_by_title["Fan Intensity History"]["targets"][0]["expr"]
-    assert panels_by_title["Fan Intensity History"]["options"]["legend"]["displayMode"] == "list"
+    assert panels_by_title["Fan Intensity History"]["options"]["legend"]["displayMode"] == "hidden"
     assert panels_by_title["Fan Intensity History"]["options"]["mergeValues"] is False
     assert panels_by_title["Fan Intensity History"]["options"]["showValue"] == "auto"
 
