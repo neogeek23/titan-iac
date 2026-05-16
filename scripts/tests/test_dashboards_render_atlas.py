@@ -82,22 +82,27 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     assert panels_by_title["UPS History (Power Draw)"]["fieldConfig"]["defaults"]["custom"]["drawStyle"] == "bars"
     assert panels_by_title["UPS History (Power Draw)"]["fieldConfig"]["defaults"]["custom"]["barWidthFactor"] == 0.72
     ups_overrides = panels_by_title["UPS History (Power Draw)"]["fieldConfig"]["overrides"]
-    assert any(
-        override["matcher"]["options"] == "Pyrphoros"
-        and override["properties"][0]["value"] == {"mode": "fixed", "fixedColor": "dark-blue"}
-        for override in ups_overrides
-    )
-    assert any(
-        override["matcher"]["options"] == "Statera"
-        and override["properties"][0]["value"] == {"mode": "fixed", "fixedColor": "dark-yellow"}
-        for override in ups_overrides
-    )
+    ups_override_by_name = {override["matcher"]["options"]: override for override in ups_overrides}
+    assert ups_override_by_name["Pyrphoros"]["properties"] == [
+        {"id": "color", "value": {"mode": "fixed", "fixedColor": "dark-blue"}},
+        {"id": "custom.barAlignment", "value": -1},
+        {"id": "custom.barWidthFactor", "value": 0.42},
+    ]
+    assert ups_override_by_name["Statera"]["properties"] == [
+        {"id": "color", "value": {"mode": "fixed", "fixedColor": "dark-yellow"}},
+        {"id": "custom.barAlignment", "value": 1},
+        {"id": "custom.barWidthFactor", "value": 0.42},
+    ]
     assert panels_by_title["Ariadne Run Volume"]["fieldConfig"]["defaults"]["custom"]["drawStyle"] == "bars"
     assert "Fan History (0-10)" not in panels_by_title
     assert panels_by_title["Fan Intensity History"]["type"] == "state-timeline"
     assert panels_by_title["Fan Intensity History"]["gridPos"] == {"h": 6, "w": 6, "x": 9, "y": 13}
     assert panels_by_title["Fan Intensity History"]["fieldConfig"]["defaults"]["max"] == 10
     assert panels_by_title["Fan Intensity History"]["targets"][0]["legendFormat"] == "{{fan}}"
+    fan_steps = panels_by_title["Fan Intensity History"]["fieldConfig"]["defaults"]["thresholds"]["steps"]
+    assert {"color": "semi-dark-blue", "value": 1} in fan_steps
+    assert {"color": "semi-dark-green", "value": 4} in fan_steps
+    assert {"color": "semi-dark-red", "value": 9} in fan_steps
 
     assert panels_by_title["Flux Source"]["type"] == "stat"
     assert panels_by_title["Flux Source"]["gridPos"] == {"h": 2, "w": 3, "x": 21, "y": 7}
@@ -110,6 +115,8 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     gitops_expr = panels_by_title["GitOps Health"]["targets"][0]["expr"]
     assert "Kustomizations Not Suspended" in gitops_expr
     assert "HelmReleases Not Suspended" in gitops_expr
+    assert panels_by_title["Gate Checks Passing by Suite"]["options"]["legend"]["displayMode"] == "hidden"
+    assert panels_by_title["Gate Checks Passing by Suite"]["options"]["rowHeight"] == 0.95
 
     pvc_backup_expr = panels_by_title["PVC Backup Health / Age"]["targets"][0]["expr"]
     assert "backup-telemetry-missing" in pvc_backup_expr

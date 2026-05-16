@@ -1321,6 +1321,14 @@
                   "mode": "fixed",
                   "fixedColor": "dark-blue"
                 }
+              },
+              {
+                "id": "custom.barAlignment",
+                "value": -1
+              },
+              {
+                "id": "custom.barWidthFactor",
+                "value": 0.42
               }
             ]
           },
@@ -1336,6 +1344,14 @@
                   "mode": "fixed",
                   "fixedColor": "dark-yellow"
                 }
+              },
+              {
+                "id": "custom.barAlignment",
+                "value": 1
+              },
+              {
+                "id": "custom.barWidthFactor",
+                "value": 0.42
               }
             ]
           }
@@ -1897,16 +1913,28 @@
                 "value": null
               },
               {
+                "color": "semi-dark-blue",
+                "value": 1
+              },
+              {
                 "color": "dark-green",
-                "value": 3
+                "value": 2
+              },
+              {
+                "color": "semi-dark-green",
+                "value": 4
               },
               {
                 "color": "dark-yellow",
-                "value": 6
+                "value": 5
               },
               {
                 "color": "dark-orange",
-                "value": 8
+                "value": 7
+              },
+              {
+                "color": "semi-dark-red",
+                "value": 9
               },
               {
                 "color": "dark-red",
@@ -2759,13 +2787,14 @@
         "mergeValues": true,
         "showValue": "never",
         "legend": {
-          "displayMode": "list",
+          "displayMode": "hidden",
           "placement": "bottom"
         },
         "tooltip": {
           "mode": "single",
           "sort": "none"
-        }
+        },
+        "rowHeight": 0.95
       },
       "links": [
         {

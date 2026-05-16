@@ -1835,9 +1835,12 @@ def build_overview():
         "mode": "absolute",
         "steps": [
             {"color": dark_blue, "value": None},
-            {"color": dark_green, "value": 3},
-            {"color": dark_yellow, "value": 6},
-            {"color": dark_orange, "value": 8},
+            {"color": "semi-dark-blue", "value": 1},
+            {"color": dark_green, "value": 2},
+            {"color": "semi-dark-green", "value": 4},
+            {"color": dark_yellow, "value": 5},
+            {"color": dark_orange, "value": 7},
+            {"color": "semi-dark-red", "value": 9},
             {"color": dark_red, "value": 10},
         ],
     }
@@ -1914,9 +1917,24 @@ def build_overview():
                     {"refId": "A", "expr": ANANKE_UPS_DRAW_WATTS_DB_SERIES, "legendFormat": ANANKE_UPS_DB_NAME},
                     {"refId": "B", "expr": ANANKE_UPS_DRAW_WATTS_TETHYS_SERIES, "legendFormat": ANANKE_UPS_TETHYS_NAME},
                 ],
-                field_overrides=fixed_color_overrides(
-                    {ANANKE_UPS_DB_NAME: dark_blue, ANANKE_UPS_TETHYS_NAME: dark_yellow}
-                ),
+                field_overrides=[
+                    {
+                        "matcher": {"id": "byName", "options": ANANKE_UPS_DB_NAME},
+                        "properties": [
+                            {"id": "color", "value": {"mode": "fixed", "fixedColor": dark_blue}},
+                            {"id": "custom.barAlignment", "value": -1},
+                            {"id": "custom.barWidthFactor", "value": 0.42},
+                        ],
+                    },
+                    {
+                        "matcher": {"id": "byName", "options": ANANKE_UPS_TETHYS_NAME},
+                        "properties": [
+                            {"id": "color", "value": {"mode": "fixed", "fixedColor": dark_yellow}},
+                            {"id": "custom.barAlignment", "value": 1},
+                            {"id": "custom.barWidthFactor", "value": 0.42},
+                        ],
+                    },
+                ],
                 legend_display="table",
                 legend_placement="right",
                 links=overview_link("atlas-power"),
@@ -2211,6 +2229,8 @@ def build_overview():
             description="Percent of current gate dimensions passing per suite over time. There are seven gate dimensions, so 85.7% means one gate is failing.",
         )
     )
+    panels[-1]["options"]["legend"] = {"displayMode": "hidden", "placement": "bottom"}
+    panels[-1]["options"]["rowHeight"] = 0.95
     for panel_id, title, metric, x_pos, description in [
         (
             142,
