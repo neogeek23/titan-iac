@@ -603,6 +603,8 @@ PLATFORM_TEST_ACTIVE_SUITES_24H = (
     "or on() vector(0)"
 )
 PLATFORM_TEST_POINT_WINDOW = "1h"
+PLATFORM_TEST_FRESH_WINDOW = "30h"
+PLATFORM_TEST_LATEST_WINDOW = "30d"
 PLATFORM_TEST_SUCCESS_RATE_SUITE_TARGETS = [
     {
         "refId": chr(ord("A") + index),
@@ -623,8 +625,8 @@ QUALITY_GATE_SUITE_INDEX_30D = (
     f'sum by (suite) (increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",{PLATFORM_TEST_EXPORT_FILTER}}}[30d]))'
 )
 QUALITY_GATE_COVERAGE_BY_SUITE = (
-    f'(max by (suite) ({{__name__=~".*_quality_gate_coverage_percent",{PLATFORM_TEST_EXPORT_FILTER}}})) '
-    f'or on(suite) (max by (suite) (platform_quality_gate_workspace_line_coverage_percent{{{PLATFORM_TEST_EXPORT_FILTER}}}))'
+    f'(max by (suite) (last_over_time({{__name__=~".*_quality_gate_coverage_percent",{PLATFORM_TEST_EXPORT_FILTER}}}[{PLATFORM_TEST_LATEST_WINDOW}]))) '
+    f'or on(suite) (max by (suite) (last_over_time(platform_quality_gate_workspace_line_coverage_percent{{{PLATFORM_TEST_EXPORT_FILTER}}}[{PLATFORM_TEST_LATEST_WINDOW}])))'
 )
 QUALITY_GATE_COVERAGE_BY_SUITE_WITH_MISSING = (
     f"({QUALITY_GATE_COVERAGE_BY_SUITE}) or on(suite) (0 * ({QUALITY_GATE_SUITE_INDEX_30D}) - 1)"
@@ -633,7 +635,7 @@ QUALITY_GATE_COVERAGE_GAP_BY_SUITE = (
     f"clamp_min(95 - ({QUALITY_GATE_COVERAGE_BY_SUITE}), 0)"
 )
 QUALITY_GATE_SMELL_INFRACTIONS_BY_SUITE = (
-    f"max by (suite) (platform_quality_gate_source_lines_over_500_total{{{PLATFORM_TEST_EXPORT_FILTER}}})"
+    f"max by (suite) (last_over_time(platform_quality_gate_source_lines_over_500_total{{{PLATFORM_TEST_EXPORT_FILTER}}}[{PLATFORM_TEST_LATEST_WINDOW}]))"
 )
 QUALITY_GATE_SMELL_INFRACTIONS_BY_SUITE_WITH_MISSING = (
     f"({QUALITY_GATE_SMELL_INFRACTIONS_BY_SUITE}) or on(suite) (0 * ({QUALITY_GATE_SUITE_INDEX_30D}) - 1)"
@@ -646,10 +648,10 @@ PLATFORM_TEST_CHECK_ROLLUP_MATCHERS = (
     f'suite=~"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}",branch!="",check!=""'
 )
 PLATFORM_TEST_CHECK_ROLLUP_SELECTOR = (
-    f'platform_quality:check_status:present_1h{{{PLATFORM_TEST_CHECK_ROLLUP_MATCHERS},status!=""}}'
+    f'last_over_time(platform_quality:check_status:present_1h{{{PLATFORM_TEST_CHECK_ROLLUP_MATCHERS},status!=""}}[{PLATFORM_TEST_FRESH_WINDOW}])'
 )
 PLATFORM_TEST_CHECK_ROLLUP_OK_SELECTOR = (
-    f'platform_quality:check_status:present_1h{{{PLATFORM_TEST_CHECK_ROLLUP_MATCHERS},status=~"{PLATFORM_TEST_NON_FAILURE_STATUS}"}}'
+    f'last_over_time(platform_quality:check_status:present_1h{{{PLATFORM_TEST_CHECK_ROLLUP_MATCHERS},status=~"{PLATFORM_TEST_NON_FAILURE_STATUS}"}}[{PLATFORM_TEST_FRESH_WINDOW}])'
 )
 PLATFORM_TEST_CURRENT_GATE_HEALTH_BY_SUITE = (
     f'(100 * sum by (suite) (max by (suite, check) '
@@ -1660,7 +1662,7 @@ TESTING_PANEL_DESCRIPTIONS = {
     "Runs (24h)": "Selected quality-gate run count in 24h; zero means the dashboard may be stale.",
     "Avg Coverage (%)": "Average latest line coverage for selected suites; higher means better test protection.",
     "Suites with LOC >500": "Selected suites with oversized source files; zero is good for maintainability.",
-    "Current Gate Health by Suite": "Latest gate pass percent per suite; 100% means all required checks currently pass.",
+    "Current Gate Health by Suite": "Latest gate pass percent per suite from the daily freshness window; 100% means required checks recently passed.",
     "Run Reliability by Suite (24h)": "24h quality-gate pass rate by suite; lower rows are worse and can lag after failed/debug runs.",
     "Coverage by Suite (Latest, gate 95)": "Latest suite coverage; 95%+ is acceptable and 100% is strongest.",
     "Files <=500 LOC by Suite (Latest)": "Percent of source files within the 500-line limit; higher is easier to maintain.",
@@ -3737,8 +3739,8 @@ def build_jobs_dashboard():
     runs_failure_selector = f'{runs_selector},status!~"{success}"'
     checks_selector = f'__name__=~".*_quality_gate_checks_total",suite=~"{suite_var}",{exported}'
     check_rollup_selector = (
-        f'platform_quality:check_status:present_1h{{suite=~"{suite_var}",branch!="",'
-        f'branch=~"{branch_var}",check!="",status!=""}}'
+        f'last_over_time(platform_quality:check_status:present_1h{{suite=~"{suite_var}",branch!="",'
+        f'branch=~"{branch_var}",check!="",status!=""}}[{PLATFORM_TEST_FRESH_WINDOW}])'
     )
     coverage_metric_selector = f'__name__=~".*_quality_gate_coverage_percent",suite=~"{suite_var}",{exported}'
     workspace_coverage_selector = f'suite=~"{suite_var}",{exported}'
@@ -3780,8 +3782,8 @@ def build_jobs_dashboard():
     )
     non_failure = PLATFORM_TEST_NON_FAILURE_STATUS
     current_gate_ok_selector = (
-        f'platform_quality:check_status:present_1h{{suite=~"{suite_var}",branch!="",'
-        f'branch=~"{branch_var}",check!="",status=~"{non_failure}"}}'
+        f'last_over_time(platform_quality:check_status:present_1h{{suite=~"{suite_var}",branch!="",'
+        f'branch=~"{branch_var}",check!="",status=~"{non_failure}"}}[{PLATFORM_TEST_FRESH_WINDOW}])'
     )
     current_gate_ok_vector = f"(({current_gate_ok_selector}) > bool 0)"
     current_gate_seen_vector = f'({check_rollup_selector} > bool 0)'
@@ -3807,18 +3809,28 @@ def build_jobs_dashboard():
         f'sum(increase(platform_quality_gate_runs_total{{{runs_failure_selector}}}[24h])) or on() vector(0)'
     )
     coverage_by_suite = (
-        f'(max by (suite) ({{{coverage_metric_selector}}})) '
-        f'or on(suite) (max by (suite) (platform_quality_gate_workspace_line_coverage_percent{{{workspace_coverage_selector}}}))'
+        f'(max by (suite) (last_over_time({{{coverage_metric_selector}}}[{PLATFORM_TEST_LATEST_WINDOW}]))) '
+        f'or on(suite) (max by (suite) (last_over_time(platform_quality_gate_workspace_line_coverage_percent{{{workspace_coverage_selector}}}[{PLATFORM_TEST_LATEST_WINDOW}])))'
     )
     coverage_history_by_suite = (
-        f'(max by (suite) (platform_quality_gate_workspace_line_coverage_percent{{{workspace_coverage_selector}}})) '
-        f'or on(suite) (max by (suite) ({{{coverage_metric_selector}}}))'
+        f'(max by (suite) (last_over_time(platform_quality_gate_workspace_line_coverage_percent{{{workspace_coverage_selector}}}[{PLATFORM_TEST_FRESH_WINDOW}]))) '
+        f'or on(suite) (max by (suite) (last_over_time({{{coverage_metric_selector}}}[{PLATFORM_TEST_FRESH_WINDOW}])))'
     )
     coverage_with_missing = (
         f"({coverage_by_suite}) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[30d])))) - 1)"
     )
-    smell_by_suite = f'max by (suite) (platform_quality_gate_source_lines_over_500_total{{{smell_selector}}})'
-    loc_files_by_suite = f'max by (suite) (platform_quality_gate_source_files_total{{{smell_selector}}})'
+    smell_by_suite = (
+        f'max by (suite) (last_over_time(platform_quality_gate_source_lines_over_500_total{{{smell_selector}}}[{PLATFORM_TEST_LATEST_WINDOW}]))'
+    )
+    loc_files_by_suite = (
+        f'max by (suite) (last_over_time(platform_quality_gate_source_files_total{{{smell_selector}}}[{PLATFORM_TEST_LATEST_WINDOW}]))'
+    )
+    smell_history_by_suite = (
+        f'max by (suite) (last_over_time(platform_quality_gate_source_lines_over_500_total{{{smell_selector}}}[{PLATFORM_TEST_FRESH_WINDOW}]))'
+    )
+    loc_files_history_by_suite = (
+        f'max by (suite) (last_over_time(platform_quality_gate_source_files_total{{{smell_selector}}}[{PLATFORM_TEST_FRESH_WINDOW}]))'
+    )
     smell_with_missing = (
         f"({smell_by_suite}) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[30d])))) - 1)"
     )
@@ -3832,8 +3844,9 @@ def build_jobs_dashboard():
         f"or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[30d])))) - 1)"
     )
     loc_limit_compliance_history = (
-        f"({loc_limit_compliance_by_suite}) "
-        f"or on(suite) (100 * (1 - clamp_max(({smell_by_suite}), 1)))"
+        f"(100 * clamp_min(({loc_files_history_by_suite}) - ({smell_history_by_suite}), 0) / ({loc_files_history_by_suite})) "
+        f"and on(suite) (({loc_files_history_by_suite}) > 0) "
+        f"or on(suite) (100 * (1 - clamp_max(({smell_history_by_suite}), 1)))"
     )
     average_coverage = f"(avg(({coverage_by_suite})) or on() vector(0))"
     suites_loc_violating = f'(sum((({smell_by_suite}) > bool 0)) or on() vector(0))'
@@ -3849,12 +3862,12 @@ def build_jobs_dashboard():
     def _check_state_percent_series(regex: str, failed: bool) -> str:
         status_state = f'status!~"{non_failure}"' if failed else f'status=~"{non_failure}"'
         family_selector = (
-            f'platform_quality:check_status:present_1h{{suite=~"{suite_var}",branch!="",'
-            f'branch=~"{branch_var}",check=~"{regex}",status!=""}}'
+            f'last_over_time(platform_quality:check_status:present_1h{{suite=~"{suite_var}",branch!="",'
+            f'branch=~"{branch_var}",check=~"{regex}",status!=""}}[{PLATFORM_TEST_FRESH_WINDOW}])'
         )
         state_selector = (
-            f'platform_quality:check_status:present_1h{{suite=~"{suite_var}",branch!="",'
-            f'branch=~"{branch_var}",check=~"{regex}",{status_state}}}'
+            f'last_over_time(platform_quality:check_status:present_1h{{suite=~"{suite_var}",branch!="",'
+            f'branch=~"{branch_var}",check=~"{regex}",{status_state}}}[{PLATFORM_TEST_FRESH_WINDOW}])'
         )
         state_vector = f"(({state_selector}) > bool 0)"
         state_checks = (
@@ -4106,8 +4119,8 @@ def build_jobs_dashboard():
         {"type": "value", "options": {"-1": {"text": "missing"}}}
     ]
     panels[-1]["description"] = (
-        "Current pass percentage across the required gate dimensions reported by each suite. "
-        "100% is clean; missing means the suite has not published current gate data."
+        "Latest pass percentage across required gate dimensions in the daily freshness window. "
+        "100% is clean; missing means the suite has not published recent gate data."
     )
     reliability_suite_panel = bargauge_panel(
         9,
@@ -4210,11 +4223,11 @@ def build_jobs_dashboard():
     def _append_check_trends(start_id: int, title_prefix: str, failed: bool, y: int) -> None:
         trend_thresholds = failures_thresholds if failed else success_thresholds
         trend_description = (
-            "Current bad-state percentage for this check family, evaluated over time. "
-            "Higher means more of the selected suites/checks are failing right now; this is not an event-count spike chart."
+            "Latest bad-state percentage for this check family, evaluated over time. "
+            "Higher means more selected suites/checks are failing in the freshness window; this is not an event-count spike chart."
             if failed
-            else "Current acceptable-state percentage for this check family, evaluated over time. "
-            "Higher means more of the selected suites/checks are healthy right now; gaps mean there was no check evidence."
+            else "Latest acceptable-state percentage for this check family, evaluated over time. "
+            "Higher means more selected suites/checks are healthy in the freshness window; gaps mean there was no check evidence."
         )
         for index, (label, regex) in enumerate(check_dimensions[:4]):
             panel = state_timeline_panel(
