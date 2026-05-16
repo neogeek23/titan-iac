@@ -79,6 +79,7 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     assert panels_by_title["Ariadne Run Volume"]["gridPos"] == {"h": 6, "w": 6, "x": 9, "y": 7}
     assert panels_by_title["Pyrphoros UPS Current"]["gridPos"]["w"] == 3
     assert panels_by_title["Current Enclosure Climate"]["gridPos"]["w"] == 3
+    assert panels_by_title["UPS History (Power Draw)"]["options"]["legend"]["placement"] == "bottom"
     assert panels_by_title["UPS History (Power Draw)"]["fieldConfig"]["defaults"]["custom"]["drawStyle"] == "bars"
     assert panels_by_title["UPS History (Power Draw)"]["fieldConfig"]["defaults"]["custom"]["barWidthFactor"] == 0.72
     ups_overrides = panels_by_title["UPS History (Power Draw)"]["fieldConfig"]["overrides"]
@@ -94,6 +95,8 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
         {"id": "custom.barWidthFactor", "value": 0.42},
     ]
     assert panels_by_title["Ariadne Run Volume"]["fieldConfig"]["defaults"]["custom"]["drawStyle"] == "bars"
+    assert panels_by_title["Ariadne Run Volume"]["options"]["legend"]["placement"] == "bottom"
+    assert panels_by_title["Ariadne Run Volume"]["options"]["legend"]["displayMode"] == "list"
     assert "Fan History (0-10)" not in panels_by_title
     assert panels_by_title["Fan Intensity History"]["type"] == "state-timeline"
     assert panels_by_title["Fan Intensity History"]["gridPos"] == {"h": 6, "w": 6, "x": 9, "y": 13}
@@ -123,6 +126,12 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     pvc_backup_expr = panels_by_title["PVC Backup Health / Age"]["targets"][0]["expr"]
     assert "backup-telemetry-missing" in pvc_backup_expr
     assert 'pvc_backup_(count|last_success_timestamp_seconds|health_reason)' in pvc_backup_expr
+
+    gpu_expr = panels_by_title["Namespace GPU Share"]["targets"][0]["expr"]
+    assert 'resource=~"nvidia(_com_|[.]com/)gpu.*"' in gpu_expr
+    assert "/ on(node) group_left() clamp_min" in gpu_expr
+    assert "kube_node_status_allocatable" in gpu_expr
+    assert "kube_node_labels" not in gpu_expr
 
 
 def test_render_configmap_writes(tmp_path):
