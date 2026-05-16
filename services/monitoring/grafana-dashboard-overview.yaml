@@ -1307,12 +1307,10 @@ data:
             "defaults": {
               "unit": "watt",
               "custom": {
-                "drawStyle": "bars",
-                "barAlignment": 0,
-                "barWidthFactor": 0.72,
-                "lineWidth": 0,
-                "fillOpacity": 55,
-                "gradientMode": "none",
+                "drawStyle": "line",
+                "lineInterpolation": "linear",
+                "lineWidth": 2,
+                "fillOpacity": 18,
                 "showPoints": "never",
                 "spanNulls": true
               }
@@ -1330,14 +1328,6 @@ data:
                       "mode": "fixed",
                       "fixedColor": "dark-blue"
                     }
-                  },
-                  {
-                    "id": "custom.barAlignment",
-                    "value": -1
-                  },
-                  {
-                    "id": "custom.barWidthFactor",
-                    "value": 0.42
                   }
                 ]
               },
@@ -1353,14 +1343,6 @@ data:
                       "mode": "fixed",
                       "fixedColor": "dark-yellow"
                     }
-                  },
-                  {
-                    "id": "custom.barAlignment",
-                    "value": 1
-                  },
-                  {
-                    "id": "custom.barWidthFactor",
-                    "value": 0.42
                   }
                 ]
               }
@@ -1368,7 +1350,7 @@ data:
           },
           "options": {
             "legend": {
-              "displayMode": "table",
+              "displayMode": "list",
               "placement": "bottom"
             },
             "tooltip": {
@@ -1974,10 +1956,10 @@ data:
             "overrides": []
           },
           "options": {
-            "mergeValues": true,
-            "showValue": "never",
+            "mergeValues": false,
+            "showValue": "auto",
             "legend": {
-              "displayMode": "hidden",
+              "displayMode": "list",
               "placement": "bottom"
             },
             "tooltip": {
@@ -2805,8 +2787,8 @@ data:
             "overrides": []
           },
           "options": {
-            "mergeValues": true,
-            "showValue": "never",
+            "mergeValues": false,
+            "showValue": "auto",
             "legend": {
               "displayMode": "hidden",
               "placement": "bottom"

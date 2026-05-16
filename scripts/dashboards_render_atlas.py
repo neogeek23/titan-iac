@@ -1911,44 +1911,32 @@ def build_overview():
         panel["options"]["text"] = compact_current_text
         panels.append(panel)
 
-    panels.append(
-        apply_bar_timeseries_style(
-            timeseries_panel(
-                41,
-                "UPS History (Power Draw)",
-                None,
-                {"h": 6, "w": 6, "x": 3, "y": 7},
-                unit="watt",
-                targets=[
-                    {"refId": "A", "expr": ANANKE_UPS_DRAW_WATTS_DB_SERIES, "legendFormat": ANANKE_UPS_DB_NAME},
-                    {"refId": "B", "expr": ANANKE_UPS_DRAW_WATTS_TETHYS_SERIES, "legendFormat": ANANKE_UPS_TETHYS_NAME},
-                ],
-                field_overrides=[
-                    {
-                        "matcher": {"id": "byName", "options": ANANKE_UPS_DB_NAME},
-                        "properties": [
-                            {"id": "color", "value": {"mode": "fixed", "fixedColor": dark_blue}},
-                            {"id": "custom.barAlignment", "value": -1},
-                            {"id": "custom.barWidthFactor", "value": 0.42},
-                        ],
-                    },
-                    {
-                        "matcher": {"id": "byName", "options": ANANKE_UPS_TETHYS_NAME},
-                        "properties": [
-                            {"id": "color", "value": {"mode": "fixed", "fixedColor": dark_yellow}},
-                            {"id": "custom.barAlignment", "value": 1},
-                            {"id": "custom.barWidthFactor", "value": 0.42},
-                        ],
-                    },
-                ],
-                legend_display="table",
-                legend_placement="bottom",
-                links=overview_link("atlas-power"),
-            ),
-            stacked=False,
-            fill_opacity=55,
-        )
+    ups_history = timeseries_panel(
+        41,
+        "UPS History (Power Draw)",
+        None,
+        {"h": 6, "w": 6, "x": 3, "y": 7},
+        unit="watt",
+        targets=[
+            {"refId": "A", "expr": ANANKE_UPS_DRAW_WATTS_DB_SERIES, "legendFormat": ANANKE_UPS_DB_NAME},
+            {"refId": "B", "expr": ANANKE_UPS_DRAW_WATTS_TETHYS_SERIES, "legendFormat": ANANKE_UPS_TETHYS_NAME},
+        ],
+        field_overrides=fixed_color_overrides(
+            {ANANKE_UPS_DB_NAME: dark_blue, ANANKE_UPS_TETHYS_NAME: dark_yellow}
+        ),
+        legend_display="list",
+        legend_placement="bottom",
+        links=overview_link("atlas-power"),
     )
+    ups_history["fieldConfig"]["defaults"]["custom"] = {
+        "drawStyle": "line",
+        "lineInterpolation": "linear",
+        "lineWidth": 2,
+        "fillOpacity": 18,
+        "showPoints": "never",
+        "spanNulls": True,
+    }
+    panels.append(ups_history)
     temp_panel = stat_panel(
         42,
         "Current Enclosure Temperature",
@@ -2118,7 +2106,9 @@ def build_overview():
         links=overview_link("atlas-power"),
         description="Fan intensity lanes on the 0-10 controller scale. Cooler colors are quiet/low intensity; warmer colors mean the enclosure is pushing harder.",
     )
-    fan_panel["options"]["legend"] = {"displayMode": "hidden", "placement": "bottom"}
+    fan_panel["options"]["legend"] = {"displayMode": "list", "placement": "bottom"}
+    fan_panel["options"]["mergeValues"] = False
+    fan_panel["options"]["showValue"] = "auto"
     fan_panel["options"]["tooltip"] = {"mode": "multi", "sort": "none"}
     panels.append(fan_panel)
     flux_source = stat_panel(
@@ -2236,6 +2226,8 @@ def build_overview():
         )
     )
     panels[-1]["options"]["legend"] = {"displayMode": "hidden", "placement": "bottom"}
+    panels[-1]["options"]["mergeValues"] = False
+    panels[-1]["options"]["showValue"] = "auto"
     for panel_id, title, metric, x_pos, description in [
         (
             142,

@@ -80,19 +80,16 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     assert panels_by_title["Pyrphoros UPS Current"]["gridPos"]["w"] == 3
     assert panels_by_title["Current Enclosure Climate"]["gridPos"]["w"] == 3
     assert panels_by_title["UPS History (Power Draw)"]["options"]["legend"]["placement"] == "bottom"
-    assert panels_by_title["UPS History (Power Draw)"]["fieldConfig"]["defaults"]["custom"]["drawStyle"] == "bars"
-    assert panels_by_title["UPS History (Power Draw)"]["fieldConfig"]["defaults"]["custom"]["barWidthFactor"] == 0.72
+    assert panels_by_title["UPS History (Power Draw)"]["options"]["legend"]["displayMode"] == "list"
+    assert panels_by_title["UPS History (Power Draw)"]["fieldConfig"]["defaults"]["custom"]["drawStyle"] == "line"
+    assert panels_by_title["UPS History (Power Draw)"]["fieldConfig"]["defaults"]["custom"]["fillOpacity"] == 18
     ups_overrides = panels_by_title["UPS History (Power Draw)"]["fieldConfig"]["overrides"]
     ups_override_by_name = {override["matcher"]["options"]: override for override in ups_overrides}
     assert ups_override_by_name["Pyrphoros"]["properties"] == [
         {"id": "color", "value": {"mode": "fixed", "fixedColor": "dark-blue"}},
-        {"id": "custom.barAlignment", "value": -1},
-        {"id": "custom.barWidthFactor", "value": 0.42},
     ]
     assert ups_override_by_name["Statera"]["properties"] == [
         {"id": "color", "value": {"mode": "fixed", "fixedColor": "dark-yellow"}},
-        {"id": "custom.barAlignment", "value": 1},
-        {"id": "custom.barWidthFactor", "value": 0.42},
     ]
     assert panels_by_title["Ariadne Run Volume"]["fieldConfig"]["defaults"]["custom"]["drawStyle"] == "bars"
     assert panels_by_title["Ariadne Run Volume"]["options"]["legend"]["placement"] == "bottom"
@@ -107,7 +104,9 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     assert fan_steps[0]["color"] == "#1f60c4"
     assert fan_steps[5]["color"] == "#d4b106"
     assert fan_steps[-1]["color"] == "#8f1d1d"
-    assert panels_by_title["Fan Intensity History"]["options"]["legend"]["displayMode"] == "hidden"
+    assert panels_by_title["Fan Intensity History"]["options"]["legend"]["displayMode"] == "list"
+    assert panels_by_title["Fan Intensity History"]["options"]["mergeValues"] is False
+    assert panels_by_title["Fan Intensity History"]["options"]["showValue"] == "auto"
 
     assert panels_by_title["Flux Source"]["type"] == "stat"
     assert panels_by_title["Flux Source"]["gridPos"] == {"h": 2, "w": 3, "x": 21, "y": 7}
@@ -121,6 +120,8 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     assert "Kustomizations Not Suspended" in gitops_expr
     assert "HelmReleases Not Suspended" in gitops_expr
     assert panels_by_title["Gate Checks Passing by Suite"]["options"]["legend"]["displayMode"] == "hidden"
+    assert panels_by_title["Gate Checks Passing by Suite"]["options"]["mergeValues"] is False
+    assert panels_by_title["Gate Checks Passing by Suite"]["options"]["showValue"] == "auto"
     assert "rowHeight" not in panels_by_title["Gate Checks Passing by Suite"]["options"]
 
     pvc_backup_expr = panels_by_title["PVC Backup Health / Age"]["targets"][0]["expr"]
