@@ -68,13 +68,14 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     panels_by_title = {panel["title"]: panel for panel in flatten_panels(dashboard["panels"])}
 
     assert "Platform Test Success Rate" not in panels_by_title
-    assert panels_by_title["Platform Gate Health by Suite"]["type"] == "bargauge"
+    assert panels_by_title["Gate Checks Passing by Suite"]["type"] == "bargauge"
+    assert panels_by_title["Gate Checks Passing by Suite"]["options"]["displayMode"] == "basic"
     assert panels_by_title["UPS History (Power Draw)"]["fieldConfig"]["defaults"]["custom"]["drawStyle"] == "bars"
     assert panels_by_title["Ariadne Run Volume"]["fieldConfig"]["defaults"]["custom"]["drawStyle"] == "bars"
 
-    assert panels_by_title["Flux Source"]["type"] == "table"
-    assert panels_by_title["GitOps Counts"]["type"] == "stat"
-    assert panels_by_title["GitOps Ready History"]["type"] == "state-timeline"
+    assert panels_by_title["Flux Source"]["type"] == "stat"
+    assert panels_by_title["GitOps Health"]["type"] == "bargauge"
+    assert panels_by_title["GitOps Health"]["gridPos"]["h"] == 4
 
 
 def test_render_configmap_writes(tmp_path):
@@ -211,6 +212,7 @@ def test_jobs_dashboard_collapses_heavy_drilldowns_for_light_first_paint():
     assert failure_rate_panel["type"] == "state-timeline"
     assert failure_rate_panel["fieldConfig"]["defaults"]["unit"] == "percent"
     assert failure_rate_panel["fieldConfig"]["defaults"]["max"] == 100
+    assert failure_rate_panel["fieldConfig"]["defaults"]["thresholds"]["steps"][0]["color"] == "dark-blue"
     assert "increase(" not in failure_rate_panel["targets"][0]["expr"]
     assert "0 *" in failure_rate_panel["targets"][0]["expr"]
 

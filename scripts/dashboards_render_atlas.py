@@ -489,8 +489,8 @@ ARIADNE_TASK_RUNS_BY_STATUS_1H = 'sum by (status) (increase(ariadne_task_runs_to
 ARIADNE_TASK_ERRORS_1H_TOTAL = 'sum(increase(ariadne_task_runs_total{status="error"}[1h]))'
 ARIADNE_TASK_ERRORS_24H_TOTAL = 'sum(increase(ariadne_task_runs_total{status="error"}[24h]))'
 ARIADNE_TASK_RUNS_1H_TOTAL = 'sum(increase(ariadne_task_runs_total[1h]))'
-ARIADNE_TASK_ATTEMPTS_SERIES = 'sum(increase(ariadne_task_runs_total[$__interval]))'
-ARIADNE_TASK_FAILURES_SERIES = 'sum(increase(ariadne_task_runs_total{status="error"}[$__interval]))'
+ARIADNE_TASK_ATTEMPTS_SERIES = 'sum(increase(ariadne_task_runs_total[5m]))'
+ARIADNE_TASK_FAILURES_SERIES = 'sum(increase(ariadne_task_runs_total{status="error"}[5m]))'
 ARIADNE_TASK_WARNINGS_SERIES = (
     'sum(increase(ariadne_task_runs_total{status!~"ok|error"}[$__interval])) or on() vector(0)'
 )
@@ -682,6 +682,10 @@ GITOPS_HELM_TOTAL_COUNT = (
 )
 GITOPS_HELM_SUSPENDED = (
     f"sum(max by (namespace, name) (ananke_gitops_helmrelease_suspended{{{GITOPS_SELECTOR}}})) or on() vector(0)"
+)
+GITOPS_NOT_SUSPENDED_PCT = (
+    f"100 * (1 - (({GITOPS_KUSTOMIZATION_SUSPENDED}) + ({GITOPS_HELM_SUSPENDED})) "
+    f"/ clamp_min(({GITOPS_KUSTOMIZATION_TOTAL_COUNT}) + ({GITOPS_HELM_TOTAL_COUNT}), 1))"
 )
 GITOPS_SCRAPE_SUCCESS = f"min(ananke_gitops_scrape_success{{{GITOPS_SELECTOR}}}) or on() vector(0)"
 GITOPS_LAST_SCRAPE_AGE = (
@@ -1082,11 +1086,24 @@ def apply_bar_timeseries_style(panel, *, stacked=False, fill_opacity=70):
         "barAlignment": 0,
         "lineWidth": 0,
         "fillOpacity": fill_opacity,
+        "gradientMode": "none",
+        "showPoints": "never",
         "spanNulls": True,
     }
     if stacked:
         panel["fieldConfig"]["defaults"]["custom"]["stacking"] = {"mode": "normal", "group": "A"}
     return panel
+
+
+def fixed_color_overrides(series_colors):
+    """Return fixed-color overrides keyed by exact series name."""
+    return [
+        {
+            "matcher": {"id": "byName", "options": series_name},
+            "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": color}}],
+        }
+        for series_name, color in series_colors.items()
+    ]
 
 
 def table_panel(
@@ -1377,6 +1394,7 @@ def bargauge_panel(
     overrides=None,
     data_links=None,
     include_color=True,
+    description=None,
 ):
     """Return a bar gauge panel with label-aware reduction."""
     cleaned_expr = expr.strip()
@@ -1424,7 +1442,7 @@ def bargauge_panel(
             "overrides": [],
         },
         "options": {
-            "displayMode": "gradient",
+            "displayMode": "basic",
             "orientation": "horizontal",
             "reduceOptions": {
                 "calcs": ["lastNotNull"],
@@ -1439,6 +1457,8 @@ def bargauge_panel(
         panel["fieldConfig"]["defaults"]["decimals"] = decimals
     if links:
         panel["links"] = links
+    if description:
+        panel["description"] = description
     if data_links:
         panel["fieldConfig"]["defaults"]["links"] = data_links
     # Keep bars ordered by value descending for readability.
@@ -1783,14 +1803,19 @@ def build_overview():
             {"color": "green", "value": 98},
         ],
     }
+    dark_red = "dark-red"
+    dark_orange = "dark-orange"
+    dark_yellow = "dark-yellow"
+    dark_green = "dark-green"
+    dark_blue = "dark-blue"
     test_success_thresholds = {
         "mode": "absolute",
         "steps": [
-            {"color": "red", "value": None},
-            {"color": "orange", "value": 90},
-            {"color": "yellow", "value": 93},
-            {"color": "green", "value": 95},
-            {"color": "blue", "value": 100},
+            {"color": dark_red, "value": None},
+            {"color": dark_orange, "value": 70},
+            {"color": dark_yellow, "value": 85},
+            {"color": dark_green, "value": 95},
+            {"color": dark_blue, "value": 100},
         ],
     }
     ups_text = {"titleSize": 14, "valueSize": 30}
@@ -1834,6 +1859,9 @@ def build_overview():
                     {"refId": "A", "expr": ANANKE_UPS_DRAW_WATTS_DB_SERIES, "legendFormat": ANANKE_UPS_DB_NAME},
                     {"refId": "B", "expr": ANANKE_UPS_DRAW_WATTS_TETHYS_SERIES, "legendFormat": ANANKE_UPS_TETHYS_NAME},
                 ],
+                field_overrides=fixed_color_overrides(
+                    {ANANKE_UPS_DB_NAME: dark_blue, ANANKE_UPS_TETHYS_NAME: dark_yellow}
+                ),
                 legend_display="table",
                 legend_placement="right",
                 links=overview_link("atlas-power"),
@@ -2016,69 +2044,52 @@ def build_overview():
             links=overview_link("atlas-power"),
         )
     )
-    panels.append(
-        table_panel(
-            140,
-            "Flux Source",
-            f"{GITOPS_SOURCE_INFO} or on() vector(0)",
-            {"h": 2, "w": 6, "x": 18, "y": 13},
-            instant=True,
-            format="table",
-            transformations=[
-                {"id": "labelsToFields", "options": {}},
-                {
-                    "id": "organize",
-                    "options": {
-                        "excludeByName": {
-                            "Time": True,
-                            "Value": True,
-                            "namespace": True,
-                            "name": True,
-                        }
-                    },
-                },
-            ],
-            options={"showColumnFilters": False},
-            filterable=False,
-            footer={"show": False, "fields": "", "calcs": []},
-            links=overview_link("atlas-gitops"),
-            description="Flux GitRepository branch and revision reported by Ananke. Value is hidden here on purpose.",
-        )
-    )
-    gitops_counts = stat_panel(
-        150,
-        "GitOps Counts",
+    flux_source = stat_panel(
+        140,
+        "Flux Source",
         None,
-        {"h": 2, "w": 6, "x": 18, "y": 15},
+        {"h": 2, "w": 6, "x": 18, "y": 13},
         unit="none",
-        text_mode="name_and_value",
-        decimals=0,
+        text_mode="name",
+        thresholds={
+            "mode": "absolute",
+            "steps": [
+                {"color": dark_red, "value": None},
+                {"color": dark_blue, "value": 1},
+            ],
+        },
         targets=[
-            {"expr": GITOPS_KUSTOMIZATION_READY_COUNT, "refId": "A", "legendFormat": "K Ready", "instant": True},
-            {"expr": GITOPS_KUSTOMIZATION_TOTAL_COUNT, "refId": "B", "legendFormat": "K Total", "instant": True},
-            {"expr": GITOPS_KUSTOMIZATION_SUSPENDED, "refId": "C", "legendFormat": "K Susp", "instant": True},
-            {"expr": GITOPS_HELM_READY_COUNT, "refId": "D", "legendFormat": "H Ready", "instant": True},
-            {"expr": GITOPS_HELM_TOTAL_COUNT, "refId": "E", "legendFormat": "H Total", "instant": True},
-            {"expr": GITOPS_HELM_SUSPENDED, "refId": "F", "legendFormat": "H Susp", "instant": True},
+            {
+                "expr": f"{GITOPS_SOURCE_INFO} or on() vector(0)",
+                "refId": "A",
+                "legendFormat": "{{branch}} @ {{revision}}",
+                "instant": True,
+            }
         ],
         links=overview_link("atlas-gitops"),
-        description="K = Kustomizations, H = HelmReleases. Ready and total are shown as counts; suspended should stay zero.",
+        description="Flux GitRepository branch and revision reported by Ananke. Full object detail lives in Atlas GitOps.",
     )
-    gitops_counts["options"]["text"] = {"titleSize": 11, "valueSize": 18}
-    panels.append(gitops_counts)
+    flux_source["options"]["graphMode"] = "none"
+    flux_source["options"]["text"] = {"titleSize": 13, "valueSize": 18}
+    panels.append(flux_source)
     panels.append(
-        state_timeline_panel(
-            151,
-            "GitOps Ready History",
+        bargauge_panel(
+            150,
+            "GitOps Health",
             (
-                f'label_replace({GITOPS_KUSTOMIZATION_READY_PCT}, "kind", "Kustomizations", "__name__", ".*") '
-                f'or label_replace({GITOPS_HELM_READY_PCT}, "kind", "HelmReleases", "__name__", ".*")'
+                f'label_replace({GITOPS_KUSTOMIZATION_READY_PCT}, "signal", "Kustomizations Ready", "__name__", ".*") '
+                f'or label_replace({GITOPS_HELM_READY_PCT}, "signal", "HelmReleases Ready", "__name__", ".*") '
+                f'or label_replace({GITOPS_NOT_SUSPENDED_PCT}, "signal", "Objects Not Suspended", "__name__", ".*")'
             ),
-            {"h": 2, "w": 6, "x": 18, "y": 17},
+            {"h": 4, "w": 6, "x": 18, "y": 15},
+            unit="percent",
+            instant=True,
+            legend="{{signal}}",
+            sort_order="asc",
             thresholds=test_success_thresholds,
-            legend="{{kind}}",
+            decimals=0,
             links=overview_link("atlas-gitops"),
-            description="Compact readiness history. Full object tables live in Atlas GitOps.",
+            description="Compact GitOps health: readiness percentages plus percent of Flux objects not suspended.",
         )
     )
 
@@ -2112,21 +2123,14 @@ def build_overview():
         legend_placement="right",
         links=overview_link("atlas-jobs"),
     )
-    ariadne_volume["fieldConfig"]["overrides"] = [
-        {
-            "matcher": {"id": "byName", "options": "Attempts"},
-            "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "green"}}],
-        },
-        {
-            "matcher": {"id": "byName", "options": "Failures"},
-            "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "red"}}],
-        },
-    ]
+    ariadne_volume["fieldConfig"]["overrides"] = fixed_color_overrides(
+        {"Attempts": dark_blue, "Failures": dark_red}
+    )
     panels.append(apply_bar_timeseries_style(ariadne_volume, stacked=False))
     panels.append(
         bargauge_panel(
             46,
-            "Platform Gate Health by Suite",
+            "Gate Checks Passing by Suite",
             PLATFORM_TEST_CURRENT_GATE_HEALTH_BY_SUITE,
             {"h": 6, "w": 6, "x": 18, "y": 7},
             unit="percent",
@@ -2134,13 +2138,12 @@ def build_overview():
             legend="{{suite}}",
             sort_order="asc",
             thresholds=test_success_thresholds,
-            decimals=1,
+            decimals=0,
             links=overview_link("atlas-testing"),
         )
     )
     panels[-1]["description"] = (
-        "Latest quality-gate health by suite. This mirrors the testing dashboard's current gate health "
-        "instead of plotting sparse per-run success spikes."
+        "Percent of current gate dimensions passing per suite. There are seven gate dimensions, so 85.7% means one gate is failing."
     )
     for panel_id, title, metric, x_pos, description in [
         (
@@ -3679,7 +3682,8 @@ def build_jobs_dashboard():
     failures_thresholds = {
         "mode": "absolute",
         "steps": [
-            {"color": dark_green, "value": None},
+            {"color": dark_blue, "value": None},
+            {"color": dark_green, "value": 0.01},
             {"color": dark_yellow, "value": 1},
             {"color": dark_orange, "value": 3},
             {"color": dark_red, "value": 5},
@@ -4623,6 +4627,9 @@ def build_power_dashboard():
                     {"refId": "A", "expr": ANANKE_UPS_DRAW_WATTS_DB_SERIES, "legendFormat": ANANKE_UPS_DB_NAME},
                     {"refId": "B", "expr": ANANKE_UPS_DRAW_WATTS_TETHYS_SERIES, "legendFormat": ANANKE_UPS_TETHYS_NAME},
                 ],
+                field_overrides=fixed_color_overrides(
+                    {ANANKE_UPS_DB_NAME: "dark-blue", ANANKE_UPS_TETHYS_NAME: "dark-yellow"}
+                ),
                 legend_display="table",
                 legend_placement="right",
                 description="Historical UPS power consumption in watts for titan-db and tethys.",

@@ -192,8 +192,12 @@ data:
                 "mode": "absolute",
                 "steps": [
                   {
-                    "color": "dark-green",
+                    "color": "dark-blue",
                     "value": null
+                  },
+                  {
+                    "color": "dark-green",
+                    "value": 0.01
                   },
                   {
                     "color": "dark-yellow",
@@ -1139,8 +1143,12 @@ data:
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "dark-green",
+                        "color": "dark-blue",
                         "value": null
+                      },
+                      {
+                        "color": "dark-green",
+                        "value": 0.01
                       },
                       {
                         "color": "dark-yellow",
@@ -1211,8 +1219,12 @@ data:
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "dark-green",
+                        "color": "dark-blue",
                         "value": null
+                      },
+                      {
+                        "color": "dark-green",
+                        "value": 0.01
                       },
                       {
                         "color": "dark-yellow",
@@ -1283,8 +1295,12 @@ data:
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "dark-green",
+                        "color": "dark-blue",
                         "value": null
+                      },
+                      {
+                        "color": "dark-green",
+                        "value": 0.01
                       },
                       {
                         "color": "dark-yellow",
@@ -1355,8 +1371,12 @@ data:
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "dark-green",
+                        "color": "dark-blue",
                         "value": null
+                      },
+                      {
+                        "color": "dark-green",
+                        "value": 0.01
                       },
                       {
                         "color": "dark-yellow",
@@ -1427,8 +1447,12 @@ data:
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "dark-green",
+                        "color": "dark-blue",
                         "value": null
+                      },
+                      {
+                        "color": "dark-green",
+                        "value": 0.01
                       },
                       {
                         "color": "dark-yellow",
@@ -1499,8 +1523,12 @@ data:
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "dark-green",
+                        "color": "dark-blue",
                         "value": null
+                      },
+                      {
+                        "color": "dark-green",
+                        "value": 0.01
                       },
                       {
                         "color": "dark-yellow",
@@ -1571,8 +1599,12 @@ data:
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "dark-green",
+                        "color": "dark-blue",
                         "value": null
+                      },
+                      {
+                        "color": "dark-green",
+                        "value": 0.01
                       },
                       {
                         "color": "dark-yellow",
@@ -2203,8 +2235,12 @@ data:
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "dark-green",
+                        "color": "dark-blue",
                         "value": null
+                      },
+                      {
+                        "color": "dark-green",
+                        "value": 0.01
                       },
                       {
                         "color": "dark-yellow",
@@ -2385,8 +2421,12 @@ data:
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "dark-green",
+                        "color": "dark-blue",
                         "value": null
+                      },
+                      {
+                        "color": "dark-green",
+                        "value": 0.01
                       },
                       {
                         "color": "dark-yellow",
@@ -3854,8 +3894,12 @@ data:
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "dark-green",
+                        "color": "dark-blue",
                         "value": null
+                      },
+                      {
+                        "color": "dark-green",
+                        "value": 0.01
                       },
                       {
                         "color": "dark-yellow",
@@ -3923,8 +3967,12 @@ data:
                     "mode": "absolute",
                     "steps": [
                       {
-                        "color": "dark-green",
+                        "color": "dark-blue",
                         "value": null
+                      },
+                      {
+                        "color": "dark-green",
+                        "value": 0.01
                       },
                       {
                         "color": "dark-yellow",
