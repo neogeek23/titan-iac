@@ -193,10 +193,30 @@ def test_jobs_dashboard_collapses_heavy_drilldowns_for_light_first_paint():
     assert "SonarQube API Up" in nested_panels_by_title
 
     failure_rate_panel = nested_panels_by_title["Coverage Failure Rate"]
+    assert failure_rate_panel["type"] == "state-timeline"
     assert failure_rate_panel["fieldConfig"]["defaults"]["unit"] == "percent"
     assert failure_rate_panel["fieldConfig"]["defaults"]["max"] == 100
     assert "increase(" not in failure_rate_panel["targets"][0]["expr"]
 
     pass_rate_panel = nested_panels_by_title["Selected Test Pass Rate History"]
-    assert "platform_quality_gate_test_case_result" in pass_rate_panel["targets"][0]["expr"]
-    assert "platform_quality:test_case_pass_rate:percent_1h" not in pass_rate_panel["targets"][0]["expr"]
+    assert pass_rate_panel["type"] == "state-timeline"
+    assert "platform_quality:test_case_pass_rate:percent_1h" in pass_rate_panel["targets"][0]["expr"]
+    assert "platform_quality_gate_test_case_result" not in pass_rate_panel["targets"][0]["expr"]
+
+    pass_fail_panel = nested_panels_by_title["Selected Test Pass/Fail History"]
+    assert pass_fail_panel["fieldConfig"]["defaults"]["custom"]["drawStyle"] == "bars"
+    assert all(
+        "platform_quality:test_case_status:count_1h" in target["expr"]
+        for target in pass_fail_panel["targets"]
+    )
+
+    problematic_panel = nested_panels_by_title["Problematic Tests Over Time (Top failures)"]
+    assert problematic_panel["type"] == "state-timeline"
+    assert 'test!=""' in problematic_panel["targets"][0]["expr"]
+    assert "vector(0)" not in problematic_panel["targets"][0]["expr"]
+
+    sonar_mix_panel = nested_panels_by_title["Sonar Gate Status Mix (Selected)"]
+    sonar_failing_panel = nested_panels_by_title["Projects Failing Sonar Gate"]
+    assert sonar_mix_panel["gridPos"]["w"] == 4
+    assert sonar_failing_panel["gridPos"]["w"] == 8
+    assert sonar_failing_panel["type"] == "state-timeline"
