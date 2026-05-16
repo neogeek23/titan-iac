@@ -68,19 +68,36 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     panels_by_title = {panel["title"]: panel for panel in flatten_panels(dashboard["panels"])}
 
     assert dashboard["links"] == [
-        {"title": "Open Atlas Testing", "url": "/d/atlas-testing", "targetBlank": True}
+        {"title": "Atlas Testing", "url": "/d/atlas-testing", "targetBlank": True}
     ]
     assert "atlas-jobs" not in repr(dashboard)
     assert "Platform Test Success Rate" not in panels_by_title
-    assert panels_by_title["Gate Checks Passing by Suite"]["type"] == "bargauge"
-    assert panels_by_title["Gate Checks Passing by Suite"]["options"]["displayMode"] == "basic"
-    assert panels_by_title["Gate Checks Passing by Suite"]["gridPos"] == {"h": 6, "w": 6, "x": 15, "y": 7}
+    assert panels_by_title["Gate Checks Passing by Suite"]["type"] == "state-timeline"
+    assert panels_by_title["Gate Checks Passing by Suite"]["gridPos"] == {"h": 6, "w": 6, "x": 15, "y": 13}
+    assert panels_by_title["Gate Checks Passing by Suite"]["targets"][0]["legendFormat"] == "{{suite}}"
     assert panels_by_title["UPS History (Power Draw)"]["gridPos"] == {"h": 6, "w": 6, "x": 3, "y": 7}
     assert panels_by_title["Ariadne Run Volume"]["gridPos"] == {"h": 6, "w": 6, "x": 9, "y": 7}
     assert panels_by_title["Pyrphoros UPS Current"]["gridPos"]["w"] == 3
     assert panels_by_title["Current Enclosure Climate"]["gridPos"]["w"] == 3
     assert panels_by_title["UPS History (Power Draw)"]["fieldConfig"]["defaults"]["custom"]["drawStyle"] == "bars"
+    assert panels_by_title["UPS History (Power Draw)"]["fieldConfig"]["defaults"]["custom"]["barWidthFactor"] == 0.72
+    ups_overrides = panels_by_title["UPS History (Power Draw)"]["fieldConfig"]["overrides"]
+    assert any(
+        override["matcher"]["options"] == "Pyrphoros"
+        and override["properties"][0]["value"] == {"mode": "fixed", "fixedColor": "dark-blue"}
+        for override in ups_overrides
+    )
+    assert any(
+        override["matcher"]["options"] == "Statera"
+        and override["properties"][0]["value"] == {"mode": "fixed", "fixedColor": "dark-yellow"}
+        for override in ups_overrides
+    )
     assert panels_by_title["Ariadne Run Volume"]["fieldConfig"]["defaults"]["custom"]["drawStyle"] == "bars"
+    assert "Fan History (0-10)" not in panels_by_title
+    assert panels_by_title["Fan Intensity History"]["type"] == "state-timeline"
+    assert panels_by_title["Fan Intensity History"]["gridPos"] == {"h": 6, "w": 6, "x": 9, "y": 13}
+    assert panels_by_title["Fan Intensity History"]["fieldConfig"]["defaults"]["max"] == 10
+    assert panels_by_title["Fan Intensity History"]["targets"][0]["legendFormat"] == "{{fan}}"
 
     assert panels_by_title["Flux Source"]["type"] == "stat"
     assert panels_by_title["Flux Source"]["gridPos"] == {"h": 2, "w": 3, "x": 21, "y": 7}
@@ -88,11 +105,15 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     assert panels_by_title["Run Reliability (24h)"]["gridPos"] == {"h": 2, "w": 3, "x": 21, "y": 9}
     assert panels_by_title["Fresh Suites (24h)"]["gridPos"] == {"h": 2, "w": 3, "x": 21, "y": 13}
     assert panels_by_title["LOC Clean Suites"]["gridPos"] == {"h": 2, "w": 3, "x": 21, "y": 17}
-    assert panels_by_title["GitOps Health"]["type"] == "bargauge"
-    assert panels_by_title["GitOps Health"]["gridPos"] == {"h": 6, "w": 6, "x": 15, "y": 13}
+    assert panels_by_title["GitOps Health"]["type"] == "state-timeline"
+    assert panels_by_title["GitOps Health"]["gridPos"] == {"h": 6, "w": 6, "x": 15, "y": 7}
     gitops_expr = panels_by_title["GitOps Health"]["targets"][0]["expr"]
     assert "Kustomizations Not Suspended" in gitops_expr
     assert "HelmReleases Not Suspended" in gitops_expr
+
+    pvc_backup_expr = panels_by_title["PVC Backup Health / Age"]["targets"][0]["expr"]
+    assert "backup-telemetry-missing" in pvc_backup_expr
+    assert 'pvc_backup_(count|last_success_timestamp_seconds|health_reason)' in pvc_backup_expr
 
 
 def test_render_configmap_writes(tmp_path):

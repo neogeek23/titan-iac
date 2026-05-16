@@ -1309,8 +1309,9 @@ data:
               "custom": {
                 "drawStyle": "bars",
                 "barAlignment": 0,
+                "barWidthFactor": 0.72,
                 "lineWidth": 0,
-                "fillOpacity": 70,
+                "fillOpacity": 55,
                 "gradientMode": "none",
                 "showPoints": "never",
                 "spanNulls": true
@@ -1871,8 +1872,9 @@ data:
         },
         {
           "id": 141,
-          "type": "timeseries",
-          "title": "Fan History (0-10)",
+          "type": "state-timeline",
+          "title": "Fan Intensity History",
+          "description": "Fan intensity lanes on the 0-10 controller scale. Cooler colors are quiet/low intensity; warmer colors mean the enclosure is pushing harder.",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -1885,40 +1887,62 @@ data:
           },
           "targets": [
             {
+              "expr": "label_replace(max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_fan_speed_level{port=\"1\"}), \"fan\", \"Outlet\", \"__name__\", \".*\") or label_replace(max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_fan_speed_level{port=\"2\"}), \"fan\", \"Inlet - Inside\", \"__name__\", \".*\") or label_replace(max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_fan_speed_level{port=\"3\"}), \"fan\", \"Inlet - Outside\", \"__name__\", \".*\") or label_replace(max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_fan_speed_level{port=\"4\"}), \"fan\", \"Interior\", \"__name__\", \".*\")",
               "refId": "A",
-              "expr": "max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_fan_speed_level{port=\"1\"})",
-              "legendFormat": "Outlet"
-            },
-            {
-              "refId": "B",
-              "expr": "max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_fan_speed_level{port=\"2\"})",
-              "legendFormat": "Inlet - Inside"
-            },
-            {
-              "refId": "C",
-              "expr": "max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_fan_speed_level{port=\"3\"})",
-              "legendFormat": "Inlet - Outside"
-            },
-            {
-              "refId": "D",
-              "expr": "max without (job,instance,pod,service,endpoint,namespace,controller_name,port_name,fan_group) (typhon_fan_speed_level{port=\"4\"})",
-              "legendFormat": "Interior"
+              "legendFormat": "{{fan}}"
             }
           ],
           "fieldConfig": {
             "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
               "unit": "none",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "dark-blue",
+                    "value": null
+                  },
+                  {
+                    "color": "dark-green",
+                    "value": 3
+                  },
+                  {
+                    "color": "dark-yellow",
+                    "value": 6
+                  },
+                  {
+                    "color": "dark-orange",
+                    "value": 8
+                  },
+                  {
+                    "color": "dark-red",
+                    "value": 10
+                  }
+                ]
+              },
+              "custom": {
+                "fillOpacity": 70,
+                "lineWidth": 0,
+                "spanNulls": true
+              },
+              "min": 0,
               "max": 10
             },
             "overrides": []
           },
           "options": {
+            "mergeValues": true,
+            "showValue": "never",
             "legend": {
               "displayMode": "table",
               "placement": "right"
             },
             "tooltip": {
-              "mode": "multi"
+              "mode": "multi",
+              "sort": "none"
             }
           },
           "links": [
@@ -2418,8 +2442,9 @@ data:
         },
         {
           "id": 150,
-          "type": "bargauge",
+          "type": "state-timeline",
           "title": "GitOps Health",
+          "description": "GitOps readiness and suspension health over time. Blue means perfect; warmer colors mean a readiness or suspension problem appeared.",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -2428,14 +2453,13 @@ data:
             "h": 6,
             "w": 6,
             "x": 15,
-            "y": 13
+            "y": 7
           },
           "targets": [
             {
-              "expr": "sort(label_replace(100 * sum(max by (namespace, name) (ananke_gitops_kustomization_ready{job=\"ananke-power\"})) / clamp_min(count(max by (namespace, name) (ananke_gitops_kustomization_ready{job=\"ananke-power\"})), 1), \"signal\", \"Kustomizations Ready\", \"__name__\", \".*\") or label_replace(100 * sum(max by (namespace, name) (ananke_gitops_helmrelease_ready{job=\"ananke-power\"})) / clamp_min(count(max by (namespace, name) (ananke_gitops_helmrelease_ready{job=\"ananke-power\"})), 1), \"signal\", \"HelmReleases Ready\", \"__name__\", \".*\") or label_replace(100 * (1 - (sum(max by (namespace, name) (ananke_gitops_kustomization_suspended{job=\"ananke-power\"})) or on() vector(0)) / clamp_min((count(max by (namespace, name) (ananke_gitops_kustomization_ready{job=\"ananke-power\"})) or on() vector(0)), 1)), \"signal\", \"Kustomizations Not Suspended\", \"__name__\", \".*\") or label_replace(100 * (1 - (sum(max by (namespace, name) (ananke_gitops_helmrelease_suspended{job=\"ananke-power\"})) or on() vector(0)) / clamp_min((count(max by (namespace, name) (ananke_gitops_helmrelease_ready{job=\"ananke-power\"})) or on() vector(0)), 1)), \"signal\", \"HelmReleases Not Suspended\", \"__name__\", \".*\"))",
+              "expr": "label_replace(100 * sum(max by (namespace, name) (ananke_gitops_kustomization_ready{job=\"ananke-power\"})) / clamp_min(count(max by (namespace, name) (ananke_gitops_kustomization_ready{job=\"ananke-power\"})), 1), \"signal\", \"Kustomizations Ready\", \"__name__\", \".*\") or label_replace(100 * sum(max by (namespace, name) (ananke_gitops_helmrelease_ready{job=\"ananke-power\"})) / clamp_min(count(max by (namespace, name) (ananke_gitops_helmrelease_ready{job=\"ananke-power\"})), 1), \"signal\", \"HelmReleases Ready\", \"__name__\", \".*\") or label_replace(100 * (1 - (sum(max by (namespace, name) (ananke_gitops_kustomization_suspended{job=\"ananke-power\"})) or on() vector(0)) / clamp_min((count(max by (namespace, name) (ananke_gitops_kustomization_ready{job=\"ananke-power\"})) or on() vector(0)), 1)), \"signal\", \"Kustomizations Not Suspended\", \"__name__\", \".*\") or label_replace(100 * (1 - (sum(max by (namespace, name) (ananke_gitops_helmrelease_suspended{job=\"ananke-power\"})) or on() vector(0)) / clamp_min((count(max by (namespace, name) (ananke_gitops_helmrelease_ready{job=\"ananke-power\"})) or on() vector(0)), 1)), \"signal\", \"HelmReleases Not Suspended\", \"__name__\", \".*\")",
               "refId": "A",
-              "legendFormat": "{{signal}}",
-              "instant": true
+              "legendFormat": "{{signal}}"
             }
           ],
           "fieldConfig": {
@@ -2444,8 +2468,6 @@ data:
                 "mode": "thresholds"
               },
               "unit": "percent",
-              "min": 0,
-              "max": 100,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -2471,19 +2493,26 @@ data:
                   }
                 ]
               },
-              "decimals": 0
+              "custom": {
+                "fillOpacity": 70,
+                "lineWidth": 0,
+                "spanNulls": true
+              },
+              "min": 0,
+              "max": 100
             },
             "overrides": []
           },
           "options": {
-            "displayMode": "basic",
-            "orientation": "horizontal",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
+            "mergeValues": true,
+            "showValue": "never",
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "single",
+              "sort": "none"
             }
           },
           "links": [
@@ -2491,18 +2520,6 @@ data:
               "title": "Open atlas-gitops dashboard",
               "url": "/d/atlas-gitops",
               "targetBlank": true
-            }
-          ],
-          "description": "Compact GitOps health: readiness plus suspension health for Kustomizations and HelmReleases.",
-          "transformations": [
-            {
-              "id": "sortBy",
-              "options": {
-                "fields": [
-                  "Value"
-                ],
-                "order": "asc"
-              }
             }
           ]
         },
@@ -2626,6 +2643,7 @@ data:
               "custom": {
                 "drawStyle": "bars",
                 "barAlignment": 0,
+                "barWidthFactor": 0.72,
                 "lineWidth": 0,
                 "fillOpacity": 70,
                 "gradientMode": "none",
@@ -2685,8 +2703,9 @@ data:
         },
         {
           "id": 46,
-          "type": "bargauge",
+          "type": "state-timeline",
           "title": "Gate Checks Passing by Suite",
+          "description": "Percent of current gate dimensions passing per suite over time. There are seven gate dimensions, so 85.7% means one gate is failing.",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -2695,14 +2714,13 @@ data:
             "h": 6,
             "w": 6,
             "x": 15,
-            "y": 7
+            "y": 13
           },
           "targets": [
             {
-              "expr": "sort((100 * sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"ariadne|metis|ananke|atlasbot|pegasus|soteria|titan_iac|bstein_home|data_prepper\",exported_job=\"platform-quality-ci\",result=~\"ok|passed|success|not_applicable|skipped|na|n/a\"} > bool 0))) / clamp_min(sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"ariadne|metis|ananke|atlasbot|pegasus|soteria|titan_iac|bstein_home|data_prepper\",exported_job=\"platform-quality-ci\"} > bool 0))), 1)))",
+              "expr": "(100 * sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"ariadne|metis|ananke|atlasbot|pegasus|soteria|titan_iac|bstein_home|data_prepper\",exported_job=\"platform-quality-ci\",result=~\"ok|passed|success|not_applicable|skipped|na|n/a\"} > bool 0))) / clamp_min(sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"ariadne|metis|ananke|atlasbot|pegasus|soteria|titan_iac|bstein_home|data_prepper\",exported_job=\"platform-quality-ci\"} > bool 0))), 1))",
               "refId": "A",
-              "legendFormat": "{{suite}}",
-              "instant": true
+              "legendFormat": "{{suite}}"
             }
           ],
           "fieldConfig": {
@@ -2711,8 +2729,6 @@ data:
                 "mode": "thresholds"
               },
               "unit": "percent",
-              "min": 0,
-              "max": 100,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -2738,19 +2754,26 @@ data:
                   }
                 ]
               },
-              "decimals": 0
+              "custom": {
+                "fillOpacity": 70,
+                "lineWidth": 0,
+                "spanNulls": true
+              },
+              "min": 0,
+              "max": 100
             },
             "overrides": []
           },
           "options": {
-            "displayMode": "basic",
-            "orientation": "horizontal",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
+            "mergeValues": true,
+            "showValue": "never",
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "single",
+              "sort": "none"
             }
           },
           "links": [
@@ -2759,19 +2782,7 @@ data:
               "url": "/d/atlas-testing",
               "targetBlank": true
             }
-          ],
-          "transformations": [
-            {
-              "id": "sortBy",
-              "options": {
-                "fields": [
-                  "Value"
-                ],
-                "order": "asc"
-              }
-            }
-          ],
-          "description": "Percent of current gate dimensions passing per suite. There are seven gate dimensions, so 85.7% means one gate is failing."
+          ]
         },
         {
           "id": 142,
@@ -3003,7 +3014,7 @@ data:
           },
           "targets": [
             {
-              "expr": "sort_desc(max by (namespace, pvc) (((time() - pvc_backup_last_success_timestamp_seconds{driver=\"restic\"}) / 3600) or on(namespace,pvc,volume,driver) ((((pvc_backup_health_reason{driver=\"restic\",reason=~\"missing|no_completed|lookup_failed|unknown_timestamp\"} > 0) * (pvc_backup_count{driver=\"restic\"} > bool 0)) * 999))) or on() vector(0))",
+              "expr": "sort_desc(max by (namespace, pvc) (((time() - pvc_backup_last_success_timestamp_seconds{driver=\"restic\"}) / 3600) or on(namespace,pvc,volume,driver) ((((pvc_backup_health_reason{driver=\"restic\",reason=~\"missing|no_completed|lookup_failed|unknown_timestamp\"} > 0) * (pvc_backup_count{driver=\"restic\"} > bool 0)) * 999))) or on() ((label_replace(label_replace(vector(999), \"namespace\", \"maintenance\", \"__name__\", \".*\"), \"pvc\", \"backup-telemetry-missing\", \"__name__\", \".*\")) unless on() ((count({__name__=~\"pvc_backup_(count|last_success_timestamp_seconds|health_reason)\",driver=\"restic\"})) > 0)))",
               "refId": "A",
               "legendFormat": "{{namespace}}/{{pvc}}",
               "instant": true
@@ -4374,7 +4385,7 @@ data:
       "refresh": "1m",
       "links": [
         {
-          "title": "Open Atlas Testing",
+          "title": "Atlas Testing",
           "url": "/d/atlas-testing",
           "targetBlank": true
         }

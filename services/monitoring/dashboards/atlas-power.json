@@ -253,6 +253,7 @@
           "custom": {
             "drawStyle": "bars",
             "barAlignment": 0,
+            "barWidthFactor": 0.72,
             "lineWidth": 0,
             "fillOpacity": 70,
             "gradientMode": "none",
@@ -618,7 +619,7 @@
     {
       "id": 6,
       "type": "timeseries",
-      "title": "Fan History (0-10)",
+      "title": "Fan Intensity History",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"

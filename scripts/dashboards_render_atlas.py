@@ -1087,6 +1087,7 @@ def apply_bar_timeseries_style(panel, *, stacked=False, fill_opacity=70):
     panel["fieldConfig"]["defaults"]["custom"] = {
         "drawStyle": "bars",
         "barAlignment": 0,
+        "barWidthFactor": 0.72,
         "lineWidth": 0,
         "fillOpacity": fill_opacity,
         "gradientMode": "none",
@@ -1515,8 +1516,8 @@ DASHBOARD_LINK_TITLES = {
     "atlas-storage": "Open Atlas Storage",
     "atlas-network": "Open Atlas Network",
     "atlas-mail": "Open Atlas Mail",
-    "atlas-jobs": "Open Atlas Testing",
-    "atlas-testing": "Open Atlas Testing",
+    "atlas-jobs": "Atlas Testing",
+    "atlas-testing": "Atlas Testing",
     "atlas-power": "Open Atlas Power",
     "atlas-gitops": "Open Atlas GitOps",
     "atlas-gpu": "Open Atlas GPU",
@@ -1550,10 +1551,18 @@ def build_overview():
     climate_temp_series = f"max without ({climate_drop_labels}) (typhon_temperature_celsius != 0)"
     climate_humidity_series = f"max without ({climate_drop_labels}) (typhon_relative_humidity_percent != 0)"
     climate_pressure_series = f"max without ({climate_drop_labels}) (typhon_vpd_kpa != 0)"
+    overview_pvc_backup_metric_presence = (
+        'count({__name__=~"pvc_backup_(count|last_success_timestamp_seconds|health_reason)",driver="restic"})'
+    )
+    overview_pvc_backup_missing = (
+        'label_replace(label_replace(vector(999), "namespace", "maintenance", "__name__", ".*"), '
+        '"pvc", "backup-telemetry-missing", "__name__", ".*")'
+    )
     overview_pvc_backup_age = (
         'max by (namespace, pvc) (((time() - pvc_backup_last_success_timestamp_seconds{driver="restic"}) / 3600) '
         'or on(namespace,pvc,volume,driver) ((((pvc_backup_health_reason{driver="restic",reason=~"missing|no_completed|lookup_failed|unknown_timestamp"} > 0) '
-        '* (pvc_backup_count{driver="restic"} > bool 0)) * 999))) or on() vector(0)'
+        f'* (pvc_backup_count{{driver="restic"}} > bool 0)) * 999))) or on() '
+        f'(({overview_pvc_backup_missing}) unless on() (({overview_pvc_backup_metric_presence}) > 0))'
     )
 
     def overview_metric_pair_expr(first_expr, first_name, second_expr, second_name):
@@ -1822,6 +1831,28 @@ def build_overview():
             {"color": dark_blue, "value": 100},
         ],
     }
+    fan_intensity_thresholds = {
+        "mode": "absolute",
+        "steps": [
+            {"color": dark_blue, "value": None},
+            {"color": dark_green, "value": 3},
+            {"color": dark_yellow, "value": 6},
+            {"color": dark_orange, "value": 8},
+            {"color": dark_red, "value": 10},
+        ],
+    }
+    fan_intensity_expr = (
+        f'label_replace(max without ({climate_drop_labels}) (typhon_fan_speed_level{{port="1"}}), "fan", "Outlet", "__name__", ".*") '
+        f'or label_replace(max without ({climate_drop_labels}) (typhon_fan_speed_level{{port="2"}}), "fan", "Inlet - Inside", "__name__", ".*") '
+        f'or label_replace(max without ({climate_drop_labels}) (typhon_fan_speed_level{{port="3"}}), "fan", "Inlet - Outside", "__name__", ".*") '
+        f'or label_replace(max without ({climate_drop_labels}) (typhon_fan_speed_level{{port="4"}}), "fan", "Interior", "__name__", ".*")'
+    )
+    gitops_health_history_expr = (
+        f'label_replace({GITOPS_KUSTOMIZATION_READY_PCT}, "signal", "Kustomizations Ready", "__name__", ".*") '
+        f'or label_replace({GITOPS_HELM_READY_PCT}, "signal", "HelmReleases Ready", "__name__", ".*") '
+        f'or label_replace({GITOPS_KUSTOMIZATION_NOT_SUSPENDED_PCT}, "signal", "Kustomizations Not Suspended", "__name__", ".*") '
+        f'or label_replace({GITOPS_HELM_NOT_SUSPENDED_PCT}, "signal", "HelmReleases Not Suspended", "__name__", ".*")'
+    )
     compact_current_text = {"titleSize": 11, "valueSize": 20}
     perfect_count_thresholds = {
         "mode": "absolute",
@@ -1891,6 +1922,7 @@ def build_overview():
                 links=overview_link("atlas-power"),
             ),
             stacked=False,
+            fill_opacity=55,
         )
     )
     temp_panel = stat_panel(
@@ -2049,25 +2081,22 @@ def build_overview():
         "showPoints": "never",
         "spanNulls": True,
     }
-    panels.append(
-        timeseries_panel(
-            141,
-            "Fan History (0-10)",
-            None,
-            {"h": 6, "w": 6, "x": 9, "y": 13},
-            unit="none",
-            max_value=10,
-            targets=[
-                {"refId": "A", "expr": f'max without ({climate_drop_labels}) (typhon_fan_speed_level{{port="1"}})', "legendFormat": "Outlet"},
-                {"refId": "B", "expr": f'max without ({climate_drop_labels}) (typhon_fan_speed_level{{port="2"}})', "legendFormat": "Inlet - Inside"},
-                {"refId": "C", "expr": f'max without ({climate_drop_labels}) (typhon_fan_speed_level{{port="3"}})', "legendFormat": "Inlet - Outside"},
-                {"refId": "D", "expr": f'max without ({climate_drop_labels}) (typhon_fan_speed_level{{port="4"}})', "legendFormat": "Interior"},
-            ],
-            legend_display="table",
-            legend_placement="right",
-            links=overview_link("atlas-power"),
-        )
+    fan_panel = state_timeline_panel(
+        141,
+        "Fan Intensity History",
+        fan_intensity_expr,
+        {"h": 6, "w": 6, "x": 9, "y": 13},
+        unit="none",
+        min_value=0,
+        max_value=10,
+        legend="{{fan}}",
+        thresholds=fan_intensity_thresholds,
+        links=overview_link("atlas-power"),
+        description="Fan intensity lanes on the 0-10 controller scale. Cooler colors are quiet/low intensity; warmer colors mean the enclosure is pushing harder.",
     )
+    fan_panel["options"]["legend"] = {"displayMode": "table", "placement": "right"}
+    fan_panel["options"]["tooltip"] = {"mode": "multi", "sort": "none"}
+    panels.append(fan_panel)
     flux_source = stat_panel(
         140,
         "Flux Source",
@@ -2118,24 +2147,18 @@ def build_overview():
         rail_panel["options"]["text"] = {"titleSize": 10, "valueSize": 19}
         panels.append(rail_panel)
     panels.append(
-        bargauge_panel(
+        state_timeline_panel(
             150,
             "GitOps Health",
-            (
-                f'label_replace({GITOPS_KUSTOMIZATION_READY_PCT}, "signal", "Kustomizations Ready", "__name__", ".*") '
-                f'or label_replace({GITOPS_HELM_READY_PCT}, "signal", "HelmReleases Ready", "__name__", ".*") '
-                f'or label_replace({GITOPS_KUSTOMIZATION_NOT_SUSPENDED_PCT}, "signal", "Kustomizations Not Suspended", "__name__", ".*") '
-                f'or label_replace({GITOPS_HELM_NOT_SUSPENDED_PCT}, "signal", "HelmReleases Not Suspended", "__name__", ".*")'
-            ),
-            {"h": 6, "w": 6, "x": 15, "y": 13},
+            gitops_health_history_expr,
+            {"h": 6, "w": 6, "x": 15, "y": 7},
             unit="percent",
-            instant=True,
+            min_value=0,
+            max_value=100,
             legend="{{signal}}",
-            sort_order="asc",
             thresholds=test_success_thresholds,
-            decimals=0,
             links=overview_link("atlas-gitops"),
-            description="Compact GitOps health: readiness plus suspension health for Kustomizations and HelmReleases.",
+            description="GitOps readiness and suspension health over time. Blue means perfect; warmer colors mean a readiness or suspension problem appeared.",
         )
     )
 
@@ -2174,22 +2197,19 @@ def build_overview():
     )
     panels.append(apply_bar_timeseries_style(ariadne_volume, stacked=False))
     panels.append(
-        bargauge_panel(
+        state_timeline_panel(
             46,
             "Gate Checks Passing by Suite",
             PLATFORM_TEST_CURRENT_GATE_HEALTH_BY_SUITE,
-            {"h": 6, "w": 6, "x": 15, "y": 7},
+            {"h": 6, "w": 6, "x": 15, "y": 13},
             unit="percent",
-            instant=True,
+            min_value=0,
+            max_value=100,
             legend="{{suite}}",
-            sort_order="asc",
             thresholds=test_success_thresholds,
-            decimals=0,
             links=overview_link("atlas-testing"),
+            description="Percent of current gate dimensions passing per suite over time. There are seven gate dimensions, so 85.7% means one gate is failing.",
         )
-    )
-    panels[-1]["description"] = (
-        "Percent of current gate dimensions passing per suite. There are seven gate dimensions, so 85.7% means one gate is failing."
     )
     for panel_id, title, metric, x_pos, description in [
         (
@@ -4773,7 +4793,7 @@ def build_power_dashboard():
     panels.append(
         timeseries_panel(
             6,
-            "Fan History (0-10)",
+            "Fan Intensity History",
             None,
             {"h": 8, "w": 12, "x": 12, "y": 16},
             unit="none",
