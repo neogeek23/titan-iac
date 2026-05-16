@@ -179,6 +179,17 @@ data:
               )
             labels:
               rollup: hourly
+          - record: platform_quality:check_status:present_1h
+            expr: |
+              sum by (suite, branch, check, status) (
+                max_over_time({__name__=~".*_quality_gate_checks_total",exported_job="platform-quality-ci",suite!="",branch!="",check!="",status!=""}[1h])
+                or label_replace(
+                  max_over_time({__name__=~".*_quality_gate_checks_total",exported_job="platform-quality-ci",suite!="",branch!="",check!="",result!="",status=""}[1h]),
+                  "status", "$1", "result", "(.*)"
+                )
+              )
+            labels:
+              rollup: hourly
 
 ---
 

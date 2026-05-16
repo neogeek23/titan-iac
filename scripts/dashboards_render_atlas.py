@@ -520,6 +520,7 @@ PLATFORM_TEST_SUITE_NAMES = [
     "pegasus",
     "soteria",
     "titan_iac",
+    "typhon",
     "bstein_home",
     "data_prepper",
 ]
@@ -536,6 +537,7 @@ PLATFORM_TEST_SUITE_VALUE_BY_NAME = {
     "pegasus": "pegasus|pegasus-health|pegasus_health",
     "soteria": "soteria",
     "titan_iac": "titan_iac|titan-iac",
+    "typhon": "typhon",
     "bstein_home": "bstein_home|bstein-home",
     "data_prepper": "data_prepper|data-prepper",
 }
@@ -544,9 +546,11 @@ PLATFORM_TEST_JENKINS_JOB_BY_SUITE = {
     "metis": "metis",
     "ananke": "ananke",
     "atlasbot": "atlasbot",
+    "lesavka": "lesavka",
     "pegasus": "pegasus",
     "soteria": "Soteria",
     "titan_iac": "titan-iac",
+    "typhon": "typhon",
     "bstein_home": "bstein-dev-home",
     "data_prepper": "data-prepper",
 }
@@ -556,6 +560,7 @@ PLATFORM_TEST_SUITE_MATCHER = "|".join(
 )
 PLATFORM_TEST_SUITE_CANONICAL_MATCHER = "|".join(PLATFORM_TEST_SUITE_NAMES)
 PLATFORM_TEST_SUITE_VARIABLE_ALL_MATCHER = PLATFORM_TEST_SUITE_CANONICAL_MATCHER
+PLATFORM_TEST_SUPPORT_CATEGORY_REGEX = "fixtures|golden|helpers"
 PLATFORM_TEST_SUCCESS_EVENTS_30D = (
     f'(sum(increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",status=~"{PLATFORM_TEST_SUCCESS_STATUS}",{PLATFORM_TEST_EXPORT_FILTER}}}[30d])) or on() vector(0))'
 )
@@ -594,7 +599,7 @@ PLATFORM_TEST_ACTIVITY_30D = (
 )
 PLATFORM_TEST_RUNS_24H_TOTAL = PLATFORM_TEST_TOTAL_EVENTS_24H
 PLATFORM_TEST_ACTIVE_SUITES_24H = (
-    f'sum((sum by (suite) (increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",{PLATFORM_TEST_EXPORT_FILTER}}}[24h])) > 0)) '
+    f'sum((sum by (suite) (increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",{PLATFORM_TEST_EXPORT_FILTER}}}[24h])) > bool 0)) '
     "or on() vector(0)"
 )
 PLATFORM_TEST_POINT_WINDOW = "1h"
@@ -637,12 +642,20 @@ PLATFORM_TEST_CHECKS_SELECTOR = (
     f'__name__=~".*_quality_gate_checks_total",suite=~"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}",'
     f"{PLATFORM_TEST_EXPORT_FILTER}"
 )
+PLATFORM_TEST_CHECK_ROLLUP_MATCHERS = (
+    f'suite=~"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}",branch!="",check!=""'
+)
+PLATFORM_TEST_CHECK_ROLLUP_SELECTOR = (
+    f'platform_quality:check_status:present_1h{{{PLATFORM_TEST_CHECK_ROLLUP_MATCHERS},status!=""}}'
+)
+PLATFORM_TEST_CHECK_ROLLUP_OK_SELECTOR = (
+    f'platform_quality:check_status:present_1h{{{PLATFORM_TEST_CHECK_ROLLUP_MATCHERS},status=~"{PLATFORM_TEST_NON_FAILURE_STATUS}"}}'
+)
 PLATFORM_TEST_CURRENT_GATE_HEALTH_BY_SUITE = (
     f'(100 * sum by (suite) (max by (suite, check) '
-    f'((({{{PLATFORM_TEST_CHECKS_SELECTOR},result=~"{PLATFORM_TEST_NON_FAILURE_STATUS}"}} > bool 0) '
-    f'or ({{{PLATFORM_TEST_CHECKS_SELECTOR},status=~"{PLATFORM_TEST_NON_FAILURE_STATUS}"}} > bool 0)))) '
+    f'(({PLATFORM_TEST_CHECK_ROLLUP_OK_SELECTOR}) > bool 0)) '
     f'/ clamp_min(sum by (suite) (max by (suite, check) '
-    f'(({{{PLATFORM_TEST_CHECKS_SELECTOR}}} > bool 0))), 1))'
+    f'(({PLATFORM_TEST_CHECK_ROLLUP_SELECTOR}) > bool 0)), 1))'
 )
 PVC_BACKUP_AGE_HOURS_BY_PVC = "sort_desc(max by (namespace, pvc) (pvc_backup_age_hours or on(namespace, pvc) ((1 - pvc_backup_health) * 999)))"
 ANANKE_SELECTOR = 'job="ananke-power"'
@@ -1283,12 +1296,38 @@ def testing_suite_variable():
     }
 
 
+def overview_testing_suite_variable():
+    preferred = "lesavka"
+    options = [
+        {
+            "text": suite,
+            "value": suite,
+            "selected": suite == preferred,
+        }
+        for suite in PLATFORM_TEST_SUITE_NAMES
+    ]
+    return {
+        "name": "overview_suite",
+        "label": "Testing Suite",
+        "type": "custom",
+        "query": ",".join(f"{suite} : {suite}" for suite in PLATFORM_TEST_SUITE_NAMES),
+        "current": {"text": preferred, "value": preferred, "selected": True},
+        "options": options,
+        "hide": 0,
+        "multi": False,
+        "includeAll": False,
+        "refresh": 1,
+        "sort": 1,
+        "skipUrlSync": False,
+    }
+
+
 def testing_case_variable():
     return {
         "name": "test",
         "label": "Test Case",
         "type": "query",
-        "query": f'label_values(platform_quality_gate_test_case_result{{suite=~"${{suite:regex}}",branch!="",branch=~"${{branch:regex}}",test!="",test!="__no_test_cases__",{PLATFORM_TEST_EXPORT_FILTER}}}, test)',
+        "query": f'label_values(platform_quality_gate_test_case_result{{suite=~"${{suite:regex}}",branch!="",branch=~"${{branch:regex}}",test!="",test!="__no_test_cases__",category!~"{PLATFORM_TEST_SUPPORT_CATEGORY_REGEX}",{PLATFORM_TEST_EXPORT_FILTER}}}, test)',
         "current": {"text": "All", "value": "$__all", "selected": True},
         "options": [],
         "hide": 0,
@@ -1581,13 +1620,13 @@ OVERVIEW_PANEL_DESCRIPTIONS = {
     "Flux Source": "Git branch Flux is applying; this should normally be the intended production branch.",
     "Run Reliability (24h)": "Percent of CI runs that completed successfully in 24h; higher is better for release confidence.",
     "Failed Runs (24h)": "CI runs that failed in 24h; zero is good, any value means recent test signal is noisy.",
-    "Fresh Suites (24h)": "Suites with at least one run in 24h; higher is better because stale suites hide failures.",
+    "Suites Reporting (24h)": "Suites with at least one CI run in 24h; full count means the dashboard signal is fresh.",
     "Avg Coverage": "Average latest line coverage across suites; higher means code is better protected by tests.",
     "LOC Clean Suites": "Suites with no source files over 500 LOC; full count is good for maintainability.",
     "GitOps Health": "Flux readiness and suspension health over time; blue is perfect, warmer colors mean drift or pause.",
     "One-off Job Pods (age hours)": "Temporary job pods by age; low or empty is good, old pods usually need cleanup.",
     "Ariadne Run Volume": "Ariadne automation attempts and failures; attempts show activity, failures show work to investigate.",
-    "Gate Checks Passing by Suite": "Current quality gates passing per suite; blue means all gates pass, warmer colors mean blockers.",
+    "Test Category Pass Rate": "Pass rate by test category for the selected suite; blue means clean categories, warmer colors show problem areas.",
     "Jenkins Last Success (h, newest first)": "Age of recent Jenkins successes; lower is fresher and better.",
     "Jenkins Last Failure (h, newest first)": "Age of recent Jenkins failures; lower means a failure happened more recently.",
     "PVC Backup Health / Age": "Restic backup age by PVC; lower is better, very old backups mean restore risk.",
@@ -2023,6 +2062,12 @@ def build_overview():
     }
     overview_avg_coverage = f"(avg(({QUALITY_GATE_COVERAGE_BY_SUITE})) or on() vector(0))"
     overview_loc_clean_suites = f"(sum(({QUALITY_GATE_SMELL_INFRACTIONS_BY_SUITE}) == bool 0) or on() vector(0))"
+    overview_category_pass_rate = (
+        'avg by (category) (platform_quality:test_case_pass_rate:percent_1h{'
+        'suite=~"${overview_suite:regex}",branch!="",branch=~"main|master|origin/main|origin/master",'
+        f'test!="",test!="__no_test_cases__",category!="",category!~"{PLATFORM_TEST_SUPPORT_CATEGORY_REGEX}"'
+        "})"
+    )
     for panel_id, title, draw_expr, runtime_expr, y_pos in [
         (40, "Pyrphoros UPS Current", ANANKE_UPS_DRAW_WATTS_DB, ANANKE_UPS_RUNTIME_DB, 7),
         (144, "Statera UPS Current", ANANKE_UPS_DRAW_WATTS_TETHYS, ANANKE_UPS_RUNTIME_TETHYS, 10),
@@ -2283,7 +2328,7 @@ def build_overview():
     for panel_id, title, expr, y_pos, unit, decimals, thresholds, links in [
         (151, "Run Reliability (24h)", TEST_SUCCESS_RATE_24H, 9, "percent", 1, test_success_thresholds, "atlas-testing"),
         (152, "Failed Runs (24h)", TEST_FAILURES_24H_TOTAL, 11, "none", 0, failure_count_thresholds, "atlas-testing"),
-        (153, "Fresh Suites (24h)", PLATFORM_TEST_ACTIVE_SUITES_24H, 13, "none", 0, perfect_count_thresholds, "atlas-testing"),
+        (153, "Suites Reporting (24h)", PLATFORM_TEST_ACTIVE_SUITES_24H, 13, "none", 0, perfect_count_thresholds, "atlas-testing"),
         (154, "Avg Coverage", overview_avg_coverage, 15, "percent", 1, test_success_thresholds, "atlas-testing"),
         (155, "LOC Clean Suites", overview_loc_clean_suites, 17, "none", 0, perfect_count_thresholds, "atlas-testing"),
     ]:
@@ -2354,16 +2399,16 @@ def build_overview():
     panels.append(
         state_timeline_panel(
             46,
-            "Gate Checks Passing by Suite",
-            PLATFORM_TEST_CURRENT_GATE_HEALTH_BY_SUITE,
+            "Test Category Pass Rate",
+            overview_category_pass_rate,
             {"h": 6, "w": 6, "x": 15, "y": 13},
             unit="percent",
             min_value=0,
             max_value=100,
-            legend="{{suite}}",
+            legend="{{category}}",
             thresholds=test_success_thresholds,
             links=overview_link("atlas-testing"),
-            description="Percent of current gate dimensions passing per suite over time. There are seven gate dimensions, so 85.7% means one gate is failing.",
+            description="Pass rate by test category for the selected suite. Blue means clean categories; warmer colors show where attention belongs.",
         )
     )
     panels[-1]["options"]["legend"] = {"displayMode": "list", "placement": "bottom"}
@@ -2792,6 +2837,7 @@ def build_overview():
                 namespace_scope_variable("namespace_scope_cpu", "CPU namespace filter"),
                 namespace_scope_variable("namespace_scope_gpu", "GPU namespace filter"),
                 namespace_scope_variable("namespace_scope_ram", "RAM namespace filter"),
+                overview_testing_suite_variable(),
             ]
         },
         "time": {"from": "now-1h", "to": "now"},
@@ -3690,6 +3736,10 @@ def build_jobs_dashboard():
     runs_success_selector = f'{runs_selector},status=~"{success}"'
     runs_failure_selector = f'{runs_selector},status!~"{success}"'
     checks_selector = f'__name__=~".*_quality_gate_checks_total",suite=~"{suite_var}",{exported}'
+    check_rollup_selector = (
+        f'platform_quality:check_status:present_1h{{suite=~"{suite_var}",branch!="",'
+        f'branch=~"{branch_var}",check!="",status!=""}}'
+    )
     coverage_metric_selector = f'__name__=~".*_quality_gate_coverage_percent",suite=~"{suite_var}",{exported}'
     workspace_coverage_selector = f'suite=~"{suite_var}",{exported}'
     smell_selector = f'suite=~"{suite_var}",{exported}'
@@ -3729,11 +3779,12 @@ def build_jobs_dashboard():
         f'or on(suite) ({selected_suite_missing})'
     )
     non_failure = PLATFORM_TEST_NON_FAILURE_STATUS
-    current_gate_ok_vector = (
-        f'(({{{checks_selector},result=~"{non_failure}"}} > bool 0) '
-        f'or ({{{checks_selector},status=~"{non_failure}"}} > bool 0))'
+    current_gate_ok_selector = (
+        f'platform_quality:check_status:present_1h{{suite=~"{suite_var}",branch!="",'
+        f'branch=~"{branch_var}",check!="",status=~"{non_failure}"}}'
     )
-    current_gate_seen_vector = f'({{{checks_selector}}} > bool 0)'
+    current_gate_ok_vector = f"(({current_gate_ok_selector}) > bool 0)"
+    current_gate_seen_vector = f'({check_rollup_selector} > bool 0)'
     current_gate_ok_checks = (
         f"sum by (suite) (max by (suite, check) ({current_gate_ok_vector}))"
     )
@@ -3796,17 +3847,21 @@ def build_jobs_dashboard():
     check_regex_supply_chain = "ironbank|supply_chain|image_compliance|artifact_security"
 
     def _check_state_percent_series(regex: str, failed: bool) -> str:
-        result_state = f'result!="",result!~"{non_failure}"' if failed else f'result=~"{non_failure}"'
-        status_state = f'status!="",status!~"{non_failure}"' if failed else f'status=~"{non_failure}"'
-        state_vector = (
-            f'(({{{checks_selector},check=~"{regex}",{result_state}}} > bool 0) '
-            f'or ({{{checks_selector},check=~"{regex}",{status_state}}} > bool 0))'
+        status_state = f'status!~"{non_failure}"' if failed else f'status=~"{non_failure}"'
+        family_selector = (
+            f'platform_quality:check_status:present_1h{{suite=~"{suite_var}",branch!="",'
+            f'branch=~"{branch_var}",check=~"{regex}",status!=""}}'
         )
+        state_selector = (
+            f'platform_quality:check_status:present_1h{{suite=~"{suite_var}",branch!="",'
+            f'branch=~"{branch_var}",check=~"{regex}",{status_state}}}'
+        )
+        state_vector = f"(({state_selector}) > bool 0)"
         state_checks = (
             f'sum by (suite) (max by (suite, check) ({state_vector}))'
         )
         total_checks = (
-            f'sum by (suite) (max by (suite, check) (({{{checks_selector},check=~"{regex}"}} > bool 0)))'
+            f'sum by (suite) (max by (suite, check) (({family_selector}) > bool 0))'
         )
         state_percent = f"(100 * ({state_checks}) / clamp_min(({total_checks}), 1))"
         return f"(({state_percent}) or on(suite) ({selected_suite_zero}))"
@@ -3860,7 +3915,8 @@ def build_jobs_dashboard():
     )
     category_pass_rate_history = (
         f'avg by (category) (platform_quality:test_case_pass_rate:percent_1h{{suite=~"{suite_var}",'
-        f'branch!="",branch=~"{branch_var}",test!="",test!="__no_test_cases__",category!=""}})'
+        f'branch!="",branch=~"{branch_var}",test!="",test!="__no_test_cases__",'
+        f'category!="",category!~"{PLATFORM_TEST_SUPPORT_CATEGORY_REGEX}"}})'
     )
     recent_branch_evidence = (
         f'sort_desc(count by (suite, branch) (max_over_time(platform_quality_gate_build_info{{{build_info_selector}}}[30d])))'

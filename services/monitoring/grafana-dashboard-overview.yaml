@@ -2136,7 +2136,7 @@ data:
           },
           "targets": [
             {
-              "expr": "100 * ((sum(increase(platform_quality_gate_runs_total{suite=~\"ariadne|metis|ananke|atlasbot|lesavka|pegasus|pegasus-health|pegasus_health|soteria|titan_iac|titan-iac|bstein_home|bstein-home|data_prepper|data-prepper\",status=~\"ok|passed|success\",exported_job=\"platform-quality-ci\"}[24h])) or on() vector(0))) / clamp_min(((sum(increase(platform_quality_gate_runs_total{suite=~\"ariadne|metis|ananke|atlasbot|lesavka|pegasus|pegasus-health|pegasus_health|soteria|titan_iac|titan-iac|bstein_home|bstein-home|data_prepper|data-prepper\",exported_job=\"platform-quality-ci\"}[24h])) or on() vector(0))), 1)",
+              "expr": "100 * ((sum(increase(platform_quality_gate_runs_total{suite=~\"ariadne|metis|ananke|atlasbot|lesavka|pegasus|pegasus-health|pegasus_health|soteria|titan_iac|titan-iac|typhon|bstein_home|bstein-home|data_prepper|data-prepper\",status=~\"ok|passed|success\",exported_job=\"platform-quality-ci\"}[24h])) or on() vector(0))) / clamp_min(((sum(increase(platform_quality_gate_runs_total{suite=~\"ariadne|metis|ananke|atlasbot|lesavka|pegasus|pegasus-health|pegasus_health|soteria|titan_iac|titan-iac|typhon|bstein_home|bstein-home|data_prepper|data-prepper\",exported_job=\"platform-quality-ci\"}[24h])) or on() vector(0))), 1)",
               "refId": "A",
               "instant": true
             }
@@ -2222,7 +2222,7 @@ data:
           },
           "targets": [
             {
-              "expr": "(sum(increase(platform_quality_gate_runs_total{suite=~\"ariadne|metis|ananke|atlasbot|lesavka|pegasus|pegasus-health|pegasus_health|soteria|titan_iac|titan-iac|bstein_home|bstein-home|data_prepper|data-prepper\",status!~\"ok|passed|success\",exported_job=\"platform-quality-ci\"}[24h])) or on() vector(0))",
+              "expr": "(sum(increase(platform_quality_gate_runs_total{suite=~\"ariadne|metis|ananke|atlasbot|lesavka|pegasus|pegasus-health|pegasus_health|soteria|titan_iac|titan-iac|typhon|bstein_home|bstein-home|data_prepper|data-prepper\",status!~\"ok|passed|success\",exported_job=\"platform-quality-ci\"}[24h])) or on() vector(0))",
               "refId": "A",
               "instant": true
             }
@@ -2291,7 +2291,7 @@ data:
         {
           "id": 153,
           "type": "stat",
-          "title": "Fresh Suites (24h)",
+          "title": "Suites Reporting (24h)",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -2304,7 +2304,7 @@ data:
           },
           "targets": [
             {
-              "expr": "sum((sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"ariadne|metis|ananke|atlasbot|lesavka|pegasus|pegasus-health|pegasus_health|soteria|titan_iac|titan-iac|bstein_home|bstein-home|data_prepper|data-prepper\",exported_job=\"platform-quality-ci\"}[24h])) > 0)) or on() vector(0)",
+              "expr": "sum((sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"ariadne|metis|ananke|atlasbot|lesavka|pegasus|pegasus-health|pegasus_health|soteria|titan_iac|titan-iac|typhon|bstein_home|bstein-home|data_prepper|data-prepper\",exported_job=\"platform-quality-ci\"}[24h])) > bool 0)) or on() vector(0)",
               "refId": "A",
               "instant": true
             }
@@ -2324,15 +2324,15 @@ data:
                   },
                   {
                     "color": "dark-yellow",
-                    "value": 8
-                  },
-                  {
-                    "color": "dark-green",
                     "value": 9
                   },
                   {
-                    "color": "dark-blue",
+                    "color": "dark-green",
                     "value": 10
+                  },
+                  {
+                    "color": "dark-blue",
+                    "value": 11
                   }
                 ]
               },
@@ -2368,7 +2368,7 @@ data:
               "targetBlank": true
             }
           ],
-          "description": "Suites with at least one run in 24h; higher is better because stale suites hide failures."
+          "description": "Suites with at least one CI run in 24h; full count means the dashboard signal is fresh."
         },
         {
           "id": 154,
@@ -2492,15 +2492,15 @@ data:
                   },
                   {
                     "color": "dark-yellow",
-                    "value": 8
-                  },
-                  {
-                    "color": "dark-green",
                     "value": 9
                   },
                   {
-                    "color": "dark-blue",
+                    "color": "dark-green",
                     "value": 10
+                  },
+                  {
+                    "color": "dark-blue",
+                    "value": 11
                   }
                 ]
               },
@@ -2804,8 +2804,8 @@ data:
         {
           "id": 46,
           "type": "state-timeline",
-          "title": "Gate Checks Passing by Suite",
-          "description": "Percent of current gate dimensions passing per suite over time. There are seven gate dimensions, so 85.7% means one gate is failing.",
+          "title": "Test Category Pass Rate",
+          "description": "Pass rate by test category for the selected suite. Blue means clean categories; warmer colors show where attention belongs.",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -2818,9 +2818,9 @@ data:
           },
           "targets": [
             {
-              "expr": "(100 * sum by (suite) (max by (suite, check) ((({__name__=~\".*_quality_gate_checks_total\",suite=~\"ariadne|metis|ananke|atlasbot|lesavka|pegasus|soteria|titan_iac|bstein_home|data_prepper\",exported_job=\"platform-quality-ci\",result=~\"ok|passed|success|not_applicable|skipped|na|n/a\"} > bool 0) or ({__name__=~\".*_quality_gate_checks_total\",suite=~\"ariadne|metis|ananke|atlasbot|lesavka|pegasus|soteria|titan_iac|bstein_home|data_prepper\",exported_job=\"platform-quality-ci\",status=~\"ok|passed|success|not_applicable|skipped|na|n/a\"} > bool 0)))) / clamp_min(sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"ariadne|metis|ananke|atlasbot|lesavka|pegasus|soteria|titan_iac|bstein_home|data_prepper\",exported_job=\"platform-quality-ci\"} > bool 0))), 1))",
+              "expr": "avg by (category) (platform_quality:test_case_pass_rate:percent_1h{suite=~\"${overview_suite:regex}\",branch!=\"\",branch=~\"main|master|origin/main|origin/master\",test!=\"\",test!=\"__no_test_cases__\",category!=\"\",category!~\"fixtures|golden|helpers\"})",
               "refId": "A",
-              "legendFormat": "{{suite}}"
+              "legendFormat": "{{category}}"
             }
           ],
           "fieldConfig": {
@@ -4491,6 +4491,80 @@ data:
             "includeAll": false,
             "refresh": 1,
             "sort": 0,
+            "skipUrlSync": false
+          },
+          {
+            "name": "overview_suite",
+            "label": "Testing Suite",
+            "type": "custom",
+            "query": "ariadne : ariadne,metis : metis,ananke : ananke,atlasbot : atlasbot,lesavka : lesavka,pegasus : pegasus,soteria : soteria,titan_iac : titan_iac,typhon : typhon,bstein_home : bstein_home,data_prepper : data_prepper",
+            "current": {
+              "text": "lesavka",
+              "value": "lesavka",
+              "selected": true
+            },
+            "options": [
+              {
+                "text": "ariadne",
+                "value": "ariadne",
+                "selected": false
+              },
+              {
+                "text": "metis",
+                "value": "metis",
+                "selected": false
+              },
+              {
+                "text": "ananke",
+                "value": "ananke",
+                "selected": false
+              },
+              {
+                "text": "atlasbot",
+                "value": "atlasbot",
+                "selected": false
+              },
+              {
+                "text": "lesavka",
+                "value": "lesavka",
+                "selected": true
+              },
+              {
+                "text": "pegasus",
+                "value": "pegasus",
+                "selected": false
+              },
+              {
+                "text": "soteria",
+                "value": "soteria",
+                "selected": false
+              },
+              {
+                "text": "titan_iac",
+                "value": "titan_iac",
+                "selected": false
+              },
+              {
+                "text": "typhon",
+                "value": "typhon",
+                "selected": false
+              },
+              {
+                "text": "bstein_home",
+                "value": "bstein_home",
+                "selected": false
+              },
+              {
+                "text": "data_prepper",
+                "value": "data_prepper",
+                "selected": false
+              }
+            ],
+            "hide": 0,
+            "multi": false,
+            "includeAll": false,
+            "refresh": 1,
+            "sort": 1,
             "skipUrlSync": false
           }
         ]

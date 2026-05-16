@@ -72,9 +72,10 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     ]
     assert "atlas-jobs" not in repr(dashboard)
     assert "Platform Test Success Rate" not in panels_by_title
-    assert panels_by_title["Gate Checks Passing by Suite"]["type"] == "state-timeline"
-    assert panels_by_title["Gate Checks Passing by Suite"]["gridPos"] == {"h": 6, "w": 6, "x": 15, "y": 13}
-    assert panels_by_title["Gate Checks Passing by Suite"]["targets"][0]["legendFormat"] == "{{suite}}"
+    assert panels_by_title["Test Category Pass Rate"]["type"] == "state-timeline"
+    assert panels_by_title["Test Category Pass Rate"]["gridPos"] == {"h": 6, "w": 6, "x": 15, "y": 13}
+    assert panels_by_title["Test Category Pass Rate"]["targets"][0]["legendFormat"] == "{{category}}"
+    assert "${overview_suite:regex}" in panels_by_title["Test Category Pass Rate"]["targets"][0]["expr"]
     assert panels_by_title["UPS History (Power Draw)"]["gridPos"] == {"h": 6, "w": 6, "x": 3, "y": 7}
     assert panels_by_title["Ariadne Run Volume"]["gridPos"] == {"h": 6, "w": 6, "x": 9, "y": 7}
     assert panels_by_title["Pyrphoros UPS Current"]["gridPos"]["w"] == 3
@@ -118,18 +119,22 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     assert panels_by_title["Flux Source"]["gridPos"] == {"h": 2, "w": 3, "x": 21, "y": 7}
     assert panels_by_title["Flux Source"]["targets"][0]["legendFormat"] == "{{branch}}"
     assert panels_by_title["Run Reliability (24h)"]["gridPos"] == {"h": 2, "w": 3, "x": 21, "y": 9}
-    assert panels_by_title["Fresh Suites (24h)"]["gridPos"] == {"h": 2, "w": 3, "x": 21, "y": 13}
+    assert panels_by_title["Suites Reporting (24h)"]["gridPos"] == {"h": 2, "w": 3, "x": 21, "y": 13}
+    suites_reporting_expr = panels_by_title["Suites Reporting (24h)"]["targets"][0]["expr"]
+    assert "> bool 0" in suites_reporting_expr
+    assert "Suites with at least one CI run" in panels_by_title["Suites Reporting (24h)"]["description"]
     assert panels_by_title["LOC Clean Suites"]["gridPos"] == {"h": 2, "w": 3, "x": 21, "y": 17}
     assert panels_by_title["GitOps Health"]["type"] == "state-timeline"
     assert panels_by_title["GitOps Health"]["gridPos"] == {"h": 6, "w": 6, "x": 15, "y": 7}
     gitops_expr = panels_by_title["GitOps Health"]["targets"][0]["expr"]
     assert "Kustomizations Not Suspended" in gitops_expr
     assert "HelmReleases Not Suspended" in gitops_expr
-    assert panels_by_title["Gate Checks Passing by Suite"]["options"]["legend"]["displayMode"] == "list"
-    assert panels_by_title["Gate Checks Passing by Suite"]["options"]["legend"]["placement"] == "bottom"
-    assert panels_by_title["Gate Checks Passing by Suite"]["options"]["mergeValues"] is False
-    assert panels_by_title["Gate Checks Passing by Suite"]["options"]["showValue"] == "auto"
-    assert "rowHeight" not in panels_by_title["Gate Checks Passing by Suite"]["options"]
+    assert panels_by_title["Test Category Pass Rate"]["options"]["legend"]["displayMode"] == "list"
+    assert panels_by_title["Test Category Pass Rate"]["options"]["legend"]["placement"] == "bottom"
+    assert panels_by_title["Test Category Pass Rate"]["options"]["mergeValues"] is False
+    assert panels_by_title["Test Category Pass Rate"]["options"]["showValue"] == "auto"
+    assert "rowHeight" not in panels_by_title["Test Category Pass Rate"]["options"]
+    assert any(variable["name"] == "overview_suite" for variable in dashboard["templating"]["list"])
 
     pvc_backup_expr = panels_by_title["PVC Backup Health / Age"]["targets"][0]["expr"]
     assert "backup-telemetry-missing" in pvc_backup_expr
@@ -148,6 +153,7 @@ def test_overview_and_testing_panels_all_have_concise_descriptions():
     for dashboard in [mod.build_overview(), mod.build_jobs_dashboard(), mod.build_testing_dashboard()]:
         panels = flatten_panels(dashboard["panels"])
         assert all(panel.get("description") for panel in panels if panel["type"] != "row")
+        assert "85.7" not in repr(dashboard)
 
 
 def test_render_configmap_writes(tmp_path):
@@ -176,6 +182,8 @@ def test_testing_suite_variable_uses_canonical_values_only():
     assert not any(alias in variable["query"] for alias in legacy_names)
     assert not any(alias in variable["allValue"] for alias in legacy_names)
     assert [option["value"] for option in variable["options"]] == mod.PLATFORM_TEST_SUITE_NAMES
+    assert "lesavka" in variable["allValue"]
+    assert "typhon" in variable["allValue"]
 
 
 def test_testing_dashboard_is_public_but_jobs_dashboard_remains_internal():
@@ -209,7 +217,8 @@ def test_jobs_dashboard_separates_current_gate_health_from_reliability():
 
     current_gate_expr = panels_by_title["Current Gate Health by Suite"]["targets"][0]["expr"]
     assert 'check)' in current_gate_expr
-    assert 'result=~"ok|passed|success|not_applicable|skipped|na|n/a"' in current_gate_expr
+    assert "platform_quality:check_status:present_1h" in current_gate_expr
+    assert "platform_quality_gate_checks_total" not in current_gate_expr
     assert 'status=~"ok|passed|success|not_applicable|skipped|na|n/a"' in current_gate_expr
     assert panels_by_title["Current Gate Health by Suite"]["gridPos"]["w"] == 6
     assert panels_by_title["Run Reliability by Suite (24h)"]["gridPos"]["w"] == 6
@@ -232,6 +241,7 @@ def test_jobs_dashboard_separates_current_gate_health_from_reliability():
     category_panel = panels_by_title["Test Category Pass Rate History"]
     assert category_panel["type"] == "state-timeline"
     assert "category" in category_panel["targets"][0]["expr"]
+    assert 'category!~"fixtures|golden|helpers"' in category_panel["targets"][0]["expr"]
     assert "Use the Suite filter" in category_panel["description"]
     assert "category-aware results" in category_panel["description"]
 
@@ -313,6 +323,8 @@ def test_jobs_dashboard_collapses_heavy_drilldowns_for_light_first_paint():
     assert failure_rate_panel["fieldConfig"]["defaults"]["max"] == 100
     assert failure_rate_panel["fieldConfig"]["defaults"]["thresholds"]["steps"][0]["color"] == "dark-blue"
     assert "increase(" not in failure_rate_panel["targets"][0]["expr"]
+    assert "platform_quality:check_status:present_1h" in failure_rate_panel["targets"][0]["expr"]
+    assert "platform_quality_gate_checks_total" not in failure_rate_panel["targets"][0]["expr"]
     assert "0 *" in failure_rate_panel["targets"][0]["expr"]
     assert "and on(suite)" not in failure_rate_panel["targets"][0]["expr"]
 
@@ -366,3 +378,12 @@ def test_lesavka_jenkins_job_has_daily_refresh_trigger():
     assert "scmpoll_spec('H/5 * * * *')" in lesavka_block
     assert "cron" in lesavka_block
     assert "spec('H H * * *')" in lesavka_block
+
+
+def test_typhon_jenkins_job_has_daily_refresh_trigger():
+    casc = pathlib.Path("services/jenkins/configmap-jcasc.yaml").read_text()
+    typhon_block = casc.split("pipelineJob('typhon')", 1)[1].split("pipelineJob(", 1)[0]
+
+    assert "scmpoll_spec('H/5 * * * *')" in typhon_block
+    assert "cron" in typhon_block
+    assert "spec('H H * * *')" in typhon_block
