@@ -2204,7 +2204,7 @@ data:
               "targetBlank": true
             }
           ],
-          "description": "Percent of CI runs that completed successfully in 24h; higher is better for release confidence."
+          "description": "Percent of published quality-gate runs that passed in 24h; higher means fresher healthy test signal."
         },
         {
           "id": 152,
@@ -2286,7 +2286,7 @@ data:
               "targetBlank": true
             }
           ],
-          "description": "CI runs that failed in 24h; zero is good, any value means recent test signal is noisy."
+          "description": "Published quality-gate runs that failed in 24h; zero is good, any value needs a look."
         },
         {
           "id": 153,
@@ -2368,7 +2368,7 @@ data:
               "targetBlank": true
             }
           ],
-          "description": "Suites with at least one CI run in 24h; full count means the dashboard signal is fresh."
+          "description": "Suites with at least one published quality-gate run in 24h; higher means fresher dashboard signal."
         },
         {
           "id": 154,

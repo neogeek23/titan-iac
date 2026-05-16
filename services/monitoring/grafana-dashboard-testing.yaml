@@ -86,7 +86,7 @@ data:
             },
             "textMode": "value"
           },
-          "description": "Percent of selected CI runs that finished successfully in 24h; higher is better."
+          "description": "Percent of selected quality-gate runs that passed in 24h; higher means fresher healthy test signal."
         },
         {
           "id": 3,
@@ -161,7 +161,7 @@ data:
             },
             "textMode": "value"
           },
-          "description": "Percent of selected CI runs that finished successfully in 30d; higher shows stable automation."
+          "description": "Percent of selected quality-gate runs that passed in 30d; higher means more stable test automation."
         },
         {
           "id": 4,
@@ -235,7 +235,7 @@ data:
             },
             "textMode": "value"
           },
-          "description": "Selected CI runs that failed in 24h; zero is good and anything else needs a look."
+          "description": "Selected quality-gate runs that failed in 24h; zero is good and anything else needs a look."
         },
         {
           "id": 5,
@@ -297,7 +297,7 @@ data:
             },
             "textMode": "value"
           },
-          "description": "Selected CI run count in 24h; zero means the dashboard may be stale."
+          "description": "Selected quality-gate run count in 24h; zero means the dashboard may be stale."
         },
         {
           "id": 6,
@@ -632,7 +632,7 @@ data:
               }
             }
           ],
-          "description": "Rolling CI run success rate. This can stay low after failed/debug runs even when Current Gate Health is green."
+          "description": "Rolling quality-gate pass rate. This can stay low after failed/debug runs even when Current Gate Health is green."
         },
         {
           "id": 17,
@@ -836,7 +836,7 @@ data:
               "id": 11,
               "type": "state-timeline",
               "title": "Run Reliability by Suite (7d rolling)",
-              "description": "Seven-day rolling run success rate per suite. Each suite gets its own lane, so brief failed/debug runs lower the lane color without creating unreadable 0/100 spikes.",
+              "description": "Seven-day rolling quality-gate pass rate per suite. Each suite gets its own lane, so brief failed/debug runs lower the lane color without creating unreadable 0/100 spikes.",
               "datasource": {
                 "type": "prometheus",
                 "uid": "atlas-vm"
@@ -1153,7 +1153,7 @@ data:
                   "mode": "multi"
                 }
               },
-              "description": "Twenty-four-hour rolling run counts for the selected suite/branch scope. This is volume, not a pass-rate percentage."
+              "description": "Twenty-four-hour rolling quality-gate run counts for the selected suite/branch scope. This is volume, not a pass-rate percentage."
             },
             {
               "id": 13,
@@ -2420,7 +2420,7 @@ data:
               "id": 145,
               "type": "state-timeline",
               "title": "Problematic Tests Over Time (Top failures)",
-              "description": "Top tests inside each hourly bucket. A test can show only 1-2 here while the 30d panel shows a larger total from earlier hours.",
+              "description": "Top failing tests inside each hourly bucket. Short current bars can still belong to tests with larger long-window totals.",
               "datasource": {
                 "type": "prometheus",
                 "uid": "atlas-vm"

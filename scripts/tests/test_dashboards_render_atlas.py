@@ -122,7 +122,7 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     assert panels_by_title["Suites Reporting (24h)"]["gridPos"] == {"h": 2, "w": 3, "x": 21, "y": 13}
     suites_reporting_expr = panels_by_title["Suites Reporting (24h)"]["targets"][0]["expr"]
     assert "> bool 0" in suites_reporting_expr
-    assert "Suites with at least one CI run" in panels_by_title["Suites Reporting (24h)"]["description"]
+    assert "published quality-gate run" in panels_by_title["Suites Reporting (24h)"]["description"]
     assert panels_by_title["LOC Clean Suites"]["gridPos"] == {"h": 2, "w": 3, "x": 21, "y": 17}
     assert panels_by_title["GitOps Health"]["type"] == "state-timeline"
     assert panels_by_title["GitOps Health"]["gridPos"] == {"h": 6, "w": 6, "x": 15, "y": 7}
