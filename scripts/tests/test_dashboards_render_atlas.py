@@ -82,7 +82,8 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     assert panels_by_title["UPS History (Power Draw)"]["options"]["legend"]["placement"] == "bottom"
     assert panels_by_title["UPS History (Power Draw)"]["options"]["legend"]["displayMode"] == "list"
     assert panels_by_title["UPS History (Power Draw)"]["fieldConfig"]["defaults"]["custom"]["drawStyle"] == "line"
-    assert panels_by_title["UPS History (Power Draw)"]["fieldConfig"]["defaults"]["custom"]["fillOpacity"] == 18
+    assert panels_by_title["UPS History (Power Draw)"]["fieldConfig"]["defaults"]["custom"]["fillOpacity"] == 0
+    assert all(target["expr"].startswith("max(") for target in panels_by_title["UPS History (Power Draw)"]["targets"])
     ups_overrides = panels_by_title["UPS History (Power Draw)"]["fieldConfig"]["overrides"]
     ups_override_by_name = {override["matcher"]["options"]: override for override in ups_overrides}
     assert ups_override_by_name["Pyrphoros"]["properties"] == [
@@ -119,7 +120,8 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     gitops_expr = panels_by_title["GitOps Health"]["targets"][0]["expr"]
     assert "Kustomizations Not Suspended" in gitops_expr
     assert "HelmReleases Not Suspended" in gitops_expr
-    assert panels_by_title["Gate Checks Passing by Suite"]["options"]["legend"]["displayMode"] == "hidden"
+    assert panels_by_title["Gate Checks Passing by Suite"]["options"]["legend"]["displayMode"] == "list"
+    assert panels_by_title["Gate Checks Passing by Suite"]["options"]["legend"]["placement"] == "bottom"
     assert panels_by_title["Gate Checks Passing by Suite"]["options"]["mergeValues"] is False
     assert panels_by_title["Gate Checks Passing by Suite"]["options"]["showValue"] == "auto"
     assert "rowHeight" not in panels_by_title["Gate Checks Passing by Suite"]["options"]

@@ -730,11 +730,11 @@ ANANKE_UPS_DRAW_WATTS_TETHYS = (
     f'* ananke_ups_power_nominal_watts{{{ANANKE_UPS_TETHYS_SELECTOR}}}) / 100) or on() vector(0)'
 )
 ANANKE_UPS_DRAW_WATTS_DB_SERIES = (
-    f'((ananke_ups_load_percent{{{ANANKE_UPS_DB_SELECTOR}}} '
+    f'max((ananke_ups_load_percent{{{ANANKE_UPS_DB_SELECTOR}}} '
     f'* ananke_ups_power_nominal_watts{{{ANANKE_UPS_DB_SELECTOR}}}) / 100)'
 )
 ANANKE_UPS_DRAW_WATTS_TETHYS_SERIES = (
-    f'((ananke_ups_load_percent{{{ANANKE_UPS_TETHYS_SELECTOR}}} '
+    f'max((ananke_ups_load_percent{{{ANANKE_UPS_TETHYS_SELECTOR}}} '
     f'* ananke_ups_power_nominal_watts{{{ANANKE_UPS_TETHYS_SELECTOR}}}) / 100)'
 )
 ANANKE_UPS_RUNTIME_BY_SOURCE = f"ananke_ups_runtime_seconds{{{ANANKE_SELECTOR}}}"
@@ -1932,7 +1932,7 @@ def build_overview():
         "drawStyle": "line",
         "lineInterpolation": "linear",
         "lineWidth": 2,
-        "fillOpacity": 18,
+        "fillOpacity": 0,
         "showPoints": "never",
         "spanNulls": True,
     }
@@ -2225,7 +2225,7 @@ def build_overview():
             description="Percent of current gate dimensions passing per suite over time. There are seven gate dimensions, so 85.7% means one gate is failing.",
         )
     )
-    panels[-1]["options"]["legend"] = {"displayMode": "hidden", "placement": "bottom"}
+    panels[-1]["options"]["legend"] = {"displayMode": "list", "placement": "bottom"}
     panels[-1]["options"]["mergeValues"] = False
     panels[-1]["options"]["showValue"] = "auto"
     for panel_id, title, metric, x_pos, description in [
