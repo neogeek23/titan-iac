@@ -67,6 +67,9 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     dashboard = mod.build_overview()
     panels_by_title = {panel["title"]: panel for panel in flatten_panels(dashboard["panels"])}
 
+    assert dashboard["links"] == [
+        {"title": "Open Atlas Testing", "url": "/d/atlas-testing", "targetBlank": True}
+    ]
     assert "Platform Test Success Rate" not in panels_by_title
     assert panels_by_title["Gate Checks Passing by Suite"]["type"] == "bargauge"
     assert panels_by_title["Gate Checks Passing by Suite"]["options"]["displayMode"] == "basic"
@@ -108,6 +111,18 @@ def test_testing_suite_variable_uses_canonical_values_only():
     assert not any(alias in variable["query"] for alias in legacy_names)
     assert not any(alias in variable["allValue"] for alias in legacy_names)
     assert [option["value"] for option in variable["options"]] == mod.PLATFORM_TEST_SUITE_NAMES
+
+
+def test_testing_dashboard_is_public_but_jobs_dashboard_remains_internal():
+    mod = load_module()
+    jobs = mod.build_jobs_dashboard()
+    testing = mod.build_testing_dashboard()
+
+    assert jobs["folderUid"] == mod.PRIVATE_FOLDER
+    assert jobs["editable"] is True
+    assert testing["uid"] == "atlas-testing"
+    assert testing["folderUid"] == mod.PUBLIC_DASHBOARD_FOLDER
+    assert testing["editable"] is False
 
 
 def test_jobs_dashboard_separates_current_gate_health_from_reliability():

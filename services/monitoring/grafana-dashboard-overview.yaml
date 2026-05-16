@@ -3959,5 +3959,11 @@ data:
         "to": "now"
       },
       "refresh": "1m",
-      "links": []
+      "links": [
+        {
+          "title": "Open Atlas Testing",
+          "url": "/d/atlas-testing",
+          "targetBlank": true
+        }
+      ]
     }

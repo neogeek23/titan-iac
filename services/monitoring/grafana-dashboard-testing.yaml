@@ -10,8 +10,8 @@ data:
     {
       "uid": "atlas-testing",
       "title": "Atlas Testing",
-      "folderUid": "atlas-internal",
-      "editable": true,
+      "folderUid": "atlas-public",
+      "editable": false,
       "panels": [
         {
           "id": 2,

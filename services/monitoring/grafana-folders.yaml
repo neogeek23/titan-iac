@@ -19,6 +19,15 @@ data:
             permission: Edit
           - role: Admin
             permission: Admin
+      - uid: atlas-public
+        title: Atlas Public
+        permissions:
+          - role: Viewer
+            permission: View
+          - role: Editor
+            permission: Edit
+          - role: Admin
+            permission: Admin
       - uid: atlas-internal
         title: Atlas Internal
         permissions:

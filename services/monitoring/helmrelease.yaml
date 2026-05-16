@@ -517,13 +517,22 @@ spec:
               path: /var/lib/grafana/dashboards/jobs
           - name: testing
             orgId: 1
-            folder: Atlas Internal
+            folder: Atlas Public
             type: file
             disableDeletion: false
-            editable: true
+            editable: false
             updateIntervalSeconds: 10
             options:
               path: /var/lib/grafana/dashboards/testing
+          - name: testing-public
+            orgId: 2
+            folder: Atlas Public
+            type: file
+            disableDeletion: false
+            editable: false
+            updateIntervalSeconds: 10
+            options:
+              path: /var/lib/grafana/dashboards/testing-public
           - name: power
             orgId: 1
             folder: Atlas Internal
@@ -544,6 +553,7 @@ spec:
       mail: grafana-dashboard-mail
       jobs: grafana-dashboard-jobs
       testing: grafana-dashboard-testing
+      testing-public: grafana-dashboard-testing
       power: grafana-dashboard-power
     extraConfigmapMounts:
       - name: grafana-folders

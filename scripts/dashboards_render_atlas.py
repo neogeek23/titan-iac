@@ -34,6 +34,7 @@ data:
 
 PROM_DS = {"type": "prometheus", "uid": "atlas-vm"}
 PUBLIC_FOLDER = "overview"
+PUBLIC_DASHBOARD_FOLDER = "atlas-public"
 PRIVATE_FOLDER = "atlas-internal"
 ASTRAIOS_MOUNTPOINT = "/mnt/astraios"
 GLOBAL_STATUS_COLOR_TONES = {
@@ -1515,6 +1516,7 @@ DASHBOARD_LINK_TITLES = {
     "atlas-network": "Open Atlas Network",
     "atlas-mail": "Open Atlas Mail",
     "atlas-jobs": "Open Atlas Testing",
+    "atlas-testing": "Open Atlas Testing",
     "atlas-power": "Open Atlas Power",
     "atlas-gitops": "Open Atlas GitOps",
     "atlas-gpu": "Open Atlas GPU",
@@ -2574,7 +2576,7 @@ def build_overview():
         },
         "time": {"from": "now-1h", "to": "now"},
         "refresh": "1m",
-        "links": [],
+        "links": link_to("atlas-testing"),
     }
 
 
@@ -4333,6 +4335,8 @@ def build_jobs_dashboard():
 def build_testing_dashboard():
     dashboard = build_jobs_dashboard()
     dashboard["uid"] = "atlas-testing"
+    dashboard["folderUid"] = PUBLIC_DASHBOARD_FOLDER
+    dashboard["editable"] = False
     return dashboard
 
 
