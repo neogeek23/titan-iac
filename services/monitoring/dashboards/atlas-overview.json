@@ -2001,8 +2001,9 @@
         "mergeValues": false,
         "showValue": "auto",
         "legend": {
-          "displayMode": "hidden",
-          "placement": "bottom"
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
         },
         "tooltip": {
           "mode": "multi",
