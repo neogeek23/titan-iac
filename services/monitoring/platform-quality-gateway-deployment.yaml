@@ -38,6 +38,8 @@ spec:
                     operator: In
                     values:
                       - rpi5
+                  - key: node-role.kubernetes.io/worker
+                    operator: Exists
       containers:
         - name: pushgateway
           image: prom/pushgateway:v1.11.2
