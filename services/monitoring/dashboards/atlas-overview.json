@@ -1909,35 +1909,47 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "dark-blue",
+                "color": "#1f60c4",
                 "value": null
               },
               {
-                "color": "semi-dark-blue",
+                "color": "#2870b8",
                 "value": 1
               },
               {
-                "color": "dark-green",
+                "color": "#2f8599",
                 "value": 2
               },
               {
-                "color": "semi-dark-green",
+                "color": "#2f9e44",
+                "value": 3
+              },
+              {
+                "color": "#76a935",
                 "value": 4
               },
               {
-                "color": "dark-yellow",
+                "color": "#d4b106",
                 "value": 5
               },
               {
-                "color": "dark-orange",
+                "color": "#d69605",
+                "value": 6
+              },
+              {
+                "color": "#e06c00",
                 "value": 7
               },
               {
-                "color": "semi-dark-red",
+                "color": "#d95718",
+                "value": 8
+              },
+              {
+                "color": "#c92a2a",
                 "value": 9
               },
               {
-                "color": "dark-red",
+                "color": "#8f1d1d",
                 "value": 10
               }
             ]
@@ -1956,8 +1968,8 @@
         "mergeValues": true,
         "showValue": "never",
         "legend": {
-          "displayMode": "table",
-          "placement": "right"
+          "displayMode": "hidden",
+          "placement": "bottom"
         },
         "tooltip": {
           "mode": "multi",
@@ -2793,8 +2805,7 @@
         "tooltip": {
           "mode": "single",
           "sort": "none"
-        },
-        "rowHeight": 0.95
+        }
       },
       "links": [
         {

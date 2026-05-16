@@ -100,9 +100,11 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     assert panels_by_title["Fan Intensity History"]["fieldConfig"]["defaults"]["max"] == 10
     assert panels_by_title["Fan Intensity History"]["targets"][0]["legendFormat"] == "{{fan}}"
     fan_steps = panels_by_title["Fan Intensity History"]["fieldConfig"]["defaults"]["thresholds"]["steps"]
-    assert {"color": "semi-dark-blue", "value": 1} in fan_steps
-    assert {"color": "semi-dark-green", "value": 4} in fan_steps
-    assert {"color": "semi-dark-red", "value": 9} in fan_steps
+    assert [step["value"] for step in fan_steps] == [None, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    assert fan_steps[0]["color"] == "#1f60c4"
+    assert fan_steps[5]["color"] == "#d4b106"
+    assert fan_steps[-1]["color"] == "#8f1d1d"
+    assert panels_by_title["Fan Intensity History"]["options"]["legend"]["displayMode"] == "hidden"
 
     assert panels_by_title["Flux Source"]["type"] == "stat"
     assert panels_by_title["Flux Source"]["gridPos"] == {"h": 2, "w": 3, "x": 21, "y": 7}
@@ -116,7 +118,7 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     assert "Kustomizations Not Suspended" in gitops_expr
     assert "HelmReleases Not Suspended" in gitops_expr
     assert panels_by_title["Gate Checks Passing by Suite"]["options"]["legend"]["displayMode"] == "hidden"
-    assert panels_by_title["Gate Checks Passing by Suite"]["options"]["rowHeight"] == 0.95
+    assert "rowHeight" not in panels_by_title["Gate Checks Passing by Suite"]["options"]
 
     pvc_backup_expr = panels_by_title["PVC Backup Health / Age"]["targets"][0]["expr"]
     assert "backup-telemetry-missing" in pvc_backup_expr

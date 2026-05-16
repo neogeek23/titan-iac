@@ -1834,14 +1834,17 @@ def build_overview():
     fan_intensity_thresholds = {
         "mode": "absolute",
         "steps": [
-            {"color": dark_blue, "value": None},
-            {"color": "semi-dark-blue", "value": 1},
-            {"color": dark_green, "value": 2},
-            {"color": "semi-dark-green", "value": 4},
-            {"color": dark_yellow, "value": 5},
-            {"color": dark_orange, "value": 7},
-            {"color": "semi-dark-red", "value": 9},
-            {"color": dark_red, "value": 10},
+            {"color": "#1f60c4", "value": None},
+            {"color": "#2870b8", "value": 1},
+            {"color": "#2f8599", "value": 2},
+            {"color": "#2f9e44", "value": 3},
+            {"color": "#76a935", "value": 4},
+            {"color": "#d4b106", "value": 5},
+            {"color": "#d69605", "value": 6},
+            {"color": "#e06c00", "value": 7},
+            {"color": "#d95718", "value": 8},
+            {"color": "#c92a2a", "value": 9},
+            {"color": "#8f1d1d", "value": 10},
         ],
     }
     fan_intensity_expr = (
@@ -2112,7 +2115,7 @@ def build_overview():
         links=overview_link("atlas-power"),
         description="Fan intensity lanes on the 0-10 controller scale. Cooler colors are quiet/low intensity; warmer colors mean the enclosure is pushing harder.",
     )
-    fan_panel["options"]["legend"] = {"displayMode": "table", "placement": "right"}
+    fan_panel["options"]["legend"] = {"displayMode": "hidden", "placement": "bottom"}
     fan_panel["options"]["tooltip"] = {"mode": "multi", "sort": "none"}
     panels.append(fan_panel)
     flux_source = stat_panel(
@@ -2230,7 +2233,6 @@ def build_overview():
         )
     )
     panels[-1]["options"]["legend"] = {"displayMode": "hidden", "placement": "bottom"}
-    panels[-1]["options"]["rowHeight"] = 0.95
     for panel_id, title, metric, x_pos, description in [
         (
             142,
