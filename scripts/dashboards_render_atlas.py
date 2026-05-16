@@ -334,7 +334,7 @@ STUCK_TERMINATING_EXPR = (
 UPTIME_WINDOW = "365d"
 # vmalert precomputes the expensive long-window rollup so Grafana only reads one compact series.
 UPTIME_RECORDING_METRIC = f'atlas:availability:ratio_{UPTIME_WINDOW}{{scope="atlas"}}'
-UPTIME_RECORDING_EXPR = f"last_over_time({UPTIME_RECORDING_METRIC}[30m])"
+UPTIME_RECORDING_EXPR = f"last_over_time({UPTIME_RECORDING_METRIC}[24h])"
 TRAEFIK_READY_EXPR = (
     "("
     'sum(kube_deployment_status_replicas_available{namespace=~"traefik|kube-system",deployment="traefik"})'
@@ -627,6 +627,16 @@ QUALITY_GATE_SMELL_INFRACTIONS_BY_SUITE = (
 QUALITY_GATE_SMELL_INFRACTIONS_BY_SUITE_WITH_MISSING = (
     f"({QUALITY_GATE_SMELL_INFRACTIONS_BY_SUITE}) or on(suite) (0 * ({QUALITY_GATE_SUITE_INDEX_30D}) - 1)"
 )
+PLATFORM_TEST_CHECKS_SELECTOR = (
+    f'__name__=~".*_quality_gate_checks_total",suite=~"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}",'
+    f"{PLATFORM_TEST_EXPORT_FILTER}"
+)
+PLATFORM_TEST_CURRENT_GATE_HEALTH_BY_SUITE = (
+    f'(100 * sum by (suite) (max by (suite, check) '
+    f'(({{{PLATFORM_TEST_CHECKS_SELECTOR},result=~"{PLATFORM_TEST_NON_FAILURE_STATUS}"}} > bool 0))) '
+    f'/ clamp_min(sum by (suite) (max by (suite, check) '
+    f'(({{{PLATFORM_TEST_CHECKS_SELECTOR}}} > bool 0))), 1))'
+)
 PVC_BACKUP_AGE_HOURS_BY_PVC = "sort_desc(max by (namespace, pvc) (pvc_backup_age_hours or on(namespace, pvc) ((1 - pvc_backup_health) * 999)))"
 ANANKE_SELECTOR = 'job="ananke-power"'
 ANANKE_UPS_DB_NAME = "Pyrphoros"
@@ -651,12 +661,24 @@ GITOPS_KUSTOMIZATION_READY_PCT = (
     f"100 * sum(max by (namespace, name) (ananke_gitops_kustomization_ready{{{GITOPS_SELECTOR}}})) "
     f"/ clamp_min(count(max by (namespace, name) (ananke_gitops_kustomization_ready{{{GITOPS_SELECTOR}}})), 1)"
 )
+GITOPS_KUSTOMIZATION_READY_COUNT = (
+    f"sum(max by (namespace, name) (ananke_gitops_kustomization_ready{{{GITOPS_SELECTOR}}})) or on() vector(0)"
+)
+GITOPS_KUSTOMIZATION_TOTAL_COUNT = (
+    f"count(max by (namespace, name) (ananke_gitops_kustomization_ready{{{GITOPS_SELECTOR}}})) or on() vector(0)"
+)
 GITOPS_KUSTOMIZATION_SUSPENDED = (
     f"sum(max by (namespace, name) (ananke_gitops_kustomization_suspended{{{GITOPS_SELECTOR}}})) or on() vector(0)"
 )
 GITOPS_HELM_READY_PCT = (
     f"100 * sum(max by (namespace, name) (ananke_gitops_helmrelease_ready{{{GITOPS_SELECTOR}}})) "
     f"/ clamp_min(count(max by (namespace, name) (ananke_gitops_helmrelease_ready{{{GITOPS_SELECTOR}}})), 1)"
+)
+GITOPS_HELM_READY_COUNT = (
+    f"sum(max by (namespace, name) (ananke_gitops_helmrelease_ready{{{GITOPS_SELECTOR}}})) or on() vector(0)"
+)
+GITOPS_HELM_TOTAL_COUNT = (
+    f"count(max by (namespace, name) (ananke_gitops_helmrelease_ready{{{GITOPS_SELECTOR}}})) or on() vector(0)"
 )
 GITOPS_HELM_SUSPENDED = (
     f"sum(max by (namespace, name) (ananke_gitops_helmrelease_suspended{{{GITOPS_SELECTOR}}})) or on() vector(0)"
@@ -1000,6 +1022,73 @@ def timeseries_panel(
     return panel
 
 
+def state_timeline_panel(
+    panel_id,
+    title,
+    expr,
+    grid,
+    *,
+    description,
+    thresholds,
+    unit="percent",
+    min_value=0,
+    max_value=100,
+    legend="{{suite}}",
+    links=None,
+    data_links=None,
+):
+    """Return a lane-style state timeline panel for categorical health over time."""
+    defaults = {
+        "color": {"mode": "thresholds"},
+        "unit": unit,
+        "thresholds": thresholds,
+        "custom": {
+            "fillOpacity": 70,
+            "lineWidth": 0,
+            "spanNulls": True,
+        },
+    }
+    if min_value is not None:
+        defaults["min"] = min_value
+    if max_value is not None:
+        defaults["max"] = max_value
+    panel = {
+        "id": panel_id,
+        "type": "state-timeline",
+        "title": title,
+        "description": description,
+        "datasource": PROM_DS,
+        "gridPos": grid,
+        "targets": [{"expr": expr, "refId": "A", "legendFormat": legend}],
+        "fieldConfig": {"defaults": defaults, "overrides": []},
+        "options": {
+            "mergeValues": True,
+            "showValue": "never",
+            "legend": {"displayMode": "list", "placement": "bottom"},
+            "tooltip": {"mode": "single", "sort": "none"},
+        },
+    }
+    if links:
+        panel["links"] = links
+    if data_links:
+        panel["fieldConfig"]["defaults"]["links"] = data_links
+    return panel
+
+
+def apply_bar_timeseries_style(panel, *, stacked=False, fill_opacity=70):
+    """Make a time-series panel read as volume bars instead of interpolated lines."""
+    panel["fieldConfig"]["defaults"]["custom"] = {
+        "drawStyle": "bars",
+        "barAlignment": 0,
+        "lineWidth": 0,
+        "fillOpacity": fill_opacity,
+        "spanNulls": True,
+    }
+    if stacked:
+        panel["fieldConfig"]["defaults"]["custom"]["stacking"] = {"mode": "normal", "group": "A"}
+    return panel
+
+
 def table_panel(
     panel_id,
     title,
@@ -1015,6 +1104,7 @@ def table_panel(
     format=None,
     description=None,
     field_overrides=None,
+    links=None,
 ):
     """Return a Grafana table panel definition."""
     # Optional PromQL subquery helpers in expr: share(), etc.
@@ -1041,6 +1131,8 @@ def table_panel(
         panel["transformations"] = transformations
     if description:
         panel["description"] = description
+    if links:
+        panel["links"] = links
     return panel
 
 
@@ -1543,7 +1635,7 @@ def build_overview():
             "decimals": 4,
             "text_mode": "value",
             "instant": True,
-            "description": "Rolling 365-day availability from vmalert's precomputed atlas:availability:ratio_365d series. Missing slots before the first raw availability sample are filled as 100% up; observed down samples count as down, while scrape gaps are ignored.",
+            "description": "Rolling 365-day availability from vmalert's precomputed atlas:availability:ratio_365d series. Grafana keeps the last successful rollup for up to 24h so one missed long-window evaluation does not render as No data.",
         },
         {
             "id": 4,
@@ -1691,6 +1783,16 @@ def build_overview():
             {"color": "green", "value": 98},
         ],
     }
+    test_success_thresholds = {
+        "mode": "absolute",
+        "steps": [
+            {"color": "red", "value": None},
+            {"color": "orange", "value": 90},
+            {"color": "yellow", "value": 93},
+            {"color": "green", "value": 95},
+            {"color": "blue", "value": 100},
+        ],
+    }
     ups_text = {"titleSize": 14, "valueSize": 30}
     for panel_id, title, draw_expr, runtime_expr, y_pos in [
         (40, "Pyrphoros UPS Current", ANANKE_UPS_DRAW_WATTS_DB, ANANKE_UPS_RUNTIME_DB, 7),
@@ -1721,19 +1823,22 @@ def build_overview():
         panels.append(panel)
 
     panels.append(
-        timeseries_panel(
-            41,
-            "UPS History (Power Draw)",
-            None,
-            {"h": 6, "w": 6, "x": 6, "y": 7},
-            unit="watt",
-            targets=[
-                {"refId": "A", "expr": ANANKE_UPS_DRAW_WATTS_DB_SERIES, "legendFormat": ANANKE_UPS_DB_NAME},
-                {"refId": "B", "expr": ANANKE_UPS_DRAW_WATTS_TETHYS_SERIES, "legendFormat": ANANKE_UPS_TETHYS_NAME},
-            ],
-            legend_display="table",
-            legend_placement="right",
-            links=overview_link("atlas-power"),
+        apply_bar_timeseries_style(
+            timeseries_panel(
+                41,
+                "UPS History (Power Draw)",
+                None,
+                {"h": 6, "w": 6, "x": 6, "y": 7},
+                unit="watt",
+                targets=[
+                    {"refId": "A", "expr": ANANKE_UPS_DRAW_WATTS_DB_SERIES, "legendFormat": ANANKE_UPS_DB_NAME},
+                    {"refId": "B", "expr": ANANKE_UPS_DRAW_WATTS_TETHYS_SERIES, "legendFormat": ANANKE_UPS_TETHYS_NAME},
+                ],
+                legend_display="table",
+                legend_placement="right",
+                links=overview_link("atlas-power"),
+            ),
+            stacked=False,
         )
     )
     temp_panel = stat_panel(
@@ -1911,77 +2016,71 @@ def build_overview():
             links=overview_link("atlas-power"),
         )
     )
-    gitops_panel = stat_panel(
-        140,
-        "GitOps Status",
+    panels.append(
+        table_panel(
+            140,
+            "Flux Source",
+            f"{GITOPS_SOURCE_INFO} or on() vector(0)",
+            {"h": 2, "w": 6, "x": 18, "y": 13},
+            instant=True,
+            format="table",
+            transformations=[
+                {"id": "labelsToFields", "options": {}},
+                {
+                    "id": "organize",
+                    "options": {
+                        "excludeByName": {
+                            "Time": True,
+                            "Value": True,
+                            "namespace": True,
+                            "name": True,
+                        }
+                    },
+                },
+            ],
+            options={"showColumnFilters": False},
+            filterable=False,
+            footer={"show": False, "fields": "", "calcs": []},
+            links=overview_link("atlas-gitops"),
+            description="Flux GitRepository branch and revision reported by Ananke. Value is hidden here on purpose.",
+        )
+    )
+    gitops_counts = stat_panel(
+        150,
+        "GitOps Counts",
         None,
-        {"h": 6, "w": 6, "x": 18, "y": 13},
+        {"h": 2, "w": 6, "x": 18, "y": 15},
         unit="none",
         text_mode="name_and_value",
         decimals=0,
         targets=[
-            {"expr": f"{GITOPS_SOURCE_INFO} or on() vector(0)", "refId": "A", "legendFormat": "Flux {{branch}} · {{revision}}", "instant": True},
-            {"expr": GITOPS_KUSTOMIZATION_READY_PCT, "refId": "B", "legendFormat": "Kustomizations Ready %", "instant": True},
-            {"expr": GITOPS_KUSTOMIZATION_SUSPENDED, "refId": "C", "legendFormat": "Kustomizations Suspended", "instant": True},
-            {"expr": GITOPS_HELM_READY_PCT, "refId": "D", "legendFormat": "Helm Ready %", "instant": True},
-            {"expr": GITOPS_HELM_SUSPENDED, "refId": "E", "legendFormat": "Helm Suspended", "instant": True},
+            {"expr": GITOPS_KUSTOMIZATION_READY_COUNT, "refId": "A", "legendFormat": "K Ready", "instant": True},
+            {"expr": GITOPS_KUSTOMIZATION_TOTAL_COUNT, "refId": "B", "legendFormat": "K Total", "instant": True},
+            {"expr": GITOPS_KUSTOMIZATION_SUSPENDED, "refId": "C", "legendFormat": "K Susp", "instant": True},
+            {"expr": GITOPS_HELM_READY_COUNT, "refId": "D", "legendFormat": "H Ready", "instant": True},
+            {"expr": GITOPS_HELM_TOTAL_COUNT, "refId": "E", "legendFormat": "H Total", "instant": True},
+            {"expr": GITOPS_HELM_SUSPENDED, "refId": "F", "legendFormat": "H Susp", "instant": True},
         ],
-        field_overrides=[
-            {
-                "matcher": {"id": "byRegexp", "options": ".*Ready %"},
-                "properties": [
-                    {"id": "unit", "value": "percent"},
-                    {"id": "decimals", "value": 1},
-                    {
-                        "id": "thresholds",
-                        "value": {
-                            "mode": "absolute",
-                            "steps": [
-                                {"color": "red", "value": None},
-                                {"color": "yellow", "value": 99},
-                                {"color": "blue", "value": 100},
-                            ],
-                        },
-                    },
-                ],
-            },
-            {
-                "matcher": {"id": "byRegexp", "options": ".*Suspended"},
-                "properties": [
-                    {
-                        "id": "thresholds",
-                        "value": {
-                            "mode": "absolute",
-                            "steps": [
-                                {"color": "blue", "value": None},
-                                {"color": "red", "value": 1},
-                            ],
-                        },
-                    }
-                ],
-            },
-            {
-                "matcher": {"id": "byRegexp", "options": "Flux .*"},
-                "properties": [
-                    {"id": "color", "value": {"mode": "fixed", "fixedColor": "gray"}},
-                    {"id": "decimals", "value": 0},
-                ],
-            },
-        ],
-        thresholds={
-            "mode": "absolute",
-            "steps": [
-                {"color": "red", "value": None},
-                {"color": "blue", "value": 100},
-            ],
-        },
-        orientation="vertical",
-        wide_layout=False,
         links=overview_link("atlas-gitops"),
-        description="Flux branch/revision plus compact readiness and suspended counts from Ananke's GitOps object-state exporter.",
+        description="K = Kustomizations, H = HelmReleases. Ready and total are shown as counts; suspended should stay zero.",
     )
-    gitops_panel["options"]["text"] = {"valueSize": 18}
-    panels.append(gitops_panel)
+    gitops_counts["options"]["text"] = {"titleSize": 11, "valueSize": 18}
+    panels.append(gitops_counts)
+    panels.append(
+        state_timeline_panel(
+            151,
+            "GitOps Ready History",
+            (
+                f'label_replace({GITOPS_KUSTOMIZATION_READY_PCT}, "kind", "Kustomizations", "__name__", ".*") '
+                f'or label_replace({GITOPS_HELM_READY_PCT}, "kind", "HelmReleases", "__name__", ".*")'
+            ),
+            {"h": 2, "w": 6, "x": 18, "y": 17},
+            thresholds=test_success_thresholds,
+            legend="{{kind}}",
+            links=overview_link("atlas-gitops"),
+            description="Compact readiness history. Full object tables live in Atlas GitOps.",
+        )
+    )
 
     panels.append(
         bargauge_panel(
@@ -1999,69 +2098,50 @@ def build_overview():
             include_color=False,
         )
     )
-    panels.append(
-        {
-            "id": 45,
-            "type": "timeseries",
-            "title": "Ariadne Attempts / Failures",
-            "datasource": PROM_DS,
-            "gridPos": {"h": 6, "w": 6, "x": 12, "y": 7},
-            "targets": [
-                {"expr": f"{ARIADNE_TASK_ATTEMPTS_SERIES} or on() vector(0)", "refId": "A", "legendFormat": "Attempts"},
-                {"expr": f"{ARIADNE_TASK_FAILURES_SERIES} or on() vector(0)", "refId": "B", "legendFormat": "Failures"},
-            ],
-            "fieldConfig": {
-                "defaults": {"unit": "none"},
-                "overrides": [
-                    {
-                        "matcher": {"id": "byName", "options": "Attempts"},
-                        "properties": [
-                            {"id": "color", "value": {"mode": "fixed", "fixedColor": "green"}}
-                        ],
-                    },
-                    {
-                        "matcher": {"id": "byName", "options": "Failures"},
-                        "properties": [
-                            {"id": "color", "value": {"mode": "fixed", "fixedColor": "red"}}
-                        ],
-                    },
-                ],
-            },
-            "options": {
-                "legend": {"displayMode": "table", "placement": "right"},
-                "tooltip": {"mode": "multi"},
-            },
-            "links": overview_link("atlas-jobs"),
-        }
-    )
-    test_success = timeseries_panel(
-        46,
-        "Platform Test Success Rate",
+    ariadne_volume = timeseries_panel(
+        45,
+        "Ariadne Run Volume",
         None,
-        {"h": 6, "w": 6, "x": 18, "y": 7},
-        unit="percent",
-        targets=overview_platform_test_success_targets(),
+        {"h": 6, "w": 6, "x": 12, "y": 7},
+        unit="none",
+        targets=[
+            {"expr": f"{ARIADNE_TASK_ATTEMPTS_SERIES} or on() vector(0)", "refId": "A", "legendFormat": "Attempts"},
+            {"expr": f"{ARIADNE_TASK_FAILURES_SERIES} or on() vector(0)", "refId": "B", "legendFormat": "Failures"},
+        ],
         legend_display="table",
         legend_placement="right",
-        legend_calcs=["lastNotNull"],
-        links=overview_link("atlas-testing"),
+        links=overview_link("atlas-jobs"),
     )
-    test_success["fieldConfig"]["defaults"]["min"] = 0
-    test_success["fieldConfig"]["defaults"]["max"] = 100
-    test_success["fieldConfig"]["defaults"]["custom"] = {
-        "drawStyle": "line",
-        "lineInterpolation": "linear",
-        "lineWidth": 2,
-        "fillOpacity": 10,
-        "showPoints": "always",
-        "pointSize": 4,
-        "spanNulls": True,
-    }
-    test_success["timeFrom"] = "7d"
-    test_success["description"] = (
-        "Per-run interval pass points (0-100) for each software suite over the last 7 days. Points are connected to show trend; missing-run intervals are ignored."
+    ariadne_volume["fieldConfig"]["overrides"] = [
+        {
+            "matcher": {"id": "byName", "options": "Attempts"},
+            "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "green"}}],
+        },
+        {
+            "matcher": {"id": "byName", "options": "Failures"},
+            "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "red"}}],
+        },
+    ]
+    panels.append(apply_bar_timeseries_style(ariadne_volume, stacked=False))
+    panels.append(
+        bargauge_panel(
+            46,
+            "Platform Gate Health by Suite",
+            PLATFORM_TEST_CURRENT_GATE_HEALTH_BY_SUITE,
+            {"h": 6, "w": 6, "x": 18, "y": 7},
+            unit="percent",
+            instant=True,
+            legend="{{suite}}",
+            sort_order="asc",
+            thresholds=test_success_thresholds,
+            decimals=1,
+            links=overview_link("atlas-testing"),
+        )
     )
-    panels.append(test_success)
+    panels[-1]["description"] = (
+        "Latest quality-gate health by suite. This mirrors the testing dashboard's current gate health "
+        "instead of plotting sparse per-run success spikes."
+    )
     for panel_id, title, metric, x_pos, description in [
         (
             142,
@@ -3483,7 +3563,12 @@ def build_jobs_dashboard():
         total_checks = (
             f'sum by (suite) (max by (suite, check) (({{{checks_selector},check=~"{regex}"}} > bool 0)))'
         )
-        return f"(100 * ({state_checks}) / clamp_min(({total_checks}), 1)) and on(suite) (({total_checks}) > 0)"
+        state_percent = f"(100 * ({state_checks}) / clamp_min(({total_checks}), 1))"
+        zero_with_evidence = f"(0 * ({total_checks}))"
+        return (
+            f"(({state_percent}) or on(suite) ({zero_with_evidence})) "
+            f"and on(suite) (({total_checks}) > 0)"
+        )
 
     rollup_failed_tests = (
         f'sum by (suite, test) (platform_quality:test_case_status:count_1h{{suite=~"{suite_var}",branch!="",branch=~"{branch_var}",test!="",test!="__no_test_cases__",status="failed"}})'
@@ -3536,7 +3621,15 @@ def build_jobs_dashboard():
         f'sort_desc(count by (suite, branch) (max_over_time(platform_quality_gate_build_info{{{build_info_selector}}}[30d])))'
     )
     non_primary_branch_evidence = (
-        f'sort_desc(count by (suite, branch) (max_over_time(platform_quality_gate_build_info{{{build_info_selector},branch!~"main|master|origin/main|origin/master|unknown"}}[30d])))'
+        f'count by (suite) (max_over_time(platform_quality_gate_build_info{{{build_info_selector},branch!~"main|master|origin/main|origin/master|unknown"}}[30d]))'
+    )
+    branch_evidence_by_suite = (
+        f'count by (suite) (max_over_time(platform_quality_gate_build_info{{{build_info_selector}}}[30d]))'
+    )
+    primary_branch_clean_by_suite = (
+        f'sort_desc((100 * ((({branch_evidence_by_suite}) > bool 0) '
+        f'unless on(suite) (({non_primary_branch_evidence}) > bool 0))) '
+        f'or on(suite) (0 * (({branch_evidence_by_suite}) > bool 0)))'
     )
 
     def _missing_suite_series(presence_expr: str) -> str:
@@ -3609,54 +3702,6 @@ def build_jobs_dashboard():
             {"color": dark_red, "value": 1},
         ],
     }
-
-    def _state_timeline_panel(
-        panel_id: int,
-        title: str,
-        expr: str,
-        grid: dict,
-        *,
-        description: str,
-        thresholds: dict,
-        unit: str = "percent",
-        min_value: int | float | None = 0,
-        max_value: int | float | None = 100,
-        legend: str = "{{suite}}",
-    ) -> dict:
-        defaults = {
-            "color": {"mode": "thresholds"},
-            "unit": unit,
-            "thresholds": thresholds,
-            "custom": {
-                "fillOpacity": 70,
-                "lineWidth": 0,
-                "spanNulls": True,
-            },
-        }
-        if min_value is not None:
-            defaults["min"] = min_value
-        if max_value is not None:
-            defaults["max"] = max_value
-        panel = {
-            "id": panel_id,
-            "type": "state-timeline",
-            "title": title,
-            "description": description,
-            "datasource": PROM_DS,
-            "gridPos": grid,
-            "targets": [{"expr": expr, "refId": "A", "legendFormat": legend}],
-            "fieldConfig": {
-                "defaults": defaults,
-                "overrides": [],
-            },
-            "options": {
-                "mergeValues": True,
-                "showValue": "never",
-                "legend": {"displayMode": "list", "placement": "bottom"},
-                "tooltip": {"mode": "single", "sort": "none"},
-            },
-        }
-        return panel
 
     panels.append(
         stat_panel(
@@ -3769,7 +3814,7 @@ def build_jobs_dashboard():
         {"type": "value", "options": {"-1": {"text": "no runs"}}}
     ]
     panels.append(reliability_suite_panel)
-    history_panel = _state_timeline_panel(
+    history_panel = state_timeline_panel(
         11,
         "Run Reliability by Suite (7d rolling)",
         success_history_by_suite,
@@ -3811,7 +3856,7 @@ def build_jobs_dashboard():
     panels.append(run_volume_panel)
 
     panels.append(
-        _state_timeline_panel(
+        state_timeline_panel(
             13,
             "Coverage History by Suite",
             coverage_history_by_suite,
@@ -3824,7 +3869,7 @@ def build_jobs_dashboard():
         )
     )
     panels.append(
-        _state_timeline_panel(
+        state_timeline_panel(
             14,
             "Files <=500 LOC History by Suite",
             loc_limit_compliance_history,
@@ -3857,7 +3902,7 @@ def build_jobs_dashboard():
             "Higher means more of the selected suites/checks are healthy right now; gaps mean there was no check evidence."
         )
         for index, (label, regex) in enumerate(check_dimensions[:4]):
-            panel = _state_timeline_panel(
+            panel = state_timeline_panel(
                 start_id + index,
                 f"{label} {title_prefix}",
                 _check_state_percent_series(regex, failed),
@@ -3867,7 +3912,7 @@ def build_jobs_dashboard():
             )
             panels.append(panel)
         for index, (label, regex) in enumerate(check_dimensions[4:]):
-            panel = _state_timeline_panel(
+            panel = state_timeline_panel(
                 start_id + 4 + index,
                 f"{label} {title_prefix}",
                 _check_state_percent_series(regex, failed),
@@ -3880,7 +3925,7 @@ def build_jobs_dashboard():
     _append_check_trends(130, "Failure Rate", True, 29)
     _append_check_trends(138, "Healthy Rate", False, 43)
     panels.append(
-        _state_timeline_panel(
+        state_timeline_panel(
             145,
             "Problematic Tests Over Time (Top failures)",
             problematic_tests_history,
@@ -3941,7 +3986,7 @@ def build_jobs_dashboard():
         "fillOpacity": 70,
         "stacking": {"mode": "normal", "group": "A"},
     }
-    selected_pass_rate_panel = _state_timeline_panel(
+    selected_pass_rate_panel = state_timeline_panel(
         152,
         "Selected Test Pass Rate History",
         selected_test_pass_rate,
@@ -4096,25 +4141,19 @@ def build_jobs_dashboard():
     sonar_status_mix_panel["targets"][0]["legendFormat"] = "{{status}}"
     panels.append(sonar_status_mix_panel)
     panels.append(
-        _state_timeline_panel(
+        state_timeline_panel(
             35,
-            "Projects Failing Sonar Gate",
-            f'max by (project_key) ((max by (project_key, status) (sonarqube_project_quality_gate_pass{{project_key=~"{suite_var}",status!~"OK|ok"}})) * 0 + 1)',
+            "Sonar Gate Health by Project",
+            f'100 * max by (project_key) (sonarqube_project_quality_gate_pass{{project_key=~"{suite_var}"}})',
             {"h": 6, "w": 8, "x": 16, "y": 88},
-            thresholds={
-                "mode": "absolute",
-                "steps": [
-                    {"color": dark_green, "value": None},
-                    {"color": dark_red, "value": 1},
-                ],
-            },
-            unit="none",
+            thresholds=success_thresholds,
+            unit="percent",
             min_value=0,
-            max_value=1,
+            max_value=100,
             legend="{{project_key}}",
             description=(
-                "Projects observed with a non-OK SonarQube gate status over time. "
-                "The query deduplicates pod/service endpoint scrapes before rendering."
+                "SonarQube gate status over time by project. OK projects render as full healthy lanes; "
+                "non-OK projects drop to red without disappearing."
             ),
         )
     )
@@ -4164,14 +4203,14 @@ def build_jobs_dashboard():
     panels.append(
         bargauge_panel(
             150,
-            "Non-Primary Branch Evidence (30d)",
-            non_primary_branch_evidence,
+            "Primary Branch Clean by Suite (30d)",
+            primary_branch_clean_by_suite,
             {"h": 7, "w": 12, "x": 12, "y": 100},
-            unit="none",
+            unit="percent",
             instant=True,
-            legend="{{suite}} · {{branch}}",
+            legend="{{suite}}",
             sort_order="desc",
-            thresholds=failures_thresholds,
+            thresholds=success_thresholds,
             decimals=0,
             links=jenkins_suite_links(),
         )
@@ -4207,10 +4246,10 @@ def build_jobs_dashboard():
         12: {"h": 8, "w": 12, "x": 12, "y": 19},
         13: {"h": 8, "w": 12, "x": 0, "y": 27},
         14: {"h": 8, "w": 12, "x": 12, "y": 27},
-        145: {"h": 8, "w": 12, "x": 0, "y": 74},
-        147: {"h": 8, "w": 12, "x": 12, "y": 74},
-        146: {"h": 8, "w": 12, "x": 0, "y": 83},
-        152: {"h": 8, "w": 12, "x": 12, "y": 83},
+        145: {"h": 8, "w": 24, "x": 0, "y": 74},
+        147: {"h": 8, "w": 8, "x": 0, "y": 83},
+        146: {"h": 8, "w": 8, "x": 8, "y": 83},
+        152: {"h": 8, "w": 8, "x": 16, "y": 83},
         27: {"h": 7, "w": 6, "x": 0, "y": 94},
         28: {"h": 7, "w": 6, "x": 6, "y": 94},
         29: {"h": 7, "w": 6, "x": 12, "y": 94},
@@ -4295,6 +4334,14 @@ def build_testing_dashboard():
 
 
 def build_gitops_dashboard():
+    gitops_success_thresholds = {
+        "mode": "absolute",
+        "steps": [
+            {"color": "red", "value": None},
+            {"color": "yellow", "value": 99},
+            {"color": "blue", "value": 100},
+        ],
+    }
     gitops_value_overrides = [
         {
             "matcher": {"id": "byName", "options": "Value"},
@@ -4442,18 +4489,17 @@ def build_gitops_dashboard():
                 ],
             },
         ),
-        timeseries_panel(
+        state_timeline_panel(
             7,
             "Readiness History",
-            None,
+            (
+                f'label_replace({GITOPS_KUSTOMIZATION_READY_PCT}, "kind", "Kustomizations", "__name__", ".*") '
+                f'or label_replace({GITOPS_HELM_READY_PCT}, "kind", "HelmReleases", "__name__", ".*")'
+            ),
             {"h": 4, "w": 16, "x": 8, "y": 4},
-            unit="percent",
-            targets=[
-                {"expr": GITOPS_KUSTOMIZATION_READY_PCT, "refId": "A", "legendFormat": "Kustomizations"},
-                {"expr": GITOPS_HELM_READY_PCT, "refId": "B", "legendFormat": "HelmReleases"},
-            ],
-            legend_display="table",
-            legend_placement="right",
+            thresholds=gitops_success_thresholds,
+            legend="{{kind}}",
+            description="Ready percentage over time for Flux Kustomizations and HelmReleases.",
         ),
         table_panel(
             8,
@@ -4566,19 +4612,22 @@ def build_power_dashboard():
         )
     )
     panels.append(
-        timeseries_panel(
-            2,
-            "UPS History (Power Draw)",
-            None,
-            {"h": 8, "w": 12, "x": 12, "y": 0},
-            unit="watt",
-            targets=[
-                {"refId": "A", "expr": ANANKE_UPS_DRAW_WATTS_DB_SERIES, "legendFormat": ANANKE_UPS_DB_NAME},
-                {"refId": "B", "expr": ANANKE_UPS_DRAW_WATTS_TETHYS_SERIES, "legendFormat": ANANKE_UPS_TETHYS_NAME},
-            ],
-            legend_display="table",
-            legend_placement="right",
-            description="Historical UPS power consumption in watts for titan-db and tethys.",
+        apply_bar_timeseries_style(
+            timeseries_panel(
+                2,
+                "UPS History (Power Draw)",
+                None,
+                {"h": 8, "w": 12, "x": 12, "y": 0},
+                unit="watt",
+                targets=[
+                    {"refId": "A", "expr": ANANKE_UPS_DRAW_WATTS_DB_SERIES, "legendFormat": ANANKE_UPS_DB_NAME},
+                    {"refId": "B", "expr": ANANKE_UPS_DRAW_WATTS_TETHYS_SERIES, "legendFormat": ANANKE_UPS_TETHYS_NAME},
+                ],
+                legend_display="table",
+                legend_placement="right",
+                description="Historical UPS power consumption in watts for titan-db and tethys.",
+            ),
+            stacked=False,
         )
     )
     panels.append(

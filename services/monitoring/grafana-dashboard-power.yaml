@@ -258,7 +258,14 @@ data:
           ],
           "fieldConfig": {
             "defaults": {
-              "unit": "watt"
+              "unit": "watt",
+              "custom": {
+                "drawStyle": "bars",
+                "barAlignment": 0,
+                "lineWidth": 0,
+                "fillOpacity": 70,
+                "spanNulls": true
+              }
             },
             "overrides": []
           },

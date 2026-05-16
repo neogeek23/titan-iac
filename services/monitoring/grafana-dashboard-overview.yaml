@@ -235,7 +235,7 @@ data:
           },
           "targets": [
             {
-              "expr": "last_over_time(atlas:availability:ratio_365d{scope=\"atlas\"}[30m])",
+              "expr": "last_over_time(atlas:availability:ratio_365d{scope=\"atlas\"}[24h])",
               "refId": "A",
               "instant": true
             }
@@ -292,7 +292,7 @@ data:
             },
             "textMode": "value"
           },
-          "description": "Rolling 365-day availability from vmalert's precomputed atlas:availability:ratio_365d series. Missing slots before the first raw availability sample are filled as 100% up; observed down samples count as down, while scrape gaps are ignored."
+          "description": "Rolling 365-day availability from vmalert's precomputed atlas:availability:ratio_365d series. Grafana keeps the last successful rollup for up to 24h so one missed long-window evaluation does not render as No data."
         },
         {
           "id": 4,
@@ -1305,7 +1305,14 @@ data:
           ],
           "fieldConfig": {
             "defaults": {
-              "unit": "watt"
+              "unit": "watt",
+              "custom": {
+                "drawStyle": "bars",
+                "barAlignment": 0,
+                "lineWidth": 0,
+                "fillOpacity": 70,
+                "spanNulls": true
+              }
             },
             "overrides": []
           },
@@ -1891,14 +1898,14 @@ data:
         },
         {
           "id": 140,
-          "type": "stat",
-          "title": "GitOps Status",
+          "type": "table",
+          "title": "Flux Source",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 6,
+            "h": 2,
             "w": 6,
             "x": 18,
             "y": 13
@@ -1907,31 +1914,104 @@ data:
             {
               "expr": "max by (branch, revision) (ananke_gitops_flux_source_info{job=\"ananke-power\",namespace=\"flux-system\",name=\"flux-system\"}) or on() vector(0)",
               "refId": "A",
-              "legendFormat": "Flux {{branch}} \u00b7 {{revision}}",
+              "instant": true,
+              "format": "table"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "custom": {
+                "filterable": false
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "showHeader": true,
+            "columnFilters": false,
+            "showColumnFilters": false,
+            "footer": {
+              "show": false,
+              "fields": "",
+              "calcs": []
+            }
+          },
+          "transformations": [
+            {
+              "id": "labelsToFields",
+              "options": {}
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true,
+                  "Value": true,
+                  "namespace": true,
+                  "name": true
+                }
+              }
+            }
+          ],
+          "description": "Flux GitRepository branch and revision reported by Ananke. Value is hidden here on purpose.",
+          "links": [
+            {
+              "title": "Open atlas-gitops dashboard",
+              "url": "/d/atlas-gitops",
+              "targetBlank": true
+            }
+          ]
+        },
+        {
+          "id": 150,
+          "type": "stat",
+          "title": "GitOps Counts",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-vm"
+          },
+          "gridPos": {
+            "h": 2,
+            "w": 6,
+            "x": 18,
+            "y": 15
+          },
+          "targets": [
+            {
+              "expr": "sum(max by (namespace, name) (ananke_gitops_kustomization_ready{job=\"ananke-power\"})) or on() vector(0)",
+              "refId": "A",
+              "legendFormat": "K Ready",
               "instant": true
             },
             {
-              "expr": "100 * sum(max by (namespace, name) (ananke_gitops_kustomization_ready{job=\"ananke-power\"})) / clamp_min(count(max by (namespace, name) (ananke_gitops_kustomization_ready{job=\"ananke-power\"})), 1)",
+              "expr": "count(max by (namespace, name) (ananke_gitops_kustomization_ready{job=\"ananke-power\"})) or on() vector(0)",
               "refId": "B",
-              "legendFormat": "Kustomizations Ready %",
+              "legendFormat": "K Total",
               "instant": true
             },
             {
               "expr": "sum(max by (namespace, name) (ananke_gitops_kustomization_suspended{job=\"ananke-power\"})) or on() vector(0)",
               "refId": "C",
-              "legendFormat": "Kustomizations Suspended",
+              "legendFormat": "K Susp",
               "instant": true
             },
             {
-              "expr": "100 * sum(max by (namespace, name) (ananke_gitops_helmrelease_ready{job=\"ananke-power\"})) / clamp_min(count(max by (namespace, name) (ananke_gitops_helmrelease_ready{job=\"ananke-power\"})), 1)",
+              "expr": "sum(max by (namespace, name) (ananke_gitops_helmrelease_ready{job=\"ananke-power\"})) or on() vector(0)",
               "refId": "D",
-              "legendFormat": "Helm Ready %",
+              "legendFormat": "H Ready",
+              "instant": true
+            },
+            {
+              "expr": "count(max by (namespace, name) (ananke_gitops_helmrelease_ready{job=\"ananke-power\"})) or on() vector(0)",
+              "refId": "E",
+              "legendFormat": "H Total",
               "instant": true
             },
             {
               "expr": "sum(max by (namespace, name) (ananke_gitops_helmrelease_suspended{job=\"ananke-power\"})) or on() vector(0)",
-              "refId": "E",
-              "legendFormat": "Helm Suspended",
+              "refId": "F",
+              "legendFormat": "H Susp",
               "instant": true
             }
           ],
@@ -1945,12 +2025,12 @@ data:
                 "mode": "absolute",
                 "steps": [
                   {
-                    "color": "dark-red",
+                    "color": "rgba(115, 115, 115, 1)",
                     "value": null
                   },
                   {
-                    "color": "dark-blue",
-                    "value": 100
+                    "color": "dark-green",
+                    "value": 1
                   }
                 ]
               },
@@ -1960,87 +2040,7 @@ data:
               },
               "decimals": 0
             },
-            "overrides": [
-              {
-                "matcher": {
-                  "id": "byRegexp",
-                  "options": ".*Ready %"
-                },
-                "properties": [
-                  {
-                    "id": "unit",
-                    "value": "percent"
-                  },
-                  {
-                    "id": "decimals",
-                    "value": 1
-                  },
-                  {
-                    "id": "thresholds",
-                    "value": {
-                      "mode": "absolute",
-                      "steps": [
-                        {
-                          "color": "dark-red",
-                          "value": null
-                        },
-                        {
-                          "color": "dark-yellow",
-                          "value": 99
-                        },
-                        {
-                          "color": "dark-blue",
-                          "value": 100
-                        }
-                      ]
-                    }
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byRegexp",
-                  "options": ".*Suspended"
-                },
-                "properties": [
-                  {
-                    "id": "thresholds",
-                    "value": {
-                      "mode": "absolute",
-                      "steps": [
-                        {
-                          "color": "dark-blue",
-                          "value": null
-                        },
-                        {
-                          "color": "dark-red",
-                          "value": 1
-                        }
-                      ]
-                    }
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byRegexp",
-                  "options": "Flux .*"
-                },
-                "properties": [
-                  {
-                    "id": "color",
-                    "value": {
-                      "mode": "fixed",
-                      "fixedColor": "gray"
-                    }
-                  },
-                  {
-                    "id": "decimals",
-                    "value": 0
-                  }
-                ]
-              }
-            ]
+            "overrides": []
           },
           "options": {
             "colorMode": "value",
@@ -2054,9 +2054,8 @@ data:
               "values": false
             },
             "textMode": "name_and_value",
-            "orientation": "vertical",
-            "wideLayout": false,
             "text": {
+              "titleSize": 11,
               "valueSize": 18
             }
           },
@@ -2067,7 +2066,90 @@ data:
               "targetBlank": true
             }
           ],
-          "description": "Flux branch/revision plus compact readiness and suspended counts from Ananke's GitOps object-state exporter."
+          "description": "K = Kustomizations, H = HelmReleases. Ready and total are shown as counts; suspended should stay zero."
+        },
+        {
+          "id": 151,
+          "type": "state-timeline",
+          "title": "GitOps Ready History",
+          "description": "Compact readiness history. Full object tables live in Atlas GitOps.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-vm"
+          },
+          "gridPos": {
+            "h": 2,
+            "w": 6,
+            "x": 18,
+            "y": 17
+          },
+          "targets": [
+            {
+              "expr": "label_replace(100 * sum(max by (namespace, name) (ananke_gitops_kustomization_ready{job=\"ananke-power\"})) / clamp_min(count(max by (namespace, name) (ananke_gitops_kustomization_ready{job=\"ananke-power\"})), 1), \"kind\", \"Kustomizations\", \"__name__\", \".*\") or label_replace(100 * sum(max by (namespace, name) (ananke_gitops_helmrelease_ready{job=\"ananke-power\"})) / clamp_min(count(max by (namespace, name) (ananke_gitops_helmrelease_ready{job=\"ananke-power\"})), 1), \"kind\", \"HelmReleases\", \"__name__\", \".*\")",
+              "refId": "A",
+              "legendFormat": "{{kind}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "unit": "percent",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "dark-red",
+                    "value": null
+                  },
+                  {
+                    "color": "dark-orange",
+                    "value": 90
+                  },
+                  {
+                    "color": "dark-yellow",
+                    "value": 93
+                  },
+                  {
+                    "color": "dark-green",
+                    "value": 95
+                  },
+                  {
+                    "color": "dark-blue",
+                    "value": 100
+                  }
+                ]
+              },
+              "custom": {
+                "fillOpacity": 70,
+                "lineWidth": 0,
+                "spanNulls": true
+              },
+              "min": 0,
+              "max": 100
+            },
+            "overrides": []
+          },
+          "options": {
+            "mergeValues": true,
+            "showValue": "never",
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "single",
+              "sort": "none"
+            }
+          },
+          "links": [
+            {
+              "title": "Open atlas-gitops dashboard",
+              "url": "/d/atlas-gitops",
+              "targetBlank": true
+            }
+          ]
         },
         {
           "id": 44,
@@ -2160,7 +2242,7 @@ data:
         {
           "id": 45,
           "type": "timeseries",
-          "title": "Ariadne Attempts / Failures",
+          "title": "Ariadne Run Volume",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -2185,7 +2267,14 @@ data:
           ],
           "fieldConfig": {
             "defaults": {
-              "unit": "none"
+              "unit": "none",
+              "custom": {
+                "drawStyle": "bars",
+                "barAlignment": 0,
+                "lineWidth": 0,
+                "fillOpacity": 70,
+                "spanNulls": true
+              }
             },
             "overrides": [
               {
@@ -2239,8 +2328,8 @@ data:
         },
         {
           "id": 46,
-          "type": "timeseries",
-          "title": "Platform Test Success Rate",
+          "type": "bargauge",
+          "title": "Platform Gate Health by Suite",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -2253,88 +2342,58 @@ data:
           },
           "targets": [
             {
+              "expr": "sort((100 * sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"ariadne|metis|ananke|atlasbot|pegasus|soteria|titan_iac|bstein_home|data_prepper\",exported_job=\"platform-quality-ci\",result=~\"ok|passed|success|not_applicable|skipped|na|n/a\"} > bool 0))) / clamp_min(sum by (suite) (max by (suite, check) (({__name__=~\".*_quality_gate_checks_total\",suite=~\"ariadne|metis|ananke|atlasbot|pegasus|soteria|titan_iac|bstein_home|data_prepper\",exported_job=\"platform-quality-ci\"} > bool 0))), 1)))",
               "refId": "A",
-              "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=~\"ariadne\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=~\"ariadne\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=~\"ariadne\"}[1h]))) > 0) or on() vector(0)",
-              "legendFormat": "ariadne"
-            },
-            {
-              "refId": "B",
-              "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=~\"metis\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=~\"metis\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=~\"metis\"}[1h]))) > 0) or on() vector(0)",
-              "legendFormat": "metis"
-            },
-            {
-              "refId": "C",
-              "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=~\"ananke\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=~\"ananke\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=~\"ananke\"}[1h]))) > 0) or on() vector(0)",
-              "legendFormat": "ananke"
-            },
-            {
-              "refId": "D",
-              "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=~\"atlasbot\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=~\"atlasbot\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=~\"atlasbot\"}[1h]))) > 0) or on() vector(0)",
-              "legendFormat": "atlasbot"
-            },
-            {
-              "refId": "E",
-              "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=~\"lesavka\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=~\"lesavka\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=~\"lesavka\"}[1h]))) > 0) or on() vector(0)",
-              "legendFormat": "lesavka"
-            },
-            {
-              "refId": "F",
-              "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=~\"pegasus|pegasus-health|pegasus_health\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=~\"pegasus|pegasus-health|pegasus_health\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=~\"pegasus|pegasus-health|pegasus_health\"}[1h]))) > 0) or on() vector(0)",
-              "legendFormat": "pegasus"
-            },
-            {
-              "refId": "G",
-              "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=~\"soteria\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=~\"soteria\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=~\"soteria\"}[1h]))) > 0) or on() vector(0)",
-              "legendFormat": "soteria"
-            },
-            {
-              "refId": "H",
-              "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=~\"titan-iac|titan_iac\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=~\"titan-iac|titan_iac\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=~\"titan-iac|titan_iac\"}[1h]))) > 0) or on() vector(0)",
-              "legendFormat": "titan-iac"
-            },
-            {
-              "refId": "I",
-              "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=~\"bstein-home|bstein_home\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=~\"bstein-home|bstein_home\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=~\"bstein-home|bstein_home\"}[1h]))) > 0) or on() vector(0)",
-              "legendFormat": "bstein-home"
-            },
-            {
-              "refId": "J",
-              "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=~\"arcanagon\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=~\"arcanagon\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=~\"arcanagon\"}[1h]))) > 0) or on() vector(0)",
-              "legendFormat": "arcanagon"
-            },
-            {
-              "refId": "K",
-              "expr": "(100 * (sum(increase(platform_quality_gate_runs_total{suite=~\"data-prepper|data_prepper\",status=~\"ok|passed|success\"}[1h]))) / clamp_min((sum(increase(platform_quality_gate_runs_total{suite=~\"data-prepper|data_prepper\"}[1h]))), 1)) and on() ((sum(increase(platform_quality_gate_runs_total{suite=~\"data-prepper|data_prepper\"}[1h]))) > 0) or on() vector(0)",
-              "legendFormat": "data-prepper"
+              "legendFormat": "{{suite}}",
+              "instant": true
             }
           ],
           "fieldConfig": {
             "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
               "unit": "percent",
               "min": 0,
               "max": 100,
-              "custom": {
-                "drawStyle": "line",
-                "lineInterpolation": "linear",
-                "lineWidth": 2,
-                "fillOpacity": 10,
-                "showPoints": "always",
-                "pointSize": 4,
-                "spanNulls": true
-              }
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "dark-red",
+                    "value": null
+                  },
+                  {
+                    "color": "dark-orange",
+                    "value": 90
+                  },
+                  {
+                    "color": "dark-yellow",
+                    "value": 93
+                  },
+                  {
+                    "color": "dark-green",
+                    "value": 95
+                  },
+                  {
+                    "color": "dark-blue",
+                    "value": 100
+                  }
+                ]
+              },
+              "decimals": 1
             },
             "overrides": []
           },
           "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "right",
+            "displayMode": "gradient",
+            "orientation": "horizontal",
+            "reduceOptions": {
               "calcs": [
                 "lastNotNull"
-              ]
-            },
-            "tooltip": {
-              "mode": "multi"
+              ],
+              "fields": "",
+              "values": false
             }
           },
           "links": [
@@ -2344,8 +2403,18 @@ data:
               "targetBlank": true
             }
           ],
-          "timeFrom": "7d",
-          "description": "Per-run interval pass points (0-100) for each software suite over the last 7 days. Points are connected to show trend; missing-run intervals are ignored."
+          "transformations": [
+            {
+              "id": "sortBy",
+              "options": {
+                "fields": [
+                  "Value"
+                ],
+                "order": "asc"
+              }
+            }
+          ],
+          "description": "Latest quality-gate health by suite. This mirrors the testing dashboard's current gate health instead of plotting sparse per-run success spikes."
         },
         {
           "id": 142,

@@ -56,10 +56,25 @@ def test_overview_availability_panel_uses_recorded_365d_rollup():
     panel = next(panel for panel in flatten_panels(dashboard["panels"]) if panel["id"] == 27)
 
     assert panel["title"] == "Atlas Availability (365d)"
-    assert panel["targets"][0]["expr"] == 'last_over_time(atlas:availability:ratio_365d{scope="atlas"}[30m])'
+    assert panel["targets"][0]["expr"] == 'last_over_time(atlas:availability:ratio_365d{scope="atlas"}[24h])'
     assert panel["targets"][0]["instant"] is True
     assert "precomputed" in panel["description"]
-    assert "scrape gaps are ignored" in panel["description"]
+    assert "last successful rollup for up to 24h" in panel["description"]
+
+
+def test_overview_uses_readable_quality_power_and_gitops_panels():
+    mod = load_module()
+    dashboard = mod.build_overview()
+    panels_by_title = {panel["title"]: panel for panel in flatten_panels(dashboard["panels"])}
+
+    assert "Platform Test Success Rate" not in panels_by_title
+    assert panels_by_title["Platform Gate Health by Suite"]["type"] == "bargauge"
+    assert panels_by_title["UPS History (Power Draw)"]["fieldConfig"]["defaults"]["custom"]["drawStyle"] == "bars"
+    assert panels_by_title["Ariadne Run Volume"]["fieldConfig"]["defaults"]["custom"]["drawStyle"] == "bars"
+
+    assert panels_by_title["Flux Source"]["type"] == "table"
+    assert panels_by_title["GitOps Counts"]["type"] == "stat"
+    assert panels_by_title["GitOps Ready History"]["type"] == "state-timeline"
 
 
 def test_render_configmap_writes(tmp_path):
@@ -197,6 +212,7 @@ def test_jobs_dashboard_collapses_heavy_drilldowns_for_light_first_paint():
     assert failure_rate_panel["fieldConfig"]["defaults"]["unit"] == "percent"
     assert failure_rate_panel["fieldConfig"]["defaults"]["max"] == 100
     assert "increase(" not in failure_rate_panel["targets"][0]["expr"]
+    assert "0 *" in failure_rate_panel["targets"][0]["expr"]
 
     pass_rate_panel = nested_panels_by_title["Selected Test Pass Rate History"]
     assert pass_rate_panel["type"] == "state-timeline"
@@ -212,11 +228,18 @@ def test_jobs_dashboard_collapses_heavy_drilldowns_for_light_first_paint():
 
     problematic_panel = nested_panels_by_title["Problematic Tests Over Time (Top failures)"]
     assert problematic_panel["type"] == "state-timeline"
+    assert problematic_panel["gridPos"]["w"] == 24
     assert 'test!=""' in problematic_panel["targets"][0]["expr"]
     assert "vector(0)" not in problematic_panel["targets"][0]["expr"]
 
     sonar_mix_panel = nested_panels_by_title["Sonar Gate Status Mix (Selected)"]
-    sonar_failing_panel = nested_panels_by_title["Projects Failing Sonar Gate"]
+    sonar_health_panel = nested_panels_by_title["Sonar Gate Health by Project"]
     assert sonar_mix_panel["gridPos"]["w"] == 4
-    assert sonar_failing_panel["gridPos"]["w"] == 8
-    assert sonar_failing_panel["type"] == "state-timeline"
+    assert sonar_health_panel["gridPos"]["w"] == 8
+    assert sonar_health_panel["type"] == "state-timeline"
+    assert "100 * max by (project_key)" in sonar_health_panel["targets"][0]["expr"]
+
+    branch_panel = nested_panels_by_title["Primary Branch Clean by Suite (30d)"]
+    assert branch_panel["fieldConfig"]["defaults"]["unit"] == "percent"
+    assert "unless on(suite)" in branch_panel["targets"][0]["expr"]
+    assert "> bool 0" in branch_panel["targets"][0]["expr"]

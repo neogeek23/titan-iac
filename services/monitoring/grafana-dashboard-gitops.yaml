@@ -433,8 +433,9 @@ data:
         },
         {
           "id": 7,
-          "type": "timeseries",
+          "type": "state-timeline",
           "title": "Readiness History",
+          "description": "Ready percentage over time for Flux Kustomizations and HelmReleases.",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -447,29 +448,54 @@ data:
           },
           "targets": [
             {
-              "expr": "100 * sum(max by (namespace, name) (ananke_gitops_kustomization_ready{job=\"ananke-power\"})) / clamp_min(count(max by (namespace, name) (ananke_gitops_kustomization_ready{job=\"ananke-power\"})), 1)",
+              "expr": "label_replace(100 * sum(max by (namespace, name) (ananke_gitops_kustomization_ready{job=\"ananke-power\"})) / clamp_min(count(max by (namespace, name) (ananke_gitops_kustomization_ready{job=\"ananke-power\"})), 1), \"kind\", \"Kustomizations\", \"__name__\", \".*\") or label_replace(100 * sum(max by (namespace, name) (ananke_gitops_helmrelease_ready{job=\"ananke-power\"})) / clamp_min(count(max by (namespace, name) (ananke_gitops_helmrelease_ready{job=\"ananke-power\"})), 1), \"kind\", \"HelmReleases\", \"__name__\", \".*\")",
               "refId": "A",
-              "legendFormat": "Kustomizations"
-            },
-            {
-              "expr": "100 * sum(max by (namespace, name) (ananke_gitops_helmrelease_ready{job=\"ananke-power\"})) / clamp_min(count(max by (namespace, name) (ananke_gitops_helmrelease_ready{job=\"ananke-power\"})), 1)",
-              "refId": "B",
-              "legendFormat": "HelmReleases"
+              "legendFormat": "{{kind}}"
             }
           ],
           "fieldConfig": {
             "defaults": {
-              "unit": "percent"
+              "color": {
+                "mode": "thresholds"
+              },
+              "unit": "percent",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "dark-red",
+                    "value": null
+                  },
+                  {
+                    "color": "dark-yellow",
+                    "value": 99
+                  },
+                  {
+                    "color": "dark-blue",
+                    "value": 100
+                  }
+                ]
+              },
+              "custom": {
+                "fillOpacity": 70,
+                "lineWidth": 0,
+                "spanNulls": true
+              },
+              "min": 0,
+              "max": 100
             },
             "overrides": []
           },
           "options": {
+            "mergeValues": true,
+            "showValue": "never",
             "legend": {
-              "displayMode": "table",
-              "placement": "right"
+              "displayMode": "list",
+              "placement": "bottom"
             },
             "tooltip": {
-              "mode": "multi"
+              "mode": "single",
+              "sort": "none"
             }
           }
         },

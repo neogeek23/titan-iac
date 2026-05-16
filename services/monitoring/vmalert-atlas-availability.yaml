@@ -196,7 +196,7 @@ spec:
       labels:
         app: vmalert-atlas-availability
       annotations:
-        bstein.dev/rules-revision: "2026-05-15-platform-quality-rollups-v3"
+        bstein.dev/rules-revision: "2026-05-15-availability-query-step"
     spec:
       serviceAccountName: vmalert-atlas-availability
       affinity:
@@ -214,6 +214,7 @@ spec:
           image: victoriametrics/vmalert:v1.113.0
           args:
             - -datasource.url=http://victoria-metrics-single-server:8428
+            - -datasource.queryStep=1h
             - -remoteWrite.url=http://victoria-metrics-single-server:8428
             - -rule=/etc/vmalert/rules/*.yaml
             - -evaluationInterval=15m
