@@ -1515,6 +1515,16 @@ def row_panel(panel_id, title, y, *, collapsed=True, panels=None):
     }
 
 
+def apply_panel_descriptions(panels, descriptions):
+    """Attach concise help text to panels, including panels inside collapsed rows."""
+    for panel in panels:
+        title = panel.get("title")
+        if title in descriptions and not panel.get("description"):
+            panel["description"] = descriptions[title]
+        if panel.get("panels"):
+            apply_panel_descriptions(panel["panels"], descriptions)
+
+
 DASHBOARD_LINK_TITLES = {
     "atlas-overview": "Open Atlas Overview",
     "atlas-pods": "Open Atlas Pods",
@@ -1543,6 +1553,121 @@ def link_to(uid):
 def overview_link_to(uid):
     """Return the historical Overview dashboard link label."""
     return [{"title": f"Open {uid} dashboard", "url": f"/d/{uid}", "targetBlank": True}]
+
+
+OVERVIEW_PANEL_DESCRIPTIONS = {
+    "Control Plane Ready": "Control-plane nodes currently Ready; full count is good, lower means Kubernetes core capacity is missing.",
+    "Control Plane Workloads": "Non-core pods running on control-plane nodes; zero is good because control nodes should stay focused.",
+    "Stuck Terminating": "Pods that Kubernetes cannot finish deleting; zero is good, growth means cleanup or storage may be stuck.",
+    "Atlas Availability (365d)": "Rolling one-year Atlas availability; higher is better, below target means users saw downtime.",
+    "Problem Pods": "Pods in unhealthy phases; zero is good, any count means a workload needs attention.",
+    "CrashLoop / ImagePull": "Pods restarting or unable to pull images; zero is good, any count usually blocks a service.",
+    "Workers Ready": "Worker nodes currently Ready; full count is good, lower means less place to run services.",
+    "Hottest node: CPU": "Highest worker CPU load right now; lower is calmer, hot nodes may need pods moved.",
+    "Hottest node: RAM": "Highest worker memory use right now; lower is safer, high values risk evictions.",
+    "Hottest node: NET (rx+tx)": "Busiest node network rate; spikes can reveal traffic concentration or noisy services.",
+    "Hottest node: I/O (r+w)": "Busiest node disk I/O rate; high values can explain slow storage-backed apps.",
+    "Astreae Usage": "Percent of Astreae used; lower is safer, high values reduce storage headroom.",
+    "Asteria Usage": "Percent of Asteria used; lower is safer, high values reduce storage headroom.",
+    "Astreae Free": "Free space on Astreae; higher is better for backups and workload growth.",
+    "Asteria Free": "Free space on Asteria; higher is better for backups and workload growth.",
+    "Pyrphoros UPS Current": "Live Pyrphoros UPS draw and runtime; stable runtime means the lab can ride out short outages.",
+    "Statera UPS Current": "Live Statera UPS draw and runtime; stable runtime means the lab can ride out short outages.",
+    "UPS History (Power Draw)": "UPS power draw over time; steady draw is normal, spikes show sudden load changes.",
+    "Current Enclosure Temperature": "Current tent temperature in C and F; moderate values protect hardware and plants.",
+    "Current Enclosure Climate": "Current humidity and VPD; in-range values mean the enclosure climate is stable.",
+    "Enclosure Climate History": "Temperature, humidity, and VPD over time; smooth movement is healthy, sharp swings need attention.",
+    "Fan Intensity History": "Fan levels from Off to 10; warmer colors mean stronger cooling response and more thermal pressure.",
+    "Flux Source": "Git branch Flux is applying; this should normally be the intended production branch.",
+    "Run Reliability (24h)": "Percent of CI runs that completed successfully in 24h; higher is better for release confidence.",
+    "Failed Runs (24h)": "CI runs that failed in 24h; zero is good, any value means recent test signal is noisy.",
+    "Fresh Suites (24h)": "Suites with at least one run in 24h; higher is better because stale suites hide failures.",
+    "Avg Coverage": "Average latest line coverage across suites; higher means code is better protected by tests.",
+    "LOC Clean Suites": "Suites with no source files over 500 LOC; full count is good for maintainability.",
+    "GitOps Health": "Flux readiness and suspension health over time; blue is perfect, warmer colors mean drift or pause.",
+    "One-off Job Pods (age hours)": "Temporary job pods by age; low or empty is good, old pods usually need cleanup.",
+    "Ariadne Run Volume": "Ariadne automation attempts and failures; attempts show activity, failures show work to investigate.",
+    "Gate Checks Passing by Suite": "Current quality gates passing per suite; blue means all gates pass, warmer colors mean blockers.",
+    "Jenkins Last Success (h, newest first)": "Age of recent Jenkins successes; lower is fresher and better.",
+    "Jenkins Last Failure (h, newest first)": "Age of recent Jenkins failures; lower means a failure happened more recently.",
+    "PVC Backup Health / Age": "Restic backup age by PVC; lower is better, very old backups mean restore risk.",
+    "Mail Sent (1d)": "Outbound mail sent in the last day; useful context for mail health and bounce rates.",
+    "Mail Bounces (1d)": "Outbound mail bounce rate and count; zero is best, high values risk delivery reputation.",
+    "Mail Success Rate (1d)": "Outbound mail success rate; higher is better for user notifications.",
+    "Mail Limit Used (30d)": "Postmark monthly send limit used; lower leaves more quota headroom.",
+    "Postgres Connections Used": "Current Postgres connections; lower leaves room for apps during spikes.",
+    "Postgres Hottest Connections": "Database with the most active connections; high values identify the pressure source.",
+    "Namespace CPU Share": "CPU share by namespace in the selected scope; big slices show who is using compute.",
+    "Namespace GPU Share": "GPU share by namespace in the selected scope; idle is good unless GPU work is expected.",
+    "Namespace RAM Share": "Memory share by namespace in the selected scope; big slices show who may drive pressure.",
+    "Worker Node CPU": "Worker CPU over time; lower is calmer, sustained high load may need rescheduling.",
+    "Worker Node RAM": "Worker memory over time; lower is safer, sustained high use risks evictions.",
+    "Control plane CPU": "Control-plane CPU over time; low steady usage means Kubernetes has control headroom.",
+    "Control plane RAM": "Control-plane memory over time; low steady usage means Kubernetes has control headroom.",
+    "Node Pod Share": "Share of pods per node; uneven share can reveal overloaded workers.",
+    "Top Nodes by Pod Count": "Nodes with the most pods; lower and balanced is easier to operate.",
+    "Cluster Ingress Throughput": "Traffic entering the cluster; spikes should line up with expected usage.",
+    "Cluster Egress Throughput": "Traffic leaving the cluster; spikes should line up with expected usage.",
+    "Intra-Cluster Throughput": "Traffic inside the cluster; high values can expose chatty services.",
+    "Root Filesystem Usage": "Node root disk usage; lower is safer, high values can break kubelet.",
+    "Nodes Closest to Full Astraios Disks": "Astraios disk fullness by node; lower is safer for storage reliability.",
+}
+
+
+TESTING_PANEL_DESCRIPTIONS = {
+    "Run Reliability (24h)": "Percent of selected CI runs that finished successfully in 24h; higher is better.",
+    "Run Reliability (30d)": "Percent of selected CI runs that finished successfully in 30d; higher shows stable automation.",
+    "Failed Runs (24h)": "Selected CI runs that failed in 24h; zero is good and anything else needs a look.",
+    "Runs (24h)": "Selected CI run count in 24h; zero means the dashboard may be stale.",
+    "Avg Coverage (%)": "Average latest line coverage for selected suites; higher means better test protection.",
+    "Suites with LOC >500": "Selected suites with oversized source files; zero is good for maintainability.",
+    "Current Gate Health by Suite": "Latest gate pass percent per suite; 100% means all required checks currently pass.",
+    "Run Reliability by Suite (24h)": "24h run success by suite; lower rows are worse and can lag after failed/debug runs.",
+    "Coverage by Suite (Latest, gate 95)": "Latest suite coverage; 95%+ is acceptable and 100% is strongest.",
+    "Files <=500 LOC by Suite (Latest)": "Percent of source files within the 500-line limit; higher is easier to maintain.",
+    "Reliability And Run History": "Recent run, coverage, LOC, and category trends for selected suites.",
+    "Run Reliability by Suite (7d rolling)": "Seven-day rolling run success by suite; blue lanes mean stable CI.",
+    "Test Category Pass Rate History": "Pass rate by test category; use the Suite filter to focus on one project.",
+    "Daily Run Volume (Selected Scope)": "Rolling daily counts of successful and failed runs; volume explains confidence.",
+    "Coverage History by Suite": "Coverage over time by suite; rising lines mean better test protection.",
+    "Files <=500 LOC History by Suite": "LOC compliance over time; blue lanes mean files stay within the size limit.",
+    "Check Failure Rates By Suite": "Failure percent by check family; blue is zero failures, warmer colors show blockers.",
+    "Tests Failure Rate": "Percent of test checks currently failing; blue means tests are clean.",
+    "Coverage Failure Rate": "Percent of coverage checks currently failing; blue means coverage gates pass.",
+    "LOC Failure Rate": "Percent of LOC checks currently failing; blue means file size gates pass.",
+    "Style Failure Rate": "Percent of style checks currently failing; blue means style/docs gates pass.",
+    "Gate Glue Failure Rate": "Percent of metric-contract checks failing; blue means dashboard telemetry is trustworthy.",
+    "SonarQube Failure Rate": "Percent of Sonar checks failing; blue means Sonar quality gates pass.",
+    "Supply Chain Failure Rate": "Percent of supply-chain checks failing; blue means artifact/image checks pass.",
+    "Check Healthy Rates By Suite": "Healthy percent by check family; blue means all selected checks are good.",
+    "Tests Healthy Rate": "Percent of test checks passing or not applicable; higher is better.",
+    "Coverage Healthy Rate": "Percent of coverage checks passing or not applicable; higher is better.",
+    "LOC Healthy Rate": "Percent of LOC checks passing or not applicable; higher is better.",
+    "Style Healthy Rate": "Percent of style checks passing or not applicable; higher is better.",
+    "Gate Glue Healthy Rate": "Percent of telemetry-contract checks passing; higher means cleaner reporting.",
+    "SonarQube Healthy Rate": "Percent of Sonar checks passing or not applicable; higher is better.",
+    "Supply Chain Healthy Rate": "Percent of supply-chain checks passing or not applicable; higher is better.",
+    "Test Drilldowns And Problem Tests": "Test-case detail for finding which tests are hurting reliability.",
+    "Problematic Tests Over Time (Top failures)": "Top tests failing in each hourly bucket; old totals may only appear in the 30d panel.",
+    "Most Problematic Test by Suite (30d)": "Worst test per suite summed over 30d; high counts can be historical debt.",
+    "Selected Test Pass/Fail History": "Hourly pass/fail/skipped volume for the selected test filter.",
+    "Selected Test Pass Rate History": "Pass rate history for the selected test filter; higher means the test is stable.",
+    "Telemetry Completeness And Branches": "Checks that each suite publishes the data this dashboard needs.",
+    "Tests Metrics Present by Suite": "Whether suite-level test counts are present; 100% means the suite is reporting.",
+    "Checks Metrics Present by Suite": "Whether gate check metrics are present; 100% means health panels have inputs.",
+    "Coverage Metrics Present by Suite": "Whether coverage metrics are present; 100% means coverage panels are reliable.",
+    "LOC Compliance Metrics Present by Suite": "Whether LOC metrics are present; 100% means size panels are reliable.",
+    "Test-Case Metrics Present by Suite": "Whether per-test metrics are present; 100% enables drilldowns.",
+    "Real Test Cases Present by Suite": "Whether real test names are present; 100% means not just placeholder telemetry.",
+    "Recent Branch Evidence by Suite (30d)": "Branches with recent CI evidence; unexpected branches can mean drift or stale work.",
+    "Primary Branch Clean by Suite (30d)": "Percent clean of non-primary branch evidence; 100% means only main/master is reporting.",
+    "SonarQube Project Health": "SonarQube availability, projects, fetch errors, and gate status.",
+    "SonarQube API Up": "Whether the SonarQube exporter can reach SonarQube; 1 is good.",
+    "Sonar Projects (Selected)": "Selected SonarQube project count; zero means Sonar is not tracking that suite.",
+    "Sonar Gate Fetch Errors": "Sonar exporter fetch errors; zero is good because stale Sonar data misleads.",
+    "Sonar Gate Status Mix (Selected)": "Mix of Sonar gate states; OK is good and non-OK needs cleanup.",
+    "Sonar Gate Health by Project": "Sonar gate health over time by project; blue means OK.",
+}
 
 
 # ---------------------------------------------------------------------------
@@ -2651,6 +2776,7 @@ def build_overview():
             links=overview_link("atlas-storage"),
         )
     )
+    apply_panel_descriptions(panels, OVERVIEW_PANEL_DESCRIPTIONS)
     return {
         "uid": "atlas-overview",
         "title": "Atlas Overview",
@@ -3569,9 +3695,11 @@ def build_jobs_dashboard():
     smell_selector = f'suite=~"{suite_var}",{exported}'
     build_info_selector = f'suite=~"{suite_var}",branch!="",branch=~"{branch_var}",{exported}'
     selected_suite_universe = (
-        f'(count by (suite) (platform_quality_gate_build_info{{{build_info_selector}}}) >= bool 0)'
+        f'(count by (suite) (platform_quality_gate_build_info{{{build_info_selector}}}) >= bool 0) '
+        f'or (count by (suite) (max_over_time(platform_quality_gate_runs_total{{{runs_selector}}}[30d])) >= bool 0)'
     )
-    selected_suite_zero = f"(0 * {selected_suite_universe})"
+    selected_suite_zero = f"(0 * ({selected_suite_universe}))"
+    selected_suite_missing = f"(({selected_suite_zero}) - 1)"
 
     suite_universe = " or ".join(
         f'label_replace(vector(1), "suite", "{suite}", "__name__", ".*")'
@@ -3596,9 +3724,9 @@ def build_jobs_dashboard():
         f'sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_success_selector}}}[24h]))'
     )
     success_rate_by_suite_24h = (
-        f'sort_desc(((100 * ({success_by_suite_24h}) / clamp_min(({runs_by_suite_24h}), 1)) '
+        f'((100 * ({success_by_suite_24h}) / clamp_min(({runs_by_suite_24h}), 1)) '
         f'and on(suite) (({runs_by_suite_24h}) > 0)) '
-        f'or on(suite) ((0 * ({runs_by_suite_24h})) - 1))'
+        f'or on(suite) ({selected_suite_missing})'
     )
     non_failure = PLATFORM_TEST_NON_FAILURE_STATUS
     current_gate_ok_vector = (
@@ -3614,7 +3742,7 @@ def build_jobs_dashboard():
     )
     current_gate_health_by_suite = (
         f"((100 * ({current_gate_ok_checks}) / clamp_min(({current_gate_seen_checks}), 1)) "
-        f"or on(suite) ({selected_suite_zero}))"
+        f"or on(suite) ({selected_suite_missing}))"
     )
     success_history_runs = f'sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[7d]))'
     success_history_by_suite = (
@@ -3744,9 +3872,9 @@ def build_jobs_dashboard():
         f'count by (suite) (max_over_time(platform_quality_gate_build_info{{{build_info_selector}}}[30d]))'
     )
     primary_branch_clean_by_suite = (
-        f'sort_desc((100 * ((({branch_evidence_by_suite}) > bool 0) '
+        f'(100 * ((({branch_evidence_by_suite}) > bool 0) '
         f'unless on(suite) (({non_primary_branch_evidence}) > bool 0))) '
-        f'or on(suite) (0 * (({branch_evidence_by_suite}) > bool 0)))'
+        f'or on(suite) (0 * (({branch_evidence_by_suite}) > bool 0))'
     )
 
     def _missing_suite_series(presence_expr: str) -> str:
@@ -3801,6 +3929,16 @@ def build_jobs_dashboard():
             {"color": dark_yellow, "value": 1},
             {"color": dark_orange, "value": 3},
             {"color": dark_red, "value": 5},
+        ],
+    }
+    problematic_test_thresholds = {
+        "mode": "absolute",
+        "steps": [
+            {"color": dark_blue, "value": None},
+            {"color": dark_green, "value": 2},
+            {"color": dark_yellow, "value": 3},
+            {"color": dark_orange, "value": 5},
+            {"color": dark_red, "value": 8},
         ],
     }
     smell_thresholds = {
@@ -3908,9 +4046,12 @@ def build_jobs_dashboard():
             decimals=2,
         )
     )
+    panels[-1]["fieldConfig"]["defaults"]["mappings"] = [
+        {"type": "value", "options": {"-1": {"text": "missing"}}}
+    ]
     panels[-1]["description"] = (
         "Current pass percentage across the required gate dimensions reported by each suite. "
-        "This is the fastest place to answer whether the latest suite quality signal is healthy."
+        "100% is clean; missing means the suite has not published current gate data."
     )
     reliability_suite_panel = bargauge_panel(
         9,
@@ -4048,14 +4189,14 @@ def build_jobs_dashboard():
             "Problematic Tests Over Time (Top failures)",
             problematic_tests_history,
             {"h": 8, "w": 12, "x": 0, "y": 57},
-            thresholds=failures_thresholds,
+            thresholds=problematic_test_thresholds,
             unit="none",
             min_value=0,
             max_value=None,
             legend="{{suite}} - {{test}}",
             description=(
-                "Top failing test cases over time, using memoized hourly rollups. "
-                "Blank branch/test labels and placeholder no-test-case rows are excluded."
+                "Top tests inside each hourly bucket. A test can show only 1-2 here while the 30d panel "
+                "shows a larger total from earlier hours."
             ),
         )
     )
@@ -4071,11 +4212,15 @@ def build_jobs_dashboard():
             instant=True,
             legend="{{suite}} · {{test}}",
             sort_order="desc",
-            thresholds=failures_thresholds,
+            thresholds=problematic_test_thresholds,
             limit=9,
             links=jenkins_suite_links(),
             data_links=jenkins_latest_artifact_data_links(),
         )
+    )
+    panels[-1]["description"] = (
+        "Worst test per suite summed across 30d. This catches historical repeat offenders even when the "
+        "current hourly top list is quiet."
     )
     panels.append(
         timeseries_panel(
@@ -4127,8 +4272,8 @@ def build_jobs_dashboard():
         thresholds=success_thresholds,
         legend="{{category}}",
         description=(
-            "Pass rate over time grouped by the test category label. Use the Suite filter to focus this "
-            "on one project; suites without category-aware publishers fall back to uncategorized."
+            "Pass rate by test category from current per-test metrics. Use the Suite filter to focus one "
+            "project; no data means that suite has not published category-aware results yet."
         ),
     )
     category_pass_rate_panel["links"] = jenkins_suite_links()
@@ -4178,7 +4323,7 @@ def build_jobs_dashboard():
             unit="percent",
             instant=True,
             legend="{{suite}}",
-            sort_order="desc",
+            sort_order="asc",
             thresholds=success_thresholds,
             decimals=0,
         )
@@ -4192,7 +4337,7 @@ def build_jobs_dashboard():
             unit="percent",
             instant=True,
             legend="{{suite}}",
-            sort_order="desc",
+            sort_order="asc",
             thresholds=success_thresholds,
             decimals=0,
         )
@@ -4206,7 +4351,7 @@ def build_jobs_dashboard():
             unit="percent",
             instant=True,
             legend="{{suite}}",
-            sort_order="desc",
+            sort_order="asc",
             thresholds=success_thresholds,
             decimals=0,
         )
@@ -4220,7 +4365,7 @@ def build_jobs_dashboard():
             unit="percent",
             instant=True,
             legend="{{suite}}",
-            sort_order="desc",
+            sort_order="asc",
             thresholds=success_thresholds,
             decimals=0,
         )
@@ -4298,7 +4443,7 @@ def build_jobs_dashboard():
             unit="percent",
             instant=True,
             legend="{{suite}}",
-            sort_order="desc",
+            sort_order="asc",
             thresholds=success_thresholds,
             decimals=0,
         )
@@ -4312,7 +4457,7 @@ def build_jobs_dashboard():
             unit="percent",
             instant=True,
             legend="{{suite}}",
-            sort_order="desc",
+            sort_order="asc",
             thresholds=success_thresholds,
             decimals=0,
         )
@@ -4341,7 +4486,7 @@ def build_jobs_dashboard():
             unit="percent",
             instant=True,
             legend="{{suite}}",
-            sort_order="desc",
+            sort_order="asc",
             thresholds=success_thresholds,
             decimals=0,
             links=jenkins_suite_links(),
@@ -4376,9 +4521,9 @@ def build_jobs_dashboard():
     row_layout = {
         11: {"h": 8, "w": 12, "x": 0, "y": 19},
         153: {"h": 8, "w": 12, "x": 12, "y": 19},
-        12: {"h": 8, "w": 12, "x": 0, "y": 27},
-        13: {"h": 8, "w": 6, "x": 12, "y": 27},
-        14: {"h": 8, "w": 6, "x": 18, "y": 27},
+        12: {"h": 8, "w": 8, "x": 0, "y": 27},
+        13: {"h": 8, "w": 8, "x": 8, "y": 27},
+        14: {"h": 8, "w": 8, "x": 16, "y": 27},
         145: {"h": 8, "w": 24, "x": 0, "y": 74},
         147: {"h": 8, "w": 8, "x": 0, "y": 83},
         146: {"h": 8, "w": 8, "x": 8, "y": 83},
@@ -4389,8 +4534,8 @@ def build_jobs_dashboard():
         30: {"h": 7, "w": 6, "x": 18, "y": 94},
         148: {"h": 7, "w": 6, "x": 0, "y": 101},
         151: {"h": 7, "w": 6, "x": 6, "y": 101},
-        149: {"h": 7, "w": 6, "x": 12, "y": 101},
-        150: {"h": 7, "w": 6, "x": 18, "y": 101},
+        150: {"h": 7, "w": 6, "x": 12, "y": 101},
+        149: {"h": 7, "w": 6, "x": 18, "y": 101},
         31: {"h": 6, "w": 4, "x": 0, "y": 111},
         32: {"h": 6, "w": 4, "x": 4, "y": 111},
         33: {"h": 6, "w": 4, "x": 8, "y": 111},
@@ -4425,7 +4570,7 @@ def build_jobs_dashboard():
                 504,
                 "Telemetry Completeness And Branches",
                 15,
-                panels=children([27, 28, 29, 30, 148, 151, 149, 150]),
+                panels=children([27, 28, 29, 30, 148, 151, 150, 149]),
             ),
             row_panel(
                 505,
@@ -4437,6 +4582,7 @@ def build_jobs_dashboard():
     )
     panels = compact_panels
     set_bargauge_display_mode(panels, "basic")
+    apply_panel_descriptions(panels, TESTING_PANEL_DESCRIPTIONS)
 
     return {
         "uid": "atlas-jobs",

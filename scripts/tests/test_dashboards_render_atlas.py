@@ -142,6 +142,14 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     assert "kube_node_labels" not in gpu_expr
 
 
+def test_overview_and_testing_panels_all_have_concise_descriptions():
+    mod = load_module()
+
+    for dashboard in [mod.build_overview(), mod.build_jobs_dashboard(), mod.build_testing_dashboard()]:
+        panels = flatten_panels(dashboard["panels"])
+        assert all(panel.get("description") for panel in panels if panel["type"] != "row")
+
+
 def test_render_configmap_writes(tmp_path):
     mod = load_module()
     mod.DASHBOARD_DIR = tmp_path / "dash"
@@ -213,6 +221,7 @@ def test_jobs_dashboard_separates_current_gate_health_from_reliability():
     assert "platform_quality_gate_runs_total" in reliability_expr
     assert "> 0" in reliability_expr
     assert "- 1" in reliability_expr
+    assert reliability_expr.startswith("sort(")
     assert reliability_panel["fieldConfig"]["defaults"]["mappings"] == [
         {"type": "value", "options": {"-1": {"text": "no runs"}}}
     ]
@@ -224,12 +233,16 @@ def test_jobs_dashboard_separates_current_gate_health_from_reliability():
     assert category_panel["type"] == "state-timeline"
     assert "category" in category_panel["targets"][0]["expr"]
     assert "Use the Suite filter" in category_panel["description"]
+    assert "category-aware results" in category_panel["description"]
 
     coverage_panel = panels_by_title["Coverage History by Suite"]
     loc_panel = panels_by_title["Files <=500 LOC History by Suite"]
     assert coverage_panel["type"] == "state-timeline"
     assert loc_panel["type"] == "state-timeline"
     assert coverage_panel["targets"][0]["expr"] != loc_panel["targets"][0]["expr"]
+    assert panels_by_title["Daily Run Volume (Selected Scope)"]["gridPos"] == {"h": 8, "w": 8, "x": 0, "y": 27}
+    assert coverage_panel["gridPos"] == {"h": 8, "w": 8, "x": 8, "y": 27}
+    assert loc_panel["gridPos"] == {"h": 8, "w": 8, "x": 16, "y": 27}
 
     run_volume_panel = panels_by_title["Daily Run Volume (Selected Scope)"]
     assert run_volume_panel["fieldConfig"]["defaults"]["custom"]["drawStyle"] == "bars"
@@ -320,6 +333,14 @@ def test_jobs_dashboard_collapses_heavy_drilldowns_for_light_first_paint():
     assert problematic_panel["gridPos"]["w"] == 24
     assert 'test!=""' in problematic_panel["targets"][0]["expr"]
     assert "vector(0)" not in problematic_panel["targets"][0]["expr"]
+    assert problematic_panel["fieldConfig"]["defaults"]["thresholds"]["steps"] == [
+        {"color": "dark-blue", "value": None},
+        {"color": "dark-green", "value": 2},
+        {"color": "dark-yellow", "value": 3},
+        {"color": "dark-orange", "value": 5},
+        {"color": "dark-red", "value": 8},
+    ]
+    assert "hourly bucket" in problematic_panel["description"]
 
     sonar_mix_panel = nested_panels_by_title["Sonar Gate Status Mix (Selected)"]
     sonar_health_panel = nested_panels_by_title["Sonar Gate Health by Project"]
@@ -329,6 +350,19 @@ def test_jobs_dashboard_collapses_heavy_drilldowns_for_light_first_paint():
     assert "100 * max by (project_key)" in sonar_health_panel["targets"][0]["expr"]
 
     branch_panel = nested_panels_by_title["Primary Branch Clean by Suite (30d)"]
+    recent_branch_panel = nested_panels_by_title["Recent Branch Evidence by Suite (30d)"]
+    assert branch_panel["gridPos"]["x"] == 12
+    assert recent_branch_panel["gridPos"]["x"] == 18
     assert branch_panel["fieldConfig"]["defaults"]["unit"] == "percent"
     assert "unless on(suite)" in branch_panel["targets"][0]["expr"]
     assert "> bool 0" in branch_panel["targets"][0]["expr"]
+    assert branch_panel["targets"][0]["expr"].startswith("sort(")
+
+
+def test_lesavka_jenkins_job_has_daily_refresh_trigger():
+    casc = pathlib.Path("services/jenkins/configmap-jcasc.yaml").read_text()
+    lesavka_block = casc.split("pipelineJob('lesavka')", 1)[1].split("pipelineJob(", 1)[0]
+
+    assert "scmpoll_spec('H/5 * * * *')" in lesavka_block
+    assert "cron" in lesavka_block
+    assert "spec('H H * * *')" in lesavka_block

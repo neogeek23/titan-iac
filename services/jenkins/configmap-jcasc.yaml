@@ -208,6 +208,9 @@ data:
                     scmpoll_spec('H/5 * * * *')
                     ignorePostCommitHooks(false)
                   }
+                  cron {
+                    spec('H H * * *')
+                  }
                 }
               }
             }

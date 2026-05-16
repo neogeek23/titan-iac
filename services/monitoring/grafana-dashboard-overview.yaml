@@ -67,7 +67,8 @@ data:
             "orientation": "auto",
             "showThresholdMarkers": false,
             "showThresholdLabels": false
-          }
+          },
+          "description": "Control-plane nodes currently Ready; full count is good, lower means Kubernetes core capacity is missing."
         },
         {
           "id": 3,
@@ -142,7 +143,8 @@ data:
               "url": "/d/atlas-pods",
               "targetBlank": true
             }
-          ]
+          ],
+          "description": "Non-core pods running on control-plane nodes; zero is good because control nodes should stay focused."
         },
         {
           "id": 5,
@@ -217,7 +219,8 @@ data:
               "url": "/d/atlas-pods",
               "targetBlank": true
             }
-          ]
+          ],
+          "description": "Pods that Kubernetes cannot finish deleting; zero is good, growth means cleanup or storage may be stuck."
         },
         {
           "id": 27,
@@ -367,7 +370,8 @@ data:
               "url": "/d/atlas-pods",
               "targetBlank": true
             }
-          ]
+          ],
+          "description": "Pods in unhealthy phases; zero is good, any count means a workload needs attention."
         },
         {
           "id": 6,
@@ -442,7 +446,8 @@ data:
               "url": "/d/atlas-pods",
               "targetBlank": true
             }
-          ]
+          ],
+          "description": "Pods restarting or unable to pull images; zero is good, any count usually blocks a service."
         },
         {
           "id": 1,
@@ -503,7 +508,8 @@ data:
             "orientation": "auto",
             "showThresholdMarkers": false,
             "showThresholdLabels": false
-          }
+          },
+          "description": "Worker nodes currently Ready; full count is good, lower means less place to run services."
         },
         {
           "id": 7,
@@ -580,7 +586,8 @@ data:
               "url": "/d/atlas-nodes",
               "targetBlank": true
             }
-          ]
+          ],
+          "description": "Highest worker CPU load right now; lower is calmer, hot nodes may need pods moved."
         },
         {
           "id": 8,
@@ -657,7 +664,8 @@ data:
               "url": "/d/atlas-nodes",
               "targetBlank": true
             }
-          ]
+          ],
+          "description": "Highest worker memory use right now; lower is safer, high values risk evictions."
         },
         {
           "id": 9,
@@ -726,7 +734,8 @@ data:
               "url": "/d/atlas-nodes",
               "targetBlank": true
             }
-          ]
+          ],
+          "description": "Busiest node network rate; spikes can reveal traffic concentration or noisy services."
         },
         {
           "id": 10,
@@ -795,7 +804,8 @@ data:
               "url": "/d/atlas-nodes",
               "targetBlank": true
             }
-          ]
+          ],
+          "description": "Busiest node disk I/O rate; high values can explain slow storage-backed apps."
         },
         {
           "id": 23,
@@ -870,7 +880,8 @@ data:
               "url": "/d/atlas-storage",
               "targetBlank": true
             }
-          ]
+          ],
+          "description": "Percent of Astreae used; lower is safer, high values reduce storage headroom."
         },
         {
           "id": 24,
@@ -945,7 +956,8 @@ data:
               "url": "/d/atlas-storage",
               "targetBlank": true
             }
-          ]
+          ],
+          "description": "Percent of Asteria used; lower is safer, high values reduce storage headroom."
         },
         {
           "id": 25,
@@ -1012,7 +1024,8 @@ data:
               "url": "/d/atlas-storage",
               "targetBlank": true
             }
-          ]
+          ],
+          "description": "Free space on Astreae; higher is better for backups and workload growth."
         },
         {
           "id": 26,
@@ -1079,7 +1092,8 @@ data:
               "url": "/d/atlas-storage",
               "targetBlank": true
             }
-          ]
+          ],
+          "description": "Free space on Asteria; higher is better for backups and workload growth."
         },
         {
           "id": 40,
@@ -1177,7 +1191,8 @@ data:
               "url": "/d/atlas-power",
               "targetBlank": true
             }
-          ]
+          ],
+          "description": "Live Pyrphoros UPS draw and runtime; stable runtime means the lab can ride out short outages."
         },
         {
           "id": 144,
@@ -1275,7 +1290,8 @@ data:
               "url": "/d/atlas-power",
               "targetBlank": true
             }
-          ]
+          ],
+          "description": "Live Statera UPS draw and runtime; stable runtime means the lab can ride out short outages."
         },
         {
           "id": 41,
@@ -1363,7 +1379,8 @@ data:
               "url": "/d/atlas-power",
               "targetBlank": true
             }
-          ]
+          ],
+          "description": "UPS power draw over time; steady draw is normal, spikes show sudden load changes."
         },
         {
           "id": 42,
@@ -1461,7 +1478,8 @@ data:
               "url": "/d/atlas-power",
               "targetBlank": true
             }
-          ]
+          ],
+          "description": "Current tent temperature in C and F; moderate values protect hardware and plants."
         },
         {
           "id": 143,
@@ -1559,7 +1577,8 @@ data:
               "url": "/d/atlas-power",
               "targetBlank": true
             }
-          ]
+          ],
+          "description": "Current humidity and VPD; in-range values mean the enclosure climate is stable."
         },
         {
           "id": 43,
@@ -2184,7 +2203,8 @@ data:
               "url": "/d/atlas-testing",
               "targetBlank": true
             }
-          ]
+          ],
+          "description": "Percent of CI runs that completed successfully in 24h; higher is better for release confidence."
         },
         {
           "id": 152,
@@ -2265,7 +2285,8 @@ data:
               "url": "/d/atlas-testing",
               "targetBlank": true
             }
-          ]
+          ],
+          "description": "CI runs that failed in 24h; zero is good, any value means recent test signal is noisy."
         },
         {
           "id": 153,
@@ -2346,7 +2367,8 @@ data:
               "url": "/d/atlas-testing",
               "targetBlank": true
             }
-          ]
+          ],
+          "description": "Suites with at least one run in 24h; higher is better because stale suites hide failures."
         },
         {
           "id": 154,
@@ -2431,7 +2453,8 @@ data:
               "url": "/d/atlas-testing",
               "targetBlank": true
             }
-          ]
+          ],
+          "description": "Average latest line coverage across suites; higher means code is better protected by tests."
         },
         {
           "id": 155,
@@ -2512,7 +2535,8 @@ data:
               "url": "/d/atlas-testing",
               "targetBlank": true
             }
-          ]
+          ],
+          "description": "Suites with no source files over 500 LOC; full count is good for maintainability."
         },
         {
           "id": 150,
@@ -2683,7 +2707,8 @@ data:
                 "limit": 12
               }
             }
-          ]
+          ],
+          "description": "Temporary job pods by age; low or empty is good, old pods usually need cleanup."
         },
         {
           "id": 45,
@@ -2773,7 +2798,8 @@ data:
               "url": "/d/atlas-testing",
               "targetBlank": true
             }
-          ]
+          ],
+          "description": "Ariadne automation attempts and failures; attempts show activity, failures show work to investigate."
         },
         {
           "id": 46,
@@ -3219,7 +3245,8 @@ data:
               "url": "/d/atlas-mail",
               "targetBlank": true
             }
-          ]
+          ],
+          "description": "Outbound mail sent in the last day; useful context for mail health and bounce rates."
         },
         {
           "id": 31,
@@ -3324,7 +3351,8 @@ data:
               "url": "/d/atlas-mail",
               "targetBlank": true
             }
-          ]
+          ],
+          "description": "Outbound mail bounce rate and count; zero is best, high values risk delivery reputation."
         },
         {
           "id": 32,
@@ -3400,7 +3428,8 @@ data:
               "url": "/d/atlas-mail",
               "targetBlank": true
             }
-          ]
+          ],
+          "description": "Outbound mail success rate; higher is better for user notifications."
         },
         {
           "id": 33,
@@ -3476,7 +3505,8 @@ data:
               "url": "/d/atlas-mail",
               "targetBlank": true
             }
-          ]
+          ],
+          "description": "Postmark monthly send limit used; lower leaves more quota headroom."
         },
         {
           "id": 34,
@@ -3539,7 +3569,8 @@ data:
               "values": false
             },
             "textMode": "name_and_value"
-          }
+          },
+          "description": "Current Postgres connections; lower leaves room for apps during spikes."
         },
         {
           "id": 35,
@@ -3602,7 +3633,8 @@ data:
               "values": false
             },
             "textMode": "name_and_value"
-          }
+          },
+          "description": "Database with the most active connections; high values identify the pressure source."
         },
         {
           "id": 11,
@@ -3856,7 +3888,8 @@ data:
               "url": "/d/atlas-nodes",
               "targetBlank": true
             }
-          ]
+          ],
+          "description": "Worker CPU over time; lower is calmer, sustained high load may need rescheduling."
         },
         {
           "id": 15,
@@ -3903,7 +3936,8 @@ data:
               "url": "/d/atlas-nodes",
               "targetBlank": true
             }
-          ]
+          ],
+          "description": "Worker memory over time; lower is safer, sustained high use risks evictions."
         },
         {
           "id": 16,
@@ -3940,7 +3974,8 @@ data:
             "tooltip": {
               "mode": "multi"
             }
-          }
+          },
+          "description": "Control-plane CPU over time; low steady usage means Kubernetes has control headroom."
         },
         {
           "id": 17,
@@ -3977,7 +4012,8 @@ data:
             "tooltip": {
               "mode": "multi"
             }
-          }
+          },
+          "description": "Control-plane memory over time; low steady usage means Kubernetes has control headroom."
         },
         {
           "id": 28,
@@ -4028,7 +4064,8 @@ data:
               "fields": "",
               "values": false
             }
-          }
+          },
+          "description": "Share of pods per node; uneven share can reveal overloaded workers."
         },
         {
           "id": 29,
@@ -4109,7 +4146,8 @@ data:
                 "limit": 12
               }
             }
-          ]
+          ],
+          "description": "Nodes with the most pods; lower and balanced is easier to operate."
         },
         {
           "id": 18,
@@ -4153,7 +4191,8 @@ data:
               "url": "/d/atlas-network",
               "targetBlank": true
             }
-          ]
+          ],
+          "description": "Traffic entering the cluster; spikes should line up with expected usage."
         },
         {
           "id": 19,
@@ -4197,7 +4236,8 @@ data:
               "url": "/d/atlas-network",
               "targetBlank": true
             }
-          ]
+          ],
+          "description": "Traffic leaving the cluster; spikes should line up with expected usage."
         },
         {
           "id": 20,
@@ -4241,7 +4281,8 @@ data:
               "url": "/d/atlas-network",
               "targetBlank": true
             }
-          ]
+          ],
+          "description": "Traffic inside the cluster; high values can expose chatty services."
         },
         {
           "id": 21,
@@ -4289,7 +4330,8 @@ data:
               "url": "/d/atlas-storage",
               "targetBlank": true
             }
-          ]
+          ],
+          "description": "Node root disk usage; lower is safer, high values can break kubelet."
         },
         {
           "id": 22,
@@ -4337,7 +4379,8 @@ data:
               "url": "/d/atlas-storage",
               "targetBlank": true
             }
-          ]
+          ],
+          "description": "Astraios disk fullness by node; lower is safer for storage reliability."
         }
       ],
       "schemaVersion": 39,
