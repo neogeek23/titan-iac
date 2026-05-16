@@ -142,7 +142,7 @@ data:
   platform-quality.yaml: |
     groups:
       - name: platform.quality
-        interval: 15m
+        interval: 1m
         rules:
           - record: platform_quality:test_case_status:count_1h
             expr: |
@@ -230,7 +230,7 @@ spec:
       labels:
         app: vmalert-atlas-availability
       annotations:
-        bstein.dev/rules-revision: "2026-05-16-platform-quality-check-branch"
+        bstein.dev/rules-revision: "2026-05-16-platform-quality-1m"
     spec:
       serviceAccountName: vmalert-atlas-availability
       affinity:
