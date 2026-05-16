@@ -670,6 +670,9 @@ GITOPS_KUSTOMIZATION_TOTAL_COUNT = (
 GITOPS_KUSTOMIZATION_SUSPENDED = (
     f"sum(max by (namespace, name) (ananke_gitops_kustomization_suspended{{{GITOPS_SELECTOR}}})) or on() vector(0)"
 )
+GITOPS_KUSTOMIZATION_NOT_SUSPENDED_PCT = (
+    f"100 * (1 - ({GITOPS_KUSTOMIZATION_SUSPENDED}) / clamp_min(({GITOPS_KUSTOMIZATION_TOTAL_COUNT}), 1))"
+)
 GITOPS_HELM_READY_PCT = (
     f"100 * sum(max by (namespace, name) (ananke_gitops_helmrelease_ready{{{GITOPS_SELECTOR}}})) "
     f"/ clamp_min(count(max by (namespace, name) (ananke_gitops_helmrelease_ready{{{GITOPS_SELECTOR}}})), 1)"
@@ -683,9 +686,8 @@ GITOPS_HELM_TOTAL_COUNT = (
 GITOPS_HELM_SUSPENDED = (
     f"sum(max by (namespace, name) (ananke_gitops_helmrelease_suspended{{{GITOPS_SELECTOR}}})) or on() vector(0)"
 )
-GITOPS_NOT_SUSPENDED_PCT = (
-    f"100 * (1 - (({GITOPS_KUSTOMIZATION_SUSPENDED}) + ({GITOPS_HELM_SUSPENDED})) "
-    f"/ clamp_min(({GITOPS_KUSTOMIZATION_TOTAL_COUNT}) + ({GITOPS_HELM_TOTAL_COUNT}), 1))"
+GITOPS_HELM_NOT_SUSPENDED_PCT = (
+    f"100 * (1 - ({GITOPS_HELM_SUSPENDED}) / clamp_min(({GITOPS_HELM_TOTAL_COUNT}), 1))"
 )
 GITOPS_SCRAPE_SUCCESS = f"min(ananke_gitops_scrape_success{{{GITOPS_SELECTOR}}}) or on() vector(0)"
 GITOPS_LAST_SCRAPE_AGE = (
@@ -2062,12 +2064,12 @@ def build_overview():
             {
                 "expr": f"{GITOPS_SOURCE_INFO} or on() vector(0)",
                 "refId": "A",
-                "legendFormat": "{{branch}} @ {{revision}}",
+                "legendFormat": "{{branch}}",
                 "instant": True,
             }
         ],
         links=overview_link("atlas-gitops"),
-        description="Flux GitRepository branch and revision reported by Ananke. Full object detail lives in Atlas GitOps.",
+        description="Flux GitRepository branch reported by Ananke. Revision and object detail live in Atlas GitOps.",
     )
     flux_source["options"]["graphMode"] = "none"
     flux_source["options"]["text"] = {"titleSize": 13, "valueSize": 18}
@@ -2079,7 +2081,8 @@ def build_overview():
             (
                 f'label_replace({GITOPS_KUSTOMIZATION_READY_PCT}, "signal", "Kustomizations Ready", "__name__", ".*") '
                 f'or label_replace({GITOPS_HELM_READY_PCT}, "signal", "HelmReleases Ready", "__name__", ".*") '
-                f'or label_replace({GITOPS_NOT_SUSPENDED_PCT}, "signal", "Objects Not Suspended", "__name__", ".*")'
+                f'or label_replace({GITOPS_KUSTOMIZATION_NOT_SUSPENDED_PCT}, "signal", "Kustomizations Not Suspended", "__name__", ".*") '
+                f'or label_replace({GITOPS_HELM_NOT_SUSPENDED_PCT}, "signal", "HelmReleases Not Suspended", "__name__", ".*")'
             ),
             {"h": 4, "w": 6, "x": 18, "y": 15},
             unit="percent",
@@ -2089,7 +2092,7 @@ def build_overview():
             thresholds=test_success_thresholds,
             decimals=0,
             links=overview_link("atlas-gitops"),
-            description="Compact GitOps health: readiness percentages plus percent of Flux objects not suspended.",
+            description="Compact GitOps health: readiness plus suspension health for Kustomizations and HelmReleases.",
         )
     )
 
@@ -3470,7 +3473,7 @@ def build_jobs_dashboard():
     smell_selector = f'suite=~"{suite_var}",{exported}'
     build_info_selector = f'suite=~"{suite_var}",branch!="",branch=~"{branch_var}",{exported}'
     selected_suite_universe = (
-        f'(sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[30d])) >= bool 0)'
+        f'(count by (suite) (platform_quality_gate_build_info{{{build_info_selector}}}) >= bool 0)'
     )
     selected_suite_zero = f"(0 * {selected_suite_universe})"
 
@@ -3567,11 +3570,7 @@ def build_jobs_dashboard():
             f'sum by (suite) (max by (suite, check) (({{{checks_selector},check=~"{regex}"}} > bool 0)))'
         )
         state_percent = f"(100 * ({state_checks}) / clamp_min(({total_checks}), 1))"
-        zero_with_evidence = f"(0 * ({total_checks}))"
-        return (
-            f"(({state_percent}) or on(suite) ({zero_with_evidence})) "
-            f"and on(suite) (({total_checks}) > 0)"
-        )
+        return f"(({state_percent}) or on(suite) ({selected_suite_zero}))"
 
     rollup_failed_tests = (
         f'sum by (suite, test) (platform_quality:test_case_status:count_1h{{suite=~"{suite_var}",branch!="",branch=~"{branch_var}",test!="",test!="__no_test_cases__",status="failed"}})'

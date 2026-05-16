@@ -74,8 +74,12 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     assert panels_by_title["Ariadne Run Volume"]["fieldConfig"]["defaults"]["custom"]["drawStyle"] == "bars"
 
     assert panels_by_title["Flux Source"]["type"] == "stat"
+    assert panels_by_title["Flux Source"]["targets"][0]["legendFormat"] == "{{branch}}"
     assert panels_by_title["GitOps Health"]["type"] == "bargauge"
     assert panels_by_title["GitOps Health"]["gridPos"]["h"] == 4
+    gitops_expr = panels_by_title["GitOps Health"]["targets"][0]["expr"]
+    assert "Kustomizations Not Suspended" in gitops_expr
+    assert "HelmReleases Not Suspended" in gitops_expr
 
 
 def test_render_configmap_writes(tmp_path):
@@ -215,6 +219,7 @@ def test_jobs_dashboard_collapses_heavy_drilldowns_for_light_first_paint():
     assert failure_rate_panel["fieldConfig"]["defaults"]["thresholds"]["steps"][0]["color"] == "dark-blue"
     assert "increase(" not in failure_rate_panel["targets"][0]["expr"]
     assert "0 *" in failure_rate_panel["targets"][0]["expr"]
+    assert "and on(suite)" not in failure_rate_panel["targets"][0]["expr"]
 
     pass_rate_panel = nested_panels_by_title["Selected Test Pass Rate History"]
     assert pass_rate_panel["type"] == "state-timeline"
