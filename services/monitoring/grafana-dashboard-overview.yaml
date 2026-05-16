@@ -1091,7 +1091,7 @@ data:
           },
           "gridPos": {
             "h": 3,
-            "w": 6,
+            "w": 3,
             "x": 0,
             "y": 7
           },
@@ -1167,8 +1167,8 @@ data:
             },
             "textMode": "name_and_value",
             "text": {
-              "titleSize": 14,
-              "valueSize": 30
+              "titleSize": 11,
+              "valueSize": 20
             }
           },
           "links": [
@@ -1189,7 +1189,7 @@ data:
           },
           "gridPos": {
             "h": 3,
-            "w": 6,
+            "w": 3,
             "x": 0,
             "y": 10
           },
@@ -1265,8 +1265,8 @@ data:
             },
             "textMode": "name_and_value",
             "text": {
-              "titleSize": 14,
-              "valueSize": 30
+              "titleSize": 11,
+              "valueSize": 20
             }
           },
           "links": [
@@ -1288,7 +1288,7 @@ data:
           "gridPos": {
             "h": 6,
             "w": 6,
-            "x": 6,
+            "x": 3,
             "y": 7
           },
           "targets": [
@@ -1376,7 +1376,7 @@ data:
           },
           "gridPos": {
             "h": 3,
-            "w": 6,
+            "w": 3,
             "x": 0,
             "y": 13
           },
@@ -1452,8 +1452,8 @@ data:
             },
             "textMode": "name_and_value",
             "text": {
-              "titleSize": 14,
-              "valueSize": 30
+              "titleSize": 11,
+              "valueSize": 20
             }
           },
           "links": [
@@ -1474,7 +1474,7 @@ data:
           },
           "gridPos": {
             "h": 3,
-            "w": 6,
+            "w": 3,
             "x": 0,
             "y": 16
           },
@@ -1550,8 +1550,8 @@ data:
             },
             "textMode": "name_and_value",
             "text": {
-              "titleSize": 14,
-              "valueSize": 30
+              "titleSize": 11,
+              "valueSize": 20
             }
           },
           "links": [
@@ -1573,7 +1573,7 @@ data:
           "gridPos": {
             "h": 6,
             "w": 6,
-            "x": 6,
+            "x": 3,
             "y": 13
           },
           "targets": [
@@ -1880,7 +1880,7 @@ data:
           "gridPos": {
             "h": 6,
             "w": 6,
-            "x": 12,
+            "x": 9,
             "y": 13
           },
           "targets": [
@@ -1939,9 +1939,9 @@ data:
           },
           "gridPos": {
             "h": 2,
-            "w": 6,
-            "x": 18,
-            "y": 13
+            "w": 3,
+            "x": 21,
+            "y": 7
           },
           "targets": [
             {
@@ -1990,8 +1990,8 @@ data:
             },
             "textMode": "name",
             "text": {
-              "titleSize": 13,
-              "valueSize": 18
+              "titleSize": 10,
+              "valueSize": 14
             }
           },
           "links": [
@@ -2004,6 +2004,419 @@ data:
           "description": "Flux GitRepository branch reported by Ananke. Revision and object detail live in Atlas GitOps."
         },
         {
+          "id": 151,
+          "type": "stat",
+          "title": "Run Reliability (24h)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-vm"
+          },
+          "gridPos": {
+            "h": 2,
+            "w": 3,
+            "x": 21,
+            "y": 9
+          },
+          "targets": [
+            {
+              "expr": "100 * ((sum(increase(platform_quality_gate_runs_total{suite=~\"ariadne|metis|ananke|atlasbot|pegasus|pegasus-health|pegasus_health|soteria|titan_iac|titan-iac|bstein_home|bstein-home|data_prepper|data-prepper\",status=~\"ok|passed|success\",exported_job=\"platform-quality-ci\"}[24h])) or on() vector(0))) / clamp_min(((sum(increase(platform_quality_gate_runs_total{suite=~\"ariadne|metis|ananke|atlasbot|pegasus|pegasus-health|pegasus_health|soteria|titan_iac|titan-iac|bstein_home|bstein-home|data_prepper|data-prepper\",exported_job=\"platform-quality-ci\"}[24h])) or on() vector(0))), 1)",
+              "refId": "A",
+              "instant": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "dark-red",
+                    "value": null
+                  },
+                  {
+                    "color": "dark-orange",
+                    "value": 70
+                  },
+                  {
+                    "color": "dark-yellow",
+                    "value": 85
+                  },
+                  {
+                    "color": "dark-green",
+                    "value": 95
+                  },
+                  {
+                    "color": "dark-blue",
+                    "value": 100
+                  }
+                ]
+              },
+              "unit": "percent",
+              "custom": {
+                "displayMode": "auto"
+              },
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value",
+            "text": {
+              "titleSize": 10,
+              "valueSize": 19
+            }
+          },
+          "links": [
+            {
+              "title": "Open atlas-testing dashboard",
+              "url": "/d/atlas-testing",
+              "targetBlank": true
+            }
+          ]
+        },
+        {
+          "id": 152,
+          "type": "stat",
+          "title": "Failed Runs (24h)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-vm"
+          },
+          "gridPos": {
+            "h": 2,
+            "w": 3,
+            "x": 21,
+            "y": 11
+          },
+          "targets": [
+            {
+              "expr": "(sum(increase(platform_quality_gate_runs_total{suite=~\"ariadne|metis|ananke|atlasbot|pegasus|pegasus-health|pegasus_health|soteria|titan_iac|titan-iac|bstein_home|bstein-home|data_prepper|data-prepper\",status!~\"ok|passed|success\",exported_job=\"platform-quality-ci\"}[24h])) or on() vector(0))",
+              "refId": "A",
+              "instant": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "dark-blue",
+                    "value": null
+                  },
+                  {
+                    "color": "dark-yellow",
+                    "value": 1
+                  },
+                  {
+                    "color": "dark-orange",
+                    "value": 3
+                  },
+                  {
+                    "color": "dark-red",
+                    "value": 5
+                  }
+                ]
+              },
+              "unit": "none",
+              "custom": {
+                "displayMode": "auto"
+              },
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value",
+            "text": {
+              "titleSize": 10,
+              "valueSize": 19
+            }
+          },
+          "links": [
+            {
+              "title": "Open atlas-testing dashboard",
+              "url": "/d/atlas-testing",
+              "targetBlank": true
+            }
+          ]
+        },
+        {
+          "id": 153,
+          "type": "stat",
+          "title": "Fresh Suites (24h)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-vm"
+          },
+          "gridPos": {
+            "h": 2,
+            "w": 3,
+            "x": 21,
+            "y": 13
+          },
+          "targets": [
+            {
+              "expr": "sum((sum by (suite) (increase(platform_quality_gate_runs_total{suite=~\"ariadne|metis|ananke|atlasbot|pegasus|pegasus-health|pegasus_health|soteria|titan_iac|titan-iac|bstein_home|bstein-home|data_prepper|data-prepper\",exported_job=\"platform-quality-ci\"}[24h])) > 0)) or on() vector(0)",
+              "refId": "A",
+              "instant": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "dark-red",
+                    "value": null
+                  },
+                  {
+                    "color": "dark-yellow",
+                    "value": 7
+                  },
+                  {
+                    "color": "dark-green",
+                    "value": 8
+                  },
+                  {
+                    "color": "dark-blue",
+                    "value": 9
+                  }
+                ]
+              },
+              "unit": "none",
+              "custom": {
+                "displayMode": "auto"
+              },
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value",
+            "text": {
+              "titleSize": 10,
+              "valueSize": 19
+            }
+          },
+          "links": [
+            {
+              "title": "Open atlas-testing dashboard",
+              "url": "/d/atlas-testing",
+              "targetBlank": true
+            }
+          ]
+        },
+        {
+          "id": 154,
+          "type": "stat",
+          "title": "Avg Coverage",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-vm"
+          },
+          "gridPos": {
+            "h": 2,
+            "w": 3,
+            "x": 21,
+            "y": 15
+          },
+          "targets": [
+            {
+              "expr": "(avg(((max by (suite) ({__name__=~\".*_quality_gate_coverage_percent\",exported_job=\"platform-quality-ci\"})) or on(suite) (max by (suite) (platform_quality_gate_workspace_line_coverage_percent{exported_job=\"platform-quality-ci\"})))) or on() vector(0))",
+              "refId": "A",
+              "instant": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "dark-red",
+                    "value": null
+                  },
+                  {
+                    "color": "dark-orange",
+                    "value": 70
+                  },
+                  {
+                    "color": "dark-yellow",
+                    "value": 85
+                  },
+                  {
+                    "color": "dark-green",
+                    "value": 95
+                  },
+                  {
+                    "color": "dark-blue",
+                    "value": 100
+                  }
+                ]
+              },
+              "unit": "percent",
+              "custom": {
+                "displayMode": "auto"
+              },
+              "decimals": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value",
+            "text": {
+              "titleSize": 10,
+              "valueSize": 19
+            }
+          },
+          "links": [
+            {
+              "title": "Open atlas-testing dashboard",
+              "url": "/d/atlas-testing",
+              "targetBlank": true
+            }
+          ]
+        },
+        {
+          "id": 155,
+          "type": "stat",
+          "title": "LOC Clean Suites",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "atlas-vm"
+          },
+          "gridPos": {
+            "h": 2,
+            "w": 3,
+            "x": 21,
+            "y": 17
+          },
+          "targets": [
+            {
+              "expr": "(sum((max by (suite) (platform_quality_gate_source_lines_over_500_total{exported_job=\"platform-quality-ci\"})) == bool 0) or on() vector(0))",
+              "refId": "A",
+              "instant": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "dark-red",
+                    "value": null
+                  },
+                  {
+                    "color": "dark-yellow",
+                    "value": 7
+                  },
+                  {
+                    "color": "dark-green",
+                    "value": 8
+                  },
+                  {
+                    "color": "dark-blue",
+                    "value": 9
+                  }
+                ]
+              },
+              "unit": "none",
+              "custom": {
+                "displayMode": "auto"
+              },
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value",
+            "text": {
+              "titleSize": 10,
+              "valueSize": 19
+            }
+          },
+          "links": [
+            {
+              "title": "Open atlas-testing dashboard",
+              "url": "/d/atlas-testing",
+              "targetBlank": true
+            }
+          ]
+        },
+        {
           "id": 150,
           "type": "bargauge",
           "title": "GitOps Health",
@@ -2012,10 +2425,10 @@ data:
             "uid": "atlas-vm"
           },
           "gridPos": {
-            "h": 4,
+            "h": 6,
             "w": 6,
-            "x": 18,
-            "y": 15
+            "x": 15,
+            "y": 13
           },
           "targets": [
             {
@@ -2192,7 +2605,7 @@ data:
           "gridPos": {
             "h": 6,
             "w": 6,
-            "x": 12,
+            "x": 9,
             "y": 7
           },
           "targets": [
@@ -2281,7 +2694,7 @@ data:
           "gridPos": {
             "h": 6,
             "w": 6,
-            "x": 18,
+            "x": 15,
             "y": 7
           },
           "targets": [

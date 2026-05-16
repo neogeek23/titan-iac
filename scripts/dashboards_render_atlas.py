@@ -1822,7 +1822,27 @@ def build_overview():
             {"color": dark_blue, "value": 100},
         ],
     }
-    ups_text = {"titleSize": 14, "valueSize": 30}
+    compact_current_text = {"titleSize": 11, "valueSize": 20}
+    perfect_count_thresholds = {
+        "mode": "absolute",
+        "steps": [
+            {"color": dark_red, "value": None},
+            {"color": dark_yellow, "value": max(len(PLATFORM_TEST_SUITE_NAMES) - 2, 1)},
+            {"color": dark_green, "value": len(PLATFORM_TEST_SUITE_NAMES) - 1},
+            {"color": dark_blue, "value": len(PLATFORM_TEST_SUITE_NAMES)},
+        ],
+    }
+    failure_count_thresholds = {
+        "mode": "absolute",
+        "steps": [
+            {"color": dark_blue, "value": None},
+            {"color": dark_yellow, "value": 1},
+            {"color": dark_orange, "value": 3},
+            {"color": dark_red, "value": 5},
+        ],
+    }
+    overview_avg_coverage = f"(avg(({QUALITY_GATE_COVERAGE_BY_SUITE})) or on() vector(0))"
+    overview_loc_clean_suites = f"(sum(({QUALITY_GATE_SMELL_INFRACTIONS_BY_SUITE}) == bool 0) or on() vector(0))"
     for panel_id, title, draw_expr, runtime_expr, y_pos in [
         (40, "Pyrphoros UPS Current", ANANKE_UPS_DRAW_WATTS_DB, ANANKE_UPS_RUNTIME_DB, 7),
         (144, "Statera UPS Current", ANANKE_UPS_DRAW_WATTS_TETHYS, ANANKE_UPS_RUNTIME_TETHYS, 10),
@@ -1831,7 +1851,7 @@ def build_overview():
             panel_id,
             title,
             None,
-            {"h": 3, "w": 6, "x": 0, "y": y_pos},
+            {"h": 3, "w": 3, "x": 0, "y": y_pos},
             unit="none",
             text_mode="name_and_value",
             targets=[
@@ -1848,7 +1868,7 @@ def build_overview():
             ],
             links=overview_link("atlas-power"),
         )
-        panel["options"]["text"] = ups_text
+        panel["options"]["text"] = compact_current_text
         panels.append(panel)
 
     panels.append(
@@ -1857,7 +1877,7 @@ def build_overview():
                 41,
                 "UPS History (Power Draw)",
                 None,
-                {"h": 6, "w": 6, "x": 6, "y": 7},
+                {"h": 6, "w": 6, "x": 3, "y": 7},
                 unit="watt",
                 targets=[
                     {"refId": "A", "expr": ANANKE_UPS_DRAW_WATTS_DB_SERIES, "legendFormat": ANANKE_UPS_DB_NAME},
@@ -1877,7 +1897,7 @@ def build_overview():
         42,
         "Current Enclosure Temperature",
         None,
-        {"h": 3, "w": 6, "x": 0, "y": 13},
+        {"h": 3, "w": 3, "x": 0, "y": 13},
         unit="none",
         text_mode="name_and_value",
         targets=[
@@ -1899,13 +1919,13 @@ def build_overview():
         ],
         links=overview_link("atlas-power"),
     )
-    temp_panel["options"]["text"] = ups_text
+    temp_panel["options"]["text"] = compact_current_text
     panels.append(temp_panel)
     climate_panel = stat_panel(
         143,
         "Current Enclosure Climate",
         None,
-        {"h": 3, "w": 6, "x": 0, "y": 16},
+        {"h": 3, "w": 3, "x": 0, "y": 16},
         unit="none",
         text_mode="name_and_value",
         targets=[
@@ -1927,14 +1947,14 @@ def build_overview():
         ],
         links=overview_link("atlas-power"),
     )
-    climate_panel["options"]["text"] = ups_text
+    climate_panel["options"]["text"] = compact_current_text
     panels.append(climate_panel)
     panels.append(
         timeseries_panel(
             43,
             "Enclosure Climate History",
             None,
-            {"h": 6, "w": 6, "x": 6, "y": 13},
+            {"h": 6, "w": 6, "x": 3, "y": 13},
             unit="none",
             targets=[
                 {"refId": "A", "expr": climate_temp_series, "legendFormat": "C"},
@@ -2034,7 +2054,7 @@ def build_overview():
             141,
             "Fan History (0-10)",
             None,
-            {"h": 6, "w": 6, "x": 12, "y": 13},
+            {"h": 6, "w": 6, "x": 9, "y": 13},
             unit="none",
             max_value=10,
             targets=[
@@ -2052,7 +2072,7 @@ def build_overview():
         140,
         "Flux Source",
         None,
-        {"h": 2, "w": 6, "x": 18, "y": 13},
+        {"h": 2, "w": 3, "x": 21, "y": 7},
         unit="none",
         text_mode="name",
         thresholds={
@@ -2074,8 +2094,29 @@ def build_overview():
         description="Flux GitRepository branch reported by Ananke. Revision and object detail live in Atlas GitOps.",
     )
     flux_source["options"]["graphMode"] = "none"
-    flux_source["options"]["text"] = {"titleSize": 13, "valueSize": 18}
+    flux_source["options"]["text"] = {"titleSize": 10, "valueSize": 14}
     panels.append(flux_source)
+    for panel_id, title, expr, y_pos, unit, decimals, thresholds, links in [
+        (151, "Run Reliability (24h)", TEST_SUCCESS_RATE_24H, 9, "percent", 1, test_success_thresholds, "atlas-testing"),
+        (152, "Failed Runs (24h)", TEST_FAILURES_24H_TOTAL, 11, "none", 0, failure_count_thresholds, "atlas-testing"),
+        (153, "Fresh Suites (24h)", PLATFORM_TEST_ACTIVE_SUITES_24H, 13, "none", 0, perfect_count_thresholds, "atlas-testing"),
+        (154, "Avg Coverage", overview_avg_coverage, 15, "percent", 1, test_success_thresholds, "atlas-testing"),
+        (155, "LOC Clean Suites", overview_loc_clean_suites, 17, "none", 0, perfect_count_thresholds, "atlas-testing"),
+    ]:
+        rail_panel = stat_panel(
+            panel_id,
+            title,
+            expr,
+            {"h": 2, "w": 3, "x": 21, "y": y_pos},
+            unit=unit,
+            decimals=decimals,
+            instant=True,
+            thresholds=thresholds,
+            links=overview_link(links),
+        )
+        rail_panel["options"]["graphMode"] = "none"
+        rail_panel["options"]["text"] = {"titleSize": 10, "valueSize": 19}
+        panels.append(rail_panel)
     panels.append(
         bargauge_panel(
             150,
@@ -2086,7 +2127,7 @@ def build_overview():
                 f'or label_replace({GITOPS_KUSTOMIZATION_NOT_SUSPENDED_PCT}, "signal", "Kustomizations Not Suspended", "__name__", ".*") '
                 f'or label_replace({GITOPS_HELM_NOT_SUSPENDED_PCT}, "signal", "HelmReleases Not Suspended", "__name__", ".*")'
             ),
-            {"h": 4, "w": 6, "x": 18, "y": 15},
+            {"h": 6, "w": 6, "x": 15, "y": 13},
             unit="percent",
             instant=True,
             legend="{{signal}}",
@@ -2118,7 +2159,7 @@ def build_overview():
         45,
         "Ariadne Run Volume",
         None,
-        {"h": 6, "w": 6, "x": 12, "y": 7},
+        {"h": 6, "w": 6, "x": 9, "y": 7},
         unit="none",
         targets=[
             {"expr": f"{ARIADNE_TASK_ATTEMPTS_SERIES} or on() vector(0)", "refId": "A", "legendFormat": "Attempts"},
@@ -2137,7 +2178,7 @@ def build_overview():
             46,
             "Gate Checks Passing by Suite",
             PLATFORM_TEST_CURRENT_GATE_HEALTH_BY_SUITE,
-            {"h": 6, "w": 6, "x": 18, "y": 7},
+            {"h": 6, "w": 6, "x": 15, "y": 7},
             unit="percent",
             instant=True,
             legend="{{suite}}",
