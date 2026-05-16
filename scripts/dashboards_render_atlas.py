@@ -3601,11 +3601,20 @@ def build_jobs_dashboard():
         f'or on(suite) ((0 * ({runs_by_suite_24h})) - 1))'
     )
     non_failure = PLATFORM_TEST_NON_FAILURE_STATUS
+    current_gate_ok_vector = (
+        f'(({{{checks_selector},result=~"{non_failure}"}} > bool 0) '
+        f'or ({{{checks_selector},status=~"{non_failure}"}} > bool 0))'
+    )
+    current_gate_seen_vector = f'({{{checks_selector}}} > bool 0)'
+    current_gate_ok_checks = (
+        f"sum by (suite) (max by (suite, check) ({current_gate_ok_vector}))"
+    )
+    current_gate_seen_checks = (
+        f"sum by (suite) (max by (suite, check) ({current_gate_seen_vector}))"
+    )
     current_gate_health_by_suite = (
-        f'(100 * sum by (suite) (max by (suite, check) ((({{{checks_selector},result=~"{non_failure}"}} > bool 0) '
-        f'or ({{{checks_selector},status=~"{non_failure}"}} > bool 0))) '
-        f'/ clamp_min(sum by (suite) (max by (suite, check) (({{{checks_selector}}} > bool 0))), 1)) '
-        f'or on(suite) ({selected_suite_zero}))'
+        f"((100 * ({current_gate_ok_checks}) / clamp_min(({current_gate_seen_checks}), 1)) "
+        f"or on(suite) ({selected_suite_zero}))"
     )
     success_history_runs = f'sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[7d]))'
     success_history_by_suite = (
