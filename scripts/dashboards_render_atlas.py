@@ -3764,10 +3764,6 @@ def build_jobs_dashboard():
     runs_success_selector = f'{runs_selector},status=~"{success}"'
     runs_failure_selector = f'{runs_selector},status!~"{success}"'
     checks_selector = f'__name__=~".*_quality_gate_checks_total",suite=~"{suite_var}",{exported}'
-    check_rollup_selector = (
-        f'last_over_time(platform_quality:check_status:present_1h{{suite=~"{suite_var}",branch!="",'
-        f'branch=~"{branch_var}",check!="",status!=""}}[{PLATFORM_TEST_FRESH_WINDOW}])'
-    )
     coverage_metric_selector = f'__name__=~".*_quality_gate_coverage_percent",suite=~"{suite_var}",{exported}'
     workspace_coverage_selector = f'suite=~"{suite_var}",{exported}'
     smell_selector = f'suite=~"{suite_var}",{exported}'
@@ -3778,6 +3774,21 @@ def build_jobs_dashboard():
     )
     selected_suite_zero = f"(0 * ({selected_suite_universe}))"
     selected_suite_missing = f"(({selected_suite_zero}) - 1)"
+
+    def _latest_check_status_vector(check_matcher: str = 'check!=""') -> str:
+        selector = (
+            f'platform_quality:check_status:present_1h{{suite=~"{suite_var}",branch!="",'
+            f'branch=~"{branch_var}",{check_matcher},status!=""}}'
+        )
+        latest_value = f"last_over_time({selector}[{PLATFORM_TEST_FRESH_WINDOW}])"
+        latest_stamp = f"topk by (suite, check) (1, tlast_over_time({selector}[{PLATFORM_TEST_FRESH_WINDOW}]))"
+        return f"(({latest_value}) and on(suite, check, status) ({latest_stamp}))"
+
+    def _status_filter(status_matcher: str, check_matcher: str = 'check!=""') -> str:
+        return (
+            f'platform_quality:check_status:present_1h{{suite=~"{suite_var}",branch!="",'
+            f'branch=~"{branch_var}",{check_matcher},{status_matcher}}}'
+        )
 
     suite_universe = " or ".join(
         f'label_replace(vector(1), "suite", "{suite}", "__name__", ".*")'
@@ -3807,12 +3818,12 @@ def build_jobs_dashboard():
         f'or on(suite) ({selected_suite_missing})'
     )
     non_failure = PLATFORM_TEST_NON_FAILURE_STATUS
-    current_gate_ok_selector = (
-        f'last_over_time(platform_quality:check_status:present_1h{{suite=~"{suite_var}",branch!="",'
-        f'branch=~"{branch_var}",check!="",status=~"{non_failure}"}}[{PLATFORM_TEST_FRESH_WINDOW}])'
+    current_gate_seen_vector = _latest_check_status_vector()
+    current_gate_ok_status = f'status=~"{non_failure}"'
+    current_gate_ok_vector = (
+        f'({current_gate_seen_vector}) and on(suite, check, status) '
+        f'({_status_filter(current_gate_ok_status)})'
     )
-    current_gate_ok_vector = f"(({current_gate_ok_selector}) > bool 0)"
-    current_gate_seen_vector = f'({check_rollup_selector} > bool 0)'
     current_gate_ok_checks = (
         f"sum by (suite) (max by (suite, check) ({current_gate_ok_vector}))"
     )
@@ -3917,20 +3928,17 @@ def build_jobs_dashboard():
 
     def _check_state_percent_series(regex: str, failed: bool) -> str:
         status_state = f'status!~"{non_failure}"' if failed else f'status=~"{non_failure}"'
-        family_selector = (
-            f'last_over_time(platform_quality:check_status:present_1h{{suite=~"{suite_var}",branch!="",'
-            f'branch=~"{branch_var}",check=~"{regex}",status!=""}}[{PLATFORM_TEST_FRESH_WINDOW}])'
+        check_matcher = f'check=~"{regex}"'
+        family_vector = _latest_check_status_vector(check_matcher)
+        state_vector = (
+            f'({family_vector}) and on(suite, check, status) '
+            f'({_status_filter(status_state, check_matcher)})'
         )
-        state_selector = (
-            f'last_over_time(platform_quality:check_status:present_1h{{suite=~"{suite_var}",branch!="",'
-            f'branch=~"{branch_var}",check=~"{regex}",{status_state}}}[{PLATFORM_TEST_FRESH_WINDOW}])'
-        )
-        state_vector = f"(({state_selector}) > bool 0)"
         state_checks = (
             f'sum by (suite) (max by (suite, check) ({state_vector}))'
         )
         total_checks = (
-            f'sum by (suite) (max by (suite, check) (({family_selector}) > bool 0))'
+            f'sum by (suite) (max by (suite, check) ({family_vector}))'
         )
         state_percent = f"(100 * ({state_checks}) / clamp_min(({total_checks}), 1))"
         return f"(({state_percent}) or on(suite) ({selected_suite_zero}))"
