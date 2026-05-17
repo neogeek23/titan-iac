@@ -57,6 +57,20 @@ def apply_global_status_palette(value, parent_key=None):
         return GLOBAL_STATUS_COLOR_TONES.get(value, value)
     return value
 
+
+def latest_suite_value(
+    selector: str, window: str, success_selector: str | None = None
+) -> str:
+    """Return the newest sample per suite, ignoring stale Pushgateway scrape instances."""
+    sample = f"last_over_time({selector}[{window}])"
+    sample_time = f"tlast_over_time({selector}[{window}])"
+    if success_selector:
+        successful_run = f"(last_over_time({success_selector}[{window}]) > 0)"
+        sample = f"(({sample}) and ignoring(status) ({successful_run}))"
+        sample_time = f"(({sample_time}) and ignoring(status) ({successful_run}))"
+    latest_series = f"topk by (suite) (1, {sample_time})"
+    return f"max by (suite) (({sample}) and ({latest_series}))"
+
 PERCENT_THRESHOLDS = {
     "mode": "absolute",
     "steps": [
@@ -622,11 +636,20 @@ PLATFORM_TEST_SUCCESS_RATE_24H_BY_SUITE = (
     f'/ clamp_min((sum by (suite) (increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",{PLATFORM_TEST_EXPORT_FILTER}}}[24h]))), 1))'
 )
 QUALITY_GATE_SUITE_INDEX_30D = (
-    f'sum by (suite) (increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",{PLATFORM_TEST_EXPORT_FILTER}}}[30d]))'
+    f'sum by (suite) (increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}",{PLATFORM_TEST_EXPORT_FILTER}}}[30d]))'
 )
 QUALITY_GATE_COVERAGE_BY_SUITE = (
-    f'(max by (suite) (last_over_time({{__name__=~".*_quality_gate_coverage_percent",{PLATFORM_TEST_EXPORT_FILTER}}}[{PLATFORM_TEST_LATEST_WINDOW}]))) '
-    f'or on(suite) (max by (suite) (last_over_time(platform_quality_gate_workspace_line_coverage_percent{{{PLATFORM_TEST_EXPORT_FILTER}}}[{PLATFORM_TEST_LATEST_WINDOW}])))'
+    latest_suite_value(
+        f'{{__name__=~".*_quality_gate_coverage_percent",suite=~"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}",{PLATFORM_TEST_EXPORT_FILTER}}}',
+        PLATFORM_TEST_LATEST_WINDOW,
+        f"platform_quality_gate_runs_total{{suite=~\"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}\",status=~\"{PLATFORM_TEST_SUCCESS_STATUS}\",{PLATFORM_TEST_EXPORT_FILTER}}}",
+    )
+    + " or on(suite) "
+    + latest_suite_value(
+        f"platform_quality_gate_workspace_line_coverage_percent{{suite=~\"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}\",{PLATFORM_TEST_EXPORT_FILTER}}}",
+        PLATFORM_TEST_LATEST_WINDOW,
+        f"platform_quality_gate_runs_total{{suite=~\"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}\",status=~\"{PLATFORM_TEST_SUCCESS_STATUS}\",{PLATFORM_TEST_EXPORT_FILTER}}}",
+    )
 )
 QUALITY_GATE_COVERAGE_BY_SUITE_WITH_MISSING = (
     f"({QUALITY_GATE_COVERAGE_BY_SUITE}) or on(suite) (0 * ({QUALITY_GATE_SUITE_INDEX_30D}) - 1)"
@@ -635,7 +658,10 @@ QUALITY_GATE_COVERAGE_GAP_BY_SUITE = (
     f"clamp_min(95 - ({QUALITY_GATE_COVERAGE_BY_SUITE}), 0)"
 )
 QUALITY_GATE_SMELL_INFRACTIONS_BY_SUITE = (
-    f"max by (suite) (last_over_time(platform_quality_gate_source_lines_over_500_total{{{PLATFORM_TEST_EXPORT_FILTER}}}[{PLATFORM_TEST_LATEST_WINDOW}]))"
+    latest_suite_value(
+        f"platform_quality_gate_source_lines_over_500_total{{suite=~\"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}\",{PLATFORM_TEST_EXPORT_FILTER}}}",
+        PLATFORM_TEST_LATEST_WINDOW,
+    )
 )
 QUALITY_GATE_SMELL_INFRACTIONS_BY_SUITE_WITH_MISSING = (
     f"({QUALITY_GATE_SMELL_INFRACTIONS_BY_SUITE}) or on(suite) (0 * ({QUALITY_GATE_SUITE_INDEX_30D}) - 1)"
@@ -3809,27 +3835,57 @@ def build_jobs_dashboard():
         f'sum(increase(platform_quality_gate_runs_total{{{runs_failure_selector}}}[24h])) or on() vector(0)'
     )
     coverage_by_suite = (
-        f'(max by (suite) (last_over_time({{{coverage_metric_selector}}}[{PLATFORM_TEST_LATEST_WINDOW}]))) '
-        f'or on(suite) (max by (suite) (last_over_time(platform_quality_gate_workspace_line_coverage_percent{{{workspace_coverage_selector}}}[{PLATFORM_TEST_LATEST_WINDOW}])))'
+        latest_suite_value(
+            f"{{{coverage_metric_selector}}}",
+            PLATFORM_TEST_LATEST_WINDOW,
+            f"platform_quality_gate_runs_total{{{runs_success_selector}}}",
+        )
+        + " or on(suite) "
+        + latest_suite_value(
+            f"platform_quality_gate_workspace_line_coverage_percent{{{workspace_coverage_selector}}}",
+            PLATFORM_TEST_LATEST_WINDOW,
+            f"platform_quality_gate_runs_total{{{runs_success_selector}}}",
+        )
     )
     coverage_history_by_suite = (
-        f'(max by (suite) (last_over_time(platform_quality_gate_workspace_line_coverage_percent{{{workspace_coverage_selector}}}[{PLATFORM_TEST_FRESH_WINDOW}]))) '
-        f'or on(suite) (max by (suite) (last_over_time({{{coverage_metric_selector}}}[{PLATFORM_TEST_FRESH_WINDOW}])))'
+        latest_suite_value(
+            f"platform_quality_gate_workspace_line_coverage_percent{{{workspace_coverage_selector}}}",
+            PLATFORM_TEST_FRESH_WINDOW,
+            f"platform_quality_gate_runs_total{{{runs_success_selector}}}",
+        )
+        + " or on(suite) "
+        + latest_suite_value(
+            f"{{{coverage_metric_selector}}}",
+            PLATFORM_TEST_FRESH_WINDOW,
+            f"platform_quality_gate_runs_total{{{runs_success_selector}}}",
+        )
     )
     coverage_with_missing = (
         f"({coverage_by_suite}) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[30d])))) - 1)"
     )
     smell_by_suite = (
-        f'max by (suite) (last_over_time(platform_quality_gate_source_lines_over_500_total{{{smell_selector}}}[{PLATFORM_TEST_LATEST_WINDOW}]))'
+        latest_suite_value(
+            f"platform_quality_gate_source_lines_over_500_total{{{smell_selector}}}",
+            PLATFORM_TEST_LATEST_WINDOW,
+        )
     )
     loc_files_by_suite = (
-        f'max by (suite) (last_over_time(platform_quality_gate_source_files_total{{{smell_selector}}}[{PLATFORM_TEST_LATEST_WINDOW}]))'
+        latest_suite_value(
+            f"platform_quality_gate_source_files_total{{{smell_selector}}}",
+            PLATFORM_TEST_LATEST_WINDOW,
+        )
     )
     smell_history_by_suite = (
-        f'max by (suite) (last_over_time(platform_quality_gate_source_lines_over_500_total{{{smell_selector}}}[{PLATFORM_TEST_FRESH_WINDOW}]))'
+        latest_suite_value(
+            f"platform_quality_gate_source_lines_over_500_total{{{smell_selector}}}",
+            PLATFORM_TEST_FRESH_WINDOW,
+        )
     )
     loc_files_history_by_suite = (
-        f'max by (suite) (last_over_time(platform_quality_gate_source_files_total{{{smell_selector}}}[{PLATFORM_TEST_FRESH_WINDOW}]))'
+        latest_suite_value(
+            f"platform_quality_gate_source_files_total{{{smell_selector}}}",
+            PLATFORM_TEST_FRESH_WINDOW,
+        )
     )
     smell_with_missing = (
         f"({smell_by_suite}) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[30d])))) - 1)"
