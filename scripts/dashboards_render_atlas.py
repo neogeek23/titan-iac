@@ -574,6 +574,10 @@ PLATFORM_TEST_SUITE_MATCHER = "|".join(
 )
 PLATFORM_TEST_SUITE_CANONICAL_MATCHER = "|".join(PLATFORM_TEST_SUITE_NAMES)
 PLATFORM_TEST_SUITE_VARIABLE_ALL_MATCHER = PLATFORM_TEST_SUITE_CANONICAL_MATCHER
+PLATFORM_TEST_CATEGORY_REGEX = (
+    "api|chaos|compatibility|component|contract|e2e|integration|manual|"
+    "performance|regression|reliability|security|smoke|system|ui|unit"
+)
 PLATFORM_TEST_SUPPORT_CATEGORY_REGEX = "fixtures|golden|helpers"
 PLATFORM_TEST_SUCCESS_EVENTS_30D = (
     f'(sum(increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",status=~"{PLATFORM_TEST_SUCCESS_STATUS}",{PLATFORM_TEST_EXPORT_FILTER}}}[30d])) or on() vector(0))'
@@ -2067,7 +2071,7 @@ def build_overview():
     overview_category_pass_rate = (
         'avg by (category) (platform_quality:test_case_pass_rate:percent_1h{'
         f'suite=~"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}",branch!="",branch=~"main|master|origin/main|origin/master",'
-        f'test!="",test!="__no_test_cases__",category!="",category!~"uncategorized|{PLATFORM_TEST_SUPPORT_CATEGORY_REGEX}"'
+        f'test!="",test!="__no_test_cases__",category=~"{PLATFORM_TEST_CATEGORY_REGEX}"'
         "})"
     )
     for panel_id, title, draw_expr, runtime_expr, y_pos in [
@@ -3968,7 +3972,7 @@ def build_jobs_dashboard():
     category_pass_rate_history = (
         f'avg by (category) (platform_quality:test_case_pass_rate:percent_1h{{suite=~"{suite_var}",'
         f'branch!="",branch=~"{branch_var}",test!="",test!="__no_test_cases__",'
-        f'category!="",category!~"{PLATFORM_TEST_SUPPORT_CATEGORY_REGEX}"}})'
+        f'category=~"{PLATFORM_TEST_CATEGORY_REGEX}"}})'
     )
     recent_branch_evidence = (
         f'sort_desc(count by (suite, branch) (max_over_time(platform_quality_gate_build_info{{{build_info_selector}}}[30d])))'
