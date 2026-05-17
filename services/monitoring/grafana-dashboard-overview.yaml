@@ -2803,8 +2803,9 @@ data:
         },
         {
           "id": 46,
-          "type": "bargauge",
+          "type": "state-timeline",
           "title": "Test Category Pass Rate",
+          "description": "Pass rate by test category across all suites over the selected time range. Blue is clean; warmer colors show categories needing attention.",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -2817,10 +2818,9 @@ data:
           },
           "targets": [
             {
-              "expr": "sort(avg by (category) (platform_quality:test_case_pass_rate:percent_1h{suite=~\"${overview_suite:regex}\",branch!=\"\",branch=~\"main|master|origin/main|origin/master\",test!=\"\",test!=\"__no_test_cases__\",category!=\"\",category!~\"uncategorized|fixtures|golden|helpers\"}))",
+              "expr": "avg by (category) (platform_quality:test_case_pass_rate:percent_1h{suite=~\"ariadne|metis|ananke|atlasbot|lesavka|pegasus|soteria|titan_iac|typhon|bstein_home|data_prepper\",branch!=\"\",branch=~\"main|master|origin/main|origin/master\",test!=\"\",test!=\"__no_test_cases__\",category!=\"\",category!~\"uncategorized|fixtures|golden|helpers\"})",
               "refId": "A",
-              "legendFormat": "{{category}}",
-              "instant": true
+              "legendFormat": "{{category}}"
             }
           ],
           "fieldConfig": {
@@ -2829,8 +2829,6 @@ data:
                 "mode": "thresholds"
               },
               "unit": "percent",
-              "min": 0,
-              "max": 100,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -2856,38 +2854,35 @@ data:
                   }
                 ]
               },
-              "decimals": 1
+              "custom": {
+                "fillOpacity": 70,
+                "lineWidth": 0,
+                "spanNulls": true
+              },
+              "min": 0,
+              "max": 100
             },
             "overrides": []
           },
           "options": {
-            "displayMode": "basic",
-            "orientation": "horizontal",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            }
+            "mergeValues": false,
+            "showValue": "auto",
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": false
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            },
+            "rowHeight": 0.9
           },
           "links": [
             {
               "title": "Open atlas-testing dashboard",
               "url": "/d/atlas-testing",
               "targetBlank": true
-            }
-          ],
-          "description": "Current pass rate by test category for the selected suite set. Blue is clean; warmer colors show categories needing attention.",
-          "transformations": [
-            {
-              "id": "sortBy",
-              "options": {
-                "fields": [
-                  "Value"
-                ],
-                "order": "asc"
-              }
             }
           ]
         },
@@ -4498,86 +4493,6 @@ data:
             "includeAll": false,
             "refresh": 1,
             "sort": 0,
-            "skipUrlSync": false
-          },
-          {
-            "name": "overview_suite",
-            "label": "Testing Suite",
-            "type": "custom",
-            "query": "ariadne : ariadne,metis : metis,ananke : ananke,atlasbot : atlasbot,lesavka : lesavka,pegasus : pegasus,soteria : soteria,titan_iac : titan_iac,typhon : typhon,bstein_home : bstein_home,data_prepper : data_prepper",
-            "current": {
-              "text": "All",
-              "value": "$__all",
-              "selected": true
-            },
-            "options": [
-              {
-                "text": "All",
-                "value": "$__all",
-                "selected": true
-              },
-              {
-                "text": "ariadne",
-                "value": "ariadne",
-                "selected": false
-              },
-              {
-                "text": "metis",
-                "value": "metis",
-                "selected": false
-              },
-              {
-                "text": "ananke",
-                "value": "ananke",
-                "selected": false
-              },
-              {
-                "text": "atlasbot",
-                "value": "atlasbot",
-                "selected": false
-              },
-              {
-                "text": "lesavka",
-                "value": "lesavka",
-                "selected": false
-              },
-              {
-                "text": "pegasus",
-                "value": "pegasus",
-                "selected": false
-              },
-              {
-                "text": "soteria",
-                "value": "soteria",
-                "selected": false
-              },
-              {
-                "text": "titan_iac",
-                "value": "titan_iac",
-                "selected": false
-              },
-              {
-                "text": "typhon",
-                "value": "typhon",
-                "selected": false
-              },
-              {
-                "text": "bstein_home",
-                "value": "bstein_home",
-                "selected": false
-              },
-              {
-                "text": "data_prepper",
-                "value": "data_prepper",
-                "selected": false
-              }
-            ],
-            "hide": 2,
-            "multi": false,
-            "includeAll": true,
-            "allValue": "ariadne|metis|ananke|atlasbot|lesavka|pegasus|soteria|titan_iac|typhon|bstein_home|data_prepper",
-            "refresh": 1,
-            "sort": 1,
             "skipUrlSync": false
           }
         ]

@@ -1324,36 +1324,6 @@ def testing_suite_variable():
     }
 
 
-def overview_testing_suite_variable():
-    preferred = "$__all"
-    options = [{"text": "All", "value": "$__all", "selected": True}]
-    options.extend(
-        {
-            "text": suite,
-            "value": suite,
-            "selected": False,
-        }
-        for suite in PLATFORM_TEST_SUITE_NAMES
-    )
-    return {
-        "name": "overview_suite",
-        "label": "Testing Suite",
-        "type": "custom",
-        "query": ",".join(f"{suite} : {suite}" for suite in PLATFORM_TEST_SUITE_NAMES),
-        "current": {"text": "All", "value": preferred, "selected": True},
-        "options": options,
-        # Grafana variables are dashboard-scoped controls; hide this one because only the
-        # Test Category Pass Rate panel consumes it.
-        "hide": 2,
-        "multi": False,
-        "includeAll": True,
-        "allValue": PLATFORM_TEST_SUITE_CANONICAL_MATCHER,
-        "refresh": 1,
-        "sort": 1,
-        "skipUrlSync": False,
-    }
-
-
 def testing_case_variable():
     return {
         "name": "test",
@@ -1658,7 +1628,7 @@ OVERVIEW_PANEL_DESCRIPTIONS = {
     "GitOps Health": "Flux readiness and suspension health over time; blue is perfect, warmer colors mean drift or pause.",
     "One-off Job Pods (age hours)": "Temporary job pods by age; low or empty is good, old pods usually need cleanup.",
     "Ariadne Run Volume": "Ariadne automation attempts and failures; attempts show activity, failures show work to investigate.",
-    "Test Category Pass Rate": "Pass rate by test category for the selected suite; blue means clean categories, warmer colors show problem areas.",
+    "Test Category Pass Rate": "Pass rate by test category across all suites; blue means clean categories, warmer colors show problem areas.",
     "Jenkins Last Success (h, newest first)": "Age of recent Jenkins successes; lower is fresher and better.",
     "Jenkins Last Failure (h, newest first)": "Age of recent Jenkins failures; lower means a failure happened more recently.",
     "PVC Backup Health / Age": "Restic backup age by PVC; lower is better, very old backups mean restore risk.",
@@ -2096,7 +2066,7 @@ def build_overview():
     overview_loc_clean_suites = f"(sum(({QUALITY_GATE_SMELL_INFRACTIONS_BY_SUITE}) == bool 0) or on() vector(0))"
     overview_category_pass_rate = (
         'avg by (category) (platform_quality:test_case_pass_rate:percent_1h{'
-        'suite=~"${overview_suite:regex}",branch!="",branch=~"main|master|origin/main|origin/master",'
+        f'suite=~"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}",branch!="",branch=~"main|master|origin/main|origin/master",'
         f'test!="",test!="__no_test_cases__",category!="",category!~"uncategorized|{PLATFORM_TEST_SUPPORT_CATEGORY_REGEX}"'
         "})"
     )
@@ -2429,21 +2399,25 @@ def build_overview():
     )
     panels.append(apply_bar_timeseries_style(ariadne_volume, stacked=False))
     panels.append(
-        bargauge_panel(
+        state_timeline_panel(
             46,
             "Test Category Pass Rate",
             overview_category_pass_rate,
             {"h": 6, "w": 6, "x": 15, "y": 13},
             unit="percent",
-            instant=True,
+            min_value=0,
+            max_value=100,
             legend="{{category}}",
-            sort_order="asc",
             thresholds=test_success_thresholds,
-            decimals=1,
             links=overview_link("atlas-testing"),
-            description="Current pass rate by test category for the selected suite set. Blue is clean; warmer colors show categories needing attention.",
+            description="Pass rate by test category across all suites over the selected time range. Blue is clean; warmer colors show categories needing attention.",
         )
     )
+    panels[-1]["options"]["legend"] = {"displayMode": "list", "placement": "bottom", "showLegend": False}
+    panels[-1]["options"]["mergeValues"] = False
+    panels[-1]["options"]["showValue"] = "auto"
+    panels[-1]["options"]["tooltip"] = {"mode": "multi", "sort": "none"}
+    panels[-1]["options"]["rowHeight"] = 0.9
     for panel_id, title, metric, x_pos, description in [
         (
             142,
@@ -2867,7 +2841,6 @@ def build_overview():
                 namespace_scope_variable("namespace_scope_cpu", "CPU namespace filter"),
                 namespace_scope_variable("namespace_scope_gpu", "GPU namespace filter"),
                 namespace_scope_variable("namespace_scope_ram", "RAM namespace filter"),
-                overview_testing_suite_variable(),
             ]
         },
         "time": {"from": "now-1h", "to": "now"},
