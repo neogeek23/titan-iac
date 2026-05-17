@@ -72,7 +72,7 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     ]
     assert "atlas-jobs" not in repr(dashboard)
     assert "Platform Test Success Rate" not in panels_by_title
-    assert panels_by_title["Test Category Pass Rate"]["type"] == "state-timeline"
+    assert panels_by_title["Test Category Pass Rate"]["type"] == "bargauge"
     assert panels_by_title["Test Category Pass Rate"]["gridPos"] == {"h": 6, "w": 6, "x": 15, "y": 13}
     assert panels_by_title["Test Category Pass Rate"]["targets"][0]["legendFormat"] == "{{category}}"
     assert "${overview_suite:regex}" in panels_by_title["Test Category Pass Rate"]["targets"][0]["expr"]
@@ -131,12 +131,17 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     gitops_expr = panels_by_title["GitOps Health"]["targets"][0]["expr"]
     assert "Kustomizations Not Suspended" in gitops_expr
     assert "HelmReleases Not Suspended" in gitops_expr
-    assert panels_by_title["Test Category Pass Rate"]["options"]["legend"]["displayMode"] == "list"
-    assert panels_by_title["Test Category Pass Rate"]["options"]["legend"]["placement"] == "bottom"
-    assert panels_by_title["Test Category Pass Rate"]["options"]["mergeValues"] is False
-    assert panels_by_title["Test Category Pass Rate"]["options"]["showValue"] == "auto"
-    assert "rowHeight" not in panels_by_title["Test Category Pass Rate"]["options"]
-    assert any(variable["name"] == "overview_suite" for variable in dashboard["templating"]["list"])
+    assert panels_by_title["Test Category Pass Rate"]["type"] == "bargauge"
+    assert panels_by_title["Test Category Pass Rate"]["options"]["orientation"] == "horizontal"
+    assert panels_by_title["Test Category Pass Rate"]["targets"][0]["instant"] is True
+    assert panels_by_title["Test Category Pass Rate"]["targets"][0]["legendFormat"] == "{{category}}"
+    assert panels_by_title["Test Category Pass Rate"]["transformations"][0]["id"] == "sortBy"
+    assert panels_by_title["Test Category Pass Rate"]["transformations"][0]["options"]["order"] == "asc"
+    overview_suite = next(variable for variable in dashboard["templating"]["list"] if variable["name"] == "overview_suite")
+    assert overview_suite["current"] == {"text": "All", "value": "$__all", "selected": True}
+    assert overview_suite["includeAll"] is True
+    assert overview_suite["allValue"] == mod.PLATFORM_TEST_SUITE_CANONICAL_MATCHER
+    assert overview_suite["hide"] == 2
 
     pvc_backup_expr = panels_by_title["PVC Backup Health / Age"]["targets"][0]["expr"]
     assert "backup-telemetry-missing" in pvc_backup_expr

@@ -1325,25 +1325,29 @@ def testing_suite_variable():
 
 
 def overview_testing_suite_variable():
-    preferred = "lesavka"
-    options = [
+    preferred = "$__all"
+    options = [{"text": "All", "value": "$__all", "selected": True}]
+    options.extend(
         {
             "text": suite,
             "value": suite,
-            "selected": suite == preferred,
+            "selected": False,
         }
         for suite in PLATFORM_TEST_SUITE_NAMES
-    ]
+    )
     return {
         "name": "overview_suite",
         "label": "Testing Suite",
         "type": "custom",
         "query": ",".join(f"{suite} : {suite}" for suite in PLATFORM_TEST_SUITE_NAMES),
-        "current": {"text": preferred, "value": preferred, "selected": True},
+        "current": {"text": "All", "value": preferred, "selected": True},
         "options": options,
-        "hide": 0,
+        # Grafana variables are dashboard-scoped controls; hide this one because only the
+        # Test Category Pass Rate panel consumes it.
+        "hide": 2,
         "multi": False,
-        "includeAll": False,
+        "includeAll": True,
+        "allValue": PLATFORM_TEST_SUITE_CANONICAL_MATCHER,
         "refresh": 1,
         "sort": 1,
         "skipUrlSync": False,
@@ -2093,7 +2097,7 @@ def build_overview():
     overview_category_pass_rate = (
         'avg by (category) (platform_quality:test_case_pass_rate:percent_1h{'
         'suite=~"${overview_suite:regex}",branch!="",branch=~"main|master|origin/main|origin/master",'
-        f'test!="",test!="__no_test_cases__",category!="",category!~"{PLATFORM_TEST_SUPPORT_CATEGORY_REGEX}"'
+        f'test!="",test!="__no_test_cases__",category!="",category!~"uncategorized|{PLATFORM_TEST_SUPPORT_CATEGORY_REGEX}"'
         "})"
     )
     for panel_id, title, draw_expr, runtime_expr, y_pos in [
@@ -2425,23 +2429,21 @@ def build_overview():
     )
     panels.append(apply_bar_timeseries_style(ariadne_volume, stacked=False))
     panels.append(
-        state_timeline_panel(
+        bargauge_panel(
             46,
             "Test Category Pass Rate",
             overview_category_pass_rate,
             {"h": 6, "w": 6, "x": 15, "y": 13},
             unit="percent",
-            min_value=0,
-            max_value=100,
+            instant=True,
             legend="{{category}}",
+            sort_order="asc",
             thresholds=test_success_thresholds,
+            decimals=1,
             links=overview_link("atlas-testing"),
-            description="Pass rate by test category for the selected suite. Blue means clean categories; warmer colors show where attention belongs.",
+            description="Current pass rate by test category for the selected suite set. Blue is clean; warmer colors show categories needing attention.",
         )
     )
-    panels[-1]["options"]["legend"] = {"displayMode": "list", "placement": "bottom"}
-    panels[-1]["options"]["mergeValues"] = False
-    panels[-1]["options"]["showValue"] = "auto"
     for panel_id, title, metric, x_pos, description in [
         (
             142,

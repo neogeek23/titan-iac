@@ -2803,9 +2803,8 @@ data:
         },
         {
           "id": 46,
-          "type": "state-timeline",
+          "type": "bargauge",
           "title": "Test Category Pass Rate",
-          "description": "Pass rate by test category for the selected suite. Blue means clean categories; warmer colors show where attention belongs.",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -2818,9 +2817,10 @@ data:
           },
           "targets": [
             {
-              "expr": "avg by (category) (platform_quality:test_case_pass_rate:percent_1h{suite=~\"${overview_suite:regex}\",branch!=\"\",branch=~\"main|master|origin/main|origin/master\",test!=\"\",test!=\"__no_test_cases__\",category!=\"\",category!~\"fixtures|golden|helpers\"})",
+              "expr": "sort(avg by (category) (platform_quality:test_case_pass_rate:percent_1h{suite=~\"${overview_suite:regex}\",branch!=\"\",branch=~\"main|master|origin/main|origin/master\",test!=\"\",test!=\"__no_test_cases__\",category!=\"\",category!~\"uncategorized|fixtures|golden|helpers\"}))",
               "refId": "A",
-              "legendFormat": "{{category}}"
+              "legendFormat": "{{category}}",
+              "instant": true
             }
           ],
           "fieldConfig": {
@@ -2829,6 +2829,8 @@ data:
                 "mode": "thresholds"
               },
               "unit": "percent",
+              "min": 0,
+              "max": 100,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -2854,26 +2856,19 @@ data:
                   }
                 ]
               },
-              "custom": {
-                "fillOpacity": 70,
-                "lineWidth": 0,
-                "spanNulls": true
-              },
-              "min": 0,
-              "max": 100
+              "decimals": 1
             },
             "overrides": []
           },
           "options": {
-            "mergeValues": false,
-            "showValue": "auto",
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom"
-            },
-            "tooltip": {
-              "mode": "single",
-              "sort": "none"
+            "displayMode": "basic",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
             }
           },
           "links": [
@@ -2881,6 +2876,18 @@ data:
               "title": "Open atlas-testing dashboard",
               "url": "/d/atlas-testing",
               "targetBlank": true
+            }
+          ],
+          "description": "Current pass rate by test category for the selected suite set. Blue is clean; warmer colors show categories needing attention.",
+          "transformations": [
+            {
+              "id": "sortBy",
+              "options": {
+                "fields": [
+                  "Value"
+                ],
+                "order": "asc"
+              }
             }
           ]
         },
@@ -4499,11 +4506,16 @@ data:
             "type": "custom",
             "query": "ariadne : ariadne,metis : metis,ananke : ananke,atlasbot : atlasbot,lesavka : lesavka,pegasus : pegasus,soteria : soteria,titan_iac : titan_iac,typhon : typhon,bstein_home : bstein_home,data_prepper : data_prepper",
             "current": {
-              "text": "lesavka",
-              "value": "lesavka",
+              "text": "All",
+              "value": "$__all",
               "selected": true
             },
             "options": [
+              {
+                "text": "All",
+                "value": "$__all",
+                "selected": true
+              },
               {
                 "text": "ariadne",
                 "value": "ariadne",
@@ -4527,7 +4539,7 @@ data:
               {
                 "text": "lesavka",
                 "value": "lesavka",
-                "selected": true
+                "selected": false
               },
               {
                 "text": "pegasus",
@@ -4560,9 +4572,10 @@ data:
                 "selected": false
               }
             ],
-            "hide": 0,
+            "hide": 2,
             "multi": false,
-            "includeAll": false,
+            "includeAll": true,
+            "allValue": "ariadne|metis|ananke|atlasbot|lesavka|pegasus|soteria|titan_iac|typhon|bstein_home|data_prepper",
             "refresh": 1,
             "sort": 1,
             "skipUrlSync": false
