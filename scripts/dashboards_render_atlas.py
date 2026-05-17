@@ -1622,7 +1622,7 @@ OVERVIEW_PANEL_DESCRIPTIONS = {
     "Flux Source": "Git branch Flux is applying; this should normally be the intended production branch.",
     "Run Reliability (24h)": "Percent of published quality-gate runs that passed in 24h; higher means fresher healthy test signal.",
     "Failed Runs (24h)": "Published quality-gate runs that failed in 24h; zero is good, any value needs a look.",
-    "Suites Reporting (24h)": "Suites with at least one published quality-gate run in 24h; higher means fresher dashboard signal.",
+    "Suites With Runs (24h)": "Configured suites with at least one published quality-gate run in 24h; full count means the dashboard is fresh.",
     "Avg Coverage": "Average latest line coverage across suites; higher means code is better protected by tests.",
     "LOC Clean Suites": "Suites with no source files over 500 LOC; full count is good for maintainability.",
     "GitOps Health": "Flux readiness and suspension health over time; blue is perfect, warmer colors mean drift or pause.",
@@ -2330,7 +2330,7 @@ def build_overview():
     for panel_id, title, expr, y_pos, unit, decimals, thresholds, links in [
         (151, "Run Reliability (24h)", TEST_SUCCESS_RATE_24H, 9, "percent", 1, test_success_thresholds, "atlas-testing"),
         (152, "Failed Runs (24h)", TEST_FAILURES_24H_TOTAL, 11, "none", 0, failure_count_thresholds, "atlas-testing"),
-        (153, "Suites Reporting (24h)", PLATFORM_TEST_ACTIVE_SUITES_24H, 13, "none", 0, perfect_count_thresholds, "atlas-testing"),
+        (153, "Suites With Runs (24h)", PLATFORM_TEST_ACTIVE_SUITES_24H, 13, "none", 0, perfect_count_thresholds, "atlas-testing"),
         (154, "Avg Coverage", overview_avg_coverage, 15, "percent", 1, test_success_thresholds, "atlas-testing"),
         (155, "LOC Clean Suites", overview_loc_clean_suites, 17, "none", 0, perfect_count_thresholds, "atlas-testing"),
     ]:

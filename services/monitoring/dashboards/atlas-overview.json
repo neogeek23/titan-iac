@@ -2282,7 +2282,7 @@
     {
       "id": 153,
       "type": "stat",
-      "title": "Suites Reporting (24h)",
+      "title": "Suites With Runs (24h)",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -2359,7 +2359,7 @@
           "targetBlank": true
         }
       ],
-      "description": "Suites with at least one published quality-gate run in 24h; higher means fresher dashboard signal."
+      "description": "Configured suites with at least one published quality-gate run in 24h; full count means the dashboard is fresh."
     },
     {
       "id": 154,
