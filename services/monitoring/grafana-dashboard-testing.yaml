@@ -16,7 +16,7 @@ data:
         {
           "id": 2,
           "type": "stat",
-          "title": "Run Reliability (24h)",
+          "title": "CI Run Success Rate (24h)",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -86,12 +86,12 @@ data:
             },
             "textMode": "value"
           },
-          "description": "Percent of selected quality-gate runs that passed in 24h; higher means fresher healthy test signal."
+          "description": "Percent of selected quality-gate CI runs that completed successfully in 24h; this is run health, not individual test pass rate."
         },
         {
           "id": 3,
           "type": "stat",
-          "title": "Run Reliability (30d)",
+          "title": "CI Run Success Rate (30d)",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -161,7 +161,7 @@ data:
             },
             "textMode": "value"
           },
-          "description": "Percent of selected quality-gate runs that passed in 30d; higher means more stable test automation."
+          "description": "Percent of selected quality-gate CI runs that completed successfully in 30d; higher means more stable automation."
         },
         {
           "id": 4,
@@ -240,7 +240,7 @@ data:
         {
           "id": 5,
           "type": "stat",
-          "title": "Runs (24h)",
+          "title": "CI Runs (24h)",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -297,7 +297,7 @@ data:
             },
             "textMode": "value"
           },
-          "description": "Selected quality-gate run count in 24h; zero means the dashboard may be stale."
+          "description": "Selected quality-gate CI run count in 24h; zero means the dashboard may be stale."
         },
         {
           "id": 6,
@@ -451,7 +451,7 @@ data:
         {
           "id": 8,
           "type": "bargauge",
-          "title": "Current Gate Health by Suite",
+          "title": "Latest Gate Checks Passing by Suite",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -539,12 +539,12 @@ data:
               }
             }
           ],
-          "description": "Latest pass percentage across required gate dimensions in the daily freshness window. 100% is clean; missing means the suite has not published recent gate data."
+          "description": "Latest pass percentage across required gate checks in the daily freshness window. 100% means tests and supporting gates recently passed; missing means no fresh gate data."
         },
         {
           "id": 9,
           "type": "bargauge",
-          "title": "Run Reliability by Suite (24h)",
+          "title": "CI Run Success by Suite (24h)",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -632,7 +632,7 @@ data:
               }
             }
           ],
-          "description": "Rolling quality-gate pass rate. This can stay low after failed/debug runs even when Current Gate Health is green."
+          "description": "24h CI run success rate. This can stay low after failed, aborted, or debug runs even when the latest gate checks are green."
         },
         {
           "id": 17,
@@ -823,7 +823,7 @@ data:
         {
           "id": 500,
           "type": "row",
-          "title": "Reliability And Run History",
+          "title": "CI Runs And Test History",
           "gridPos": {
             "h": 1,
             "w": 24,
@@ -835,8 +835,8 @@ data:
             {
               "id": 11,
               "type": "state-timeline",
-              "title": "Run Reliability by Suite (7d rolling)",
-              "description": "Seven-day rolling quality-gate pass rate per suite. Each suite gets its own lane, so brief failed/debug runs lower the lane color without creating unreadable 0/100 spikes.",
+              "title": "CI Run Success by Suite (7d rolling)",
+              "description": "Seven-day rolling CI run success rate per suite. Each suite gets its own lane, so failed or aborted runs lower the lane color without creating unreadable 0/100 spikes.",
               "datasource": {
                 "type": "prometheus",
                 "uid": "atlas-vm"
@@ -1308,7 +1308,7 @@ data:
               }
             }
           ],
-          "description": "Recent run, coverage, LOC, and category trends for selected suites."
+          "description": "Recent CI run, coverage, LOC, and test-category trends for selected suites."
         },
         {
           "id": 501,

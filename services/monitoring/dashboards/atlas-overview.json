@@ -2114,7 +2114,7 @@
     {
       "id": 151,
       "type": "stat",
-      "title": "Run Reliability (24h)",
+      "title": "CI Run Success (24h)",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -2195,7 +2195,7 @@
           "targetBlank": true
         }
       ],
-      "description": "Percent of published quality-gate runs that passed in 24h; higher means fresher healthy test signal."
+      "description": "Percent of published quality-gate CI runs that completed successfully in 24h; this is run health, not individual test pass rate."
     },
     {
       "id": 152,
