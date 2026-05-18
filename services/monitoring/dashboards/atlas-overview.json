@@ -2796,7 +2796,7 @@
       "id": 46,
       "type": "state-timeline",
       "title": "Test Category Pass Rate",
-      "description": "Pass rate by test category across all suites over the selected time range. Blue is clean; warmer colors show categories needing attention.",
+      "description": "Pass rate by major test category across all suites over the selected time range. Blue is clean; warmer colors show categories needing attention.",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -2809,7 +2809,7 @@
       },
       "targets": [
         {
-          "expr": "avg by (category) (platform_quality:test_case_pass_rate:percent_1h{suite=~\"ariadne|metis|ananke|atlasbot|lesavka|pegasus|soteria|titan_iac|typhon|bstein_home|data_prepper\",branch!=\"\",branch=~\"main|master|origin/main|origin/master\",test!=\"\",test!=\"__no_test_cases__\",category=~\"api|chaos|compatibility|component|contract|e2e|integration|manual|performance|regression|reliability|security|smoke|system|ui|unit\"})",
+          "expr": "avg by (category) (platform_quality:test_case_pass_rate:percent_1h{suite=~\"ariadne|metis|ananke|atlasbot|lesavka|pegasus|soteria|titan_iac|typhon|bstein_home|data_prepper\",branch!=\"\",branch=~\"main|master|origin/main|origin/master\",test!=\"\",test!=\"__no_test_cases__\",category=~\"api|chaos|compatibility|component|contract|e2e|integration|performance|regression|reliability|security|smoke|system|ui\"})",
           "refId": "A",
           "legendFormat": "{{category}}"
         }
@@ -2875,7 +2875,8 @@
           "url": "/d/atlas-testing",
           "targetBlank": true
         }
-      ]
+      ],
+      "timeFrom": "24h"
     },
     {
       "id": 142,
