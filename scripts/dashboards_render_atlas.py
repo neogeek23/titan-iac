@@ -681,14 +681,16 @@ PLATFORM_TEST_CHECKS_SELECTOR = (
 PLATFORM_TEST_CHECK_ROLLUP_MATCHERS = (
     f'suite=~"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}",branch!="",check!=""'
 )
+# This recording rule already folds recent scrape freshness into the current sample.
+# Do not wrap it in a multi-hour range for "latest" panels, or old failures linger.
 PLATFORM_TEST_CHECK_ROLLUP_SELECTOR = (
-    f'last_over_time(platform_quality:check_status:present_1h{{{PLATFORM_TEST_CHECK_ROLLUP_MATCHERS},status!=""}}[{PLATFORM_TEST_FRESH_WINDOW}])'
+    f'platform_quality:check_status:present_1h{{{PLATFORM_TEST_CHECK_ROLLUP_MATCHERS},status!=""}}'
 )
 PLATFORM_TEST_CHECK_ROLLUP_OK_SELECTOR = (
-    f'last_over_time(platform_quality:check_status:present_1h{{{PLATFORM_TEST_CHECK_ROLLUP_MATCHERS},status=~"{PLATFORM_TEST_NON_FAILURE_STATUS}"}}[{PLATFORM_TEST_FRESH_WINDOW}])'
+    f'platform_quality:check_status:present_1h{{{PLATFORM_TEST_CHECK_ROLLUP_MATCHERS},status=~"{PLATFORM_TEST_NON_FAILURE_STATUS}"}}'
 )
 PLATFORM_TEST_CHECK_ROLLUP_FAILED_SELECTOR = (
-    f'last_over_time(platform_quality:check_status:present_1h{{{PLATFORM_TEST_CHECK_ROLLUP_MATCHERS},status!~"{PLATFORM_TEST_NON_FAILURE_STATUS}"}}[{PLATFORM_TEST_FRESH_WINDOW}])'
+    f'platform_quality:check_status:present_1h{{{PLATFORM_TEST_CHECK_ROLLUP_MATCHERS},status!~"{PLATFORM_TEST_NON_FAILURE_STATUS}"}}'
 )
 PLATFORM_TEST_CHECK_ROLLUP_SEEN_FLAGS = (
     f'clamp_max(max by (suite, check) (({PLATFORM_TEST_CHECK_ROLLUP_SELECTOR}) > 0), 1)'
@@ -3778,7 +3780,7 @@ def build_jobs_dashboard():
             f'platform_quality:check_status:present_1h{{suite=~"{suite_var}",branch!="",'
             f'branch=~"{branch_var}",{check_matcher},{status_matcher}}}'
         )
-        return f"last_over_time({selector}[{PLATFORM_TEST_FRESH_WINDOW}])"
+        return selector
 
     def _latest_check_flags(
         check_matcher: str = 'check!=""',
