@@ -77,7 +77,9 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     assert panels_by_title["Test Category Pass Rate"]["targets"][0]["legendFormat"] == "{{category}}"
     assert "${overview_suite:regex}" not in panels_by_title["Test Category Pass Rate"]["targets"][0]["expr"]
     assert mod.PLATFORM_TEST_SUITE_CANONICAL_MATCHER in panels_by_title["Test Category Pass Rate"]["targets"][0]["expr"]
-    assert f'category=~"{mod.PLATFORM_TEST_CATEGORY_REGEX}"' in panels_by_title["Test Category Pass Rate"]["targets"][0]["expr"]
+    assert f'category=~"{mod.PLATFORM_TEST_OVERVIEW_CATEGORY_REGEX}"' in panels_by_title["Test Category Pass Rate"]["targets"][0]["expr"]
+    assert "manual" not in mod.PLATFORM_TEST_OVERVIEW_CATEGORY_REGEX
+    assert "unit" not in mod.PLATFORM_TEST_OVERVIEW_CATEGORY_REGEX
     assert panels_by_title["UPS History (Power Draw)"]["gridPos"] == {"h": 6, "w": 6, "x": 3, "y": 7}
     assert panels_by_title["Ariadne Run Volume"]["gridPos"] == {"h": 6, "w": 6, "x": 9, "y": 7}
     assert panels_by_title["Pyrphoros UPS Current"]["gridPos"]["w"] == 3
@@ -120,7 +122,7 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     assert panels_by_title["Flux Source"]["type"] == "stat"
     assert panels_by_title["Flux Source"]["gridPos"] == {"h": 2, "w": 3, "x": 21, "y": 7}
     assert panels_by_title["Flux Source"]["targets"][0]["legendFormat"] == "{{branch}}"
-    assert panels_by_title["Run Reliability (24h)"]["gridPos"] == {"h": 2, "w": 3, "x": 21, "y": 9}
+    assert panels_by_title["CI Run Success (24h)"]["gridPos"] == {"h": 2, "w": 3, "x": 21, "y": 9}
     assert panels_by_title["Suites With Runs (24h)"]["gridPos"] == {"h": 2, "w": 3, "x": 21, "y": 13}
     suites_reporting_expr = panels_by_title["Suites With Runs (24h)"]["targets"][0]["expr"]
     assert "> bool 0" in suites_reporting_expr
@@ -208,29 +210,33 @@ def test_jobs_dashboard_separates_current_gate_health_from_reliability():
     dashboard = mod.build_jobs_dashboard()
     panels_by_title = {panel["title"]: panel for panel in flatten_panels(dashboard["panels"])}
 
-    assert "Current Gate Health by Suite" in panels_by_title
-    assert "Run Reliability by Suite (24h)" in panels_by_title
-    assert "Run Reliability by Suite (7d rolling)" in panels_by_title
+    assert "Latest Gate Checks Passing by Suite" in panels_by_title
+    assert "CI Run Success by Suite (24h)" in panels_by_title
+    assert "CI Run Success by Suite (7d rolling)" in panels_by_title
     assert "Daily Run Volume (Selected Scope)" in panels_by_title
     assert "Coverage History by Suite" in panels_by_title
     assert "Files <=500 LOC History by Suite" in panels_by_title
     assert "Run Reliability History by Suite" not in panels_by_title
+    assert "Current Gate Health by Suite" not in panels_by_title
     assert "Coverage & LOC Compliance History" not in panels_by_title
     assert "Run Status Mix (30d)" not in panels_by_title
     assert "Failures by Suite (24h)" not in panels_by_title
     assert "Success Rate by Suite (24h)" not in panels_by_title
 
-    current_gate_expr = panels_by_title["Current Gate Health by Suite"]["targets"][0]["expr"]
+    current_gate_expr = panels_by_title["Latest Gate Checks Passing by Suite"]["targets"][0]["expr"]
     assert 'check)' in current_gate_expr
     assert "platform_quality:check_status:present_1h" in current_gate_expr
     assert "platform_quality_gate_checks_total" not in current_gate_expr
     assert 'status=~"ok|passed|success|not_applicable|skipped|na|n/a"' in current_gate_expr
-    assert panels_by_title["Current Gate Health by Suite"]["gridPos"]["w"] == 6
-    assert panels_by_title["Run Reliability by Suite (24h)"]["gridPos"]["w"] == 6
+    assert 'status!~"ok|passed|success|not_applicable|skipped|na|n/a"' in current_gate_expr
+    assert "unless on(suite, check)" in current_gate_expr
+    assert "tlast_over_time" not in current_gate_expr
+    assert panels_by_title["Latest Gate Checks Passing by Suite"]["gridPos"]["w"] == 6
+    assert panels_by_title["CI Run Success by Suite (24h)"]["gridPos"]["w"] == 6
     assert panels_by_title["Coverage by Suite (Latest, gate 95)"]["gridPos"] == {"h": 7, "w": 6, "x": 12, "y": 4}
     assert panels_by_title["Files <=500 LOC by Suite (Latest)"]["gridPos"] == {"h": 7, "w": 6, "x": 18, "y": 4}
 
-    reliability_panel = panels_by_title["Run Reliability by Suite (24h)"]
+    reliability_panel = panels_by_title["CI Run Success by Suite (24h)"]
     reliability_expr = reliability_panel["targets"][0]["expr"]
     assert "platform_quality_gate_runs_total" in reliability_expr
     assert "> 0" in reliability_expr
@@ -240,7 +246,7 @@ def test_jobs_dashboard_separates_current_gate_health_from_reliability():
         {"type": "value", "options": {"-1": {"text": "no runs"}}}
     ]
 
-    rolling_panel = panels_by_title["Run Reliability by Suite (7d rolling)"]
+    rolling_panel = panels_by_title["CI Run Success by Suite (7d rolling)"]
     assert rolling_panel["type"] == "state-timeline"
     assert "[7d]" in rolling_panel["targets"][0]["expr"]
     category_panel = panels_by_title["Test Category Pass Rate History"]
@@ -279,7 +285,7 @@ def test_jobs_dashboard_bar_gauges_use_solid_threshold_colors():
     )
 
     reliability_panel = next(
-        panel for panel in panels if panel["title"] == "Run Reliability by Suite (24h)"
+        panel for panel in panels if panel["title"] == "CI Run Success by Suite (24h)"
     )
     threshold_steps = reliability_panel["fieldConfig"]["defaults"]["thresholds"]["steps"]
 
@@ -307,7 +313,7 @@ def test_jobs_dashboard_collapses_heavy_drilldowns_for_light_first_paint():
         for panel in visible_query_panels
     )
     assert [row["title"] for row in rows] == [
-        "Reliability And Run History",
+        "CI Runs And Test History",
         "Check Failure Rates By Suite",
         "Check Healthy Rates By Suite",
         "Test Drilldowns And Problem Tests",

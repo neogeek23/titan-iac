@@ -687,11 +687,22 @@ PLATFORM_TEST_CHECK_ROLLUP_SELECTOR = (
 PLATFORM_TEST_CHECK_ROLLUP_OK_SELECTOR = (
     f'last_over_time(platform_quality:check_status:present_1h{{{PLATFORM_TEST_CHECK_ROLLUP_MATCHERS},status=~"{PLATFORM_TEST_NON_FAILURE_STATUS}"}}[{PLATFORM_TEST_FRESH_WINDOW}])'
 )
+PLATFORM_TEST_CHECK_ROLLUP_FAILED_SELECTOR = (
+    f'last_over_time(platform_quality:check_status:present_1h{{{PLATFORM_TEST_CHECK_ROLLUP_MATCHERS},status!~"{PLATFORM_TEST_NON_FAILURE_STATUS}"}}[{PLATFORM_TEST_FRESH_WINDOW}])'
+)
+PLATFORM_TEST_CHECK_ROLLUP_SEEN_FLAGS = (
+    f'clamp_max(max by (suite, check) (({PLATFORM_TEST_CHECK_ROLLUP_SELECTOR}) > 0), 1)'
+)
+PLATFORM_TEST_CHECK_ROLLUP_FAILED_FLAGS = (
+    f'clamp_max(max by (suite, check) (({PLATFORM_TEST_CHECK_ROLLUP_FAILED_SELECTOR}) > 0), 1)'
+)
+PLATFORM_TEST_CHECK_ROLLUP_OK_FLAGS = (
+    f'clamp_max(max by (suite, check) (({PLATFORM_TEST_CHECK_ROLLUP_OK_SELECTOR}) > 0), 1) '
+    f'unless on(suite, check) ({PLATFORM_TEST_CHECK_ROLLUP_FAILED_FLAGS})'
+)
 PLATFORM_TEST_CURRENT_GATE_HEALTH_BY_SUITE = (
-    f'(100 * sum by (suite) (max by (suite, check) '
-    f'(({PLATFORM_TEST_CHECK_ROLLUP_OK_SELECTOR}) > bool 0)) '
-    f'/ clamp_min(sum by (suite) (max by (suite, check) '
-    f'(({PLATFORM_TEST_CHECK_ROLLUP_SELECTOR}) > bool 0)), 1))'
+    f'(100 * sum by (suite) ({PLATFORM_TEST_CHECK_ROLLUP_OK_FLAGS}) '
+    f'/ clamp_min(sum by (suite) ({PLATFORM_TEST_CHECK_ROLLUP_SEEN_FLAGS}), 1))'
 )
 PVC_BACKUP_AGE_HOURS_BY_PVC = "sort_desc(max by (namespace, pvc) (pvc_backup_age_hours or on(namespace, pvc) ((1 - pvc_backup_health) * 999)))"
 ANANKE_SELECTOR = 'job="ananke-power"'
@@ -3759,20 +3770,27 @@ def build_jobs_dashboard():
     selected_suite_zero = f"(0 * ({selected_suite_universe}))"
     selected_suite_missing = f"(({selected_suite_zero}) - 1)"
 
-    def _latest_check_status_vector(check_matcher: str = 'check!=""') -> str:
+    def _latest_check_status_value(
+        check_matcher: str = 'check!=""',
+        status_matcher: str = 'status!=""',
+    ) -> str:
         selector = (
-            f'platform_quality:check_status:present_1h{{suite=~"{suite_var}",branch!="",'
-            f'branch=~"{branch_var}",{check_matcher},status!=""}}'
-        )
-        latest_value = f"last_over_time({selector}[{PLATFORM_TEST_FRESH_WINDOW}])"
-        latest_stamp = f"topk by (suite, check) (1, tlast_over_time({selector}[{PLATFORM_TEST_FRESH_WINDOW}]))"
-        return f"(({latest_value}) and on(suite, check, status) ({latest_stamp}))"
-
-    def _status_filter(status_matcher: str, check_matcher: str = 'check!=""') -> str:
-        return (
             f'platform_quality:check_status:present_1h{{suite=~"{suite_var}",branch!="",'
             f'branch=~"{branch_var}",{check_matcher},{status_matcher}}}'
         )
+        return f"last_over_time({selector}[{PLATFORM_TEST_FRESH_WINDOW}])"
+
+    def _latest_check_flags(
+        check_matcher: str = 'check!=""',
+        status_matcher: str = 'status!=""',
+    ) -> str:
+        values = _latest_check_status_value(check_matcher, status_matcher)
+        return f"clamp_max(max by (suite, check) (({values}) > 0), 1)"
+
+    def _latest_healthy_check_flags(check_matcher: str = 'check!=""') -> str:
+        ok_flags = _latest_check_flags(check_matcher, f'status=~"{non_failure}"')
+        failed_flags = _latest_check_flags(check_matcher, f'status!~"{non_failure}"')
+        return f"(({ok_flags}) unless on(suite, check) ({failed_flags}))"
 
     suite_universe = " or ".join(
         f'label_replace(vector(1), "suite", "{suite}", "__name__", ".*")'
@@ -3802,17 +3820,13 @@ def build_jobs_dashboard():
         f'or on(suite) ({selected_suite_missing})'
     )
     non_failure = PLATFORM_TEST_NON_FAILURE_STATUS
-    current_gate_seen_vector = _latest_check_status_vector()
-    current_gate_ok_status = f'status=~"{non_failure}"'
-    current_gate_ok_vector = (
-        f'({current_gate_seen_vector}) and on(suite, check, status) '
-        f'({_status_filter(current_gate_ok_status)})'
-    )
+    current_gate_seen_vector = _latest_check_flags()
+    current_gate_ok_vector = _latest_healthy_check_flags()
     current_gate_ok_checks = (
-        f"sum by (suite) (max by (suite, check) ({current_gate_ok_vector}))"
+        f"sum by (suite) ({current_gate_ok_vector})"
     )
     current_gate_seen_checks = (
-        f"sum by (suite) (max by (suite, check) ({current_gate_seen_vector}))"
+        f"sum by (suite) ({current_gate_seen_vector})"
     )
     current_gate_health_by_suite = (
         f"((100 * ({current_gate_ok_checks}) / clamp_min(({current_gate_seen_checks}), 1)) "
@@ -3911,18 +3925,18 @@ def build_jobs_dashboard():
     check_regex_supply_chain = "ironbank|supply_chain|image_compliance|artifact_security"
 
     def _check_state_percent_series(regex: str, failed: bool) -> str:
-        status_state = f'status!~"{non_failure}"' if failed else f'status=~"{non_failure}"'
         check_matcher = f'check=~"{regex}"'
-        family_vector = _latest_check_status_vector(check_matcher)
+        family_vector = _latest_check_flags(check_matcher)
         state_vector = (
-            f'({family_vector}) and on(suite, check, status) '
-            f'({_status_filter(status_state, check_matcher)})'
+            _latest_check_flags(check_matcher, f'status!~"{non_failure}"')
+            if failed
+            else _latest_healthy_check_flags(check_matcher)
         )
         state_checks = (
-            f'sum by (suite) (max by (suite, check) ({state_vector}))'
+            f'sum by (suite) ({state_vector})'
         )
         total_checks = (
-            f'sum by (suite) (max by (suite, check) ({family_vector}))'
+            f'sum by (suite) ({family_vector})'
         )
         state_percent = f"(100 * ({state_checks}) / clamp_min(({total_checks}), 1))"
         return f"(({state_percent}) or on(suite) ({selected_suite_zero}))"
