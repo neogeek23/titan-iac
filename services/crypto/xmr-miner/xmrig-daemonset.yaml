@@ -30,7 +30,7 @@ spec:
                 values: ["rpi4","rpi5"]
       containers:
         - name: xmrig
-          image: ghcr.io/tari-project/xmrig@sha256:80defbfd0b640d604c91cb5101d3642db7928e1e68ee3c6b011289b3565a39d9
+          image: ghcr.io/tari-project/xmrig@sha256:d590a41613fea974f155280920095ea10c3710f55ecf16fc38fd3a1c18718129
           imagePullPolicy: IfNotPresent
           env:
             - name: XMRIG_THREADS
@@ -43,8 +43,12 @@ spec:
               set -eu
               THR="${XMRIG_THREADS:-1}"
               EXTRA="${XMRIG_EXTRA_ARGS:-}"
+              IO_PREFIX=""
+              if command -v ionice >/dev/null 2>&1; then
+                IO_PREFIX="ionice -c3"
+              fi
               # p2pool ignores wallet user; use 'x' or fixed difficulty with x+<diff>
-              exec nice -n 19 ionice -c3 xmrig \
+              exec nice -n 19 ${IO_PREFIX} xmrig \
                 -o p2pool.crypto.svc.cluster.local:3333 \
                 -u x \
                 -k \

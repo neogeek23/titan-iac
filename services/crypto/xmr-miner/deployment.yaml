@@ -6,7 +6,7 @@ metadata:
   namespace: crypto
   labels:
     app: monero-p2pool
-    atlas.bstein.dev/workload-profile: light
+    atlas.bstein.dev/workload-profile: heavy
 spec:
   replicas: 1
   selector:
@@ -15,7 +15,7 @@ spec:
     metadata:
       labels:
         app: monero-p2pool
-        atlas.bstein.dev/workload-profile: light
+        atlas.bstein.dev/workload-profile: heavy
       annotations:
         vault.hashicorp.com/agent-inject: "true"
         vault.hashicorp.com/role: "crypto"
@@ -35,14 +35,14 @@ spec:
             - matchExpressions:
               - key: hardware
                 operator: In
-                values: ["rpi4","rpi5"]
+                values: ["rpi5"]
           preferredDuringSchedulingIgnoredDuringExecution:
             - weight: 50
               preference:
                 matchExpressions:
                 - key: hardware
                   operator: In
-                  values: ["rpi4"]
+                  values: ["rpi5"]
       initContainers:
         - name: fetch-p2pool
           image: alpine:3.20
@@ -93,11 +93,11 @@ spec:
             periodSeconds: 10
           resources:
             requests:
-              cpu: 100m
-              memory: 128Mi
-            limits:
               cpu: 500m
-              memory: 512Mi
+              memory: 3Gi
+            limits:
+              cpu: 1500m
+              memory: 4Gi
           volumeMounts:
             - { name: p2pool-bin, mountPath: /opt/p2pool }
       volumes:

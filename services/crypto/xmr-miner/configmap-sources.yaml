@@ -10,11 +10,6 @@ data:
   # OPTIONAL: p2pool SHA256 (exact 64-hex chars). Leave blank to skip verification.
   P2POOL_SHA256: ""
 
-  # REQUIRED: set to the official xmrig ARM64 tarball URL (static build preferred)
-  XMRIG_URL: "https://github.com/xmrig/xmrig/releases/download/v6.21.3/xmrig-6.21.3-linux-static-arm64.tar.gz"
-  # OPTIONAL: xmrig SHA256. Leave blank to skip verification.
-  XMRIG_SHA256: ""
-
   # Threads for xmrig (default 1 to avoid RAM spikes; override after testing)
   XMRIG_THREADS: "1"
   # Extra args for xmrig if you want (space-separated)
