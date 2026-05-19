@@ -9,4 +9,3 @@ resources:
   - ollama-deployment.yaml
   - deployment.yaml
   - service.yaml
-  - ingress.yaml
