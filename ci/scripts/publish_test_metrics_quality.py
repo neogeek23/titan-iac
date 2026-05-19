@@ -121,11 +121,15 @@ def _infer_supply_chain_status(report: dict, required: bool) -> str:
         return "failed" if required else "not_applicable"
     compliant = report.get("compliant")
     if isinstance(compliant, bool):
-        return "ok" if compliant else "failed"
+        if compliant:
+            return "ok"
+        return "failed" if required else "not_applicable"
     status = report.get("status")
     if status is None:
         return "failed" if required else "not_applicable"
     normalized = _normalize_result_status(str(status), default="failed")
+    if normalized == "failed" and not required:
+        return "not_applicable"
     if normalized == "not_applicable" and required:
         return "failed"
     return normalized

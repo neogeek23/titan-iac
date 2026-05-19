@@ -166,6 +166,8 @@ def test_status_normalization_and_optional_reports(tmp_path: Path):
     assert publish_test_metrics._combine_statuses(["unknown"]) == "failed"
 
     assert publish_test_metrics._infer_supply_chain_status({"compliant": False}, required=True) == "failed"
+    assert publish_test_metrics._infer_supply_chain_status({"compliant": False}, required=False) == "not_applicable"
+    assert publish_test_metrics._infer_supply_chain_status({"status": "failed"}, required=False) == "not_applicable"
     assert publish_test_metrics._infer_supply_chain_status({"status": None}, required=False) == "not_applicable"
     assert publish_test_metrics._infer_supply_chain_status({"status": "not_applicable"}, required=True) == "failed"
 
@@ -429,3 +431,31 @@ def test_main_marks_successful_run(tmp_path: Path, monkeypatch, capsys):
     assert rc == 0
     assert summary["status"] == "ok"
     assert summary["checks_recorded"] == 7
+
+
+def test_main_requires_supply_chain_when_images_are_published(tmp_path: Path, monkeypatch):
+    build_dir = tmp_path / "build"
+    build_dir.mkdir()
+    (build_dir / "junit.xml").write_text(
+        '<testsuite tests="1" failures="0" errors="0" skipped="0" />',
+        encoding="utf-8",
+    )
+    (build_dir / "quality-gate.rc").write_text("0\n", encoding="utf-8")
+    (build_dir / "ironbank-compliance.json").write_text(
+        json.dumps({"compliant": False}),
+        encoding="utf-8",
+    )
+
+    posted = {}
+
+    monkeypatch.setenv("JUNIT_GLOB", str(build_dir / "*.xml"))
+    monkeypatch.setenv("QUALITY_GATE_EXIT_CODE_PATH", str(build_dir / "quality-gate.rc"))
+    monkeypatch.setenv("QUALITY_GATE_SUMMARY_PATH", str(build_dir / "missing-summary.json"))
+    monkeypatch.setenv("QUALITY_GATE_IRONBANK_REPORT", str(build_dir / "ironbank-compliance.json"))
+    monkeypatch.setenv("QUALITY_GATE_IRONBANK_REQUIRED", "0")
+    monkeypatch.setenv("PUBLISH_IMAGES", "true")
+    monkeypatch.setattr(publish_test_metrics, "_fetch_existing_counter", lambda *args, **kwargs: 0)
+    monkeypatch.setattr(publish_test_metrics, "_post_text", lambda url, payload: posted.update({"payload": payload}))
+
+    assert publish_test_metrics.main() == 0
+    assert 'titan_iac_quality_gate_checks_total{suite="titan_iac",check="supply_chain",result="failed"} 1' in posted["payload"]
