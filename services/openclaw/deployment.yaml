@@ -163,8 +163,7 @@ spec:
               memory: 2Gi
       volumes:
         - name: home
-          persistentVolumeClaim:
-            claimName: openclaw-home
+          emptyDir: {}
         - name: config
           configMap:
             name: openclaw-config
@@ -172,4 +171,3 @@ spec:
           emptyDir: {}
         - name: tools
           emptyDir: {}
-

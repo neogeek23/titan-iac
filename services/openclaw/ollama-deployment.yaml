@@ -35,8 +35,7 @@ spec:
                       - titan-21
       volumes:
         - name: models
-          persistentVolumeClaim:
-            claimName: openclaw-ollama-models
+          emptyDir: {}
       initContainers:
         - name: warm-model
           image: ollama/ollama@sha256:2c9595c555fd70a28363489ac03bd5bf9e7c5bdf2890373c3a830ffd7252ce6d
@@ -110,4 +109,3 @@ spec:
               cpu: "6"
               memory: 12Gi
               nvidia.com/gpu.shared: 1
-

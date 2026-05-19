@@ -4,11 +4,9 @@ kind: Kustomization
 namespace: openclaw
 resources:
   - namespace.yaml
-  - pvc.yaml
   - configmap.yaml
   - rbac.yaml
   - ollama-deployment.yaml
   - deployment.yaml
   - service.yaml
   - ingress.yaml
-
