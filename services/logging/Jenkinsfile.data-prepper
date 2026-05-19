@@ -8,7 +8,6 @@ spec:
   restartPolicy: Never
   serviceAccountName: jenkins
   nodeSelector:
-    hardware: rpi5
     kubernetes.io/arch: arm64
     node-role.kubernetes.io/worker: "true"
   affinity:
@@ -16,11 +15,23 @@ spec:
       requiredDuringSchedulingIgnoredDuringExecution:
         nodeSelectorTerms:
           - matchExpressions:
+              - key: hardware
+                operator: In
+                values:
+                  - rpi5
+                  - rpi4
               - key: kubernetes.io/hostname
                 operator: NotIn
                 values:
                   - titan-06
       preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 80
+          preference:
+            matchExpressions:
+              - key: hardware
+                operator: In
+                values:
+                  - rpi5
         - weight: 100
           preference:
             matchExpressions:
