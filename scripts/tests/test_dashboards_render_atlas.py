@@ -313,7 +313,7 @@ def test_jobs_dashboard_collapses_heavy_drilldowns_for_light_first_paint():
         for panel in visible_query_panels
     )
     assert [row["title"] for row in rows] == [
-        "CI Runs And Test History",
+        "CI Runs And Test Result History",
         "Check Failure Rates By Suite",
         "Check Healthy Rates By Suite",
         "Test Drilldowns And Problem Tests",
