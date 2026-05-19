@@ -1,0 +1,14 @@
+# services/openclaw/kustomization.yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: openclaw
+resources:
+  - namespace.yaml
+  - pvc.yaml
+  - configmap.yaml
+  - rbac.yaml
+  - ollama-deployment.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+
