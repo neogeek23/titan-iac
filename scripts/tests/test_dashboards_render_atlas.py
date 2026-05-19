@@ -77,6 +77,8 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     assert panels_by_title["Test Category Pass Rate"]["targets"][0]["legendFormat"] == "{{category}}"
     assert "${overview_suite:regex}" not in panels_by_title["Test Category Pass Rate"]["targets"][0]["expr"]
     assert mod.PLATFORM_TEST_SUITE_CANONICAL_MATCHER in panels_by_title["Test Category Pass Rate"]["targets"][0]["expr"]
+    assert "platform_quality:test_case_pass_rate:percent_1h" in panels_by_title["Test Category Pass Rate"]["targets"][0]["expr"]
+    assert panels_by_title["Test Category Pass Rate"]["timeFrom"] == "24h"
     assert f'category=~"{mod.PLATFORM_TEST_OVERVIEW_CATEGORY_REGEX}"' in panels_by_title["Test Category Pass Rate"]["targets"][0]["expr"]
     assert "manual" not in mod.PLATFORM_TEST_OVERVIEW_CATEGORY_REGEX
     assert "unit" not in mod.PLATFORM_TEST_OVERVIEW_CATEGORY_REGEX

@@ -2805,7 +2805,7 @@ data:
           "id": 46,
           "type": "state-timeline",
           "title": "Test Category Pass Rate",
-          "description": "Pass rate by major test category across all suites over the selected time range. Blue is clean; warmer colors show categories needing attention.",
+          "description": "Pass rate by major test category across all suites over the last 24 hours. Blue is clean; warmer colors show categories needing attention.",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"

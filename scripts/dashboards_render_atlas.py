@@ -2431,7 +2431,7 @@ def build_overview():
             legend="{{category}}",
             thresholds=test_success_thresholds,
             links=overview_link("atlas-testing"),
-            description="Pass rate by major test category across all suites over the selected time range. Blue is clean; warmer colors show categories needing attention.",
+            description="Pass rate by major test category across all suites over the last 24 hours. Blue is clean; warmer colors show categories needing attention.",
         )
     )
     panels[-1]["options"]["legend"] = {"displayMode": "list", "placement": "bottom", "showLegend": False}
