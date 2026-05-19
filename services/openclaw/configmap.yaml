@@ -13,10 +13,10 @@ data:
         "defaults": {
           "workspace": "/home/node/.openclaw/workspace",
           "model": {
-            "primary": "ollama-cluster/qwen2.5:7b-instruct-q4_0"
+            "primary": "ollama-cluster/qwen2.5:1.5b-instruct-q4_0"
           },
           "models": {
-            "ollama-cluster/qwen2.5:7b-instruct-q4_0": {}
+            "ollama-cluster/qwen2.5:1.5b-instruct-q4_0": {}
           }
         },
         "list": [
@@ -62,8 +62,8 @@ data:
             "apiKey": "ollama",
             "models": [
               {
-                "id": "qwen2.5:7b-instruct-q4_0",
-                "name": "qwen2.5:7b-instruct-q4_0 (Titan local)",
+                "id": "qwen2.5:1.5b-instruct-q4_0",
+                "name": "qwen2.5:1.5b-instruct-q4_0 (Titan local)",
                 "contextWindow": 32768,
                 "maxTokens": 4096,
                 "input": ["text"],
@@ -108,4 +108,3 @@ data:
     Do not run mutating commands such as `kubectl apply`, `delete`, `scale`,
     `patch`, `cordon`, `uncordon`, `drain`, or `rollout restart`. Do not read
     Kubernetes Secret values. Draft repo changes or operator steps instead.
-
