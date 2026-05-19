@@ -15,8 +15,9 @@ spec:
       labels:
         app: rpi-resource-reservation
       annotations:
-        atlas.bstein.dev/reservation-revision: "2026-05-19-3"
+        atlas.bstein.dev/reservation-revision: "2026-05-19-4"
     spec:
+      hostPID: true
       serviceAccountName: node-nofile
       nodeSelector:
         node-role.kubernetes.io/worker: "true"
