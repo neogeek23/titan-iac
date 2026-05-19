@@ -2195,7 +2195,7 @@
           "targetBlank": true
         }
       ],
-      "description": "Percent of published quality-gate CI runs that completed successfully in 24h; this is run health, not individual test pass rate."
+      "description": "Percent of published quality-gate CI runs that completed successfully in 24h; this is automation health, not raw test pass rate."
     },
     {
       "id": 152,

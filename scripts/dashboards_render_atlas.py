@@ -1641,7 +1641,7 @@ OVERVIEW_PANEL_DESCRIPTIONS = {
     "Enclosure Climate History": "Temperature, humidity, and VPD over time; smooth movement is healthy, sharp swings need attention.",
     "Fan Intensity History": "Fan levels from Off to 10; warmer colors mean stronger cooling response and more thermal pressure.",
     "Flux Source": "Git branch Flux is applying; this should normally be the intended production branch.",
-    "CI Run Success (24h)": "Percent of published quality-gate CI runs that completed successfully in 24h; this is run health, not individual test pass rate.",
+    "CI Run Success (24h)": "Percent of published quality-gate CI runs that completed successfully in 24h; this is automation health, not raw test pass rate.",
     "Failed Runs (24h)": "Published quality-gate runs that failed in 24h; zero is good, any value needs a look.",
     "Suites With Runs (24h)": "Configured suites with at least one published quality-gate run in 24h; full count means the dashboard is fresh.",
     "Avg Coverage": "Average latest line coverage across suites; higher means code is better protected by tests.",
@@ -1683,12 +1683,12 @@ TESTING_PANEL_DESCRIPTIONS = {
     "CI Runs (24h)": "Selected quality-gate CI run count in 24h; zero means the dashboard may be stale.",
     "Avg Coverage (%)": "Average latest line coverage for selected suites; higher means better test protection.",
     "Suites with LOC >500": "Selected suites with oversized source files; zero is good for maintainability.",
-    "Latest Gate Checks Passing by Suite": "Latest required gate checks passing by suite in the daily freshness window; this includes tests, coverage, LOC, style, and related gates.",
+    "Latest Gate Checks Passing by Suite": "Latest required gate checks passing by suite; this includes tests plus coverage, LOC, style, and other gates.",
     "CI Run Success by Suite (24h)": "24h CI run success rate by suite; lower rows mean recent jobs failed, aborted, or could not complete cleanly.",
     "Coverage by Suite (Latest, gate 95)": "Latest suite coverage; 95%+ is acceptable and 100% is strongest.",
     "Files <=500 LOC by Suite (Latest)": "Percent of source files within the 500-line limit; higher is easier to maintain.",
-    "CI Runs And Test History": "Recent CI run, coverage, LOC, and test-category trends for selected suites.",
-    "CI Run Success by Suite (7d rolling)": "Seven-day rolling CI run success rate by suite; blue lanes mean recent runs are completing cleanly.",
+    "CI Runs And Test Result History": "Recent CI run, coverage, LOC, and raw test-result trends for selected suites.",
+    "CI Run Success by Suite (7d rolling)": "Seven-day rolling CI run success rate by suite; this is run completion history, not raw test pass history.",
     "Test Category Pass Rate History": "Pass rate by test category; use the Suite filter to focus on one project.",
     "Daily Run Volume (Selected Scope)": "Rolling daily counts of published quality-gate runs; volume explains confidence.",
     "Coverage History by Suite": "Coverage over time by suite; rising lines mean better test protection.",
@@ -4184,7 +4184,7 @@ def build_jobs_dashboard():
     ]
     panels[-1]["description"] = (
         "Latest pass percentage across required gate checks in the daily freshness window. "
-        "100% means tests and supporting gates recently passed; missing means no fresh gate data."
+        "100% means tests and supporting gates recently passed; raw per-test history is tracked separately."
     )
     reliability_suite_panel = bargauge_panel(
         9,
@@ -4199,8 +4199,8 @@ def build_jobs_dashboard():
         decimals=2,
     )
     reliability_suite_panel["description"] = (
-        "24h CI run success rate. This can stay low after failed, aborted, or debug runs even "
-        "when the latest gate checks are green."
+        "24h CI run success rate. This is whether automation finished cleanly, so it can stay low "
+        "after failed or aborted runs even when tests and latest gate checks are green."
     )
     reliability_suite_panel["fieldConfig"]["defaults"]["mappings"] = [
         {"type": "value", "options": {"-1": {"text": "no runs"}}}
@@ -4214,7 +4214,7 @@ def build_jobs_dashboard():
         thresholds=success_thresholds,
         description=(
             "Seven-day rolling CI run success rate per suite. Each suite gets its own lane, "
-            "so failed or aborted runs lower the lane color without creating unreadable 0/100 spikes."
+            "so failed or aborted runs lower the lane color without implying raw test failures."
         ),
     )
     panels.append(history_panel)
@@ -4680,7 +4680,7 @@ def build_jobs_dashboard():
 
     compact_panels.extend(
         [
-            row_panel(500, "CI Runs And Test History", 11, panels=children([11, 153, 12, 13, 14])),
+            row_panel(500, "CI Runs And Test Result History", 11, panels=children([11, 153, 12, 13, 14])),
             row_panel(
                 501,
                 "Check Failure Rates By Suite",

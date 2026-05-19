@@ -539,7 +539,7 @@ data:
               }
             }
           ],
-          "description": "Latest pass percentage across required gate checks in the daily freshness window. 100% means tests and supporting gates recently passed; missing means no fresh gate data."
+          "description": "Latest pass percentage across required gate checks in the daily freshness window. 100% means tests and supporting gates recently passed; raw per-test history is tracked separately."
         },
         {
           "id": 9,
@@ -632,7 +632,7 @@ data:
               }
             }
           ],
-          "description": "24h CI run success rate. This can stay low after failed, aborted, or debug runs even when the latest gate checks are green."
+          "description": "24h CI run success rate. This is whether automation finished cleanly, so it can stay low after failed or aborted runs even when tests and latest gate checks are green."
         },
         {
           "id": 17,
@@ -823,7 +823,7 @@ data:
         {
           "id": 500,
           "type": "row",
-          "title": "CI Runs And Test History",
+          "title": "CI Runs And Test Result History",
           "gridPos": {
             "h": 1,
             "w": 24,
@@ -836,7 +836,7 @@ data:
               "id": 11,
               "type": "state-timeline",
               "title": "CI Run Success by Suite (7d rolling)",
-              "description": "Seven-day rolling CI run success rate per suite. Each suite gets its own lane, so failed or aborted runs lower the lane color without creating unreadable 0/100 spikes.",
+              "description": "Seven-day rolling CI run success rate per suite. Each suite gets its own lane, so failed or aborted runs lower the lane color without implying raw test failures.",
               "datasource": {
                 "type": "prometheus",
                 "uid": "atlas-vm"
@@ -1308,7 +1308,7 @@ data:
               }
             }
           ],
-          "description": "Recent CI run, coverage, LOC, and test-category trends for selected suites."
+          "description": "Recent CI run, coverage, LOC, and raw test-result trends for selected suites."
         },
         {
           "id": 501,
