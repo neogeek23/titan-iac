@@ -66,8 +66,8 @@ def latest_suite_value(
     sample_time = f"tlast_over_time({selector}[{window}])"
     if success_selector:
         successful_run = f"(last_over_time({success_selector}[{window}]) > 0)"
-        sample = f"(({sample}) and ignoring(status) ({successful_run}))"
-        sample_time = f"(({sample_time}) and ignoring(status) ({successful_run}))"
+        sample = f"(({sample}) and on(suite) ({successful_run}))"
+        sample_time = f"(({sample_time}) and on(suite) ({successful_run}))"
     latest_series = f"topk by (suite) (1, {sample_time})"
     return f"max by (suite) (({sample}) and ({latest_series}))"
 
@@ -705,13 +705,13 @@ QUALITY_GATE_SUITE_INDEX_30D = (
 )
 QUALITY_GATE_COVERAGE_BY_SUITE = (
     latest_suite_value(
-        f'{{__name__=~".*_quality_gate_coverage_percent",suite=~"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}",{PLATFORM_TEST_EXPORT_FILTER}}}',
+        f"platform_quality_gate_workspace_line_coverage_percent{{suite=~\"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}\",{PLATFORM_TEST_EXPORT_FILTER}}}",
         PLATFORM_TEST_LATEST_WINDOW,
         f"platform_quality_gate_runs_total{{suite=~\"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}\",status=~\"{PLATFORM_TEST_SUCCESS_STATUS}\",{PLATFORM_TEST_EXPORT_FILTER}}}",
     )
     + " or on(suite) "
     + latest_suite_value(
-        f"platform_quality_gate_workspace_line_coverage_percent{{suite=~\"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}\",{PLATFORM_TEST_EXPORT_FILTER}}}",
+        f'{{__name__=~".*_quality_gate_coverage_percent",suite=~"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}",{PLATFORM_TEST_EXPORT_FILTER}}}',
         PLATFORM_TEST_LATEST_WINDOW,
         f"platform_quality_gate_runs_total{{suite=~\"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}\",status=~\"{PLATFORM_TEST_SUCCESS_STATUS}\",{PLATFORM_TEST_EXPORT_FILTER}}}",
     )
@@ -3918,13 +3918,13 @@ def build_jobs_dashboard():
     )
     coverage_by_suite = (
         latest_suite_value(
-            f"{{{coverage_metric_selector}}}",
+            f"platform_quality_gate_workspace_line_coverage_percent{{{workspace_coverage_selector}}}",
             PLATFORM_TEST_LATEST_WINDOW,
             f"platform_quality_gate_runs_total{{{runs_success_selector}}}",
         )
         + " or on(suite) "
         + latest_suite_value(
-            f"platform_quality_gate_workspace_line_coverage_percent{{{workspace_coverage_selector}}}",
+            f"{{{coverage_metric_selector}}}",
             PLATFORM_TEST_LATEST_WINDOW,
             f"platform_quality_gate_runs_total{{{runs_success_selector}}}",
         )
