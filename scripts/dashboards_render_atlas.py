@@ -71,6 +71,19 @@ def latest_suite_value(
     latest_series = f"topk by (suite) (1, {sample_time})"
     return f"max by (suite) (({sample}) and ({latest_series}))"
 
+
+def deduped_counter_increase(selector: str, window: str, step: str = "1m") -> str:
+    """Increase after collapsing Pushgateway scrape identity labels."""
+    return f"increase((max without(instance, job) ({selector}))[{window}:{step}])"
+
+
+def platform_runs_increase(label_selector: str, window: str) -> str:
+    """Return a scrape-deduped increase for platform quality run gauges."""
+    return deduped_counter_increase(
+        f"platform_quality_gate_runs_total{{{label_selector}}}",
+        window,
+    )
+
 PERCENT_THRESHOLDS = {
     "mode": "absolute",
     "steps": [
@@ -584,22 +597,22 @@ PLATFORM_TEST_OVERVIEW_CATEGORY_REGEX = (
 )
 PLATFORM_TEST_SUPPORT_CATEGORY_REGEX = "fixtures|golden|helpers"
 PLATFORM_TEST_SUCCESS_EVENTS_30D = (
-    f'(sum(increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",status=~"{PLATFORM_TEST_SUCCESS_STATUS}",{PLATFORM_TEST_EXPORT_FILTER}}}[30d])) or on() vector(0))'
+    f'(sum({platform_runs_increase(f"suite=~\"{PLATFORM_TEST_SUITE_MATCHER}\",status=~\"{PLATFORM_TEST_SUCCESS_STATUS}\",{PLATFORM_TEST_EXPORT_FILTER}", "30d")}) or on() vector(0))'
 )
 PLATFORM_TEST_TOTAL_EVENTS_30D = (
-    f'(sum(increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",{PLATFORM_TEST_EXPORT_FILTER}}}[30d])) or on() vector(0))'
+    f'(sum({platform_runs_increase(f"suite=~\"{PLATFORM_TEST_SUITE_MATCHER}\",{PLATFORM_TEST_EXPORT_FILTER}", "30d")}) or on() vector(0))'
 )
 PLATFORM_TEST_SUCCESS_EVENTS_7D = (
-    f'(sum(increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",status=~"{PLATFORM_TEST_SUCCESS_STATUS}",{PLATFORM_TEST_EXPORT_FILTER}}}[7d])) or on() vector(0))'
+    f'(sum({platform_runs_increase(f"suite=~\"{PLATFORM_TEST_SUITE_MATCHER}\",status=~\"{PLATFORM_TEST_SUCCESS_STATUS}\",{PLATFORM_TEST_EXPORT_FILTER}", "7d")}) or on() vector(0))'
 )
 PLATFORM_TEST_TOTAL_EVENTS_7D = (
-    f'(sum(increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",{PLATFORM_TEST_EXPORT_FILTER}}}[7d])) or on() vector(0))'
+    f'(sum({platform_runs_increase(f"suite=~\"{PLATFORM_TEST_SUITE_MATCHER}\",{PLATFORM_TEST_EXPORT_FILTER}", "7d")}) or on() vector(0))'
 )
 PLATFORM_TEST_SUCCESS_EVENTS_24H = (
-    f'(sum(increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",status=~"{PLATFORM_TEST_SUCCESS_STATUS}",{PLATFORM_TEST_EXPORT_FILTER}}}[24h])) or on() vector(0))'
+    f'(sum({platform_runs_increase(f"suite=~\"{PLATFORM_TEST_SUITE_MATCHER}\",status=~\"{PLATFORM_TEST_SUCCESS_STATUS}\",{PLATFORM_TEST_EXPORT_FILTER}", "24h")}) or on() vector(0))'
 )
 PLATFORM_TEST_TOTAL_EVENTS_24H = (
-    f'(sum(increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",{PLATFORM_TEST_EXPORT_FILTER}}}[24h])) or on() vector(0))'
+    f'(sum({platform_runs_increase(f"suite=~\"{PLATFORM_TEST_SUITE_MATCHER}\",{PLATFORM_TEST_EXPORT_FILTER}", "24h")}) or on() vector(0))'
 )
 TEST_SUCCESS_RATE = (
     f"100 * ({PLATFORM_TEST_SUCCESS_EVENTS_30D}) / clamp_min(({PLATFORM_TEST_TOTAL_EVENTS_30D}), 1)"
@@ -611,17 +624,17 @@ TEST_SUCCESS_RATE_24H = (
     f"100 * ({PLATFORM_TEST_SUCCESS_EVENTS_24H}) / clamp_min(({PLATFORM_TEST_TOTAL_EVENTS_24H}), 1)"
 )
 TEST_FAILURES_24H_TOTAL = (
-    f'(sum(increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",status!~"{PLATFORM_TEST_SUCCESS_STATUS}",{PLATFORM_TEST_EXPORT_FILTER}}}[24h])) or on() vector(0))'
+    f'(sum({platform_runs_increase(f"suite=~\"{PLATFORM_TEST_SUITE_MATCHER}\",status!~\"{PLATFORM_TEST_SUCCESS_STATUS}\",{PLATFORM_TEST_EXPORT_FILTER}", "24h")}) or on() vector(0))'
 )
 PLATFORM_TEST_FAILURES_24H_BY_SUITE = (
-    f'sort_desc(sum by (suite) (increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",status!~"{PLATFORM_TEST_SUCCESS_STATUS}",{PLATFORM_TEST_EXPORT_FILTER}}}[24h])))'
+    f'sort_desc(sum by (suite) ({platform_runs_increase(f"suite=~\"{PLATFORM_TEST_SUITE_MATCHER}\",status!~\"{PLATFORM_TEST_SUCCESS_STATUS}\",{PLATFORM_TEST_EXPORT_FILTER}", "24h")}))'
 )
 PLATFORM_TEST_ACTIVITY_30D = (
-    f'sum by (suite, status) (increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",{PLATFORM_TEST_EXPORT_FILTER}}}[30d]))'
+    f'sum by (suite, status) ({platform_runs_increase(f"suite=~\"{PLATFORM_TEST_SUITE_MATCHER}\",{PLATFORM_TEST_EXPORT_FILTER}", "30d")})'
 )
 PLATFORM_TEST_RUNS_24H_TOTAL = PLATFORM_TEST_TOTAL_EVENTS_24H
 PLATFORM_TEST_ACTIVE_SUITES_24H = (
-    f'sum((sum by (suite) (increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}",{PLATFORM_TEST_EXPORT_FILTER}}}[24h])) > bool 0)) '
+    f'sum((sum by (suite) ({platform_runs_increase(f"suite=~\"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}\",{PLATFORM_TEST_EXPORT_FILTER}", "24h")}) > bool 0)) '
     "or on() vector(0)"
 )
 PLATFORM_TEST_POINT_WINDOW = "1h"
@@ -688,20 +701,19 @@ PLATFORM_TEST_SUCCESS_RATE_SUITE_TARGETS = [
     {
         "refId": chr(ord("A") + index),
         "expr": (
-            f'(100 * (sum(increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_VALUE_BY_NAME.get(suite, suite)}",status=~"{PLATFORM_TEST_SUCCESS_STATUS}",{PLATFORM_TEST_EXPORT_FILTER}}}'
-            f'[{PLATFORM_TEST_POINT_WINDOW}]))) / '
-            f'clamp_min((sum(increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_VALUE_BY_NAME.get(suite, suite)}",{PLATFORM_TEST_EXPORT_FILTER}}}[{PLATFORM_TEST_POINT_WINDOW}]))), 1))'
+            f'(100 * (sum({platform_runs_increase(f"suite=~\"{PLATFORM_TEST_SUITE_VALUE_BY_NAME.get(suite, suite)}\",status=~\"{PLATFORM_TEST_SUCCESS_STATUS}\",{PLATFORM_TEST_EXPORT_FILTER}", PLATFORM_TEST_POINT_WINDOW)}))) / '
+            f'clamp_min((sum({platform_runs_increase(f"suite=~\"{PLATFORM_TEST_SUITE_VALUE_BY_NAME.get(suite, suite)}\",{PLATFORM_TEST_EXPORT_FILTER}", PLATFORM_TEST_POINT_WINDOW)})), 1))'
         ),
         "legendFormat": suite,
     }
     for index, suite in enumerate(PLATFORM_TEST_SUITE_NAMES)
 ]
 PLATFORM_TEST_SUCCESS_RATE_24H_BY_SUITE = (
-    f'sort_desc(100 * (sum by (suite) (increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",status=~"{PLATFORM_TEST_SUCCESS_STATUS}",{PLATFORM_TEST_EXPORT_FILTER}}}[24h]))) '
-    f'/ clamp_min((sum by (suite) (increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",{PLATFORM_TEST_EXPORT_FILTER}}}[24h]))), 1))'
+    f'sort_desc(100 * (sum by (suite) ({platform_runs_increase(f"suite=~\"{PLATFORM_TEST_SUITE_MATCHER}\",status=~\"{PLATFORM_TEST_SUCCESS_STATUS}\",{PLATFORM_TEST_EXPORT_FILTER}", "24h")})) '
+    f'/ clamp_min((sum by (suite) ({platform_runs_increase(f"suite=~\"{PLATFORM_TEST_SUITE_MATCHER}\",{PLATFORM_TEST_EXPORT_FILTER}", "24h")})), 1))'
 )
 QUALITY_GATE_SUITE_INDEX_30D = (
-    f'sum by (suite) (increase(platform_quality_gate_runs_total{{suite=~"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}",{PLATFORM_TEST_EXPORT_FILTER}}}[30d]))'
+    f'sum by (suite) ({platform_runs_increase(f"suite=~\"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}\",{PLATFORM_TEST_EXPORT_FILTER}", "30d")})'
 )
 QUALITY_GATE_COVERAGE_BY_SUITE = (
     latest_suite_value(
@@ -1848,10 +1860,9 @@ def build_overview():
         ]
         targets = []
         for index, (legend, suite_regex) in enumerate(suites):
-            total = f'sum(increase(platform_quality_gate_runs_total{{suite=~"{suite_regex}"}}[1h]))'
+            total = f'sum({platform_runs_increase(f"suite=~\"{suite_regex}\",{PLATFORM_TEST_EXPORT_FILTER}", "1h")})'
             passed = (
-                f'sum(increase(platform_quality_gate_runs_total{{suite=~"{suite_regex}",'
-                f'status=~"{PLATFORM_TEST_SUCCESS_STATUS}"}}[1h]))'
+                f'sum({platform_runs_increase(f"suite=~\"{suite_regex}\",status=~\"{PLATFORM_TEST_SUCCESS_STATUS}\",{PLATFORM_TEST_EXPORT_FILTER}", "1h")})'
             )
             targets.append(
                 {
@@ -3870,22 +3881,22 @@ def build_jobs_dashboard():
         for suite in PLATFORM_TEST_SUITE_NAMES
     )
 
-    runs_24h = f'(sum(increase(platform_quality_gate_runs_total{{{runs_selector}}}[24h])) or on() vector(0))'
-    runs_30d = f'(sum(increase(platform_quality_gate_runs_total{{{runs_selector}}}[30d])) or on() vector(0))'
+    runs_24h = f'(sum({platform_runs_increase(runs_selector, "24h")}) or on() vector(0))'
+    runs_30d = f'(sum({platform_runs_increase(runs_selector, "30d")}) or on() vector(0))'
     success_24h = (
-        f'(sum(increase(platform_quality_gate_runs_total{{{runs_success_selector}}}[24h])) or on() vector(0))'
+        f'(sum({platform_runs_increase(runs_success_selector, "24h")}) or on() vector(0))'
     )
     success_30d = (
-        f'(sum(increase(platform_quality_gate_runs_total{{{runs_success_selector}}}[30d])) or on() vector(0))'
+        f'(sum({platform_runs_increase(runs_success_selector, "30d")}) or on() vector(0))'
     )
     failures_24h = (
-        f'(sum(increase(platform_quality_gate_runs_total{{{runs_failure_selector}}}[24h])) or on() vector(0))'
+        f'(sum({platform_runs_increase(runs_failure_selector, "24h")}) or on() vector(0))'
     )
     success_rate_24h = f"100 * ({success_24h}) / clamp_min(({runs_24h}), 1)"
     success_rate_30d = f"100 * ({success_30d}) / clamp_min(({runs_30d}), 1)"
-    runs_by_suite_24h = f'sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[24h]))'
+    runs_by_suite_24h = f'sum by (suite) ({platform_runs_increase(runs_selector, "24h")})'
     success_by_suite_24h = (
-        f'sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_success_selector}}}[24h]))'
+        f'sum by (suite) ({platform_runs_increase(runs_success_selector, "24h")})'
     )
     success_rate_by_suite_24h = (
         f'((100 * ({success_by_suite_24h}) / clamp_min(({runs_by_suite_24h}), 1)) '
@@ -3905,16 +3916,16 @@ def build_jobs_dashboard():
         f"((100 * ({current_gate_ok_checks}) / clamp_min(({current_gate_seen_checks}), 1)) "
         f"or on(suite) ({selected_suite_missing}))"
     )
-    success_history_runs = f'sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[7d]))'
+    success_history_runs = f'sum by (suite) ({platform_runs_increase(runs_selector, "7d")})'
     success_history_by_suite = (
-        f'(100 * sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_success_selector}}}[7d])) '
+        f'(100 * sum by (suite) ({platform_runs_increase(runs_success_selector, "7d")}) '
         f'/ ({success_history_runs})) and on(suite) (({success_history_runs}) > 0)'
     )
     daily_success_volume = (
-        f'sum(increase(platform_quality_gate_runs_total{{{runs_success_selector}}}[24h])) or on() vector(0)'
+        f'sum({platform_runs_increase(runs_success_selector, "24h")}) or on() vector(0)'
     )
     daily_failure_volume = (
-        f'sum(increase(platform_quality_gate_runs_total{{{runs_failure_selector}}}[24h])) or on() vector(0)'
+        f'sum({platform_runs_increase(runs_failure_selector, "24h")}) or on() vector(0)'
     )
     coverage_by_suite = (
         latest_suite_value(
@@ -3943,7 +3954,7 @@ def build_jobs_dashboard():
         )
     )
     coverage_with_missing = (
-        f"({coverage_by_suite}) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[30d])))) - 1)"
+        f"({coverage_by_suite}) or on(suite) ((0 * (sum by (suite) ({platform_runs_increase(runs_selector, '30d')}))) - 1)"
     )
     smell_by_suite = (
         latest_suite_value(
@@ -3970,7 +3981,7 @@ def build_jobs_dashboard():
         )
     )
     smell_with_missing = (
-        f"({smell_by_suite}) or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[30d])))) - 1)"
+        f"({smell_by_suite}) or on(suite) ((0 * (sum by (suite) ({platform_runs_increase(runs_selector, '30d')}))) - 1)"
     )
     loc_limit_compliance_by_suite = (
         f"(100 * clamp_min(({loc_files_by_suite}) - ({smell_by_suite}), 0) / ({loc_files_by_suite})) "
@@ -3979,7 +3990,7 @@ def build_jobs_dashboard():
     loc_limit_compliance_with_missing = (
         f"({loc_limit_compliance_by_suite}) "
         f"or on(suite) (100 * (1 - clamp_max(({smell_by_suite}), 1))) "
-        f"or on(suite) ((0 * (sum by (suite) (increase(platform_quality_gate_runs_total{{{runs_selector}}}[30d])))) - 1)"
+        f"or on(suite) ((0 * (sum by (suite) ({platform_runs_increase(runs_selector, '30d')}))) - 1)"
     )
     loc_limit_compliance_history = (
         f"(100 * clamp_min(({loc_files_history_by_suite}) - ({smell_history_by_suite}), 0) / ({loc_files_history_by_suite})) "

@@ -255,7 +255,7 @@ def test_jobs_dashboard_separates_current_gate_health_from_reliability():
 
     rolling_panel = panels_by_title["CI Run Success by Suite (7d rolling)"]
     assert rolling_panel["type"] == "state-timeline"
-    assert "[7d]" in rolling_panel["targets"][0]["expr"]
+    assert "[7d:1m]" in rolling_panel["targets"][0]["expr"]
     category_panel = panels_by_title["Test Category Pass Rate History"]
     assert category_panel["type"] == "state-timeline"
     assert "category" in category_panel["targets"][0]["expr"]
