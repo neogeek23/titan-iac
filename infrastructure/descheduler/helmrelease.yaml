@@ -43,11 +43,8 @@ spec:
               args:
                 nodeFit: true
                 minPodAge: 10m
-                podProtections:
-                  extraEnabled:
-                    - PodsWithPVC
-                    - PodsWithLocalStorage
-                    - SystemCriticalPods
+                ignorePvcPods: true
+                evictLocalStoragePods: false
             - name: RemovePodsHavingTooManyRestarts
               args:
                 podRestartThreshold: 12
