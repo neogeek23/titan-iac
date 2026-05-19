@@ -19,7 +19,7 @@ spec:
       labels:
         app: openclaw-ollama
       annotations:
-        ai.bstein.dev/model: qwen2.5:1.5b-instruct-q4_0
+        ai.bstein.dev/model: qwen2.5:7b-instruct-q4_0
         ai.bstein.dev/gpu: accelerator MVP lane (titan-24)
     spec:
       runtimeClassName: nvidia
@@ -45,7 +45,7 @@ spec:
             - name: OLLAMA_MODELS
               value: /root/.ollama
             - name: OLLAMA_MODEL
-              value: qwen2.5:1.5b-instruct-q4_0
+              value: qwen2.5:7b-instruct-q4_0
             - name: NVIDIA_VISIBLE_DEVICES
               value: all
             - name: NVIDIA_DRIVER_CAPABILITIES
