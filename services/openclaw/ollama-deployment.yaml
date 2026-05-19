@@ -20,7 +20,7 @@ spec:
         app: openclaw-ollama
       annotations:
         ai.bstein.dev/model: qwen2.5:1.5b-instruct-q4_0
-        ai.bstein.dev/gpu: Jetson MVP lane (titan-21)
+        ai.bstein.dev/gpu: accelerator MVP lane (titan-24)
     spec:
       runtimeClassName: nvidia
       affinity:
@@ -31,7 +31,7 @@ spec:
                   - key: kubernetes.io/hostname
                     operator: In
                     values:
-                      - titan-21
+                      - titan-24
       volumes:
         - name: models
           emptyDir: {}
@@ -68,8 +68,8 @@ spec:
               memory: 4Gi
               nvidia.com/gpu.shared: 1
             limits:
-              cpu: "3"
-              memory: 8Gi
+              cpu: "4"
+              memory: 10Gi
               nvidia.com/gpu.shared: 1
       containers:
         - name: ollama
@@ -101,10 +101,10 @@ spec:
             timeoutSeconds: 5
           resources:
             requests:
-              cpu: "1"
+              cpu: "2"
               memory: 8Gi
               nvidia.com/gpu.shared: 1
             limits:
-              cpu: "3"
-              memory: 10Gi
+              cpu: "6"
+              memory: 12Gi
               nvidia.com/gpu.shared: 1
