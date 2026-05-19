@@ -15,7 +15,7 @@ spec:
       labels:
         app: rpi-resource-reservation
       annotations:
-        atlas.bstein.dev/reservation-revision: "2026-05-19-2"
+        atlas.bstein.dev/reservation-revision: "2026-05-19-3"
     spec:
       serviceAccountName: node-nofile
       nodeSelector:
