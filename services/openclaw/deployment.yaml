@@ -87,7 +87,7 @@ spec:
               memory: 64Mi
       containers:
         - name: gateway
-          image: ghcr.io/openclaw/openclaw:slim@sha256:ac2c41d7122194d32258d1ec61b33079dbc498767ecadcd50849782ad5fcb057
+          image: ghcr.io/openclaw/openclaw:slim@sha256:ca134367c291b982ec301038af4602f397c7f90cc6c6d263c12a78a5fe1bde57
           imagePullPolicy: IfNotPresent
           command:
             - node
