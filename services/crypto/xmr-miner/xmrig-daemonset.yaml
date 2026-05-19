@@ -57,7 +57,7 @@ spec:
                 --threads "${THR}" ${EXTRA}
           resources:
             requests:
-              cpu: 10m
+              cpu: "0"
               memory: 32Mi
             limits:
               cpu: 250m

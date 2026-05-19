@@ -80,17 +80,17 @@ spec:
                 - RemovePodsViolatingNodeAffinity
     priorityClassName: system-cluster-critical
     nodeSelector:
-      node-role.kubernetes.io/worker: "true"
+      node-role.kubernetes.io/control-plane: "true"
     affinity:
       nodeAffinity:
         preferredDuringSchedulingIgnoredDuringExecution:
           - weight: 100
             preference:
               matchExpressions:
-                - key: hardware
-                  operator: In
+                - key: kubernetes.io/hostname
+                  operator: NotIn
                   values:
-                    - rpi5
+                    - titan-0a
     tolerations:
       - key: node-role.kubernetes.io/control-plane
         operator: Exists
