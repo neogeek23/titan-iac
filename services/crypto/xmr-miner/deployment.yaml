@@ -4,14 +4,18 @@ kind: Deployment
 metadata:
   name: monero-p2pool
   namespace: crypto
-  labels: { app: monero-p2pool }
+  labels:
+    app: monero-p2pool
+    atlas.bstein.dev/workload-profile: light
 spec:
   replicas: 1
   selector:
     matchLabels: { app: monero-p2pool }
   template:
     metadata:
-      labels: { app: monero-p2pool }
+      labels:
+        app: monero-p2pool
+        atlas.bstein.dev/workload-profile: light
       annotations:
         vault.hashicorp.com/agent-inject: "true"
         vault.hashicorp.com/role: "crypto"
@@ -87,6 +91,13 @@ spec:
             tcpSocket: { port: 3333 }
             initialDelaySeconds: 10
             periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
           volumeMounts:
             - { name: p2pool-bin, mountPath: /opt/p2pool }
       volumes:

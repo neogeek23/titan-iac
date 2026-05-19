@@ -6,6 +6,7 @@ metadata:
   namespace: jellyfin
   labels:
     app: jellyfin
+    atlas.bstein.dev/workload-profile: heavy
 spec:
   replicas: 1
   strategy:
@@ -20,6 +21,7 @@ spec:
     metadata:
       labels:
         app: jellyfin
+        atlas.bstein.dev/workload-profile: heavy
       annotations:
         vault.hashicorp.com/agent-inject: "true"
         vault.hashicorp.com/role: "pegasus"
@@ -134,6 +136,9 @@ spec:
             requests:
               cpu: "500m"
               memory: 1Gi
+            limits:
+              cpu: "1500m"
+              memory: 3Gi
           volumeMounts:
             - name: jellyfin-vault-entrypoint
               mountPath: /entrypoint.sh

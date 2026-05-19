@@ -474,7 +474,7 @@ data:
         plainText
       clouds:
       - kubernetes:
-          containerCapStr: "4"
+          containerCapStr: "3"
           connectTimeout: "20"
           readTimeout: "90"
           jenkinsUrl: "http://jenkins.jenkins.svc.cluster.local:8080"

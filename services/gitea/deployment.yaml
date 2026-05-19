@@ -6,6 +6,7 @@ metadata:
   namespace: gitea
   labels:
     app: gitea
+    atlas.bstein.dev/workload-profile: heavy
 spec:
   replicas: 1
   selector:
@@ -20,6 +21,7 @@ spec:
     metadata:
       labels:
         app: gitea
+        atlas.bstein.dev/workload-profile: heavy
       annotations:
         vault.hashicorp.com/agent-inject: "true"
         vault.hashicorp.com/agent-init-first: "true"
@@ -197,6 +199,13 @@ spec:
               value: "true"
             - name: SSH_PORT
               value: "2242"
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: 1500m
+              memory: 2Gi
           volumeMounts:
             - name: gitea-data
               mountPath: /data

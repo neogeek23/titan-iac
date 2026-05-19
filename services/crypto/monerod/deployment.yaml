@@ -4,14 +4,18 @@ kind: Deployment
 metadata:
   name: monerod
   namespace: crypto
-  labels: { app: monerod }
+  labels:
+    app: monerod
+    atlas.bstein.dev/workload-profile: heavy
 spec:
   replicas: 1
   strategy: { type: Recreate }
   selector: { matchLabels: { app: monerod } }
   template:
     metadata:
-      labels: { app: monerod }
+      labels:
+        app: monerod
+        atlas.bstein.dev/workload-profile: heavy
     spec:
       securityContext:
         fsGroup: 1000
@@ -41,6 +45,7 @@ spec:
                 - key: kubernetes.io/hostname
                   operator: NotIn
                   values: ["titan-12","titan-13","titan-15","titan-17","titan-19"]
+      terminationGracePeriodSeconds: 120
       containers:
       - name: monerod
         image: registry.bstein.dev/crypto/monerod:0.18.4.1
@@ -83,7 +88,13 @@ spec:
           periodSeconds: 20
           timeoutSeconds: 20
           failureThreshold: 36
-        terminationGracePeriodSeconds: 120
+        resources:
+          requests:
+            cpu: 250m
+            memory: 1Gi
+          limits:
+            cpu: 1500m
+            memory: 3Gi
         lifecycle:
           preStop:
             exec:

@@ -4,14 +4,18 @@ kind: DaemonSet
 metadata:
   name: monero-xmrig
   namespace: crypto
-  labels: { app: monero-xmrig }
+  labels:
+    app: monero-xmrig
+    atlas.bstein.dev/workload-profile: scavenger
 spec:
   selector:
     matchLabels: { app: monero-xmrig }
   updateStrategy: { type: RollingUpdate }
   template:
     metadata:
-      labels: { app: monero-xmrig }
+      labels:
+        app: monero-xmrig
+        atlas.bstein.dev/workload-profile: scavenger
     spec:
       priorityClassName: scavenger
       nodeSelector:
@@ -47,3 +51,10 @@ spec:
                 --donate-level N \
                 --cpu-priority 1 \
                 --threads "${THR}" ${EXTRA}
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi

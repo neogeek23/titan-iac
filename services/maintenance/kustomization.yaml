@@ -32,6 +32,7 @@ resources:
   - disable-k3s-traefik-daemonset.yaml
   - oneoffs/k3s-traefik-cleanup-job.yaml
   - node-nofile-daemonset.yaml
+  - rpi-resource-reservation-daemonset.yaml
   - metis-sentinel-amd64-daemonset.yaml
   - metis-sentinel-arm64-daemonset.yaml
   - k3s-agent-restart-daemonset.yaml
@@ -82,5 +83,11 @@ configMapGenerator:
     namespace: maintenance
     files:
       - node_image_sweeper.sh=scripts/node_image_sweeper.sh
+    options:
+      disableNameSuffixHash: true
+  - name: rpi-resource-reservation-script
+    namespace: maintenance
+    files:
+      - rpi_resource_reservation.sh=scripts/rpi_resource_reservation.sh
     options:
       disableNameSuffixHash: true
