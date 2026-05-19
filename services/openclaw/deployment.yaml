@@ -20,6 +20,7 @@ spec:
         app: openclaw
       annotations:
         ai.bstein.dev/model: qwen2.5:7b-instruct-q4_0
+        ai.bstein.dev/instructions: kubectl-field-selectors
         ai.bstein.dev/role: testing-triage
         ai.bstein.dev/placement: gateway lane (titan-20)
     spec:

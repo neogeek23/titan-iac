@@ -99,11 +99,16 @@ data:
 
     - `kubectl get nodes -o wide`
     - `kubectl get pods -A -o wide`
+    - `kubectl get pods -A --field-selector status.phase!=Running,status.phase!=Succeeded -o wide`
     - `kubectl get events -A --sort-by=.lastTimestamp`
     - `kubectl -n <namespace> describe pod <pod>`
     - `kubectl -n <namespace> logs <pod> --all-containers --tail=200`
     - `kubectl -n flux-system get kustomizations.kustomize.toolkit.fluxcd.io`
     - `curl -sS "$VICTORIA_METRICS_URL/api/v1/query?query=up"`
+
+    Avoid grep/awk pipelines for absence checks; a grep exit code of 1 often
+    means "no matches", not a permission problem. Prefer Kubernetes field
+    selectors and quote the actual stderr when a command fails.
 
     Do not run mutating commands such as `kubectl apply`, `delete`, `scale`,
     `patch`, `cordon`, `uncordon`, `drain`, or `rollout restart`. Do not read
