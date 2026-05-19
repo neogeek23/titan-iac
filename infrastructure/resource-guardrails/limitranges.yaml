@@ -85,7 +85,7 @@ items:
       limits:
         - type: Container
           defaultRequest:
-            cpu: 100m
+            cpu: 25m
             memory: 256Mi
           default:
             cpu: 1500m
