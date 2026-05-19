@@ -427,15 +427,23 @@ PY
   post {
     always {
       script {
-        if (fileExists('build/junit-unit.xml') || fileExists('build/junit-glue.xml')) {
-          try {
-            junit allowEmptyResults: true, testResults: 'build/junit-*.xml'
-          } catch (Throwable err) {
-            echo "junit step unavailable: ${err.class.simpleName}"
+        try {
+          if (fileExists('build/junit-unit.xml') || fileExists('build/junit-glue.xml')) {
+            try {
+              junit allowEmptyResults: true, testResults: 'build/junit-*.xml'
+            } catch (Throwable err) {
+              echo "junit step unavailable: ${err.class.simpleName}"
+            }
+          }
+          archiveArtifacts artifacts: 'build/**', allowEmptyArchive: true, fingerprint: true
+        } catch (Throwable err) {
+          if (err.class.simpleName == 'MissingContextVariableException') {
+            echo 'workspace unavailable; skipping post-build artifact collection'
+          } else {
+            throw err
           }
         }
       }
-      archiveArtifacts artifacts: 'build/**', allowEmptyArchive: true, fingerprint: true
     }
   }
 }

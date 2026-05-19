@@ -412,8 +412,10 @@ EOF
       script {
         env.QUALITY_OUTCOME = currentBuild.currentResult == 'SUCCESS' ? 'ok' : 'failed'
       }
-      container('git') {
-        sh '''
+      script {
+        try {
+          container('git') {
+            sh '''
           set -euo pipefail
           apk add --no-cache curl jq >/dev/null 2>&1 || true
           suite="${SUITE_NAME}"
@@ -551,14 +553,20 @@ METRICS
               cat build/pushgateway-response.txt >&2 || true
               ;;
           esac
-        '''
-      }
-      script {
-        if (fileExists('build/junit-data-prepper.xml')) {
-          echo 'JUnit XML generated and archived under build/; Jenkins junit step is not installed on this controller.'
+            '''
+          }
+          if (fileExists('build/junit-data-prepper.xml')) {
+            echo 'JUnit XML generated and archived under build/; Jenkins junit step is not installed on this controller.'
+          }
+          archiveArtifacts artifacts: 'build/**', allowEmptyArchive: true, fingerprint: true
+        } catch (Throwable err) {
+          if (err.class.simpleName == 'MissingContextVariableException') {
+            echo 'workspace unavailable; skipping post-build metrics and artifact collection'
+          } else {
+            throw err
+          }
         }
       }
-      archiveArtifacts artifacts: 'build/**', allowEmptyArchive: true, fingerprint: true
     }
   }
 }
