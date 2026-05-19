@@ -229,10 +229,12 @@ def test_jobs_dashboard_separates_current_gate_health_from_reliability():
     assert 'check)' in current_gate_expr
     assert "platform_quality:check_status:present_1h" not in current_gate_expr
     assert '.*_quality_gate_checks_total' in current_gate_expr
-    assert "last_over_time" in current_gate_expr
+    assert "last_over_time" not in current_gate_expr
     assert 'label_replace' in current_gate_expr
     assert 'result=~"ok|passed|success|not_applicable|skipped|na|n/a"' in current_gate_expr
     assert 'status=~"ok|passed|success|not_applicable|skipped|na|n/a"' in current_gate_expr
+    assert 'result!="",result!~"ok|passed|success|not_applicable|skipped|na|n/a"' in current_gate_expr
+    assert 'status!="",status!~"ok|passed|success|not_applicable|skipped|na|n/a"' in current_gate_expr
     assert 'status!~"ok|passed|success|not_applicable|skipped|na|n/a"' in current_gate_expr
     assert "unless on(suite, check)" in current_gate_expr
     assert "tlast_over_time" not in current_gate_expr
@@ -342,8 +344,10 @@ def test_jobs_dashboard_collapses_heavy_drilldowns_for_light_first_paint():
     assert "increase(" not in failure_rate_panel["targets"][0]["expr"]
     assert "platform_quality:check_status:present_1h" not in failure_rate_panel["targets"][0]["expr"]
     assert '.*_quality_gate_checks_total' in failure_rate_panel["targets"][0]["expr"]
-    assert "last_over_time" in failure_rate_panel["targets"][0]["expr"]
+    assert "last_over_time" not in failure_rate_panel["targets"][0]["expr"]
     assert 'label_replace' in failure_rate_panel["targets"][0]["expr"]
+    assert 'status!="",status!~"ok|passed|success|not_applicable|skipped|na|n/a"' in failure_rate_panel["targets"][0]["expr"]
+    assert 'result!="",result!~"ok|passed|success|not_applicable|skipped|na|n/a"' in failure_rate_panel["targets"][0]["expr"]
     assert "0 *" in failure_rate_panel["targets"][0]["expr"]
     assert "and on(suite)" not in failure_rate_panel["targets"][0]["expr"]
 
