@@ -20,7 +20,7 @@ spec:
         app: openclaw
       annotations:
         ai.bstein.dev/role: testing-triage
-        ai.bstein.dev/placement: Jetson pool (titan-20/21)
+        ai.bstein.dev/placement: Jetson MVP lane (titan-21)
     spec:
       serviceAccountName: openclaw-triage
       automountServiceAccountToken: true
@@ -36,7 +36,6 @@ spec:
                   - key: kubernetes.io/hostname
                     operator: In
                     values:
-                      - titan-20
                       - titan-21
       initContainers:
         - name: init-config
