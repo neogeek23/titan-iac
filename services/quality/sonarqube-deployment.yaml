@@ -45,6 +45,10 @@ spec:
                   - key: hardware
                     operator: In
                     values: ["rpi5", "rpi4"]
+                  - key: node-role.kubernetes.io/control-plane
+                    operator: DoesNotExist
+                  - key: node-role.kubernetes.io/master
+                    operator: DoesNotExist
           preferredDuringSchedulingIgnoredDuringExecution:
             - weight: 120
               preference:
