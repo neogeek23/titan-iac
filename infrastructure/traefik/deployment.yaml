@@ -10,7 +10,7 @@ items:
     namespace: traefik
   spec:
     progressDeadlineSeconds: 600
-    replicas: 1
+    replicas: 2
     revisionHistoryLimit: 10
     selector:
       matchLabels:
@@ -23,6 +23,7 @@ items:
     template:
       metadata:
         annotations:
+          descheduler.alpha.kubernetes.io/evict: "false"
           kubectl.kubernetes.io/restartedAt: "2025-02-12T05:57:48-06:00"
         creationTimestamp: null
         labels:

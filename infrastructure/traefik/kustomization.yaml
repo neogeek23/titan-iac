@@ -8,6 +8,7 @@ resources:
   - crds.yaml
   - ingressclass.yaml
   - deployment.yaml
+  - pdb.yaml
   - serviceaccount.yaml
   - clusterrole.yaml
   - clusterrolebinding.yaml
