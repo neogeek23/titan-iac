@@ -15,7 +15,18 @@ rules:
       - create
   - apiGroups: [""]
     resources:
+      - events
       - pods
+      - pods/log
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups: ["apps"]
+    resources:
+      - daemonsets
+      - deployments
+      - statefulsets
     verbs:
       - get
       - list

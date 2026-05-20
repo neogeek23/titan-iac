@@ -22,7 +22,7 @@ spec:
         ai.bstein.dev/model: qwen2.5:7b-instruct-q4_0
         ai.bstein.dev/instructions: kubectl-field-selectors
         ai.bstein.dev/role: testing-triage
-        ai.bstein.dev/placement: gateway lane (titan-20)
+        ai.bstein.dev/placement: arm64 gateway lane (jetson preferred)
     spec:
       serviceAccountName: openclaw-triage
       automountServiceAccountToken: true
@@ -35,10 +35,41 @@ spec:
           requiredDuringSchedulingIgnoredDuringExecution:
             nodeSelectorTerms:
               - matchExpressions:
-                  - key: kubernetes.io/hostname
+                  - key: kubernetes.io/arch
                     operator: In
                     values:
-                      - titan-20
+                      - arm64
+                  - key: node-role.kubernetes.io/worker
+                    operator: In
+                    values:
+                      - "true"
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: atlas.bstein.dev/spillover
+                    operator: DoesNotExist
+            - weight: 95
+              preference:
+                matchExpressions:
+                  - key: jetson
+                    operator: In
+                    values:
+                      - "true"
+            - weight: 70
+              preference:
+                matchExpressions:
+                  - key: hardware
+                    operator: In
+                    values:
+                      - rpi5
+            - weight: 35
+              preference:
+                matchExpressions:
+                  - key: hardware
+                    operator: In
+                    values:
+                      - rpi4
       initContainers:
         - name: init-permissions
           image: busybox:1.37
@@ -136,6 +167,8 @@ spec:
               value: /home/node/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
             - name: VICTORIA_METRICS_URL
               value: http://victoria-metrics-single-server.monitoring.svc.cluster.local:8428
+            - name: ARIADNE_BASE_URL
+              value: http://ariadne.maintenance.svc.cluster.local
             - name: JENKINS_BASE_URL
               value: http://jenkins.jenkins.svc.cluster.local:8080
             - name: GITEA_BASE_URL

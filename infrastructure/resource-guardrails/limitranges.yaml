@@ -136,6 +136,12 @@ items:
     kind: LimitRange
     metadata:
       name: atlas-default-compute
+      namespace: openclaw
+    spec: *defaultCompute
+  - apiVersion: v1
+    kind: LimitRange
+    metadata:
+      name: atlas-default-compute
       namespace: planka
     spec: *defaultCompute
   - apiVersion: v1

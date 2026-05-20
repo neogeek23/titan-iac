@@ -404,6 +404,8 @@ spec:
               value: "10"
             - name: ARIADNE_SCHEDULE_JENKINS_WORKSPACE_CLEANUP
               value: "45 */6 * * *"
+            - name: ARIADNE_SCHEDULE_TESTING_TRIAGE
+              value: "*/15 * * * *"
             - name: JENKINS_WORKSPACE_NAMESPACE
               value: jenkins
             - name: JENKINS_WORKSPACE_PVC_PREFIX
