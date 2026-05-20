@@ -56,14 +56,25 @@ spec:
                     values: ["arm64"]
                   - key: hardware
                     operator: In
-                    values: ["rpi5"]
+                    values: ["rpi5", "rpi4"]
           preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 120
+              preference:
+                matchExpressions:
+                  - key: atlas.bstein.dev/spillover
+                    operator: DoesNotExist
             - weight: 100
               preference:
                 matchExpressions:
                   - key: hardware
                     operator: In
                     values: ["rpi5"]
+            - weight: 60
+              preference:
+                matchExpressions:
+                  - key: hardware
+                    operator: In
+                    values: ["rpi4"]
         podAntiAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:
             - weight: 100
