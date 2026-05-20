@@ -341,8 +341,9 @@ def namespace_ram_share_expr(scope_var):
 def namespace_gpu_share_expr(scope_var):
     usage = f"max_over_time(({namespace_gpu_usage_instant(scope_var)})[$__range:$__interval])"
     total = f"(sum({usage}) or on() vector(0))"
+    present = f"(count({usage}) or on() vector(0))"
     share = f"100 * ({usage}) / clamp_min({total}, 1)"
-    idle = 'label_replace(vector(100), "namespace", "idle", "", "") and on() (' + total + " == 0)"
+    idle = 'label_replace(vector(100), "namespace", "idle", "", "") and on() (' + present + " == 0)"
     return f"({share}) or ({idle})"
 
 
