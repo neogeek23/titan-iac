@@ -21,6 +21,10 @@ spec:
         maintenance.bstein.dev/restart-rev: "20260413-jenkins-api-2"
         vault.hashicorp.com/agent-inject: "true"
         vault.hashicorp.com/role: "maintenance"
+        vault.hashicorp.com/agent-requests-cpu: "25m"
+        vault.hashicorp.com/agent-limits-cpu: "100m"
+        vault.hashicorp.com/agent-requests-mem: "32Mi"
+        vault.hashicorp.com/agent-limits-mem: "128Mi"
         vault.hashicorp.com/agent-inject-secret-ariadne-env.sh: "kv/data/atlas/maintenance/ariadne-db"
         vault.hashicorp.com/agent-inject-template-ariadne-env.sh: |
           {{ with secret "kv/data/atlas/maintenance/ariadne-db" }}
@@ -407,6 +411,12 @@ spec:
               value: "45 */6 * * *"
             - name: ARIADNE_SCHEDULE_TESTING_TRIAGE
               value: "*/15 * * * *"
+            - name: ARIADNE_TESTING_TRIAGE_MODEL_URL
+              value: http://openclaw-ollama.openclaw.svc.cluster.local:11434
+            - name: ARIADNE_TESTING_TRIAGE_MODEL
+              value: qwen2.5:7b-instruct-q4_0
+            - name: ARIADNE_TESTING_TRIAGE_MODEL_TIMEOUT_SEC
+              value: "180"
             - name: JENKINS_WORKSPACE_NAMESPACE
               value: jenkins
             - name: JENKINS_WORKSPACE_PVC_PREFIX

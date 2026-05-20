@@ -23,6 +23,7 @@ spec:
         ai.bstein.dev/instructions: kubectl-field-selectors
         ai.bstein.dev/role: testing-triage
         ai.bstein.dev/placement: arm64 gateway lane (jetson preferred)
+        ai.bstein.dev/config-rev: "20260520-local-triage"
     spec:
       serviceAccountName: openclaw-triage
       automountServiceAccountToken: true
