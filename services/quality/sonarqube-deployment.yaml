@@ -50,18 +50,18 @@ spec:
                   - key: node-role.kubernetes.io/master
                     operator: DoesNotExist
           preferredDuringSchedulingIgnoredDuringExecution:
-            - weight: 120
+            - weight: 100
               preference:
                 matchExpressions:
                   - key: atlas.bstein.dev/spillover
                     operator: DoesNotExist
-            - weight: 100
+            - weight: 90
               preference:
                 matchExpressions:
                   - key: hardware
                     operator: In
                     values: ["rpi5"]
-            - weight: 60
+            - weight: 50
               preference:
                 matchExpressions:
                   - key: hardware
