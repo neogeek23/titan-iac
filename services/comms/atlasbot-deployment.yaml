@@ -23,6 +23,10 @@ spec:
       annotations:
         checksum/atlasbot-configmap: manual-atlasbot-103
         vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/agent-requests-cpu: 25m
+        vault.hashicorp.com/agent-requests-mem: 64Mi
+        vault.hashicorp.com/agent-limits-cpu: 250m
+        vault.hashicorp.com/agent-limits-mem: 128Mi
         vault.hashicorp.com/role: "comms"
         vault.hashicorp.com/agent-inject-secret-turn-secret: "kv/data/atlas/comms/turn-shared-secret"
         vault.hashicorp.com/agent-inject-template-turn-secret: |

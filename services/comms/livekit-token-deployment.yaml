@@ -21,6 +21,10 @@ spec:
         app: livekit-token-service
       annotations:
         vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/agent-requests-cpu: 25m
+        vault.hashicorp.com/agent-requests-mem: 64Mi
+        vault.hashicorp.com/agent-limits-cpu: 250m
+        vault.hashicorp.com/agent-limits-mem: 128Mi
         vault.hashicorp.com/role: "comms"
         vault.hashicorp.com/agent-inject-secret-livekit-env: "kv/data/atlas/comms/livekit-api"
         vault.hashicorp.com/agent-inject-template-livekit-env: |
