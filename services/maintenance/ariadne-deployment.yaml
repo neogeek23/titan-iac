@@ -131,8 +131,9 @@ spec:
             - weight: 100
               preference:
                 matchExpressions:
-                  - key: atlas.bstein.dev/spillover
-                    operator: DoesNotExist
+                  - key: hardware
+                    operator: In
+                    values: ["rpi5"]
             - weight: 95
               preference:
                 matchExpressions:
@@ -140,15 +141,15 @@ spec:
                     operator: NotIn
                     values:
                       - titan-13
+                      - titan-14
                       - titan-15
                       - titan-17
                       - titan-19
-            - weight: 90
+            - weight: 80
               preference:
                 matchExpressions:
-                  - key: hardware
-                    operator: In
-                    values: ["rpi5"]
+                  - key: atlas.bstein.dev/spillover
+                    operator: DoesNotExist
             - weight: 50
               preference:
                 matchExpressions:
