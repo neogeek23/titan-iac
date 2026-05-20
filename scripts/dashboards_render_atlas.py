@@ -601,6 +601,7 @@ PLATFORM_TEST_OVERVIEW_CATEGORY_REGEX = (
     "performance|regression|reliability|security|smoke|system|ui"
 )
 PLATFORM_TEST_SUPPORT_CATEGORY_REGEX = "fixtures|golden|helpers"
+PLATFORM_TEST_BRANCH_OPTIONS = ("main", "master", "origin/main", "origin/master", "unknown")
 PLATFORM_TEST_RUNS_24H_ROLLUP = "platform_quality:suite_runs:increase_24h"
 PLATFORM_TEST_COVERAGE_ROLLUP = "platform_quality:suite_coverage_percent:latest_1h"
 PLATFORM_TEST_SOURCE_FILES_ROLLUP = "platform_quality:suite_source_files_total:latest_1h"
@@ -1495,19 +1496,28 @@ def testing_case_variable():
 
 
 def testing_branch_variable():
+    options = [
+        {
+            "text": branch,
+            "value": branch,
+            "selected": False,
+        }
+        for branch in PLATFORM_TEST_BRANCH_OPTIONS
+    ]
+    query = ",".join(f"{branch} : {branch}" for branch in PLATFORM_TEST_BRANCH_OPTIONS)
     return {
         "name": "branch",
         "label": "Branch",
-        "type": "query",
-        "query": f'label_values(platform_quality_gate_build_info{{suite=~"${{suite:regex}}",branch!="",{PLATFORM_TEST_EXPORT_FILTER}}}, branch)',
+        "type": "custom",
+        "query": query,
         "current": {"text": "All", "value": "$__all", "selected": True},
-        "options": [],
+        "options": options,
         "hide": 0,
         "multi": False,
         "includeAll": True,
         "allValue": ".*",
-        "refresh": 2,
-        "sort": 1,
+        "refresh": 0,
+        "sort": 0,
         "skipUrlSync": False,
     }
 

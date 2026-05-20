@@ -225,6 +225,11 @@ def test_jobs_dashboard_separates_current_gate_health_from_reliability():
     assert "platform_quality:test_case_health_rate:percent_1h" in test_variable["query"]
     assert "platform_quality_gate_test_case_result" not in test_variable["query"]
     assert test_variable["regex"] == '/test="([^"]+)"/'
+    branch_variable = variables_by_name["branch"]
+    assert branch_variable["type"] == "custom"
+    assert branch_variable["allValue"] == ".*"
+    assert "platform_quality_gate_build_info" not in branch_variable["query"]
+    assert "origin/main : origin/main" in branch_variable["query"]
 
     assert "Current Gate Health (%)" in panels_by_title
     assert "Suite Freshness (24h)" in panels_by_title

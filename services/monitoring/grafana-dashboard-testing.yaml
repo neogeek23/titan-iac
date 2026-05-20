@@ -4796,20 +4796,46 @@ data:
           {
             "name": "branch",
             "label": "Branch",
-            "type": "query",
-            "query": "label_values(platform_quality_gate_build_info{suite=~\"${suite:regex}\",branch!=\"\",exported_job=\"platform-quality-ci\"}, branch)",
+            "type": "custom",
+            "query": "main : main,master : master,origin/main : origin/main,origin/master : origin/master,unknown : unknown",
             "current": {
               "text": "All",
               "value": "$__all",
               "selected": true
             },
-            "options": [],
+            "options": [
+              {
+                "text": "main",
+                "value": "main",
+                "selected": false
+              },
+              {
+                "text": "master",
+                "value": "master",
+                "selected": false
+              },
+              {
+                "text": "origin/main",
+                "value": "origin/main",
+                "selected": false
+              },
+              {
+                "text": "origin/master",
+                "value": "origin/master",
+                "selected": false
+              },
+              {
+                "text": "unknown",
+                "value": "unknown",
+                "selected": false
+              }
+            ],
             "hide": 0,
             "multi": false,
             "includeAll": true,
             "allValue": ".*",
-            "refresh": 2,
-            "sort": 1,
+            "refresh": 0,
+            "sort": 0,
             "skipUrlSync": false
           },
           {
