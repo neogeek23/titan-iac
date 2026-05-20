@@ -30,11 +30,9 @@ data:
       "gateway": {
         "mode": "local",
         "auth": {
-          "mode": "token",
-          "token": {
-            "source": "env",
-            "provider": "default",
-            "id": "OPENCLAW_GATEWAY_TOKEN"
+          "mode": "trusted-proxy",
+          "trustedProxy": {
+            "userHeader": "x-forwarded-email"
           }
         },
         "port": 18789,
