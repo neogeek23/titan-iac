@@ -475,7 +475,7 @@ data:
       clouds:
       - kubernetes:
           capOnlyOnAlivePods: true
-          containerCapStr: "8"
+          containerCapStr: "5"
           connectTimeout: "20"
           readTimeout: "90"
           jenkinsUrl: "http://jenkins.jenkins.svc.cluster.local:8080"
@@ -569,7 +569,7 @@ data:
                   topologySpreadConstraints:
                     - maxSkew: 1
                       topologyKey: kubernetes.io/hostname
-                      whenUnsatisfiable: ScheduleAnyway
+                      whenUnsatisfiable: DoNotSchedule
                       labelSelector:
                         matchLabels:
                           jenkins/jenkins-jenkins-agent: "true"
