@@ -39,8 +39,14 @@ data:
         },
         "port": 18789,
         "bind": "lan",
+        "trustedProxies": ["10.42.0.0/16"],
         "controlUi": {
-          "enabled": true
+          "enabled": true,
+          "allowedOrigins": [
+            "http://localhost:18789",
+            "http://127.0.0.1:18789",
+            "https://agent.bstein.dev"
+          ]
         },
         "tailscale": {
           "mode": "off",
