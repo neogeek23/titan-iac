@@ -230,11 +230,22 @@ data:
           - record: platform_quality:suite_runs:increase_24h
             expr: |
               sum by (suite, branch, status) (
-                increase((
-                  max without(instance, job) (
-                    platform_quality_gate_runs_total{exported_job="platform-quality-ci",suite!="",branch!="",status!=""}
-                  )
-                )[24h:1m])
+                (
+                  increase((
+                    max without(instance, job) (
+                      platform_quality_gate_runs_total{exported_job="platform-quality-ci",suite!="",branch!="",status!=""}
+                    )
+                  )[24h:1m])
+                )
+                or (
+                  increase((
+                    max without(instance, job) (
+                      platform_quality_gate_runs_total{exported_job="platform-quality-ci",suite!="",branch="",status!=""}
+                    )
+                  )[24h:1m])
+                  * on (suite) group_left(branch)
+                    max by (suite, branch) (platform_quality_gate_build_info{exported_job="platform-quality-ci",suite!="",branch!=""})
+                )
               )
             labels:
               rollup: hourly
@@ -380,7 +391,7 @@ spec:
       labels:
         app: vmalert-atlas-availability
       annotations:
-        bstein.dev/rules-revision: "2026-05-20-platform-quality-fast-panels"
+        bstein.dev/rules-revision: "2026-05-20-platform-quality-fast-run-rollups"
     spec:
       serviceAccountName: vmalert-atlas-availability
       affinity:
