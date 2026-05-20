@@ -568,7 +568,7 @@ data:
                   topologySpreadConstraints:
                     - maxSkew: 1
                       topologyKey: kubernetes.io/hostname
-                      whenUnsatisfiable: DoNotSchedule
+                      whenUnsatisfiable: ScheduleAnyway
                       labelSelector:
                         matchLabels:
                           jenkins/jenkins-jenkins-agent: "true"
