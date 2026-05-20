@@ -227,6 +227,13 @@ data:
               )
             labels:
               rollup: hourly
+          - record: platform_quality:test_category_health_rate:percent_1h
+            expr: |
+              avg by (suite, branch, category) (
+                platform_quality:test_case_health_rate:percent_1h{suite!="",branch!="",test!="",test!="__no_test_cases__",category=~"api|chaos|compatibility|component|contract|e2e|integration|manual|performance|regression|reliability|security|smoke|system|ui|unit"}
+              )
+            labels:
+              rollup: hourly
           - record: platform_quality:suite_runs:increase_24h
             expr: |
               sum by (suite, branch, status) (
@@ -391,7 +398,7 @@ spec:
       labels:
         app: vmalert-atlas-availability
       annotations:
-        bstein.dev/rules-revision: "2026-05-20-platform-quality-fast-run-rollups"
+        bstein.dev/rules-revision: "2026-05-20-platform-quality-category-rollups"
     spec:
       serviceAccountName: vmalert-atlas-availability
       affinity:

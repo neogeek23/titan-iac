@@ -608,6 +608,7 @@ PLATFORM_TEST_SOURCE_LINES_OVER_500_ROLLUP = (
     "platform_quality:suite_source_lines_over_500_total:latest_1h"
 )
 PLATFORM_TEST_SONAR_HEALTH_ROLLUP = "platform_quality:sonar_gate_health_percent:latest_1h"
+PLATFORM_TEST_CATEGORY_HEALTH_ROLLUP = "platform_quality:test_category_health_rate:percent_1h"
 PLATFORM_TEST_SUCCESS_EVENTS_30D = (
     f'(sum({platform_runs_increase(f"suite=~\"{PLATFORM_TEST_SUITE_MATCHER}\",status=~\"{PLATFORM_TEST_SUCCESS_STATUS}\",{PLATFORM_TEST_EXPORT_FILTER}", "30d", "15m")}) or on() vector(0))'
 )
@@ -803,10 +804,10 @@ PLATFORM_TEST_CURRENT_GATE_CHECK_HEALTH_BY_SUITE = (
     f'/ clamp_min(sum by (suite) ({PLATFORM_TEST_CHECK_ROLLUP_SEEN_FLAGS}), 1))'
 )
 PLATFORM_TEST_CATEGORY_HEALTH_BY_SUITE = (
-    'min by (suite) (platform_quality:test_case_health_rate:percent_1h{'
+    f'min by (suite) ({PLATFORM_TEST_CATEGORY_HEALTH_ROLLUP}{{'
     f'suite=~"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}",branch!="",'
-    f'branch=~"main|master|origin/main|origin/master",test!="",'
-    f'test!="__no_test_cases__",category=~"{PLATFORM_TEST_CATEGORY_REGEX}"'
+    f'branch=~"main|master|origin/main|origin/master",'
+    f'category=~"{PLATFORM_TEST_CATEGORY_REGEX}"'
     "})"
 )
 PLATFORM_TEST_CURRENT_GATE_HEALTH_OBSERVED_BY_SUITE = (
@@ -1843,7 +1844,7 @@ TESTING_PANEL_DESCRIPTIONS = {
     "SonarQube Healthy Rate": "Percent of Sonar checks passing or not applicable; higher is better.",
     "Supply Chain Healthy Rate": "Percent of supply-chain checks passing or not applicable; higher is better.",
     "Test Drilldowns And Problem Tests": "Test-case detail for finding which tests are hurting reliability.",
-    "Problematic Tests Over Time (Top failures)": "Top tests failing in each hourly bucket; old totals may only appear in the 30d panel.",
+    "Problematic Tests Over Time (Top failures)": "Current outlier tests by rolling 24h failures; tests need repeat failures to stay visible.",
     "Most Problematic Test by Suite (30d)": "Worst test per suite summed over 30d; high counts can be historical debt.",
     "Selected Test Pass/Fail History": "Hourly pass/fail/skipped volume for the selected test filter.",
     "Selected Test Pass Rate History": "Pass rate history for the selected test filter; higher means the test is stable.",
@@ -2217,9 +2218,9 @@ def build_overview():
     }
     overview_avg_coverage = f"(avg(({QUALITY_GATE_COVERAGE_BY_SUITE})) or on() vector(0))"
     overview_category_health = (
-        'avg by (category) (platform_quality:test_case_health_rate:percent_1h{'
+        f'avg by (category) ({PLATFORM_TEST_CATEGORY_HEALTH_ROLLUP}{{'
         f'suite=~"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}",branch!="",branch=~"main|master|origin/main|origin/master",'
-        f'test!="",test!="__no_test_cases__",category=~"{PLATFORM_TEST_OVERVIEW_CATEGORY_REGEX}"'
+        f'category=~"{PLATFORM_TEST_OVERVIEW_CATEGORY_REGEX}"'
         "})"
     )
     for panel_id, title, draw_expr, runtime_expr, y_pos in [
@@ -3972,9 +3973,8 @@ def build_jobs_dashboard():
         f"(100 * ({current_gate_ok_checks}) / clamp_min(({current_gate_seen_checks}), 1))"
     )
     current_category_health_by_suite = (
-        f'min by (suite) (platform_quality:test_case_health_rate:percent_1h{{suite=~"{suite_var}",'
-        f'branch!="",branch=~"{branch_var}",test!="",test!="__no_test_cases__",'
-        f'category=~"{PLATFORM_TEST_CATEGORY_REGEX}"}})'
+        f'min by (suite) ({PLATFORM_TEST_CATEGORY_HEALTH_ROLLUP}{{suite=~"{suite_var}",'
+        f'branch!="",branch=~"{branch_var}",category=~"{PLATFORM_TEST_CATEGORY_REGEX}"}})'
     )
     current_gate_health_observed_by_suite = (
         f"min by (suite) (({current_gate_check_health_by_suite}) "
@@ -4064,10 +4064,20 @@ def build_jobs_dashboard():
         state_percent = f"(100 * ({state_checks}) / clamp_min(({total_checks}), 1))"
         return f"(({state_percent}) or on(suite) ({selected_suite_zero}))"
 
-    rollup_failed_tests = (
-        f'sum by (suite, test) (platform_quality:test_case_status:count_1h{{suite=~"{suite_var}",branch!="",branch=~"{branch_var}",test!="",test!="__no_test_cases__",status="failed"}})'
+    failed_test_status_selector = (
+        f'platform_quality:test_case_status:count_1h{{suite=~"{suite_var}",branch!="",'
+        f'branch=~"{branch_var}",test!="",test!="__no_test_cases__",status="failed"}}'
     )
-    problematic_tests_history_core = f"topk(12, ({rollup_failed_tests}))"
+    rollup_failed_tests = (
+        f"sum by (suite, test) (sum_over_time({failed_test_status_selector}[24h:1h]))"
+    )
+    current_problem_test_candidates = (
+        f"sum by (suite, test) (sum_over_time({failed_test_status_selector}[24h:1h] @ end()))"
+    )
+    problematic_tests_history_core = (
+        f"({rollup_failed_tests}) "
+        f"and on (suite, test) topk(12, ({current_problem_test_candidates}) >= 2)"
+    )
     problematic_tests_history = problematic_tests_history_core
     rollup_failed_tests_30d = (
         f'sum by (suite, test) (sum_over_time(platform_quality:test_case_status:count_1h{{suite=~"{suite_var}",branch!="",branch=~"{branch_var}",test!="",test!="__no_test_cases__",status="failed"}}[30d:1h]))'
@@ -4106,9 +4116,8 @@ def build_jobs_dashboard():
         f'branch!="",branch=~"{branch_var}",test!="",test=~"{test_var}",test!="__no_test_cases__"}})'
     )
     category_pass_rate_history = (
-        f'avg by (category) (platform_quality:test_case_health_rate:percent_1h{{suite=~"{suite_var}",'
-        f'branch!="",branch=~"{branch_var}",test!="",test!="__no_test_cases__",'
-        f'category=~"{PLATFORM_TEST_CATEGORY_REGEX}"}})'
+        f'avg by (category) ({PLATFORM_TEST_CATEGORY_HEALTH_ROLLUP}{{suite=~"{suite_var}",'
+        f'branch!="",branch=~"{branch_var}",category=~"{PLATFORM_TEST_CATEGORY_REGEX}"}})'
     )
     recent_branch_evidence = (
         f'sort_desc(count by (suite, branch) (max_over_time(platform_quality_gate_build_info{{{build_info_selector}}}[30d:15m])))'
@@ -4467,8 +4476,8 @@ def build_jobs_dashboard():
             max_value=None,
             legend="{{suite}} - {{test}}",
             description=(
-                "Top failing tests inside each hourly bucket. Short current bars can still belong to tests "
-                "with larger long-window totals."
+                "Current outlier tests by rolling 24h failure count. A test needs at least two recent "
+                "failures to appear, then falls off once it quiets down."
             ),
         )
     )
@@ -4544,7 +4553,7 @@ def build_jobs_dashboard():
         thresholds=success_thresholds,
         legend="{{category}}",
         description=(
-            "Health by test category from current per-test metrics. Use the Suite filter to focus one "
+            "Health by test category from memoized hourly rollups. Use the Suite filter to focus one "
             "project; skipped tests are healthy, while failures and errors lower the lane."
         ),
     )
