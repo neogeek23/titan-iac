@@ -474,7 +474,6 @@ data:
         plainText
       clouds:
       - kubernetes:
-          capOnlyOnAlivePods: true
           containerCapStr: "5"
           connectTimeout: "20"
           readTimeout: "90"

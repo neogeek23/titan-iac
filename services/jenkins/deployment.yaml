@@ -65,7 +65,7 @@ spec:
           ARIADNE_JENKINS_API_USER={{ .Data.data.username }}
           ARIADNE_JENKINS_API_TOKEN={{ .Data.data.token }}
           {{ end }}
-        bstein.dev/restarted-at: "2026-05-20T09:33:49Z"
+        bstein.dev/restarted-at: "2026-05-20T09:40:31Z"
     spec:
       serviceAccountName: jenkins
       nodeSelector:
