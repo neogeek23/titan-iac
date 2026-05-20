@@ -600,6 +600,13 @@ PLATFORM_TEST_OVERVIEW_CATEGORY_REGEX = (
     "performance|regression|reliability|security|smoke|system|ui"
 )
 PLATFORM_TEST_SUPPORT_CATEGORY_REGEX = "fixtures|golden|helpers"
+PLATFORM_TEST_RUNS_24H_ROLLUP = "platform_quality:suite_runs:increase_24h"
+PLATFORM_TEST_COVERAGE_ROLLUP = "platform_quality:suite_coverage_percent:latest_1h"
+PLATFORM_TEST_SOURCE_FILES_ROLLUP = "platform_quality:suite_source_files_total:latest_1h"
+PLATFORM_TEST_SOURCE_LINES_OVER_500_ROLLUP = (
+    "platform_quality:suite_source_lines_over_500_total:latest_1h"
+)
+PLATFORM_TEST_SONAR_HEALTH_ROLLUP = "platform_quality:sonar_gate_health_percent:latest_1h"
 PLATFORM_TEST_SUCCESS_EVENTS_30D = (
     f'(sum({platform_runs_increase(f"suite=~\"{PLATFORM_TEST_SUITE_MATCHER}\",status=~\"{PLATFORM_TEST_SUCCESS_STATUS}\",{PLATFORM_TEST_EXPORT_FILTER}", "30d")}) or on() vector(0))'
 )
@@ -613,10 +620,10 @@ PLATFORM_TEST_TOTAL_EVENTS_7D = (
     f'(sum({platform_runs_increase(f"suite=~\"{PLATFORM_TEST_SUITE_MATCHER}\",{PLATFORM_TEST_EXPORT_FILTER}", "7d")}) or on() vector(0))'
 )
 PLATFORM_TEST_SUCCESS_EVENTS_24H = (
-    f'(sum({platform_runs_increase(f"suite=~\"{PLATFORM_TEST_SUITE_MATCHER}\",status=~\"{PLATFORM_TEST_SUCCESS_STATUS}\",{PLATFORM_TEST_EXPORT_FILTER}", "24h")}) or on() vector(0))'
+    f'(sum({PLATFORM_TEST_RUNS_24H_ROLLUP}{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",status=~"{PLATFORM_TEST_SUCCESS_STATUS}"}}) or on() vector(0))'
 )
 PLATFORM_TEST_TOTAL_EVENTS_24H = (
-    f'(sum({platform_runs_increase(f"suite=~\"{PLATFORM_TEST_SUITE_MATCHER}\",{PLATFORM_TEST_EXPORT_FILTER}", "24h")}) or on() vector(0))'
+    f'(sum({PLATFORM_TEST_RUNS_24H_ROLLUP}{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}"}}) or on() vector(0))'
 )
 TEST_SUCCESS_RATE = (
     f"100 * ({PLATFORM_TEST_SUCCESS_EVENTS_30D}) / clamp_min(({PLATFORM_TEST_TOTAL_EVENTS_30D}), 1)"
@@ -628,27 +635,22 @@ TEST_SUCCESS_RATE_24H = (
     f"100 * ({PLATFORM_TEST_SUCCESS_EVENTS_24H}) / clamp_min(({PLATFORM_TEST_TOTAL_EVENTS_24H}), 1)"
 )
 TEST_FAILURES_24H_TOTAL = (
-    f'(sum({platform_runs_increase(f"suite=~\"{PLATFORM_TEST_SUITE_MATCHER}\",status!~\"{PLATFORM_TEST_SUCCESS_STATUS}\",{PLATFORM_TEST_EXPORT_FILTER}", "24h")}) or on() vector(0))'
+    f'(sum({PLATFORM_TEST_RUNS_24H_ROLLUP}{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",status!~"{PLATFORM_TEST_SUCCESS_STATUS}"}}) or on() vector(0))'
 )
 PLATFORM_TEST_FAILURES_24H_BY_SUITE = (
-    f'sort_desc(sum by (suite) ({platform_runs_increase(f"suite=~\"{PLATFORM_TEST_SUITE_MATCHER}\",status!~\"{PLATFORM_TEST_SUCCESS_STATUS}\",{PLATFORM_TEST_EXPORT_FILTER}", "24h")}))'
+    f'sort_desc(sum by (suite) ({PLATFORM_TEST_RUNS_24H_ROLLUP}{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",status!~"{PLATFORM_TEST_SUCCESS_STATUS}"}}))'
 )
 PLATFORM_TEST_ACTIVITY_30D = (
     f'sum by (suite, status) ({platform_runs_increase(f"suite=~\"{PLATFORM_TEST_SUITE_MATCHER}\",{PLATFORM_TEST_EXPORT_FILTER}", "30d")})'
 )
 PLATFORM_TEST_RUNS_24H_TOTAL = PLATFORM_TEST_TOTAL_EVENTS_24H
 PLATFORM_TEST_ACTIVE_SUITES_24H = (
-    f'sum((sum by (suite) ({platform_runs_increase(f"suite=~\"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}\",{PLATFORM_TEST_EXPORT_FILTER}", "24h")}) > bool 0)) '
+    f'sum((sum by (suite) ({PLATFORM_TEST_RUNS_24H_ROLLUP}{{suite=~"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}"}}) > bool 0)) '
     "or on() vector(0)"
 )
 PLATFORM_TEST_POINT_WINDOW = "1h"
 PLATFORM_TEST_FRESH_WINDOW = "30h"
 PLATFORM_TEST_LATEST_WINDOW = "30d"
-PLATFORM_TEST_COVERAGE_ROLLUP = "platform_quality:suite_coverage_percent:latest_1h"
-PLATFORM_TEST_SOURCE_FILES_ROLLUP = "platform_quality:suite_source_files_total:latest_1h"
-PLATFORM_TEST_SOURCE_LINES_OVER_500_ROLLUP = (
-    "platform_quality:suite_source_lines_over_500_total:latest_1h"
-)
 
 
 def platform_check_status_expr(
@@ -3894,8 +3896,7 @@ def build_jobs_dashboard():
     smell_selector = f'suite=~"{suite_var}",{exported}'
     build_info_selector = f'suite=~"{suite_var}",branch!="",branch=~"{branch_var}",{exported}'
     selected_suite_universe = (
-        f'(count by (suite) (platform_quality_gate_build_info{{{build_info_selector}}}) >= bool 0) '
-        f'or (count by (suite) (max_over_time(platform_quality_gate_runs_total{{{runs_selector}}}[30d])) >= bool 0)'
+        f'(count by (suite) (platform_quality_gate_build_info{{{build_info_selector}}}) >= bool 0)'
     )
     selected_suite_zero = f"(0 * ({selected_suite_universe}))"
     selected_suite_missing = f"(({selected_suite_zero}) - 1)"
@@ -3929,23 +3930,28 @@ def build_jobs_dashboard():
         for suite in PLATFORM_TEST_SUITE_NAMES
     )
 
-    runs_24h = f'(sum({platform_runs_increase(runs_selector, "24h")}) or on() vector(0))'
-    runs_30d = f'(sum({platform_runs_increase(runs_selector, "30d")}) or on() vector(0))'
-    success_24h = (
-        f'(sum({platform_runs_increase(runs_success_selector, "24h")}) or on() vector(0))'
+    runs_24h_rollup_selector = (
+        f'{PLATFORM_TEST_RUNS_24H_ROLLUP}{{suite=~"{suite_var}",branch!="",branch=~"{branch_var}"}}'
     )
+    runs_24h_success_rollup_selector = (
+        f'{PLATFORM_TEST_RUNS_24H_ROLLUP}{{suite=~"{suite_var}",branch!="",'
+        f'branch=~"{branch_var}",status=~"{success}"}}'
+    )
+    runs_24h_failure_rollup_selector = (
+        f'{PLATFORM_TEST_RUNS_24H_ROLLUP}{{suite=~"{suite_var}",branch!="",'
+        f'branch=~"{branch_var}",status!~"{success}"}}'
+    )
+    runs_24h = f'(sum({runs_24h_rollup_selector}) or on() vector(0))'
+    runs_30d = f'(sum({platform_runs_increase(runs_selector, "30d")}) or on() vector(0))'
+    success_24h = f'(sum({runs_24h_success_rollup_selector}) or on() vector(0))'
     success_30d = (
         f'(sum({platform_runs_increase(runs_success_selector, "30d")}) or on() vector(0))'
     )
-    failures_24h = (
-        f'(sum({platform_runs_increase(runs_failure_selector, "24h")}) or on() vector(0))'
-    )
+    failures_24h = f'(sum({runs_24h_failure_rollup_selector}) or on() vector(0))'
     success_rate_24h = f"100 * ({success_24h}) / clamp_min(({runs_24h}), 1)"
     success_rate_30d = f"100 * ({success_30d}) / clamp_min(({runs_30d}), 1)"
-    runs_by_suite_24h = f'sum by (suite) ({platform_runs_increase(runs_selector, "24h")})'
-    success_by_suite_24h = (
-        f'sum by (suite) ({platform_runs_increase(runs_success_selector, "24h")})'
-    )
+    runs_by_suite_24h = f"sum by (suite) ({runs_24h_rollup_selector})"
+    success_by_suite_24h = f"sum by (suite) ({runs_24h_success_rollup_selector})"
     success_rate_by_suite_24h = (
         f'((100 * ({success_by_suite_24h}) / clamp_min(({runs_by_suite_24h}), 1)) '
         f'and on(suite) (({runs_by_suite_24h}) > 0)) '
@@ -3989,10 +3995,10 @@ def build_jobs_dashboard():
         f'/ ({success_history_runs})) and on(suite) (({success_history_runs}) > 0)'
     )
     daily_success_volume = (
-        f'sum({platform_runs_increase(runs_success_selector, "24h")}) or on() vector(0)'
+        f"sum({runs_24h_success_rollup_selector}) or on() vector(0)"
     )
     daily_failure_volume = (
-        f'sum({platform_runs_increase(runs_failure_selector, "24h")}) or on() vector(0)'
+        f"sum({runs_24h_failure_rollup_selector}) or on() vector(0)"
     )
     rollup_selector = f'suite=~"{suite_var}",branch=~"{branch_var}"'
     coverage_by_suite = (
@@ -4000,7 +4006,7 @@ def build_jobs_dashboard():
     )
     coverage_history_by_suite = coverage_by_suite
     coverage_with_missing = (
-        f"({coverage_by_suite}) or on(suite) ((0 * (sum by (suite) ({platform_runs_increase(runs_selector, '30d')}))) - 1)"
+        f"({coverage_by_suite}) or on(suite) ({selected_suite_missing})"
     )
     smell_by_suite = (
         f"max by (suite) ({PLATFORM_TEST_SOURCE_LINES_OVER_500_ROLLUP}{{{rollup_selector}}})"
@@ -4011,7 +4017,7 @@ def build_jobs_dashboard():
     smell_history_by_suite = smell_by_suite
     loc_files_history_by_suite = loc_files_by_suite
     smell_with_missing = (
-        f"({smell_by_suite}) or on(suite) ((0 * (sum by (suite) ({platform_runs_increase(runs_selector, '30d')}))) - 1)"
+        f"({smell_by_suite}) or on(suite) ({selected_suite_missing})"
     )
     loc_limit_compliance_by_suite = (
         f"(100 * clamp_min(({loc_files_by_suite}) - ({smell_by_suite}), 0) / ({loc_files_by_suite})) "
@@ -4020,7 +4026,7 @@ def build_jobs_dashboard():
     loc_limit_compliance_with_missing = (
         f"({loc_limit_compliance_by_suite}) "
         f"or on(suite) (100 * (1 - clamp_max(({smell_by_suite}), 1))) "
-        f"or on(suite) ((0 * (sum by (suite) ({platform_runs_increase(runs_selector, '30d')}))) - 1)"
+        f"or on(suite) ({selected_suite_missing})"
     )
     loc_limit_compliance_history = (
         f"(100 * clamp_min(({loc_files_history_by_suite}) - ({smell_history_by_suite}), 0) / ({loc_files_history_by_suite})) "
@@ -4686,7 +4692,7 @@ def build_jobs_dashboard():
         state_timeline_panel(
             35,
             "Sonar Gate Health by Project",
-            f'100 * max by (project_key) (sonarqube_project_quality_gate_pass{{project_key=~"{suite_var}"}})',
+            f'{PLATFORM_TEST_SONAR_HEALTH_ROLLUP}{{project_key=~"{suite_var}"}}',
             {"h": 6, "w": 8, "x": 16, "y": 88},
             thresholds=success_thresholds,
             unit="percent",

@@ -259,6 +259,9 @@ def test_jobs_dashboard_separates_current_gate_health_from_reliability():
     assert "platform_quality:test_case_health_rate:percent_1h" in current_gate_stat_expr
     assert "- 1" not in current_gate_stat_expr
     assert panels_by_title["Suite Freshness (24h)"]["gridPos"] == {"h": 4, "w": 3, "x": 15, "y": 0}
+    suite_freshness_expr = panels_by_title["Suite Freshness (24h)"]["targets"][0]["expr"]
+    assert "platform_quality:suite_runs:increase_24h" in suite_freshness_expr
+    assert "max_over_time(platform_quality_gate_runs_total" not in suite_freshness_expr
     assert panels_by_title["Latest Gate Health by Suite"]["gridPos"]["w"] == 6
     assert panels_by_title["CI Run Success by Suite (24h)"]["gridPos"]["w"] == 6
     assert panels_by_title["Coverage by Suite (Latest, gate 95)"]["gridPos"] == {"h": 7, "w": 6, "x": 12, "y": 4}
@@ -266,7 +269,8 @@ def test_jobs_dashboard_separates_current_gate_health_from_reliability():
 
     reliability_panel = panels_by_title["CI Run Success by Suite (24h)"]
     reliability_expr = reliability_panel["targets"][0]["expr"]
-    assert "platform_quality_gate_runs_total" in reliability_expr
+    assert "platform_quality:suite_runs:increase_24h" in reliability_expr
+    assert "platform_quality_gate_runs_total" not in reliability_expr
     assert "> 0" in reliability_expr
     assert "- 1" in reliability_expr
     assert reliability_expr.startswith("sort(")
@@ -426,7 +430,8 @@ def test_jobs_dashboard_collapses_heavy_drilldowns_for_light_first_paint():
     assert sonar_mix_panel["gridPos"]["w"] == 4
     assert sonar_health_panel["gridPos"]["w"] == 8
     assert sonar_health_panel["type"] == "state-timeline"
-    assert "100 * max by (project_key)" in sonar_health_panel["targets"][0]["expr"]
+    assert "platform_quality:sonar_gate_health_percent:latest_1h" in sonar_health_panel["targets"][0]["expr"]
+    assert "sonarqube_project_quality_gate_pass" not in sonar_health_panel["targets"][0]["expr"]
 
     branch_panel = nested_panels_by_title["Primary Branch Clean by Suite (30d)"]
     recent_branch_panel = nested_panels_by_title["Recent Branch Evidence by Suite (30d)"]

@@ -227,6 +227,17 @@ data:
               )
             labels:
               rollup: hourly
+          - record: platform_quality:suite_runs:increase_24h
+            expr: |
+              sum by (suite, branch, status) (
+                increase((
+                  max without(instance, job) (
+                    platform_quality_gate_runs_total{exported_job="platform-quality-ci",suite!="",branch!="",status!=""}
+                  )
+                )[24h:1m])
+              )
+            labels:
+              rollup: hourly
           - record: platform_quality:suite_coverage_percent:latest_1h
             expr: |
               max by (suite, branch) (
@@ -333,6 +344,13 @@ data:
               (0 * platform_quality:check_seen_flag:present_1h{suite!="",branch!="",check!=""})
             labels:
               rollup: hourly
+          - record: platform_quality:sonar_gate_health_percent:latest_1h
+            expr: |
+              100 * max by (project_key) (
+                sonarqube_project_quality_gate_pass{project_key!=""}
+              )
+            labels:
+              rollup: hourly
 
 ---
 
@@ -362,7 +380,7 @@ spec:
       labels:
         app: vmalert-atlas-availability
       annotations:
-        bstein.dev/rules-revision: "2026-05-20-platform-quality-dashboard-rollups"
+        bstein.dev/rules-revision: "2026-05-20-platform-quality-fast-panels"
     spec:
       serviceAccountName: vmalert-atlas-availability
       affinity:
