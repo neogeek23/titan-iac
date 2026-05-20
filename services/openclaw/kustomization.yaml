@@ -6,6 +6,10 @@ resources:
   - namespace.yaml
   - configmap.yaml
   - rbac.yaml
+  - agent-vault-serviceaccount.yaml
   - ollama-deployment.yaml
   - deployment.yaml
   - service.yaml
+  - oauth2-proxy-agent.yaml
+  - agent-certificate.yaml
+  - agent-ingress.yaml

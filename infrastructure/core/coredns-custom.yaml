@@ -10,6 +10,7 @@ data:
       errors
       cache 30
       hosts {
+        192.168.22.9 agent.bstein.dev
         192.168.22.9 alerts.bstein.dev
         192.168.22.9 auth.bstein.dev
         192.168.22.9 bstein.dev

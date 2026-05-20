@@ -1,0 +1,13 @@
+# services/openclaw/agent-certificate.yaml
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: agent-tls
+  namespace: openclaw
+spec:
+  secretName: agent-tls
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt
+  dnsNames:
+    - agent.bstein.dev
