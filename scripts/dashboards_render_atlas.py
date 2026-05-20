@@ -77,11 +77,12 @@ def deduped_counter_increase(selector: str, window: str, step: str = "1m") -> st
     return f"increase((max without(instance, job) ({selector}))[{window}:{step}])"
 
 
-def platform_runs_increase(label_selector: str, window: str) -> str:
+def platform_runs_increase(label_selector: str, window: str, step: str = "1m") -> str:
     """Return a scrape-deduped increase for platform quality run gauges."""
     return deduped_counter_increase(
         f"platform_quality_gate_runs_total{{{label_selector}}}",
         window,
+        step,
     )
 
 PERCENT_THRESHOLDS = {
@@ -608,10 +609,10 @@ PLATFORM_TEST_SOURCE_LINES_OVER_500_ROLLUP = (
 )
 PLATFORM_TEST_SONAR_HEALTH_ROLLUP = "platform_quality:sonar_gate_health_percent:latest_1h"
 PLATFORM_TEST_SUCCESS_EVENTS_30D = (
-    f'(sum({platform_runs_increase(f"suite=~\"{PLATFORM_TEST_SUITE_MATCHER}\",status=~\"{PLATFORM_TEST_SUCCESS_STATUS}\",{PLATFORM_TEST_EXPORT_FILTER}", "30d")}) or on() vector(0))'
+    f'(sum({platform_runs_increase(f"suite=~\"{PLATFORM_TEST_SUITE_MATCHER}\",status=~\"{PLATFORM_TEST_SUCCESS_STATUS}\",{PLATFORM_TEST_EXPORT_FILTER}", "30d", "15m")}) or on() vector(0))'
 )
 PLATFORM_TEST_TOTAL_EVENTS_30D = (
-    f'(sum({platform_runs_increase(f"suite=~\"{PLATFORM_TEST_SUITE_MATCHER}\",{PLATFORM_TEST_EXPORT_FILTER}", "30d")}) or on() vector(0))'
+    f'(sum({platform_runs_increase(f"suite=~\"{PLATFORM_TEST_SUITE_MATCHER}\",{PLATFORM_TEST_EXPORT_FILTER}", "30d", "15m")}) or on() vector(0))'
 )
 PLATFORM_TEST_SUCCESS_EVENTS_7D = (
     f'(sum({platform_runs_increase(f"suite=~\"{PLATFORM_TEST_SUITE_MATCHER}\",status=~\"{PLATFORM_TEST_SUCCESS_STATUS}\",{PLATFORM_TEST_EXPORT_FILTER}", "7d")}) or on() vector(0))'
@@ -641,7 +642,7 @@ PLATFORM_TEST_FAILURES_24H_BY_SUITE = (
     f'sort_desc(sum by (suite) ({PLATFORM_TEST_RUNS_24H_ROLLUP}{{suite=~"{PLATFORM_TEST_SUITE_MATCHER}",status!~"{PLATFORM_TEST_SUCCESS_STATUS}"}}))'
 )
 PLATFORM_TEST_ACTIVITY_30D = (
-    f'sum by (suite, status) ({platform_runs_increase(f"suite=~\"{PLATFORM_TEST_SUITE_MATCHER}\",{PLATFORM_TEST_EXPORT_FILTER}", "30d")})'
+    f'sum by (suite, status) ({platform_runs_increase(f"suite=~\"{PLATFORM_TEST_SUITE_MATCHER}\",{PLATFORM_TEST_EXPORT_FILTER}", "30d", "15m")})'
 )
 PLATFORM_TEST_RUNS_24H_TOTAL = PLATFORM_TEST_TOTAL_EVENTS_24H
 PLATFORM_TEST_ACTIVE_SUITES_24H = (
@@ -741,7 +742,7 @@ PLATFORM_TEST_SUCCESS_RATE_24H_BY_SUITE = (
     f'/ clamp_min((sum by (suite) ({platform_runs_increase(f"suite=~\"{PLATFORM_TEST_SUITE_MATCHER}\",{PLATFORM_TEST_EXPORT_FILTER}", "24h")})), 1))'
 )
 QUALITY_GATE_SUITE_INDEX_30D = (
-    f'sum by (suite) ({platform_runs_increase(f"suite=~\"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}\",{PLATFORM_TEST_EXPORT_FILTER}", "30d")})'
+    f'sum by (suite) ({platform_runs_increase(f"suite=~\"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}\",{PLATFORM_TEST_EXPORT_FILTER}", "30d", "15m")})'
 )
 QUALITY_GATE_COVERAGE_BY_SUITE = (
     f'max by (suite) ({PLATFORM_TEST_COVERAGE_ROLLUP}{{suite=~"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}"}})'
@@ -3942,10 +3943,10 @@ def build_jobs_dashboard():
         f'branch=~"{branch_var}",status!~"{success}"}}'
     )
     runs_24h = f'(sum({runs_24h_rollup_selector}) or on() vector(0))'
-    runs_30d = f'(sum({platform_runs_increase(runs_selector, "30d")}) or on() vector(0))'
+    runs_30d = f'(sum({platform_runs_increase(runs_selector, "30d", "15m")}) or on() vector(0))'
     success_24h = f'(sum({runs_24h_success_rollup_selector}) or on() vector(0))'
     success_30d = (
-        f'(sum({platform_runs_increase(runs_success_selector, "30d")}) or on() vector(0))'
+        f'(sum({platform_runs_increase(runs_success_selector, "30d", "15m")}) or on() vector(0))'
     )
     failures_24h = f'(sum({runs_24h_failure_rollup_selector}) or on() vector(0))'
     success_rate_24h = f"100 * ({success_24h}) / clamp_min(({runs_24h}), 1)"
@@ -4110,13 +4111,13 @@ def build_jobs_dashboard():
         f'category=~"{PLATFORM_TEST_CATEGORY_REGEX}"}})'
     )
     recent_branch_evidence = (
-        f'sort_desc(count by (suite, branch) (max_over_time(platform_quality_gate_build_info{{{build_info_selector}}}[30d])))'
+        f'sort_desc(count by (suite, branch) (max_over_time(platform_quality_gate_build_info{{{build_info_selector}}}[30d:15m])))'
     )
     non_primary_branch_evidence = (
-        f'count by (suite) (max_over_time(platform_quality_gate_build_info{{{build_info_selector},branch!~"main|master|origin/main|origin/master|unknown"}}[30d]))'
+        f'count by (suite) (max_over_time(platform_quality_gate_build_info{{{build_info_selector},branch!~"main|master|origin/main|origin/master|unknown"}}[30d:15m]))'
     )
     branch_evidence_by_suite = (
-        f'count by (suite) (max_over_time(platform_quality_gate_build_info{{{build_info_selector}}}[30d]))'
+        f'count by (suite) (max_over_time(platform_quality_gate_build_info{{{build_info_selector}}}[30d:15m]))'
     )
     primary_branch_clean_by_suite = (
         f'(100 * ((({branch_evidence_by_suite}) > bool 0) '

@@ -262,6 +262,7 @@ def test_jobs_dashboard_separates_current_gate_health_from_reliability():
     suite_freshness_expr = panels_by_title["Suite Freshness (24h)"]["targets"][0]["expr"]
     assert "platform_quality:suite_runs:increase_24h" in suite_freshness_expr
     assert "max_over_time(platform_quality_gate_runs_total" not in suite_freshness_expr
+    assert "[30d:15m]" in panels_by_title["CI Run Success Rate (30d)"]["targets"][0]["expr"]
     assert panels_by_title["Latest Gate Health by Suite"]["gridPos"]["w"] == 6
     assert panels_by_title["CI Run Success by Suite (24h)"]["gridPos"]["w"] == 6
     assert panels_by_title["Coverage by Suite (Latest, gate 95)"]["gridPos"] == {"h": 7, "w": 6, "x": 12, "y": 4}
@@ -437,6 +438,8 @@ def test_jobs_dashboard_collapses_heavy_drilldowns_for_light_first_paint():
     recent_branch_panel = nested_panels_by_title["Recent Branch Evidence by Suite (30d)"]
     assert branch_panel["gridPos"]["x"] == 12
     assert recent_branch_panel["gridPos"]["x"] == 18
+    assert "[30d:15m]" in recent_branch_panel["targets"][0]["expr"]
+    assert "[30d:15m]" in branch_panel["targets"][0]["expr"]
     assert branch_panel["fieldConfig"]["defaults"]["unit"] == "percent"
     assert "unless on(suite)" in branch_panel["targets"][0]["expr"]
     assert "> bool 0" in branch_panel["targets"][0]["expr"]
