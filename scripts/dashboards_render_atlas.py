@@ -644,6 +644,11 @@ PLATFORM_TEST_ACTIVE_SUITES_24H = (
 PLATFORM_TEST_POINT_WINDOW = "1h"
 PLATFORM_TEST_FRESH_WINDOW = "30h"
 PLATFORM_TEST_LATEST_WINDOW = "30d"
+PLATFORM_TEST_COVERAGE_ROLLUP = "platform_quality:suite_coverage_percent:latest_1h"
+PLATFORM_TEST_SOURCE_FILES_ROLLUP = "platform_quality:suite_source_files_total:latest_1h"
+PLATFORM_TEST_SOURCE_LINES_OVER_500_ROLLUP = (
+    "platform_quality:suite_source_lines_over_500_total:latest_1h"
+)
 
 
 def platform_check_status_expr(
@@ -737,17 +742,7 @@ QUALITY_GATE_SUITE_INDEX_30D = (
     f'sum by (suite) ({platform_runs_increase(f"suite=~\"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}\",{PLATFORM_TEST_EXPORT_FILTER}", "30d")})'
 )
 QUALITY_GATE_COVERAGE_BY_SUITE = (
-    latest_suite_value(
-        f"platform_quality_gate_workspace_line_coverage_percent{{suite=~\"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}\",{PLATFORM_TEST_EXPORT_FILTER}}}",
-        PLATFORM_TEST_LATEST_WINDOW,
-        f"platform_quality_gate_runs_total{{suite=~\"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}\",status=~\"{PLATFORM_TEST_SUCCESS_STATUS}\",{PLATFORM_TEST_EXPORT_FILTER}}}",
-    )
-    + " or on(suite) "
-    + latest_suite_value(
-        f'{{__name__=~".*_quality_gate_coverage_percent",suite=~"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}",{PLATFORM_TEST_EXPORT_FILTER}}}',
-        PLATFORM_TEST_LATEST_WINDOW,
-        f"platform_quality_gate_runs_total{{suite=~\"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}\",status=~\"{PLATFORM_TEST_SUCCESS_STATUS}\",{PLATFORM_TEST_EXPORT_FILTER}}}",
-    )
+    f'max by (suite) ({PLATFORM_TEST_COVERAGE_ROLLUP}{{suite=~"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}"}})'
 )
 QUALITY_GATE_COVERAGE_BY_SUITE_WITH_MISSING = (
     f"({QUALITY_GATE_COVERAGE_BY_SUITE}) or on(suite) (0 * ({QUALITY_GATE_SUITE_INDEX_30D}) - 1)"
@@ -756,10 +751,7 @@ QUALITY_GATE_COVERAGE_GAP_BY_SUITE = (
     f"clamp_min(95 - ({QUALITY_GATE_COVERAGE_BY_SUITE}), 0)"
 )
 QUALITY_GATE_SMELL_INFRACTIONS_BY_SUITE = (
-    latest_suite_value(
-        f"platform_quality_gate_source_lines_over_500_total{{suite=~\"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}\",{PLATFORM_TEST_EXPORT_FILTER}}}",
-        PLATFORM_TEST_LATEST_WINDOW,
-    )
+    f'max by (suite) ({PLATFORM_TEST_SOURCE_LINES_OVER_500_ROLLUP}{{suite=~"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}"}})'
 )
 QUALITY_GATE_SMELL_INFRACTIONS_BY_SUITE_WITH_MISSING = (
     f"({QUALITY_GATE_SMELL_INFRACTIONS_BY_SUITE}) or on(suite) (0 * ({QUALITY_GATE_SUITE_INDEX_30D}) - 1)"
@@ -814,12 +806,16 @@ PLATFORM_TEST_CATEGORY_HEALTH_BY_SUITE = (
     f'test!="__no_test_cases__",category=~"{PLATFORM_TEST_CATEGORY_REGEX}"'
     "})"
 )
-PLATFORM_TEST_CURRENT_GATE_HEALTH_BY_SUITE = (
+PLATFORM_TEST_CURRENT_GATE_HEALTH_OBSERVED_BY_SUITE = (
     f'min by (suite) (({PLATFORM_TEST_CURRENT_GATE_CHECK_HEALTH_BY_SUITE}) '
     f'or ({PLATFORM_TEST_CATEGORY_HEALTH_BY_SUITE}))'
 )
+PLATFORM_TEST_CURRENT_GATE_HEALTH_BY_SUITE = (
+    f"({PLATFORM_TEST_CURRENT_GATE_HEALTH_OBSERVED_BY_SUITE}) "
+    f"or on(suite) (0 * ({QUALITY_GATE_SUITE_INDEX_30D}) - 1)"
+)
 PLATFORM_TEST_CURRENT_GATE_HEALTH = (
-    f"(avg(({PLATFORM_TEST_CURRENT_GATE_HEALTH_BY_SUITE})) or on() vector(0))"
+    f"(avg(({PLATFORM_TEST_CURRENT_GATE_HEALTH_OBSERVED_BY_SUITE})) or on() vector(0))"
 )
 PVC_BACKUP_AGE_HOURS_BY_PVC = "sort_desc(max by (namespace, pvc) (pvc_backup_age_hours or on(namespace, pvc) ((1 - pvc_backup_health) * 999)))"
 ANANKE_SELECTOR = 'job="ananke-power"'
@@ -1249,7 +1245,16 @@ def state_timeline_panel(
         "description": description,
         "datasource": PROM_DS,
         "gridPos": grid,
-        "targets": [{"expr": expr, "refId": "A", "legendFormat": legend}],
+        "targets": [
+            {
+                "expr": expr,
+                "refId": "A",
+                "legendFormat": legend,
+                "format": "time_series",
+                "instant": False,
+                "range": True,
+            }
+        ],
         "fieldConfig": {"defaults": defaults, "overrides": []},
         "options": {
             "mergeValues": True,
@@ -1465,7 +1470,14 @@ def testing_case_variable():
         "name": "test",
         "label": "Test Case",
         "type": "query",
-        "query": f'label_values(platform_quality_gate_test_case_result{{suite=~"${{suite:regex}}",branch!="",branch=~"${{branch:regex}}",test!="",test!="__no_test_cases__",category!~"{PLATFORM_TEST_SUPPORT_CATEGORY_REGEX}",{PLATFORM_TEST_EXPORT_FILTER}}}, test)',
+        "query": (
+            "query_result(topk(250, count by (test) (max_over_time("
+            f'platform_quality:test_case_health_rate:percent_1h{{suite=~"${{suite:regex}}",branch!="",'
+            f'branch=~"${{branch:regex}}",test!="",test!="__no_test_cases__",'
+            f'category!~"{PLATFORM_TEST_SUPPORT_CATEGORY_REGEX}"}}'
+            "[$__range]))))"
+        ),
+        "regex": '/test="([^"]+)"/',
         "current": {"text": "All", "value": "$__all", "selected": True},
         "options": [],
         "hide": 0,
@@ -3950,20 +3962,22 @@ def build_jobs_dashboard():
         f"sum by (suite) ({current_gate_seen_vector})"
     )
     current_gate_check_health_by_suite = (
-        f"((100 * ({current_gate_ok_checks}) / clamp_min(({current_gate_seen_checks}), 1)) "
-        f"or on(suite) ({selected_suite_missing}))"
+        f"(100 * ({current_gate_ok_checks}) / clamp_min(({current_gate_seen_checks}), 1))"
     )
     current_category_health_by_suite = (
         f'min by (suite) (platform_quality:test_case_health_rate:percent_1h{{suite=~"{suite_var}",'
         f'branch!="",branch=~"{branch_var}",test!="",test!="__no_test_cases__",'
         f'category=~"{PLATFORM_TEST_CATEGORY_REGEX}"}})'
     )
+    current_gate_health_observed_by_suite = (
+        f"min by (suite) (({current_gate_check_health_by_suite}) "
+        f"or ({current_category_health_by_suite}))"
+    )
     current_gate_health_by_suite = (
-        f"((min by (suite) (({current_gate_check_health_by_suite}) "
-        f"or ({current_category_health_by_suite}))) or on(suite) ({selected_suite_missing}))"
+        f"(({current_gate_health_observed_by_suite}) or on(suite) ({selected_suite_missing}))"
     )
     current_gate_health = (
-        f"(avg(clamp_min(({current_gate_health_by_suite}), 0)) or on() vector(0))"
+        f"(avg(({current_gate_health_observed_by_suite})) or on() vector(0))"
     )
     suite_freshness_24h = (
         f"100 * (sum(({runs_by_suite_24h}) > bool 0) or on() vector(0)) "
@@ -3980,59 +3994,22 @@ def build_jobs_dashboard():
     daily_failure_volume = (
         f'sum({platform_runs_increase(runs_failure_selector, "24h")}) or on() vector(0)'
     )
+    rollup_selector = f'suite=~"{suite_var}",branch=~"{branch_var}"'
     coverage_by_suite = (
-        latest_suite_value(
-            f"platform_quality_gate_workspace_line_coverage_percent{{{workspace_coverage_selector}}}",
-            PLATFORM_TEST_LATEST_WINDOW,
-            f"platform_quality_gate_runs_total{{{runs_success_selector}}}",
-        )
-        + " or on(suite) "
-        + latest_suite_value(
-            f"{{{coverage_metric_selector}}}",
-            PLATFORM_TEST_LATEST_WINDOW,
-            f"platform_quality_gate_runs_total{{{runs_success_selector}}}",
-        )
+        f"max by (suite) ({PLATFORM_TEST_COVERAGE_ROLLUP}{{{rollup_selector}}})"
     )
-    coverage_history_by_suite = (
-        latest_suite_value(
-            f"platform_quality_gate_workspace_line_coverage_percent{{{workspace_coverage_selector}}}",
-            PLATFORM_TEST_FRESH_WINDOW,
-            f"platform_quality_gate_runs_total{{{runs_success_selector}}}",
-        )
-        + " or on(suite) "
-        + latest_suite_value(
-            f"{{{coverage_metric_selector}}}",
-            PLATFORM_TEST_FRESH_WINDOW,
-            f"platform_quality_gate_runs_total{{{runs_success_selector}}}",
-        )
-    )
+    coverage_history_by_suite = coverage_by_suite
     coverage_with_missing = (
         f"({coverage_by_suite}) or on(suite) ((0 * (sum by (suite) ({platform_runs_increase(runs_selector, '30d')}))) - 1)"
     )
     smell_by_suite = (
-        latest_suite_value(
-            f"platform_quality_gate_source_lines_over_500_total{{{smell_selector}}}",
-            PLATFORM_TEST_LATEST_WINDOW,
-        )
+        f"max by (suite) ({PLATFORM_TEST_SOURCE_LINES_OVER_500_ROLLUP}{{{rollup_selector}}})"
     )
     loc_files_by_suite = (
-        latest_suite_value(
-            f"platform_quality_gate_source_files_total{{{smell_selector}}}",
-            PLATFORM_TEST_LATEST_WINDOW,
-        )
+        f"max by (suite) ({PLATFORM_TEST_SOURCE_FILES_ROLLUP}{{{rollup_selector}}})"
     )
-    smell_history_by_suite = (
-        latest_suite_value(
-            f"platform_quality_gate_source_lines_over_500_total{{{smell_selector}}}",
-            PLATFORM_TEST_FRESH_WINDOW,
-        )
-    )
-    loc_files_history_by_suite = (
-        latest_suite_value(
-            f"platform_quality_gate_source_files_total{{{smell_selector}}}",
-            PLATFORM_TEST_FRESH_WINDOW,
-        )
-    )
+    smell_history_by_suite = smell_by_suite
+    loc_files_history_by_suite = loc_files_by_suite
     smell_with_missing = (
         f"({smell_by_suite}) or on(suite) ((0 * (sum by (suite) ({platform_runs_increase(runs_selector, '30d')}))) - 1)"
     )

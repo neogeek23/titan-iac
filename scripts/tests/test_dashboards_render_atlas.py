@@ -75,6 +75,8 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     assert panels_by_title["Test Category Health"]["type"] == "state-timeline"
     assert panels_by_title["Test Category Health"]["gridPos"] == {"h": 6, "w": 6, "x": 15, "y": 13}
     assert panels_by_title["Test Category Health"]["targets"][0]["legendFormat"] == "{{category}}"
+    assert panels_by_title["Test Category Health"]["targets"][0]["format"] == "time_series"
+    assert panels_by_title["Test Category Health"]["targets"][0]["range"] is True
     assert "${overview_suite:regex}" not in panels_by_title["Test Category Health"]["targets"][0]["expr"]
     assert mod.PLATFORM_TEST_SUITE_CANONICAL_MATCHER in panels_by_title["Test Category Health"]["targets"][0]["expr"]
     assert "platform_quality:test_case_health_rate:percent_1h" in panels_by_title["Test Category Health"]["targets"][0]["expr"]
@@ -216,6 +218,13 @@ def test_jobs_dashboard_separates_current_gate_health_from_reliability():
     mod = load_module()
     dashboard = mod.build_jobs_dashboard()
     panels_by_title = {panel["title"]: panel for panel in flatten_panels(dashboard["panels"])}
+    variables_by_name = {item["name"]: item for item in dashboard["templating"]["list"]}
+
+    test_variable = variables_by_name["test"]
+    assert test_variable["query"].startswith("query_result(")
+    assert "platform_quality:test_case_health_rate:percent_1h" in test_variable["query"]
+    assert "platform_quality_gate_test_case_result" not in test_variable["query"]
+    assert test_variable["regex"] == '/test="([^"]+)"/'
 
     assert "Current Gate Health (%)" in panels_by_title
     assert "Suite Freshness (24h)" in panels_by_title
@@ -237,6 +246,7 @@ def test_jobs_dashboard_separates_current_gate_health_from_reliability():
     assert 'check)' in current_gate_expr
     assert "platform_quality:check_status:present_1h" in current_gate_expr
     assert "platform_quality:test_case_health_rate:percent_1h" in current_gate_expr
+    assert "- 1" in current_gate_expr
     assert '.*_quality_gate_checks_total' not in current_gate_expr
     assert "last_over_time" not in current_gate_expr
     assert 'label_replace' not in current_gate_expr
@@ -245,7 +255,9 @@ def test_jobs_dashboard_separates_current_gate_health_from_reliability():
     assert "unless on(suite, check)" in current_gate_expr
     assert "tlast_over_time" not in current_gate_expr
     assert panels_by_title["Current Gate Health (%)"]["gridPos"] == {"h": 4, "w": 3, "x": 0, "y": 0}
-    assert "platform_quality:test_case_health_rate:percent_1h" in panels_by_title["Current Gate Health (%)"]["targets"][0]["expr"]
+    current_gate_stat_expr = panels_by_title["Current Gate Health (%)"]["targets"][0]["expr"]
+    assert "platform_quality:test_case_health_rate:percent_1h" in current_gate_stat_expr
+    assert "- 1" not in current_gate_stat_expr
     assert panels_by_title["Suite Freshness (24h)"]["gridPos"] == {"h": 4, "w": 3, "x": 15, "y": 0}
     assert panels_by_title["Latest Gate Health by Suite"]["gridPos"]["w"] == 6
     assert panels_by_title["CI Run Success by Suite (24h)"]["gridPos"]["w"] == 6
@@ -268,6 +280,8 @@ def test_jobs_dashboard_separates_current_gate_health_from_reliability():
     category_panel = panels_by_title["Test Category Health History"]
     assert category_panel["type"] == "state-timeline"
     assert "category" in category_panel["targets"][0]["expr"]
+    assert category_panel["targets"][0]["format"] == "time_series"
+    assert category_panel["targets"][0]["range"] is True
     assert "platform_quality:test_case_health_rate:percent_1h" in category_panel["targets"][0]["expr"]
     assert f'category=~"{mod.PLATFORM_TEST_CATEGORY_REGEX}"' in category_panel["targets"][0]["expr"]
     assert "installer" not in mod.PLATFORM_TEST_CATEGORY_REGEX
@@ -279,6 +293,13 @@ def test_jobs_dashboard_separates_current_gate_health_from_reliability():
     assert coverage_panel["type"] == "state-timeline"
     assert loc_panel["type"] == "state-timeline"
     assert coverage_panel["targets"][0]["expr"] != loc_panel["targets"][0]["expr"]
+    assert "platform_quality:suite_coverage_percent:latest_1h" in coverage_panel["targets"][0]["expr"]
+    assert "platform_quality:suite_source_files_total:latest_1h" in loc_panel["targets"][0]["expr"]
+    assert "platform_quality:suite_source_lines_over_500_total:latest_1h" in loc_panel["targets"][0]["expr"]
+    assert "tlast_over_time" not in coverage_panel["targets"][0]["expr"]
+    assert "tlast_over_time" not in loc_panel["targets"][0]["expr"]
+    assert "platform_quality_gate_workspace_line_coverage_percent" not in panels_by_title["Coverage by Suite (Latest, gate 95)"]["targets"][0]["expr"]
+    assert "platform_quality:suite_coverage_percent:latest_1h" in panels_by_title["Avg Coverage (%)"]["targets"][0]["expr"]
     assert panels_by_title["Daily Run Volume (Selected Scope)"]["gridPos"] == {"h": 8, "w": 8, "x": 0, "y": 27}
     assert coverage_panel["gridPos"] == {"h": 8, "w": 8, "x": 8, "y": 27}
     assert loc_panel["gridPos"] == {"h": 8, "w": 8, "x": 16, "y": 27}
