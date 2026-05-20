@@ -288,6 +288,19 @@ def test_jobs_dashboard_separates_current_gate_health_from_reliability():
     assert "Use the Suite filter" in category_panel["description"]
     assert "skipped tests are healthy" in category_panel["description"]
 
+    tests_failure_expr = panels_by_title["Tests Failure Rate"]["targets"][0]["expr"]
+    assert "platform_quality:check_failed_flag:present_1h" in tests_failure_expr
+    assert "platform_quality:check_seen_flag:present_1h" in tests_failure_expr
+    assert "platform_quality:check_status:present_1h" not in tests_failure_expr
+
+    tests_healthy_expr = panels_by_title["Tests Healthy Rate"]["targets"][0]["expr"]
+    assert "platform_quality:check_healthy_flag:present_1h" in tests_healthy_expr
+    assert "platform_quality:check_seen_flag:present_1h" in tests_healthy_expr
+
+    problematic_expr = panels_by_title["Problematic Tests Over Time (Top failures)"]["targets"][0]["expr"]
+    assert "platform_quality:test_case_status:count_1h" in problematic_expr
+    assert "platform_quality_gate_test_case_result" not in problematic_expr
+
     coverage_panel = panels_by_title["Coverage History by Suite"]
     loc_panel = panels_by_title["Files <=500 LOC History by Suite"]
     assert coverage_panel["type"] == "state-timeline"
@@ -373,11 +386,12 @@ def test_jobs_dashboard_collapses_heavy_drilldowns_for_light_first_paint():
     assert failure_rate_panel["fieldConfig"]["defaults"]["max"] == 100
     assert failure_rate_panel["fieldConfig"]["defaults"]["thresholds"]["steps"][0]["color"] == "dark-blue"
     assert "increase(" not in failure_rate_panel["targets"][0]["expr"]
-    assert "platform_quality:check_status:present_1h" in failure_rate_panel["targets"][0]["expr"]
+    assert "platform_quality:check_failed_flag:present_1h" in failure_rate_panel["targets"][0]["expr"]
+    assert "platform_quality:check_seen_flag:present_1h" in failure_rate_panel["targets"][0]["expr"]
+    assert "platform_quality:check_status:present_1h" not in failure_rate_panel["targets"][0]["expr"]
     assert '.*_quality_gate_checks_total' not in failure_rate_panel["targets"][0]["expr"]
     assert "last_over_time" not in failure_rate_panel["targets"][0]["expr"]
     assert 'label_replace' not in failure_rate_panel["targets"][0]["expr"]
-    assert 'status!~"ok|passed|success|not_applicable|skipped|na|n/a"' in failure_rate_panel["targets"][0]["expr"]
     assert "0 *" in failure_rate_panel["targets"][0]["expr"]
     assert "and on(suite)" not in failure_rate_panel["targets"][0]["expr"]
 

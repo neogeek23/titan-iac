@@ -295,6 +295,44 @@ data:
               )
             labels:
               rollup: hourly
+          - record: platform_quality:check_seen_flag:present_1h
+            expr: |
+              clamp_max(
+                max by (suite, branch, check) (
+                  platform_quality:check_status:present_1h{suite!="",branch!="",check!="",status!=""} > 0
+                ),
+                1
+              )
+            labels:
+              rollup: hourly
+          - record: platform_quality:check_failed_flag:present_1h
+            expr: |
+              clamp_max(
+                max by (suite, branch, check) (
+                  platform_quality:check_status:present_1h{suite!="",branch!="",check!="",status!~"ok|passed|success|not_applicable|skipped|na|n/a"} > 0
+                ),
+                1
+              )
+              or on (suite, branch, check)
+              (0 * platform_quality:check_seen_flag:present_1h{suite!="",branch!="",check!=""})
+            labels:
+              rollup: hourly
+          - record: platform_quality:check_healthy_flag:present_1h
+            expr: |
+              (
+                clamp_max(
+                  max by (suite, branch, check) (
+                    platform_quality:check_status:present_1h{suite!="",branch!="",check!="",status=~"ok|passed|success|not_applicable|skipped|na|n/a"} > 0
+                  ),
+                  1
+                )
+                unless on (suite, branch, check)
+                (platform_quality:check_failed_flag:present_1h{suite!="",branch!="",check!=""} > 0)
+              )
+              or on (suite, branch, check)
+              (0 * platform_quality:check_seen_flag:present_1h{suite!="",branch!="",check!=""})
+            labels:
+              rollup: hourly
 
 ---
 
@@ -324,7 +362,7 @@ spec:
       labels:
         app: vmalert-atlas-availability
       annotations:
-        bstein.dev/rules-revision: "2026-05-20-platform-quality-latest-rollups"
+        bstein.dev/rules-revision: "2026-05-20-platform-quality-dashboard-rollups"
     spec:
       serviceAccountName: vmalert-atlas-availability
       affinity:

@@ -4039,38 +4039,34 @@ def build_jobs_dashboard():
     check_regex_supply_chain = "ironbank|supply_chain|image_compliance|artifact_security"
 
     def _check_state_percent_series(regex: str, failed: bool) -> str:
-        check_matcher = f'check=~"{regex}"'
-        family_vector = _latest_check_flags(check_matcher)
-        state_vector = (
-            _latest_check_flags(check_matcher, f'status!~"{non_failure}"')
+        family_vector = (
+            f'platform_quality:check_seen_flag:present_1h{{suite=~"{suite_var}",'
+            f'branch!="",branch=~"{branch_var}",check=~"{regex}"}}'
+        )
+        state_metric = (
+            "platform_quality:check_failed_flag:present_1h"
             if failed
-            else _latest_healthy_check_flags(check_matcher)
+            else "platform_quality:check_healthy_flag:present_1h"
         )
-        state_checks = (
-            f'sum by (suite) ({state_vector})'
+        state_vector = (
+            f'{state_metric}{{suite=~"{suite_var}",branch!="",'
+            f'branch=~"{branch_var}",check=~"{regex}"}}'
         )
-        total_checks = (
-            f'sum by (suite) ({family_vector})'
-        )
+        state_checks = f"sum by (suite) ({state_vector})"
+        total_checks = f"sum by (suite) ({family_vector})"
         state_percent = f"(100 * ({state_checks}) / clamp_min(({total_checks}), 1))"
         return f"(({state_percent}) or on(suite) ({selected_suite_zero}))"
 
     rollup_failed_tests = (
         f'sum by (suite, test) (platform_quality:test_case_status:count_1h{{suite=~"{suite_var}",branch!="",branch=~"{branch_var}",test!="",test!="__no_test_cases__",status="failed"}})'
     )
-    raw_failed_tests = (
-        f'sum by (suite, test) (max_over_time(platform_quality_gate_test_case_result{{suite=~"{suite_var}",branch!="",branch=~"{branch_var}",test!="",test!="__no_test_cases__",{exported},status="failed"}}[$__interval]))'
-    )
-    problematic_tests_history_core = f"topk(12, (({rollup_failed_tests}) or on(suite, test) ({raw_failed_tests})))"
+    problematic_tests_history_core = f"topk(12, ({rollup_failed_tests}))"
     problematic_tests_history = problematic_tests_history_core
     rollup_failed_tests_30d = (
         f'sum by (suite, test) (sum_over_time(platform_quality:test_case_status:count_1h{{suite=~"{suite_var}",branch!="",branch=~"{branch_var}",test!="",test!="__no_test_cases__",status="failed"}}[30d:1h]))'
     )
-    raw_failed_tests_30d = (
-        f'sum by (suite, test) (increase(platform_quality_gate_test_case_result{{suite=~"{suite_var}",branch!="",branch=~"{branch_var}",test!="",test!="__no_test_cases__",{exported},status="failed"}}[30d]))'
-    )
     worst_test_per_suite_core = (
-        f"topk by (suite) (1, (({rollup_failed_tests_30d}) or on(suite, test) ({raw_failed_tests_30d})))"
+        f"topk by (suite) (1, ({rollup_failed_tests_30d}))"
     )
     worst_test_per_suite = worst_test_per_suite_core
 
