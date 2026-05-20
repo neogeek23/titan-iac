@@ -72,14 +72,14 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     ]
     assert "atlas-jobs" not in repr(dashboard)
     assert "Platform Test Success Rate" not in panels_by_title
-    assert panels_by_title["Test Category Pass Rate"]["type"] == "state-timeline"
-    assert panels_by_title["Test Category Pass Rate"]["gridPos"] == {"h": 6, "w": 6, "x": 15, "y": 13}
-    assert panels_by_title["Test Category Pass Rate"]["targets"][0]["legendFormat"] == "{{category}}"
-    assert "${overview_suite:regex}" not in panels_by_title["Test Category Pass Rate"]["targets"][0]["expr"]
-    assert mod.PLATFORM_TEST_SUITE_CANONICAL_MATCHER in panels_by_title["Test Category Pass Rate"]["targets"][0]["expr"]
-    assert "platform_quality:test_case_pass_rate:percent_1h" in panels_by_title["Test Category Pass Rate"]["targets"][0]["expr"]
-    assert panels_by_title["Test Category Pass Rate"]["timeFrom"] == "24h"
-    assert f'category=~"{mod.PLATFORM_TEST_OVERVIEW_CATEGORY_REGEX}"' in panels_by_title["Test Category Pass Rate"]["targets"][0]["expr"]
+    assert panels_by_title["Test Category Health"]["type"] == "state-timeline"
+    assert panels_by_title["Test Category Health"]["gridPos"] == {"h": 6, "w": 6, "x": 15, "y": 13}
+    assert panels_by_title["Test Category Health"]["targets"][0]["legendFormat"] == "{{category}}"
+    assert "${overview_suite:regex}" not in panels_by_title["Test Category Health"]["targets"][0]["expr"]
+    assert mod.PLATFORM_TEST_SUITE_CANONICAL_MATCHER in panels_by_title["Test Category Health"]["targets"][0]["expr"]
+    assert "platform_quality:test_case_health_rate:percent_1h" in panels_by_title["Test Category Health"]["targets"][0]["expr"]
+    assert panels_by_title["Test Category Health"]["timeFrom"] == "24h"
+    assert f'category=~"{mod.PLATFORM_TEST_OVERVIEW_CATEGORY_REGEX}"' in panels_by_title["Test Category Health"]["targets"][0]["expr"]
     assert "manual" not in mod.PLATFORM_TEST_OVERVIEW_CATEGORY_REGEX
     assert "unit" not in mod.PLATFORM_TEST_OVERVIEW_CATEGORY_REGEX
     assert panels_by_title["UPS History (Power Draw)"]["gridPos"] == {"h": 6, "w": 6, "x": 3, "y": 7}
@@ -124,25 +124,28 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     assert panels_by_title["Flux Source"]["type"] == "stat"
     assert panels_by_title["Flux Source"]["gridPos"] == {"h": 2, "w": 3, "x": 21, "y": 7}
     assert panels_by_title["Flux Source"]["targets"][0]["legendFormat"] == "{{branch}}"
-    assert panels_by_title["CI Run Success (24h)"]["gridPos"] == {"h": 2, "w": 3, "x": 21, "y": 9}
-    assert panels_by_title["Suites With Runs (24h)"]["gridPos"] == {"h": 2, "w": 3, "x": 21, "y": 13}
+    assert panels_by_title["Current Gate Health"]["gridPos"] == {"h": 2, "w": 3, "x": 21, "y": 9}
+    assert "platform_quality:test_case_health_rate:percent_1h" in panels_by_title["Current Gate Health"]["targets"][0]["expr"]
+    assert panels_by_title["CI Run Success (24h)"]["gridPos"] == {"h": 2, "w": 3, "x": 21, "y": 11}
+    assert panels_by_title["Suites With Runs (24h)"]["gridPos"] == {"h": 2, "w": 3, "x": 21, "y": 15}
     suites_reporting_expr = panels_by_title["Suites With Runs (24h)"]["targets"][0]["expr"]
     assert "> bool 0" in suites_reporting_expr
     assert mod.PLATFORM_TEST_SUITE_CANONICAL_MATCHER in suites_reporting_expr
     assert "bstein-home" not in suites_reporting_expr
     assert "published quality-gate run" in panels_by_title["Suites With Runs (24h)"]["description"]
-    assert panels_by_title["LOC Clean Suites"]["gridPos"] == {"h": 2, "w": 3, "x": 21, "y": 17}
+    assert panels_by_title["Avg Coverage"]["gridPos"] == {"h": 2, "w": 3, "x": 21, "y": 17}
+    assert "LOC Clean Suites" not in panels_by_title
     assert panels_by_title["GitOps Health"]["type"] == "state-timeline"
     assert panels_by_title["GitOps Health"]["gridPos"] == {"h": 6, "w": 6, "x": 15, "y": 7}
     gitops_expr = panels_by_title["GitOps Health"]["targets"][0]["expr"]
     assert "Kustomizations Not Suspended" in gitops_expr
     assert "HelmReleases Not Suspended" in gitops_expr
-    assert panels_by_title["Test Category Pass Rate"]["type"] == "state-timeline"
-    assert panels_by_title["Test Category Pass Rate"]["options"]["legend"]["showLegend"] is False
-    assert panels_by_title["Test Category Pass Rate"]["options"]["mergeValues"] is False
-    assert panels_by_title["Test Category Pass Rate"]["options"]["showValue"] == "auto"
-    assert panels_by_title["Test Category Pass Rate"]["options"]["rowHeight"] == 0.9
-    assert panels_by_title["Test Category Pass Rate"]["targets"][0]["legendFormat"] == "{{category}}"
+    assert panels_by_title["Test Category Health"]["type"] == "state-timeline"
+    assert panels_by_title["Test Category Health"]["options"]["legend"]["showLegend"] is False
+    assert panels_by_title["Test Category Health"]["options"]["mergeValues"] is False
+    assert panels_by_title["Test Category Health"]["options"]["showValue"] == "auto"
+    assert panels_by_title["Test Category Health"]["options"]["rowHeight"] == 0.9
+    assert panels_by_title["Test Category Health"]["targets"][0]["legendFormat"] == "{{category}}"
     assert not any(variable["name"] == "overview_suite" for variable in dashboard["templating"]["list"])
 
     pvc_backup_expr = panels_by_title["PVC Backup Health / Age"]["targets"][0]["expr"]
@@ -214,7 +217,10 @@ def test_jobs_dashboard_separates_current_gate_health_from_reliability():
     dashboard = mod.build_jobs_dashboard()
     panels_by_title = {panel["title"]: panel for panel in flatten_panels(dashboard["panels"])}
 
-    assert "Latest Gate Checks Passing by Suite" in panels_by_title
+    assert "Current Gate Health (%)" in panels_by_title
+    assert "Suite Freshness (24h)" in panels_by_title
+    assert "Latest Gate Health by Suite" in panels_by_title
+    assert "Latest Gate Checks Passing by Suite" not in panels_by_title
     assert "CI Run Success by Suite (24h)" in panels_by_title
     assert "CI Run Success by Suite (7d rolling)" in panels_by_title
     assert "Daily Run Volume (Selected Scope)" in panels_by_title
@@ -227,9 +233,10 @@ def test_jobs_dashboard_separates_current_gate_health_from_reliability():
     assert "Failures by Suite (24h)" not in panels_by_title
     assert "Success Rate by Suite (24h)" not in panels_by_title
 
-    current_gate_expr = panels_by_title["Latest Gate Checks Passing by Suite"]["targets"][0]["expr"]
+    current_gate_expr = panels_by_title["Latest Gate Health by Suite"]["targets"][0]["expr"]
     assert 'check)' in current_gate_expr
     assert "platform_quality:check_status:present_1h" in current_gate_expr
+    assert "platform_quality:test_case_health_rate:percent_1h" in current_gate_expr
     assert '.*_quality_gate_checks_total' not in current_gate_expr
     assert "last_over_time" not in current_gate_expr
     assert 'label_replace' not in current_gate_expr
@@ -237,7 +244,10 @@ def test_jobs_dashboard_separates_current_gate_health_from_reliability():
     assert 'status!~"ok|passed|success|not_applicable|skipped|na|n/a"' in current_gate_expr
     assert "unless on(suite, check)" in current_gate_expr
     assert "tlast_over_time" not in current_gate_expr
-    assert panels_by_title["Latest Gate Checks Passing by Suite"]["gridPos"]["w"] == 6
+    assert panels_by_title["Current Gate Health (%)"]["gridPos"] == {"h": 4, "w": 3, "x": 0, "y": 0}
+    assert "platform_quality:test_case_health_rate:percent_1h" in panels_by_title["Current Gate Health (%)"]["targets"][0]["expr"]
+    assert panels_by_title["Suite Freshness (24h)"]["gridPos"] == {"h": 4, "w": 3, "x": 15, "y": 0}
+    assert panels_by_title["Latest Gate Health by Suite"]["gridPos"]["w"] == 6
     assert panels_by_title["CI Run Success by Suite (24h)"]["gridPos"]["w"] == 6
     assert panels_by_title["Coverage by Suite (Latest, gate 95)"]["gridPos"] == {"h": 7, "w": 6, "x": 12, "y": 4}
     assert panels_by_title["Files <=500 LOC by Suite (Latest)"]["gridPos"] == {"h": 7, "w": 6, "x": 18, "y": 4}
@@ -255,13 +265,14 @@ def test_jobs_dashboard_separates_current_gate_health_from_reliability():
     rolling_panel = panels_by_title["CI Run Success by Suite (7d rolling)"]
     assert rolling_panel["type"] == "state-timeline"
     assert "[7d:1m]" in rolling_panel["targets"][0]["expr"]
-    category_panel = panels_by_title["Test Category Pass Rate History"]
+    category_panel = panels_by_title["Test Category Health History"]
     assert category_panel["type"] == "state-timeline"
     assert "category" in category_panel["targets"][0]["expr"]
+    assert "platform_quality:test_case_health_rate:percent_1h" in category_panel["targets"][0]["expr"]
     assert f'category=~"{mod.PLATFORM_TEST_CATEGORY_REGEX}"' in category_panel["targets"][0]["expr"]
     assert "installer" not in mod.PLATFORM_TEST_CATEGORY_REGEX
     assert "Use the Suite filter" in category_panel["description"]
-    assert "category-aware results" in category_panel["description"]
+    assert "skipped tests are healthy" in category_panel["description"]
 
     coverage_panel = panels_by_title["Coverage History by Suite"]
     loc_panel = panels_by_title["Files <=500 LOC History by Suite"]
@@ -311,9 +322,9 @@ def test_jobs_dashboard_collapses_heavy_drilldowns_for_light_first_paint():
         for child in row.get("panels", [])
     }
 
-    assert len(panels) == 16
-    assert len(visible_query_panels) == 10
-    assert sum(len(panel.get("targets", [])) for panel in visible_query_panels) == 10
+    assert len(panels) == 18
+    assert len(visible_query_panels) == 12
+    assert sum(len(panel.get("targets", [])) for panel in visible_query_panels) == 12
     assert all(
         panel["title"] != "Coverage Gap to 95% by Suite"
         for panel in visible_query_panels
@@ -330,7 +341,7 @@ def test_jobs_dashboard_collapses_heavy_drilldowns_for_light_first_paint():
 
     assert "Coverage Failure Rate" in nested_panels_by_title
     assert "Supply Chain Healthy Rate" in nested_panels_by_title
-    assert "Test Category Pass Rate History" in nested_panels_by_title
+    assert "Test Category Health History" in nested_panels_by_title
     assert "Selected Test Pass Rate History" in nested_panels_by_title
     assert "Coverage Metrics Present by Suite" in nested_panels_by_title
     assert "SonarQube API Up" in nested_panels_by_title

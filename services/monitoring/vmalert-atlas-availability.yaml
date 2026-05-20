@@ -191,6 +191,42 @@ data:
               )
             labels:
               rollup: hourly
+          - record: platform_quality:test_case_health_rate:percent_1h
+            expr: |
+              100 * (
+                (
+                  sum by (suite, branch, test, category) (
+                    platform_quality_gate_test_case_result{exported_job="platform-quality-ci",branch!="",test!="",test!="__no_test_cases__",category=~"api|chaos|compatibility|component|contract|e2e|integration|manual|performance|regression|reliability|security|smoke|system|ui|unit",status=~"passed|skipped|not_applicable|na|n/a"}
+                    or label_replace(
+                      platform_quality_gate_test_case_result{exported_job="platform-quality-ci",branch!="",test!="",test!="__no_test_cases__",category="",status=~"passed|skipped|not_applicable|na|n/a"},
+                      "category", "uncategorized", "__name__", ".*"
+                    )
+                  )
+                  or on(suite, branch, test, category)
+                  (
+                    0 * sum by (suite, branch, test, category) (
+                      platform_quality_gate_test_case_result{exported_job="platform-quality-ci",branch!="",test!="",test!="__no_test_cases__",category=~"api|chaos|compatibility|component|contract|e2e|integration|manual|performance|regression|reliability|security|smoke|system|ui|unit",status=~"passed|failed|error|skipped|not_applicable|na|n/a"}
+                      or label_replace(
+                        platform_quality_gate_test_case_result{exported_job="platform-quality-ci",branch!="",test!="",test!="__no_test_cases__",category="",status=~"passed|failed|error|skipped|not_applicable|na|n/a"},
+                        "category", "uncategorized", "__name__", ".*"
+                      )
+                    )
+                  )
+                )
+              )
+              /
+              clamp_min(
+                sum by (suite, branch, test, category) (
+                  platform_quality_gate_test_case_result{exported_job="platform-quality-ci",branch!="",test!="",test!="__no_test_cases__",category=~"api|chaos|compatibility|component|contract|e2e|integration|manual|performance|regression|reliability|security|smoke|system|ui|unit",status=~"passed|failed|error|skipped|not_applicable|na|n/a"}
+                  or label_replace(
+                    platform_quality_gate_test_case_result{exported_job="platform-quality-ci",branch!="",test!="",test!="__no_test_cases__",category="",status=~"passed|failed|error|skipped|not_applicable|na|n/a"},
+                    "category", "uncategorized", "__name__", ".*"
+                  )
+                ),
+                1
+              )
+            labels:
+              rollup: hourly
           - record: platform_quality:check_status:present_1h
             expr: |
               sum by (suite, branch, check, status) (

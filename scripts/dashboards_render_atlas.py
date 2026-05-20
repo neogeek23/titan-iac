@@ -803,9 +803,23 @@ PLATFORM_TEST_CHECK_ROLLUP_OK_FLAGS = (
     f'clamp_max(max by (suite, check) (({PLATFORM_TEST_CHECK_ROLLUP_OK_SELECTOR}) > 0), 1) '
     f'unless on(suite, check) ({PLATFORM_TEST_CHECK_ROLLUP_FAILED_FLAGS})'
 )
-PLATFORM_TEST_CURRENT_GATE_HEALTH_BY_SUITE = (
+PLATFORM_TEST_CURRENT_GATE_CHECK_HEALTH_BY_SUITE = (
     f'(100 * sum by (suite) ({PLATFORM_TEST_CHECK_ROLLUP_OK_FLAGS}) '
     f'/ clamp_min(sum by (suite) ({PLATFORM_TEST_CHECK_ROLLUP_SEEN_FLAGS}), 1))'
+)
+PLATFORM_TEST_CATEGORY_HEALTH_BY_SUITE = (
+    'min by (suite) (platform_quality:test_case_health_rate:percent_1h{'
+    f'suite=~"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}",branch!="",'
+    f'branch=~"main|master|origin/main|origin/master",test!="",'
+    f'test!="__no_test_cases__",category=~"{PLATFORM_TEST_CATEGORY_REGEX}"'
+    "})"
+)
+PLATFORM_TEST_CURRENT_GATE_HEALTH_BY_SUITE = (
+    f'min by (suite) (({PLATFORM_TEST_CURRENT_GATE_CHECK_HEALTH_BY_SUITE}) '
+    f'or ({PLATFORM_TEST_CATEGORY_HEALTH_BY_SUITE}))'
+)
+PLATFORM_TEST_CURRENT_GATE_HEALTH = (
+    f"(avg(({PLATFORM_TEST_CURRENT_GATE_HEALTH_BY_SUITE})) or on() vector(0))"
 )
 PVC_BACKUP_AGE_HOURS_BY_PVC = "sort_desc(max by (namespace, pvc) (pvc_backup_age_hours or on(namespace, pvc) ((1 - pvc_backup_health) * 999)))"
 ANANKE_SELECTOR = 'job="ananke-power"'
@@ -1742,6 +1756,7 @@ OVERVIEW_PANEL_DESCRIPTIONS = {
     "Enclosure Climate History": "Temperature, humidity, and VPD over time; smooth movement is healthy, sharp swings need attention.",
     "Fan Intensity History": "Fan levels from Off to 10; warmer colors mean stronger cooling response and more thermal pressure.",
     "Flux Source": "Git branch Flux is applying; this should normally be the intended production branch.",
+    "Current Gate Health": "Current gate-check health across suites; skipped or not-applicable checks count as healthy, failures lower it.",
     "CI Run Success (24h)": "Percent of published quality-gate CI runs that completed successfully in 24h; this is automation health, not raw test pass rate.",
     "Failed Runs (24h)": "Published quality-gate runs that failed in 24h; zero is good, any value needs a look.",
     "Suites With Runs (24h)": "Configured suites with at least one published quality-gate run in 24h; full count means the dashboard is fresh.",
@@ -1750,7 +1765,7 @@ OVERVIEW_PANEL_DESCRIPTIONS = {
     "GitOps Health": "Flux readiness and suspension health over time; blue is perfect, warmer colors mean drift or pause.",
     "One-off Job Pods (age hours)": "Temporary job pods by age; low or empty is good, old pods usually need cleanup.",
     "Ariadne Run Volume": "Ariadne automation attempts and failures; attempts show activity, failures show work to investigate.",
-    "Test Category Pass Rate": "Pass rate by test category across all suites; blue means clean categories, warmer colors show problem areas.",
+    "Test Category Health": "Current category health across suites; skipped tests count as healthy, failures lower the lane.",
     "Jenkins Last Success (h, newest first)": "Age of recent Jenkins successes; lower is fresher and better.",
     "Jenkins Last Failure (h, newest first)": "Age of recent Jenkins failures; lower means a failure happened more recently.",
     "PVC Backup Health / Age": "Restic backup age by PVC; lower is better, very old backups mean restore risk.",
@@ -1778,19 +1793,21 @@ OVERVIEW_PANEL_DESCRIPTIONS = {
 
 
 TESTING_PANEL_DESCRIPTIONS = {
+    "Current Gate Health (%)": "Average latest required gate checks passing across selected suites; this is the current quality state.",
     "CI Run Success Rate (24h)": "Percent of selected quality-gate CI runs that completed successfully in 24h; this is run health, not individual test pass rate.",
     "CI Run Success Rate (30d)": "Percent of selected quality-gate CI runs that completed successfully in 30d; higher means more stable automation.",
     "Failed Runs (24h)": "Selected quality-gate runs that failed in 24h; zero is good and anything else needs a look.",
     "CI Runs (24h)": "Selected quality-gate CI run count in 24h; zero means the dashboard may be stale.",
+    "Suite Freshness (24h)": "Percent of selected suites with at least one quality-gate CI run in 24h; 100% means inputs are fresh.",
     "Avg Coverage (%)": "Average latest line coverage for selected suites; higher means better test protection.",
     "Suites with LOC >500": "Selected suites with oversized source files; zero is good for maintainability.",
-    "Latest Gate Checks Passing by Suite": "Latest required gate checks passing by suite; this includes tests plus coverage, LOC, style, and other gates.",
+    "Latest Gate Health by Suite": "Latest required gate health by suite; skipped and not-applicable results are healthy, failures lower it.",
     "CI Run Success by Suite (24h)": "24h CI run success rate by suite; lower rows mean recent jobs failed, aborted, or could not complete cleanly.",
     "Coverage by Suite (Latest, gate 95)": "Latest suite coverage; 95%+ is acceptable and 100% is strongest.",
     "Files <=500 LOC by Suite (Latest)": "Percent of source files within the 500-line limit; higher is easier to maintain.",
     "CI Runs And Test Result History": "Recent CI run, coverage, LOC, and raw test-result trends for selected suites.",
     "CI Run Success by Suite (7d rolling)": "Seven-day rolling CI run success rate by suite; this is run completion history, not raw test pass history.",
-    "Test Category Pass Rate History": "Pass rate by test category; use the Suite filter to focus on one project.",
+    "Test Category Health History": "Health by test category; skipped tests count as healthy, failures lower the lane.",
     "Daily Run Volume (Selected Scope)": "Rolling daily counts of published quality-gate runs; volume explains confidence.",
     "Coverage History by Suite": "Coverage over time by suite; rising lines mean better test protection.",
     "Files <=500 LOC History by Suite": "LOC compliance over time; blue lanes mean files stay within the size limit.",
@@ -2184,9 +2201,8 @@ def build_overview():
         ],
     }
     overview_avg_coverage = f"(avg(({QUALITY_GATE_COVERAGE_BY_SUITE})) or on() vector(0))"
-    overview_loc_clean_suites = f"(sum(({QUALITY_GATE_SMELL_INFRACTIONS_BY_SUITE}) == bool 0) or on() vector(0))"
-    overview_category_pass_rate = (
-        'avg by (category) (platform_quality:test_case_pass_rate:percent_1h{'
+    overview_category_health = (
+        'avg by (category) (platform_quality:test_case_health_rate:percent_1h{'
         f'suite=~"{PLATFORM_TEST_SUITE_CANONICAL_MATCHER}",branch!="",branch=~"main|master|origin/main|origin/master",'
         f'test!="",test!="__no_test_cases__",category=~"{PLATFORM_TEST_OVERVIEW_CATEGORY_REGEX}"'
         "})"
@@ -2449,11 +2465,11 @@ def build_overview():
     flux_source["options"]["text"] = {"titleSize": 10, "valueSize": 14}
     panels.append(flux_source)
     for panel_id, title, expr, y_pos, unit, decimals, thresholds, links in [
-        (151, "CI Run Success (24h)", TEST_SUCCESS_RATE_24H, 9, "percent", 1, test_success_thresholds, "atlas-testing"),
-        (152, "Failed Runs (24h)", TEST_FAILURES_24H_TOTAL, 11, "none", 0, failure_count_thresholds, "atlas-testing"),
-        (153, "Suites With Runs (24h)", PLATFORM_TEST_ACTIVE_SUITES_24H, 13, "none", 0, perfect_count_thresholds, "atlas-testing"),
-        (154, "Avg Coverage", overview_avg_coverage, 15, "percent", 1, test_success_thresholds, "atlas-testing"),
-        (155, "LOC Clean Suites", overview_loc_clean_suites, 17, "none", 0, perfect_count_thresholds, "atlas-testing"),
+        (151, "Current Gate Health", PLATFORM_TEST_CURRENT_GATE_HEALTH, 9, "percent", 1, test_success_thresholds, "atlas-testing"),
+        (152, "CI Run Success (24h)", TEST_SUCCESS_RATE_24H, 11, "percent", 1, test_success_thresholds, "atlas-testing"),
+        (153, "Failed Runs (24h)", TEST_FAILURES_24H_TOTAL, 13, "none", 0, failure_count_thresholds, "atlas-testing"),
+        (154, "Suites With Runs (24h)", PLATFORM_TEST_ACTIVE_SUITES_24H, 15, "none", 0, perfect_count_thresholds, "atlas-testing"),
+        (155, "Avg Coverage", overview_avg_coverage, 17, "percent", 1, test_success_thresholds, "atlas-testing"),
     ]:
         rail_panel = stat_panel(
             panel_id,
@@ -2522,8 +2538,8 @@ def build_overview():
     panels.append(
         state_timeline_panel(
             46,
-            "Test Category Pass Rate",
-            overview_category_pass_rate,
+            "Test Category Health",
+            overview_category_health,
             {"h": 6, "w": 6, "x": 15, "y": 13},
             unit="percent",
             min_value=0,
@@ -2531,7 +2547,7 @@ def build_overview():
             legend="{{category}}",
             thresholds=test_success_thresholds,
             links=overview_link("atlas-testing"),
-            description="Pass rate by major test category across all suites over the last 24 hours. Blue is clean; warmer colors show categories needing attention.",
+            description="Health by major test category across all suites over the last 24 hours. Skipped tests are healthy; failures and errors lower the lane.",
         )
     )
     panels[-1]["options"]["legend"] = {"displayMode": "list", "placement": "bottom", "showLegend": False}
@@ -3933,9 +3949,25 @@ def build_jobs_dashboard():
     current_gate_seen_checks = (
         f"sum by (suite) ({current_gate_seen_vector})"
     )
-    current_gate_health_by_suite = (
+    current_gate_check_health_by_suite = (
         f"((100 * ({current_gate_ok_checks}) / clamp_min(({current_gate_seen_checks}), 1)) "
         f"or on(suite) ({selected_suite_missing}))"
+    )
+    current_category_health_by_suite = (
+        f'min by (suite) (platform_quality:test_case_health_rate:percent_1h{{suite=~"{suite_var}",'
+        f'branch!="",branch=~"{branch_var}",test!="",test!="__no_test_cases__",'
+        f'category=~"{PLATFORM_TEST_CATEGORY_REGEX}"}})'
+    )
+    current_gate_health_by_suite = (
+        f"((min by (suite) (({current_gate_check_health_by_suite}) "
+        f"or ({current_category_health_by_suite}))) or on(suite) ({selected_suite_missing}))"
+    )
+    current_gate_health = (
+        f"(avg(clamp_min(({current_gate_health_by_suite}), 0)) or on() vector(0))"
+    )
+    suite_freshness_24h = (
+        f"100 * (sum(({runs_by_suite_24h}) > bool 0) or on() vector(0)) "
+        f"/ clamp_min(count(({selected_suite_universe})), 1)"
     )
     success_history_runs = f'sum by (suite) ({platform_runs_increase(runs_selector, "7d")})'
     success_history_by_suite = (
@@ -4094,7 +4126,7 @@ def build_jobs_dashboard():
         f'branch!="",branch=~"{branch_var}",test!="",test=~"{test_var}",test!="__no_test_cases__"}})'
     )
     category_pass_rate_history = (
-        f'avg by (category) (platform_quality:test_case_pass_rate:percent_1h{{suite=~"{suite_var}",'
+        f'avg by (category) (platform_quality:test_case_health_rate:percent_1h{{suite=~"{suite_var}",'
         f'branch!="",branch=~"{branch_var}",test!="",test!="__no_test_cases__",'
         f'category=~"{PLATFORM_TEST_CATEGORY_REGEX}"}})'
     )
@@ -4197,6 +4229,18 @@ def build_jobs_dashboard():
 
     panels.append(
         stat_panel(
+            156,
+            "Current Gate Health (%)",
+            current_gate_health,
+            {"h": 5, "w": 3, "x": 0, "y": 0},
+            unit="percent",
+            decimals=2,
+            instant=True,
+            thresholds=success_thresholds,
+        )
+    )
+    panels.append(
+        stat_panel(
             2,
             "CI Run Success Rate (24h)",
             success_rate_24h,
@@ -4246,6 +4290,18 @@ def build_jobs_dashboard():
     )
     panels.append(
         stat_panel(
+            157,
+            "Suite Freshness (24h)",
+            suite_freshness_24h,
+            {"h": 5, "w": 3, "x": 15, "y": 0},
+            unit="percent",
+            decimals=0,
+            instant=True,
+            thresholds=success_thresholds,
+        )
+    )
+    panels.append(
+        stat_panel(
             6,
             "Avg Coverage (%)",
             average_coverage,
@@ -4271,7 +4327,7 @@ def build_jobs_dashboard():
     panels.append(
         bargauge_panel(
             8,
-            "Latest Gate Checks Passing by Suite",
+            "Latest Gate Health by Suite",
             current_gate_health_by_suite,
             {"h": 8, "w": 8, "x": 0, "y": 5},
             unit="percent",
@@ -4286,8 +4342,8 @@ def build_jobs_dashboard():
         {"type": "value", "options": {"-1": {"text": "missing"}}}
     ]
     panels[-1]["description"] = (
-        "Latest pass percentage across required gate checks in the daily freshness window. "
-        "100% means tests and supporting gates recently passed; raw per-test history is tracked separately."
+        "Current health by suite from required gate checks, capped by category-level test health. "
+        "Skipped and not-applicable results are healthy; failures and errors lower the value."
     )
     reliability_suite_panel = bargauge_panel(
         9,
@@ -4502,14 +4558,14 @@ def build_jobs_dashboard():
     panels.append(selected_pass_rate_panel)
     category_pass_rate_panel = state_timeline_panel(
         153,
-        "Test Category Pass Rate History",
+        "Test Category Health History",
         category_pass_rate_history,
         {"h": 8, "w": 12, "x": 12, "y": 21},
         thresholds=success_thresholds,
         legend="{{category}}",
         description=(
-            "Pass rate by test category from current per-test metrics. Use the Suite filter to focus one "
-            "project; no data means that suite has not published category-aware results yet."
+            "Health by test category from current per-test metrics. Use the Suite filter to focus one "
+            "project; skipped tests are healthy, while failures and errors lower the lane."
         ),
     )
     category_pass_rate_panel["links"] = jenkins_suite_links()
@@ -4734,12 +4790,14 @@ def build_jobs_dashboard():
     # and legend before the operator asks for them.
     panel_by_id = {panel["id"]: panel for panel in panels}
     visible_layout = {
-        2: {"h": 4, "w": 4, "x": 0, "y": 0},
-        3: {"h": 4, "w": 4, "x": 4, "y": 0},
-        4: {"h": 4, "w": 4, "x": 8, "y": 0},
-        5: {"h": 4, "w": 4, "x": 12, "y": 0},
-        6: {"h": 4, "w": 4, "x": 16, "y": 0},
-        7: {"h": 4, "w": 4, "x": 20, "y": 0},
+        156: {"h": 4, "w": 3, "x": 0, "y": 0},
+        2: {"h": 4, "w": 3, "x": 3, "y": 0},
+        3: {"h": 4, "w": 3, "x": 6, "y": 0},
+        4: {"h": 4, "w": 3, "x": 9, "y": 0},
+        5: {"h": 4, "w": 3, "x": 12, "y": 0},
+        157: {"h": 4, "w": 3, "x": 15, "y": 0},
+        6: {"h": 4, "w": 3, "x": 18, "y": 0},
+        7: {"h": 4, "w": 3, "x": 21, "y": 0},
         8: {"h": 7, "w": 6, "x": 0, "y": 4},
         9: {"h": 7, "w": 6, "x": 6, "y": 4},
         17: {"h": 7, "w": 6, "x": 12, "y": 4},
