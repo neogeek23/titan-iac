@@ -5,6 +5,7 @@ resources:
   - namespace.yaml
   - vault-serviceaccount.yaml
   - wolf-service.yaml
+  - wolf-moonlight-service.yaml
   - wolf-statefulset.yaml
   - oauth2-proxy-wolf.yaml
   - certificate.yaml
