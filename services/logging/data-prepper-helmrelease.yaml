@@ -24,7 +24,7 @@ spec:
     replicaCount: 1
     image:
       repository: registry.bstein.dev/streaming/data-prepper
-      tag: "2.8.0"
+      tag: "2.8.0-bc"
     imagePullSecrets:
       - name: harbor-regcred
     config:
