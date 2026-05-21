@@ -14,7 +14,7 @@ data:
     import re
     import subprocess
 
-    LISTEN = ("0.0.0.0", int(os.environ.get("WOLF_GATEKEEPER_PORT", "8087")))
+    LISTEN = ("0.0.0.0", int(os.environ.get("GATEKEEPER_HTTP_PORT", "8087")))
     HOST_ROOT = os.environ.get("HOST_ROOT", "/host")
     NFT_PATH = os.environ.get("NFT_PATH", "/sbin/nft")
     MAX_TTL_SECONDS = int(os.environ.get("MAX_TTL_SECONDS", "28800"))
