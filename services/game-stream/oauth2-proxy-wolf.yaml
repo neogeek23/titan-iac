@@ -89,7 +89,7 @@ spec:
             - --cookie-refresh=20m
             - --cookie-expire=24h
             - --insecure-oidc-allow-unverified-email=true
-            - --upstream=http://ariadne.maintenance.svc.cluster.local:8080
+            - --upstream=http://ariadne.maintenance.svc.cluster.local
             - --http-address=0.0.0.0:4180
             - --skip-provider-button=true
             - --approval-prompt=auto
