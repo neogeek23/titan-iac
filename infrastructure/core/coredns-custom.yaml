@@ -29,6 +29,7 @@ data:
         192.168.22.9 matrix.live.bstein.dev
         192.168.22.9 metrics.bstein.dev
         192.168.22.9 monero.bstein.dev
+        192.168.22.26 moonlight.bstein.dev
         10.43.6.87 money.bstein.dev
         192.168.22.9 notes.bstein.dev
         192.168.22.9 office.bstein.dev
@@ -41,6 +42,7 @@ data:
         192.168.22.9 secret.bstein.dev
         192.168.22.9 sso.bstein.dev
         192.168.22.9 stream.bstein.dev
+        192.168.22.9 wolf.bstein.dev
         192.168.22.9 tasks.bstein.dev
         192.168.22.9 vault.bstein.dev
         fallthrough

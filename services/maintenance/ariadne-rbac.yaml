@@ -32,6 +32,14 @@ rules:
       - list
       - watch
       - delete
+  - apiGroups: ["apps"]
+    resources:
+      - deployments/scale
+      - statefulsets/scale
+    verbs:
+      - get
+      - patch
+      - update
   - apiGroups: [""]
     resources:
       - persistentvolumeclaims

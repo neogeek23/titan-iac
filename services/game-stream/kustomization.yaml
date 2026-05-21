@@ -1,0 +1,11 @@
+# services/game-stream/kustomization.yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - vault-serviceaccount.yaml
+  - wolf-service.yaml
+  - wolf-statefulset.yaml
+  - oauth2-proxy-wolf.yaml
+  - certificate.yaml
+  - ingress.yaml

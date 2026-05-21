@@ -1,0 +1,6 @@
+# services/game-stream/namespace.yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: game-stream
+

@@ -236,6 +236,8 @@ write_policy_and_role "crypto" "crypto" "crypto-vault-sync" \
   "crypto/* shared/harbor-pull" ""
 write_policy_and_role "health" "health" "health-vault-sync" \
   "health/*" ""
+write_policy_and_role "game-stream" "game-stream" "game-stream-vault" \
+  "game-stream/*" ""
 write_policy_and_role "openclaw" "openclaw" "agent-vault" \
   "openclaw/*" ""
 write_policy_and_role "maintenance" "maintenance" "ariadne,maintenance-vault-sync,metis" \

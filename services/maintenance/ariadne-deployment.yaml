@@ -31,6 +31,9 @@ spec:
           export ARIADNE_DATABASE_URL="{{ .Data.data.database_url }}"
           export JENKINS_API_USER="{{ .Data.data.jenkins_api_user }}"
           export JENKINS_API_TOKEN="{{ .Data.data.jenkins_api_token }}"
+          {{- if .Data.data.game_mode_hook_token }}
+          export GAME_MODE_HOOK_TOKEN="{{ .Data.data.game_mode_hook_token }}"
+          {{- end }}
           {{ end }}
           {{ with secret "kv/data/atlas/portal/atlas-portal-db" }}
           export PORTAL_DATABASE_URL="{{ .Data.data.PORTAL_DATABASE_URL }}"
@@ -277,6 +280,25 @@ spec:
               value: vault-admin
             - name: VAULT_K8S_ROLE_TTL
               value: 1h
+            - name: GAME_MODE_NODE_NAME
+              value: titan-24
+            - name: GAME_MODE_DISPLACE_WORKLOADS
+              value: >-
+                [{"kind":"Deployment","namespace":"openclaw","name":"openclaw-ollama","restoreReplicas":1}]
+            - name: WOLF_OIDC_CLIENT_ID
+              value: wolf
+            - name: WOLF_OIDC_BASE_URL
+              value: https://wolf.bstein.dev
+            - name: WOLF_OIDC_VAULT_PATH
+              value: game-stream/wolf-oidc
+            - name: ARIADNE_SCHEDULE_WOLF_OIDC
+              value: "17 */6 * * *"
+            - name: GAME_STREAM_USER_GROUP
+              value: game-stream-users
+            - name: GAME_STREAM_ADMIN_GROUP
+              value: admin
+            - name: GAME_STREAM_PROFILE_GROUP_PREFIX
+              value: game-stream-profile-
             - name: COMMS_NAMESPACE
               value: comms
             - name: COMMS_SYNAPSE_BASE
