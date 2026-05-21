@@ -15,6 +15,16 @@ spec:
     remediation:
       retries: 3
       strategy: rollback
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: StatefulSet
+              name: opensearch
+            patch: |
+              - op: add
+                path: /spec/template/spec/containers/0/resources/limits/cpu
+                value: "2"
   chart:
     spec:
       chart: opensearch
