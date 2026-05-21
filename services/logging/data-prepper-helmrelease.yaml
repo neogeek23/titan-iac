@@ -11,6 +11,40 @@ spec:
     disableWait: true
   upgrade:
     disableWait: true
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: data-prepper
+            patch: |
+              - op: add
+                path: /spec/template/spec/containers/0/startupProbe
+                value:
+                  httpGet:
+                    path: /list
+                    port: server
+                  periodSeconds: 10
+                  timeoutSeconds: 2
+                  failureThreshold: 30
+              - op: replace
+                path: /spec/template/spec/containers/0/livenessProbe/initialDelaySeconds
+                value: 60
+              - op: replace
+                path: /spec/template/spec/containers/0/livenessProbe/timeoutSeconds
+                value: 2
+              - op: replace
+                path: /spec/template/spec/containers/0/livenessProbe/failureThreshold
+                value: 6
+              - op: replace
+                path: /spec/template/spec/containers/0/readinessProbe/initialDelaySeconds
+                value: 10
+              - op: replace
+                path: /spec/template/spec/containers/0/readinessProbe/timeoutSeconds
+                value: 2
+              - op: replace
+                path: /spec/template/spec/containers/0/readinessProbe/failureThreshold
+                value: 12
   chart:
     spec:
       chart: data-prepper
