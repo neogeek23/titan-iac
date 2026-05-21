@@ -182,6 +182,8 @@ spec:
               value: atlas
             - name: KEYCLOAK_CLIENT_ID
               value: bstein-dev-home
+            - name: KEYCLOAK_EXTRA_CLIENT_IDS
+              value: wolf
             - name: KEYCLOAK_ISSUER
               value: https://sso.bstein.dev/realms/atlas
             - name: KEYCLOAK_JWKS_URL
