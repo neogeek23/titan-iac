@@ -44,7 +44,7 @@ spec:
     opensearchJavaOpts: "-Xms2g -Xmx2g"
     resources:
       requests:
-        cpu: "750m"
+        cpu: "25m"
         memory: "3Gi"
       limits:
         cpu: "2"
