@@ -14,6 +14,8 @@ spec:
     metadata:
       labels:
         app: wolf-gatekeeper
+      annotations:
+        game-stream.bstein.dev/gatekeeper-config-revision: "2026-05-21-prerouting"
     spec:
       hostNetwork: true
       dnsPolicy: ClusterFirstWithHostNet
