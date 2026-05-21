@@ -154,9 +154,9 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     assert "backup-telemetry-missing" in pvc_backup_expr
     assert 'pvc_backup_(count|last_success_timestamp_seconds|health_reason)' in pvc_backup_expr
 
-    gpu_expr = panels_by_title["Namespace GPU Share"]["targets"][0]["expr"]
+    gpu_expr = panels_by_title["Namespace GPU Reservation"]["targets"][0]["expr"]
     assert 'resource=~"nvidia(_com_|[.]com/)gpu.*"' in gpu_expr
-    assert "/ on(node) group_left() clamp_min" in gpu_expr
+    assert "sum by (namespace)" in gpu_expr
     assert "kube_node_status_allocatable" in gpu_expr
     assert "kube_node_labels" not in gpu_expr
     assert "count(max_over_time(" in gpu_expr

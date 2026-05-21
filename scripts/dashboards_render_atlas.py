@@ -304,6 +304,10 @@ def gpu_requests_by_namespace_node(scope_var):
     )
 
 
+def gpu_requests_by_namespace(scope_var):
+    return f"sum by (namespace) ({gpu_requests_by_namespace_node(scope_var)})"
+
+
 def gpu_usage_by_namespace(scope_var):
     requests_by_ns = gpu_requests_by_namespace_node(scope_var)
     total_by_node = f"sum by (node) ({requests_by_ns})"
@@ -340,10 +344,10 @@ def namespace_ram_share_expr(scope_var):
 
 
 def namespace_gpu_share_expr(scope_var):
-    usage = f"max_over_time(({namespace_gpu_usage_instant(scope_var)})[$__range:$__interval])"
-    total = f"(sum({usage}) or on() vector(0))"
-    present = f"(count({usage}) or on() vector(0))"
-    share = f"100 * ({usage}) / clamp_min({total}, 1)"
+    reservation = f"max_over_time(({gpu_requests_by_namespace(scope_var)})[$__range:$__interval])"
+    total = f"(sum({reservation}) or on() vector(0))"
+    present = f"(count({reservation}) or on() vector(0))"
+    share = f"100 * ({reservation}) / clamp_min({total}, 1)"
     idle = 'label_replace(vector(100), "namespace", "idle", "", "") and on() (' + present + " == 0)"
     return f"({share}) or ({idle})"
 
@@ -1802,7 +1806,7 @@ OVERVIEW_PANEL_DESCRIPTIONS = {
     "Postgres Connections Used": "Current Postgres connections; lower leaves room for apps during spikes.",
     "Postgres Hottest Connections": "Database with the most active connections; high values identify the pressure source.",
     "Namespace CPU Share": "CPU share by namespace in the selected scope; big slices show who is using compute.",
-    "Namespace GPU Share": "GPU share by namespace in the selected scope; idle is good unless GPU work is expected.",
+    "Namespace GPU Reservation": "GPU reservation share by namespace in the selected scope. This is allocation, not per-process GPU utilization.",
     "Namespace RAM Share": "Memory share by namespace in the selected scope; big slices show who may drive pressure.",
     "Worker Node CPU": "Worker CPU over time; lower is calmer, sustained high load may need rescheduling.",
     "Worker Node RAM": "Worker memory over time; lower is safer, sustained high use risks evictions.",
@@ -2815,11 +2819,11 @@ def build_overview():
     panels.append(
         pie_panel(
             12,
-            "Namespace GPU Share",
+            "Namespace GPU Reservation",
             namespace_gpu_share_expr(gpu_scope),
             {"h": 9, "w": 8, "x": 8, "y": 23},
             links=namespace_scope_links("namespace_scope_gpu"),
-            description="Shares are normalized within the selected filter. Switching scope changes the denominator.",
+            description="Shares are based on Kubernetes GPU requests seen in the selected range, not true per-process GPU utilization.",
         )
     )
     panels.append(
@@ -5336,23 +5340,24 @@ def build_gpu_dashboard():
     panels.append(
         pie_panel(
             1,
-            "Namespace GPU Share",
+            "Namespace GPU Reservation",
             namespace_gpu_share_expr(gpu_scope),
             {"h": 8, "w": 12, "x": 0, "y": 0},
             links=namespace_scope_links("namespace_scope_gpu"),
-            description="Shares are normalized within the selected filter. Switching scope changes the denominator.",
+            description="Shares are based on Kubernetes GPU requests seen in the selected range, not true per-process GPU utilization.",
         )
     )
     panels.append(
         timeseries_panel(
             2,
-            "GPU Util by Namespace",
+            "GPU Activity by Reservation",
             namespace_gpu_usage_instant(gpu_scope),
             {"h": 8, "w": 12, "x": 12, "y": 0},
             unit="percent",
             legend="{{namespace}}",
             legend_display="table",
             legend_placement="right",
+            description="Node/device GPU activity attributed by each namespace's GPU reservation on that node.",
         )
     )
     panels.append(
@@ -5370,11 +5375,12 @@ def build_gpu_dashboard():
     panels.append(
         table_panel(
             4,
-            "Top Pods by GPU Util",
+            "GPU Pods Reporting Device Util",
             'topk(10, sum(DCGM_FI_DEV_GPU_UTIL{pod!=""}) by (namespace,pod,Hostname))',
             {"h": 8, "w": 12, "x": 12, "y": 8},
             unit="percent",
             transformations=[{"id": "labelsToFields", "options": {}}],
+            description="DCGM labels the device utilization sample with GPU-consuming pods; shared-GPU pods can report the same device value.",
         )
     )
     return {
