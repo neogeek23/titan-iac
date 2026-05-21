@@ -17,6 +17,7 @@ spec:
       labels:
         app: titan-24-docker
     spec:
+      hostPID: true
       serviceAccountName: titan-24-docker
       nodeSelector:
         kubernetes.io/hostname: titan-24
