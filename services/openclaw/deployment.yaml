@@ -23,7 +23,7 @@ spec:
         ai.bstein.dev/instructions: kubectl-field-selectors
         ai.bstein.dev/role: testing-triage
         ai.bstein.dev/placement: arm64 gateway lane (jetson preferred)
-        ai.bstein.dev/config-rev: "20260520-agent-trusted-proxy"
+        ai.bstein.dev/config-rev: "20260521-persistent-home"
     spec:
       serviceAccountName: openclaw-triage
       automountServiceAccountToken: true
@@ -230,7 +230,8 @@ spec:
               memory: 2Gi
       volumes:
         - name: home
-          emptyDir: {}
+          persistentVolumeClaim:
+            claimName: openclaw-home
         - name: config
           configMap:
             name: openclaw-config

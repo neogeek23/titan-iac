@@ -7,6 +7,7 @@ resources:
   - configmap.yaml
   - rbac.yaml
   - agent-vault-serviceaccount.yaml
+  - pvc.yaml
   - ollama-deployment.yaml
   - deployment.yaml
   - service.yaml
