@@ -60,7 +60,12 @@ def ensure_policy(policy_id, description, min_index_age):
             ],
         }
     }
-    put(f"/_plugins/_ism/policies/{policy_id}", payload)
+    try:
+        put(f"/_plugins/_ism/policies/{policy_id}", payload)
+    except urllib.error.HTTPError as error:
+        if error.code == 409:
+            return
+        raise
 
 
 def ensure_template(name, patterns, priority, policy_id=None):
