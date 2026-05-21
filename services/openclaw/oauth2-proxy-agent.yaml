@@ -97,8 +97,11 @@ spec:
             - --set-xauthrequest=true
             - --pass-access-token=true
             - --set-authorization-header=true
+            - --reverse-proxy=true
+            - --cookie-name=_oauth2_proxy_agent
             - --cookie-secure=true
             - --cookie-samesite=lax
+            - --cookie-csrf-per-request=true
             - --cookie-refresh=20m
             - --cookie-expire=168h
             - --insecure-oidc-allow-unverified-email=true
