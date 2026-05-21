@@ -40,6 +40,7 @@ data:
         "trustedProxies": ["10.42.0.0/16"],
         "controlUi": {
           "enabled": true,
+          "dangerouslyDisableDeviceAuth": true,
           "allowedOrigins": [
             "http://localhost:18789",
             "http://127.0.0.1:18789",
