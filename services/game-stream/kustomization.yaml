@@ -4,9 +4,15 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - vault-serviceaccount.yaml
+  - wolf-api-proxy-configmap.yaml
+  - wolf-gatekeeper-configmap.yaml
   - wolf-service.yaml
+  - wolf-api-service.yaml
+  - wolf-gatekeeper-service.yaml
+  - wolfmanager-service.yaml
   - wolf-moonlight-service.yaml
   - wolf-statefulset.yaml
+  - wolf-gatekeeper-daemonset.yaml
   - oauth2-proxy-wolf.yaml
   - certificate.yaml
   - ingress.yaml

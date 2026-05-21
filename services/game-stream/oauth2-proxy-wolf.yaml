@@ -77,8 +77,6 @@ spec:
             - --oidc-issuer-url=https://sso.bstein.dev/realms/atlas
             - --scope=openid profile email groups
             - --email-domain=*
-            - --allowed-group=game-stream-users
-            - --allowed-group=/game-stream-users
             - --allowed-group=admin
             - --allowed-group=/admin
             - --set-xauthrequest=true
@@ -90,7 +88,7 @@ spec:
             - --cookie-refresh=20m
             - --cookie-expire=24h
             - --insecure-oidc-allow-unverified-email=true
-            - --upstream=http://ariadne.maintenance.svc.cluster.local
+            - --upstream=http://wolfmanager.game-stream.svc.cluster.local:8080
             - --http-address=0.0.0.0:4180
             - --skip-provider-button=true
             - --approval-prompt=auto

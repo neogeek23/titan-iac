@@ -1,0 +1,17 @@
+# services/game-stream/wolf-gatekeeper-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: wolf-gatekeeper
+  namespace: game-stream
+  labels:
+    app: wolf-gatekeeper
+spec:
+  type: ClusterIP
+  selector:
+    app: wolf-gatekeeper
+  ports:
+    - name: http
+      port: 8087
+      targetPort: 8087
+      protocol: TCP

@@ -295,6 +295,14 @@ spec:
               value: game-stream/wolf-oidc
             - name: ARIADNE_SCHEDULE_WOLF_OIDC
               value: "17 */6 * * *"
+            - name: WOLF_API_URL
+              value: http://wolf-api.game-stream.svc.cluster.local:8088
+            - name: WOLF_GATEKEEPER_URL
+              value: http://wolf-gatekeeper.game-stream.svc.cluster.local:8087
+            - name: GAME_STREAM_FIREWALL_UNLOCK_TTL_SEC
+              value: "28800"
+            - name: GAME_STREAM_MOONLIGHT_HOST
+              value: moonlight.bstein.dev
             - name: GAME_STREAM_USER_GROUP
               value: game-stream-users
             - name: GAME_STREAM_ADMIN_GROUP
