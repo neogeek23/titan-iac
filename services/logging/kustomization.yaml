@@ -18,6 +18,7 @@ resources:
   - oneoffs/opensearch-ism-job.yaml
   - oneoffs/opensearch-dashboards-setup-job.yaml
   - oneoffs/opensearch-observability-setup-job.yaml
+  - opensearch-single-node-tune-cronjob.yaml
   - opensearch-prune-cronjob.yaml
   - fluent-bit-helmrelease.yaml
   - node-log-rotation-daemonset.yaml
@@ -50,6 +51,12 @@ configMapGenerator:
     namespace: logging
     files:
       - prune.py=scripts/opensearch_prune.py
+    options:
+      disableNameSuffixHash: true
+  - name: opensearch-single-node-tune-script
+    namespace: logging
+    files:
+      - tune.py=scripts/opensearch_single_node_tune.py
     options:
       disableNameSuffixHash: true
   - name: opensearch-observability-script
