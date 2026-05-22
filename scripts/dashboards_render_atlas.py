@@ -395,22 +395,14 @@ def gpu_pool_used_expr(scope_var):
 
 
 def namespace_gpu_share_expr(scope_var):
-    utilization_raw = gpu_utilization_raw(scope_var)
-    total_raw = f"(sum({utilization_raw}) or on() vector(0))"
-    capacity = gpu_capacity_percent()
-    utilization = f"100 * ({utilization_raw}) / clamp_min({capacity}, 1)"
-    total = f"(sum({utilization}) or on() vector(0))"
-    unused = (
-        'label_replace(clamp_min('
-        f"100 - {total}"
-        ', 0), "namespace", "unused", "", "") '
-        f"and on() ({total_raw} > 0)"
-    )
+    activity = gpu_utilization_raw(scope_var)
+    total = f"(sum({activity}) or on() vector(0))"
+    share = f"100 * ({activity}) / clamp_min({total}, 1)"
     idle = (
         'label_replace(vector(100), "namespace", "idle", "", "") '
-        f"and on() ({total_raw} == 0)"
+        f"and on() ({total} == 0)"
     )
-    return f"({utilization}) or ({unused}) or ({idle})"
+    return f"({share}) or ({idle})"
 
 
 PROBLEM_PODS_EXPR = (
@@ -1870,9 +1862,7 @@ OVERVIEW_PANEL_DESCRIPTIONS = {
     "Postgres Connections Used": "Current Postgres connections; lower leaves room for apps during spikes.",
     "Postgres Hottest Connections": "Database with the most active connections; high values identify the pressure source.",
     "Namespace CPU Share": "CPU share by namespace in the selected scope; big slices show who is using compute.",
-    "GPU Pool Used": "Current GPU utilization across the monitored GPU pool, normalized by active telemetry sources.",
-    "GPU Active Devices": "Active GPU devices compared with total monitored GPU devices.",
-    "Namespace GPU Utilization": "Instant GPU utilization normalized to the monitored GPU pool. Process-level namespace slices appear where available; unattributed covers GPU nodes without process attribution.",
+    "Namespace GPU Utilization": "Instant share of observed GPU compute activity by namespace. Host covers GPU work outside Kubernetes pods; idle appears only when observed GPU activity is zero.",
     "Namespace RAM Share": "Memory share by namespace in the selected scope; big slices show who may drive pressure.",
     "Worker Node CPU": "Worker CPU over time; lower is calmer, sustained high load may need rescheduling.",
     "Worker Node RAM": "Worker memory over time; lower is safer, sustained high use risks evictions.",
@@ -2871,39 +2861,6 @@ def build_overview():
     cpu_scope = "$namespace_scope_cpu"
     gpu_scope = "$namespace_scope_gpu"
     ram_scope = "$namespace_scope_ram"
-
-    panels.append(
-        stat_panel(
-            48,
-            "GPU Pool Used",
-            gpu_pool_used_expr(gpu_scope),
-            {"h": 2, "w": 4, "x": 8, "y": 21},
-            unit="percent",
-            decimals=1,
-            instant=True,
-            thresholds=PERCENT_THRESHOLDS,
-            links=overview_link("atlas-gpu"),
-            description=OVERVIEW_PANEL_DESCRIPTIONS["GPU Pool Used"],
-        )
-    )
-    panels.append(
-        stat_panel(
-            49,
-            "GPU Active Devices",
-            "",
-            {"h": 2, "w": 4, "x": 12, "y": 21},
-            unit="none",
-            decimals=0,
-            text_mode="name_and_value",
-            instant=True,
-            targets=[
-                {"expr": gpu_active_devices_expr(), "refId": "A", "legendFormat": "active"},
-                {"expr": gpu_total_devices_expr(), "refId": "B", "legendFormat": "total"},
-            ],
-            links=overview_link("atlas-gpu"),
-            description=OVERVIEW_PANEL_DESCRIPTIONS["GPU Active Devices"],
-        )
-    )
 
     panels.append(
         pie_panel(
@@ -5482,36 +5439,6 @@ def build_gpu_dashboard():
             unit="percent",
             transformations=[{"id": "labelsToFields", "options": {}}],
             description="DCGM labels the device utilization sample with GPU-consuming pods; multiple pods on one device can report the same value.",
-        )
-    )
-    panels.append(
-        stat_panel(
-            5,
-            "GPU Pool Used",
-            gpu_pool_used_expr(gpu_scope),
-            {"h": 3, "w": 6, "x": 0, "y": 16},
-            unit="percent",
-            decimals=1,
-            instant=True,
-            thresholds=PERCENT_THRESHOLDS,
-            description=OVERVIEW_PANEL_DESCRIPTIONS["GPU Pool Used"],
-        )
-    )
-    panels.append(
-        stat_panel(
-            6,
-            "GPU Active Devices",
-            "",
-            {"h": 3, "w": 6, "x": 6, "y": 16},
-            unit="none",
-            decimals=0,
-            text_mode="name_and_value",
-            instant=True,
-            targets=[
-                {"expr": gpu_active_devices_expr(), "refId": "A", "legendFormat": "active"},
-                {"expr": gpu_total_devices_expr(), "refId": "B", "legendFormat": "total"},
-            ],
-            description=OVERVIEW_PANEL_DESCRIPTIONS["GPU Active Devices"],
         )
     )
     return {
