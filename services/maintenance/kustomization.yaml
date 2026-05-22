@@ -38,6 +38,7 @@ resources:
   - metis-sentinel-arm64-daemonset.yaml
   - k3s-agent-restart-daemonset.yaml
   - titan-24-docker-daemonset.yaml
+  - titan-22-link-keeper-daemonset.yaml
   - node-image-sweeper-serviceaccount.yaml
   - node-image-sweeper-daemonset.yaml
   - metis-service.yaml
