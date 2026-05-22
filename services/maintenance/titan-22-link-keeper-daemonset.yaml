@@ -59,32 +59,28 @@ spec:
               while true; do
                 nsenter -t 1 -m -u -i -n -p -- /bin/sh -lc '
                   date -Is
-                  if ethtool enp5s0 | grep -q "Link detected: yes"; then
-                    ethtool enp5s0 | sed -n "1,25p" || true
-                    ip -br addr show enp5s0 || true
-                    exit 0
-                  fi
-
-                  echo "link down; attempting recovery"
                   ip link set enp5s0 up || true
                   ethtool --set-eee enp5s0 eee off || true
-                  ethtool -s enp5s0 advertise 0x80000000002f autoneg on || ethtool -s enp5s0 autoneg on || true
-                  sleep 5
+                  ethtool -s enp5s0 advertise 0x020 autoneg on || true
+                  sleep 3
 
-                  if ! ethtool enp5s0 | grep -q "Link detected: yes"; then
-                    echo "link still down after autoneg; trying forced 2.5G"
-                    ethtool -s enp5s0 speed 2500 duplex full autoneg off || true
-                    sleep 3
+                  stable=true
+                  for _ in 1 2 3 4 5; do
+                    if ! ethtool enp5s0 | grep -q "Link detected: yes"; then
+                      stable=false
+                    fi
+                    sleep 2
+                  done
+
+                  if [ "${stable}" != "true" ]; then
+                    echo "link not stable at 1G-only; falling back to 100M-only autoneg"
+                    ethtool -s enp5s0 advertise 0x008 autoneg on || true
+                    sleep 5
                   fi
 
-                  if ! ethtool enp5s0 | grep -q "Link detected: yes"; then
-                    echo "link still down after 2.5G; trying forced 1G"
-                    ethtool -s enp5s0 speed 1000 duplex full autoneg off || true
-                    sleep 3
-                  fi
-
+                  ethtool --show-eee enp5s0 || true
                   ethtool enp5s0 | sed -n "1,45p" || true
                   ip -br addr show enp5s0 || true
                 '
-                sleep 60
+                sleep 30
               done
