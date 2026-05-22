@@ -351,6 +351,14 @@ spec:
                         {{- end }}
                         {{ end }}
                   spec:
+                    affinity:
+                      nodeAffinity:
+                        requiredDuringSchedulingIgnoredDuringExecution:
+                          nodeSelectorTerms:
+                            - matchExpressions:
+                                - key: kubernetes.io/hostname
+                                  operator: NotIn
+                                  values: ["titan-13", "titan-15", "titan-17", "titan-19"]
                     serviceAccountName: mailu-vault-sync
                     automountServiceAccountToken: true
                     containers:
@@ -427,7 +435,7 @@ spec:
                             - matchExpressions:
                                 - key: kubernetes.io/hostname
                                   operator: NotIn
-                                  values: ["titan-14"]
+                                  values: ["titan-13", "titan-15", "titan-17", "titan-19"]
                     serviceAccountName: mailu-vault-sync
                     automountServiceAccountToken: true
                     containers:
@@ -499,6 +507,14 @@ spec:
                         {{- end }}
                         {{ end }}
                   spec:
+                    affinity:
+                      nodeAffinity:
+                        requiredDuringSchedulingIgnoredDuringExecution:
+                          nodeSelectorTerms:
+                            - matchExpressions:
+                                - key: kubernetes.io/hostname
+                                  operator: NotIn
+                                  values: ["titan-13", "titan-15", "titan-17", "titan-19"]
                     serviceAccountName: mailu-vault-sync
                     automountServiceAccountToken: true
                     containers:
@@ -568,6 +584,14 @@ spec:
                         {{- end }}
                         {{ end }}
                   spec:
+                    affinity:
+                      nodeAffinity:
+                        requiredDuringSchedulingIgnoredDuringExecution:
+                          nodeSelectorTerms:
+                            - matchExpressions:
+                                - key: kubernetes.io/hostname
+                                  operator: NotIn
+                                  values: ["titan-13", "titan-15", "titan-17", "titan-19"]
                     serviceAccountName: mailu-vault-sync
                     automountServiceAccountToken: true
                     containers:
@@ -637,6 +661,14 @@ spec:
                         {{- end }}
                         {{ end }}
                   spec:
+                    affinity:
+                      nodeAffinity:
+                        requiredDuringSchedulingIgnoredDuringExecution:
+                          nodeSelectorTerms:
+                            - matchExpressions:
+                                - key: kubernetes.io/hostname
+                                  operator: NotIn
+                                  values: ["titan-13", "titan-15", "titan-17", "titan-19"]
                     serviceAccountName: mailu-vault-sync
                     automountServiceAccountToken: true
                     containers:
@@ -713,7 +745,7 @@ spec:
                             - matchExpressions:
                                 - key: kubernetes.io/hostname
                                   operator: NotIn
-                                  values: ["titan-14"]
+                                  values: ["titan-13", "titan-15", "titan-17", "titan-19"]
                     serviceAccountName: mailu-vault-sync
                     automountServiceAccountToken: true
                     containers:
@@ -787,7 +819,7 @@ spec:
                             - matchExpressions:
                                 - key: kubernetes.io/hostname
                                   operator: NotIn
-                                  values: ["titan-14"]
+                                  values: ["titan-13", "titan-15", "titan-17", "titan-19"]
           - target:
               kind: Deployment
               name: mailu-tika
@@ -806,7 +838,7 @@ spec:
                             - matchExpressions:
                                 - key: kubernetes.io/hostname
                                   operator: NotIn
-                                  values: ["titan-14"]
+                                  values: ["titan-13", "titan-15", "titan-17", "titan-19"]
                         preferredDuringSchedulingIgnoredDuringExecution:
                           - weight: 100
                             preference:

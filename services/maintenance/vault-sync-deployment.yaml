@@ -18,6 +18,13 @@ spec:
     spec:
       nodeSelector:
         node-role.kubernetes.io/worker: "true"
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: longhorn-host
+                    operator: DoesNotExist
       serviceAccountName: maintenance-vault-sync
       containers:
         - name: sync

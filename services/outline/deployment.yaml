@@ -88,6 +88,8 @@ spec:
                   - key: hardware
                     operator: In
                     values: ["rpi4", "rpi5"]
+                  - key: longhorn-host
+                    operator: DoesNotExist
       containers:
         - name: outline
           image: outlinewiki/outline:1.2.0

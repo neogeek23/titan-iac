@@ -53,6 +53,8 @@ spec:
                   - key: kubernetes.io/arch
                     operator: In
                     values: ["amd64","arm64"]
+                  - key: longhorn-host
+                    operator: DoesNotExist
           preferredDuringSchedulingIgnoredDuringExecution:
             - weight: 100
               preference:
