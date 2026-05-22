@@ -23,7 +23,7 @@ spec:
               - key: kubernetes.io/hostname
                 operator: NotIn
                 values:
-                  - titan-05
+                  - titan-04
                   - titan-06
                   - titan-12
                   - titan-13
@@ -46,6 +46,7 @@ spec:
               - key: kubernetes.io/hostname
                 operator: NotIn
                 values:
+                  - titan-05
                   - titan-13
                   - titan-15
                   - titan-17
