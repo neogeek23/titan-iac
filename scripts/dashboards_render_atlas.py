@@ -376,17 +376,20 @@ def unattributed_gpu_usage():
 
 
 def namespace_gpu_share_expr(scope_var):
-    utilization = f"({nvidia_process_gpu_usage_by_namespace(scope_var)}) or ({unattributed_gpu_usage()})"
+    utilization_raw = f"({nvidia_process_gpu_usage_by_namespace(scope_var)}) or ({unattributed_gpu_usage()})"
+    total_raw = f"(sum({utilization_raw}) or on() vector(0))"
+    capacity = gpu_capacity_percent()
+    utilization = f"100 * ({utilization_raw}) / clamp_min({capacity}, 1)"
     total = f"(sum({utilization}) or on() vector(0))"
     unused = (
         'label_replace(clamp_min('
-        f"{gpu_capacity_percent()} - {total}"
+        f"100 - {total}"
         ', 0), "namespace", "unused", "", "") '
-        f"and on() ({total} > 0)"
+        f"and on() ({total_raw} > 0)"
     )
     idle = (
         'label_replace(vector(100), "namespace", "idle", "", "") '
-        f"and on() ({total} == 0)"
+        f"and on() ({total_raw} == 0)"
     )
     return f"({utilization}) or ({unused}) or ({idle})"
 
@@ -1393,15 +1396,18 @@ def table_panel(
     return panel
 
 
-def pie_panel(panel_id, title, expr, grid, *, links=None, description=None):
+def pie_panel(panel_id, title, expr, grid, *, links=None, description=None, instant=False):
     """Return a pie chart panel with readable namespace labels."""
+    target = {"expr": expr, "refId": "A", "legendFormat": "{{namespace}}"}
+    if instant:
+        target["instant"] = True
     panel = {
         "id": panel_id,
         "type": "piechart",
         "title": title,
         "datasource": PROM_DS,
         "gridPos": grid,
-        "targets": [{"expr": expr, "refId": "A", "legendFormat": "{{namespace}}"}],
+        "targets": [target],
         "fieldConfig": {
             "defaults": {
                 "unit": "percent",
@@ -1845,7 +1851,7 @@ OVERVIEW_PANEL_DESCRIPTIONS = {
     "Postgres Connections Used": "Current Postgres connections; lower leaves room for apps during spikes.",
     "Postgres Hottest Connections": "Database with the most active connections; high values identify the pressure source.",
     "Namespace CPU Share": "CPU share by namespace in the selected scope; big slices show who is using compute.",
-    "Namespace GPU Utilization": "Current NVIDIA process-level GPU utilization by namespace. Host covers non-Kubernetes processes; unused fills remaining capacity while active; idle appears only at zero activity.",
+    "Namespace GPU Utilization": "Instant NVIDIA process-level GPU utilization normalized to the monitored GPU pool. Host covers non-Kubernetes processes; unused fills remaining capacity; idle appears only at zero activity.",
     "Namespace RAM Share": "Memory share by namespace in the selected scope; big slices show who may drive pressure.",
     "Worker Node CPU": "Worker CPU over time; lower is calmer, sustained high load may need rescheduling.",
     "Worker Node RAM": "Worker memory over time; lower is safer, sustained high use risks evictions.",
@@ -2862,7 +2868,8 @@ def build_overview():
             namespace_gpu_share_expr(gpu_scope),
             {"h": 9, "w": 8, "x": 8, "y": 23},
             links=namespace_scope_links("namespace_scope_gpu"),
-            description="Current NVIDIA process-level GPU utilization by namespace. Host covers non-Kubernetes processes; unused fills remaining capacity while active; idle appears only at zero activity.",
+            description="Instant NVIDIA process-level GPU utilization normalized to the monitored GPU pool. Host covers non-Kubernetes processes; unused fills remaining capacity; idle appears only at zero activity.",
+            instant=True,
         )
     )
     panels.append(
@@ -5383,7 +5390,8 @@ def build_gpu_dashboard():
             namespace_gpu_share_expr(gpu_scope),
             {"h": 8, "w": 12, "x": 0, "y": 0},
             links=namespace_scope_links("namespace_scope_gpu"),
-            description="Current NVIDIA process-level GPU utilization by namespace. Host covers non-Kubernetes processes; unused fills remaining capacity while active; idle appears only at zero activity.",
+            description="Instant NVIDIA process-level GPU utilization normalized to the monitored GPU pool. Host covers non-Kubernetes processes; unused fills remaining capacity; idle appears only at zero activity.",
+            instant=True,
         )
     )
     panels.append(

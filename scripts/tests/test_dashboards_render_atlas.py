@@ -160,8 +160,11 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     assert "sum by (namespace)" in gpu_expr
     assert 'namespace", "shared"' not in gpu_expr
     assert "kube_node_labels" not in gpu_expr
+    assert "100 *" in gpu_expr
+    assert "100 -" in gpu_expr
     assert 'namespace", "unused"' in gpu_expr
     assert 'namespace", "idle"' in gpu_expr
+    assert panels_by_title["Namespace GPU Utilization"]["targets"][0]["instant"] is True
 
 
 def test_overview_and_testing_panels_all_have_concise_descriptions():
