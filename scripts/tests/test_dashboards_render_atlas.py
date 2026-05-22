@@ -166,6 +166,14 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     assert 'namespace", "idle"' in gpu_expr
     assert panels_by_title["Namespace GPU Utilization"]["targets"][0]["instant"] is True
 
+    gpu_pool_expr = panels_by_title["GPU Pool Used"]["targets"][0]["expr"]
+    assert "nvidia_namespace_gpu_sm_util_percent" in gpu_pool_expr
+    assert "nvidia_gpu_device_utilization_percent" in gpu_pool_expr
+    assert panels_by_title["GPU Pool Used"]["targets"][0]["instant"] is True
+    active_targets = panels_by_title["GPU Active Devices"]["targets"]
+    assert any("nvidia_gpu_device_utilization_percent > bool 0" in target["expr"] for target in active_targets)
+    assert any("count(nvidia_gpu_device_utilization_percent)" in target["expr"] for target in active_targets)
+
 
 def test_overview_and_testing_panels_all_have_concise_descriptions():
     mod = load_module()
