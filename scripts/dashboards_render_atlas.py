@@ -344,11 +344,12 @@ def namespace_ram_share_expr(scope_var):
 
 
 def nvidia_process_gpu_usage_by_namespace(scope_var):
-    return (
+    usage = (
         "sum by (namespace) ("
         f"nvidia_namespace_gpu_sm_util_percent{{{namespace_gpu_selector(scope_var)}}}"
         ")"
     )
+    return f"(({usage}) > 0)"
 
 
 def nvidia_process_gpu_present():
