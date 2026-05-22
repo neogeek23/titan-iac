@@ -171,7 +171,7 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     assert "nvidia_gpu_device_utilization_percent" in gpu_pool_expr
     assert panels_by_title["GPU Pool Used"]["targets"][0]["instant"] is True
     active_targets = panels_by_title["GPU Active Devices"]["targets"]
-    assert any("nvidia_gpu_device_utilization_percent > bool 0" in target["expr"] for target in active_targets)
+    assert any("nvidia_gpu_device_utilization_percent[5m]" in target["expr"] and "> bool 0" in target["expr"] for target in active_targets)
     assert any("count(nvidia_gpu_device_utilization_percent)" in target["expr"] for target in active_targets)
 
 

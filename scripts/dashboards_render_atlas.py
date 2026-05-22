@@ -352,38 +352,36 @@ def nvidia_process_gpu_usage_by_namespace(scope_var):
     return f"(({usage}) > 0)"
 
 
-def nvidia_process_gpu_present():
-    return "(count(nvidia_gpu_device_utilization_percent) or on() vector(0))"
+def nvidia_gpu_device_utilization():
+    return "max by (node,gpu,uuid,model) (last_over_time(nvidia_gpu_device_utilization_percent[5m]))"
+
+
+def legacy_gpu_util_without_process_exporter():
+    return f"(({gpu_util_by_node()}) unless on(node) ({nvidia_gpu_device_utilization()}))"
 
 
 def gpu_capacity_percent():
-    process_capacity = "100 * count(nvidia_gpu_device_utilization_percent)"
-    legacy_capacity = (
-        "100 * count("
-        f"{gpu_util_by_node()}"
-        ") unless on() nvidia_gpu_device_utilization_percent"
-    )
-    return f"(({process_capacity}) or ({legacy_capacity}) or on() vector(0))"
+    process_count = f"(count({nvidia_gpu_device_utilization()}) or on() vector(0))"
+    legacy_count = f"(count({legacy_gpu_util_without_process_exporter()}) or on() vector(0))"
+    return f"(100 * ({process_count} + {legacy_count}))"
 
 
 def gpu_active_devices_expr():
-    process_active = "sum(nvidia_gpu_device_utilization_percent > bool 0)"
-    legacy_active = f"sum(({gpu_util_by_node()}) > bool 0) unless on() nvidia_gpu_device_utilization_percent"
-    return f"(({process_active}) or ({legacy_active}) or on() vector(0))"
+    process_active = f"(sum(({nvidia_gpu_device_utilization()}) > bool 0) or on() vector(0))"
+    legacy_active = f"(sum(({legacy_gpu_util_without_process_exporter()}) > bool 0) or on() vector(0))"
+    return f"({process_active} + {legacy_active})"
 
 
 def gpu_total_devices_expr():
-    process_total = "count(nvidia_gpu_device_utilization_percent)"
-    legacy_total = f"count({gpu_util_by_node()}) unless on() nvidia_gpu_device_utilization_percent"
-    return f"(({process_total}) or ({legacy_total}) or on() vector(0))"
+    process_total = f"(count({nvidia_gpu_device_utilization()}) or on() vector(0))"
+    legacy_total = f"(count({legacy_gpu_util_without_process_exporter()}) or on() vector(0))"
+    return f"({process_total} + {legacy_total})"
 
 
 def unattributed_gpu_usage():
+    legacy_total = f"(sum({legacy_gpu_util_without_process_exporter()}) or on() vector(0))"
     return (
-        'label_replace((sum('
-        f"{gpu_util_by_node()}"
-        ') or on() vector(0)), "namespace", "unattributed", "", "") '
-        f"unless on() ({nvidia_process_gpu_present()} > 0)"
+        f'label_replace(({legacy_total} > 0), "namespace", "unattributed", "", "")'
     )
 
 
@@ -1872,9 +1870,9 @@ OVERVIEW_PANEL_DESCRIPTIONS = {
     "Postgres Connections Used": "Current Postgres connections; lower leaves room for apps during spikes.",
     "Postgres Hottest Connections": "Database with the most active connections; high values identify the pressure source.",
     "Namespace CPU Share": "CPU share by namespace in the selected scope; big slices show who is using compute.",
-    "GPU Pool Used": "Current process-level GPU utilization across the monitored NVIDIA GPU pool.",
-    "GPU Active Devices": "Active NVIDIA GPUs compared with total monitored NVIDIA GPUs.",
-    "Namespace GPU Utilization": "Instant NVIDIA process-level GPU utilization normalized to the monitored GPU pool. Host covers non-Kubernetes processes; unused fills remaining capacity; idle appears only at zero activity.",
+    "GPU Pool Used": "Current GPU utilization across the monitored GPU pool, normalized by active telemetry sources.",
+    "GPU Active Devices": "Active GPU devices compared with total monitored GPU devices.",
+    "Namespace GPU Utilization": "Instant GPU utilization normalized to the monitored GPU pool. Process-level namespace slices appear where available; unattributed covers GPU nodes without process attribution.",
     "Namespace RAM Share": "Memory share by namespace in the selected scope; big slices show who may drive pressure.",
     "Worker Node CPU": "Worker CPU over time; lower is calmer, sustained high load may need rescheduling.",
     "Worker Node RAM": "Worker memory over time; lower is safer, sustained high use risks evictions.",
@@ -2924,7 +2922,7 @@ def build_overview():
             namespace_gpu_share_expr(gpu_scope),
             {"h": 9, "w": 8, "x": 8, "y": 23},
             links=namespace_scope_links("namespace_scope_gpu"),
-            description="Instant NVIDIA process-level GPU utilization normalized to the monitored GPU pool. Host covers non-Kubernetes processes; unused fills remaining capacity; idle appears only at zero activity.",
+            description=OVERVIEW_PANEL_DESCRIPTIONS["Namespace GPU Utilization"],
             instant=True,
         )
     )
@@ -5446,7 +5444,7 @@ def build_gpu_dashboard():
             namespace_gpu_share_expr(gpu_scope),
             {"h": 8, "w": 12, "x": 0, "y": 0},
             links=namespace_scope_links("namespace_scope_gpu"),
-            description="Instant NVIDIA process-level GPU utilization normalized to the monitored GPU pool. Host covers non-Kubernetes processes; unused fills remaining capacity; idle appears only at zero activity.",
+            description=OVERVIEW_PANEL_DESCRIPTIONS["Namespace GPU Utilization"],
             instant=True,
         )
     )
