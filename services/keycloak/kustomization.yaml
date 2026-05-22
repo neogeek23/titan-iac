@@ -12,6 +12,7 @@ resources:
   - deployment.yaml
   - oneoffs/realm-settings-job.yaml
   - oneoffs/portal-admin-client-secret-ensure-job.yaml
+  - oneoffs/portal-groups-scope-ensure-job.yaml
   - oneoffs/portal-e2e-client-job.yaml
   - oneoffs/portal-e2e-target-client-job.yaml
   - oneoffs/portal-e2e-token-exchange-permissions-job.yaml
