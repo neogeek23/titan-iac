@@ -13,6 +13,8 @@ spec:
       app: collabora
   template:
     metadata:
+      annotations:
+        descheduler.alpha.kubernetes.io/evict: "false"
       labels:
         app: collabora
     spec:
