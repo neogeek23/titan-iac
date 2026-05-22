@@ -88,8 +88,9 @@ spec:
                   - key: hardware
                     operator: In
                     values: ["rpi4", "rpi5"]
-                  - key: longhorn-host
-                    operator: DoesNotExist
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values: ["titan-13", "titan-15", "titan-17", "titan-19"]
       containers:
         - name: outline
           image: outlinewiki/outline:1.2.0

@@ -61,8 +61,9 @@ spec:
                     operator: DoesNotExist
                   - key: node-role.kubernetes.io/master
                     operator: DoesNotExist
-                  - key: longhorn-host
-                    operator: DoesNotExist
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values: ["titan-13", "titan-15", "titan-17", "titan-19"]
           preferredDuringSchedulingIgnoredDuringExecution:
             - weight: 100
               preference:

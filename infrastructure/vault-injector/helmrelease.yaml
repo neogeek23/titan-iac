@@ -46,8 +46,9 @@ spec:
           requiredDuringSchedulingIgnoredDuringExecution:
             nodeSelectorTerms:
               - matchExpressions:
-                  - key: longhorn-host
-                    operator: DoesNotExist
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values: ["titan-13", "titan-15", "titan-17", "titan-19"]
           preferredDuringSchedulingIgnoredDuringExecution:
             - weight: 100
               preference:
@@ -60,7 +61,7 @@ spec:
                 matchExpressions:
                   - key: kubernetes.io/hostname
                     operator: NotIn
-                    values: ["titan-13", "titan-14", "titan-15", "titan-17", "titan-18", "titan-19"]
+                    values: ["titan-13", "titan-15", "titan-17", "titan-19"]
             - weight: 80
               preference:
                 matchExpressions:
