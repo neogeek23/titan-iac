@@ -5388,7 +5388,7 @@ def build_gpu_dashboard():
             {"h": 8, "w": 12, "x": 12, "y": 8},
             unit="percent",
             transformations=[{"id": "labelsToFields", "options": {}}],
-            description="DCGM labels the device utilization sample with GPU-consuming pods; shared-GPU pods can report the same device value.",
+            description="DCGM labels the device utilization sample with GPU-consuming pods; multiple pods on one device can report the same value.",
         )
     )
     return {
