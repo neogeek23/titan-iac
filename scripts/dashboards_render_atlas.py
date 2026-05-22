@@ -261,7 +261,7 @@ def namespace_ram_raw(scope_var):
 
 
 def namespace_gpu_usage_instant(scope_var):
-    return gpu_usage_by_namespace(scope_var)
+    return nvidia_process_gpu_usage_by_namespace(scope_var)
 
 
 def jetson_gpu_util_by_node():
@@ -343,21 +343,51 @@ def namespace_ram_share_expr(scope_var):
     return namespace_share_expr(namespace_ram_raw(scope_var))
 
 
-def current_gpu_claim_count(scope_var):
-    requests_by_ns = gpu_requests_by_namespace(scope_var)
-    return f"(count(({requests_by_ns}) > 0) or on() vector(0))"
+def nvidia_process_gpu_usage_by_namespace(scope_var):
+    return (
+        "sum by (namespace) ("
+        f"nvidia_namespace_gpu_sm_util_percent{{{namespace_gpu_selector(scope_var)}}}"
+        ")"
+    )
+
+
+def nvidia_process_gpu_present():
+    return "(count(nvidia_gpu_device_utilization_percent) or on() vector(0))"
+
+
+def gpu_capacity_percent():
+    process_capacity = "100 * count(nvidia_gpu_device_utilization_percent)"
+    legacy_capacity = (
+        "100 * count("
+        f"{gpu_util_by_node()}"
+        ") unless on() nvidia_gpu_device_utilization_percent"
+    )
+    return f"(({process_capacity}) or ({legacy_capacity}) or on() vector(0))"
+
+
+def unattributed_gpu_usage():
+    return (
+        'label_replace((sum('
+        f"{gpu_util_by_node()}"
+        ') or on() vector(0)), "namespace", "unattributed", "", "") '
+        f"unless on() ({nvidia_process_gpu_present()} > 0)"
+    )
 
 
 def namespace_gpu_share_expr(scope_var):
-    utilization = (
-        f"avg_over_time(({gpu_usage_by_namespace(scope_var)})[$__range:$__interval]) "
-        f"and on(namespace) (({gpu_requests_by_namespace(scope_var)}) > 0)"
+    utilization = f"({nvidia_process_gpu_usage_by_namespace(scope_var)}) or ({unattributed_gpu_usage()})"
+    total = f"(sum({utilization}) or on() vector(0))"
+    unused = (
+        'label_replace(clamp_min('
+        f"{gpu_capacity_percent()} - {total}"
+        ', 0), "namespace", "unused", "", "") '
+        f"and on() ({total} > 0)"
     )
     idle = (
         'label_replace(vector(100), "namespace", "idle", "", "") '
-        f"and on() ({current_gpu_claim_count(scope_var)} == 0)"
+        f"and on() ({total} == 0)"
     )
-    return f"({utilization}) or ({idle})"
+    return f"({utilization}) or ({unused}) or ({idle})"
 
 
 PROBLEM_PODS_EXPR = (
@@ -1814,7 +1844,7 @@ OVERVIEW_PANEL_DESCRIPTIONS = {
     "Postgres Connections Used": "Current Postgres connections; lower leaves room for apps during spikes.",
     "Postgres Hottest Connections": "Database with the most active connections; high values identify the pressure source.",
     "Namespace CPU Share": "CPU share by namespace in the selected scope; big slices show who is using compute.",
-    "Namespace GPU Utilization": "Measured GPU utilization attributed to namespaces with current GPU claims. Idle appears only when no namespace in scope currently claims a GPU.",
+    "Namespace GPU Utilization": "Current NVIDIA process-level GPU utilization by namespace. Host covers non-Kubernetes processes; unused fills remaining capacity while active; idle appears only at zero activity.",
     "Namespace RAM Share": "Memory share by namespace in the selected scope; big slices show who may drive pressure.",
     "Worker Node CPU": "Worker CPU over time; lower is calmer, sustained high load may need rescheduling.",
     "Worker Node RAM": "Worker memory over time; lower is safer, sustained high use risks evictions.",
@@ -2831,7 +2861,7 @@ def build_overview():
             namespace_gpu_share_expr(gpu_scope),
             {"h": 9, "w": 8, "x": 8, "y": 23},
             links=namespace_scope_links("namespace_scope_gpu"),
-            description="Measured GPU utilization is attributed to namespaces with current GPU claims. Idle appears only when no namespace in scope currently claims a GPU.",
+            description="Current NVIDIA process-level GPU utilization by namespace. Host covers non-Kubernetes processes; unused fills remaining capacity while active; idle appears only at zero activity.",
         )
     )
     panels.append(
@@ -5352,20 +5382,20 @@ def build_gpu_dashboard():
             namespace_gpu_share_expr(gpu_scope),
             {"h": 8, "w": 12, "x": 0, "y": 0},
             links=namespace_scope_links("namespace_scope_gpu"),
-            description="Measured GPU utilization is attributed to namespaces with current GPU claims. Idle appears only when no namespace in scope currently claims a GPU.",
+            description="Current NVIDIA process-level GPU utilization by namespace. Host covers non-Kubernetes processes; unused fills remaining capacity while active; idle appears only at zero activity.",
         )
     )
     panels.append(
         timeseries_panel(
             2,
-            "GPU Activity by Reservation",
+            "GPU Process Util by Namespace",
             namespace_gpu_usage_instant(gpu_scope),
             {"h": 8, "w": 12, "x": 12, "y": 0},
             unit="percent",
             legend="{{namespace}}",
             legend_display="table",
             legend_placement="right",
-            description="Node/device GPU activity attributed by each namespace's GPU reservation on that node.",
+            description="NVML process-level SM utilization by namespace. Host covers GPU work outside Kubernetes pods.",
         )
     )
     panels.append(

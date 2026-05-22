@@ -155,13 +155,12 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     assert 'pvc_backup_(count|last_success_timestamp_seconds|health_reason)' in pvc_backup_expr
 
     gpu_expr = panels_by_title["Namespace GPU Utilization"]["targets"][0]["expr"]
-    assert "DCGM_FI_DEV_GPU_UTIL" in gpu_expr
+    assert "nvidia_namespace_gpu_sm_util_percent" in gpu_expr
+    assert "nvidia_gpu_device_utilization_percent" in gpu_expr
     assert "sum by (namespace)" in gpu_expr
     assert 'namespace", "shared"' not in gpu_expr
     assert "kube_node_labels" not in gpu_expr
-    assert "avg_over_time(" in gpu_expr
-    assert 'resource=~"nvidia(_com_|[.]com/)gpu.*"' in gpu_expr
-    assert "and on(namespace)" in gpu_expr
+    assert 'namespace", "unused"' in gpu_expr
     assert 'namespace", "idle"' in gpu_expr
 
 
