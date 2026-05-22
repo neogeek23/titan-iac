@@ -8,7 +8,7 @@ metadata:
     app: monero-p2pool
     atlas.bstein.dev/workload-profile: heavy
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels: { app: monero-p2pool }
   template:

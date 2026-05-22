@@ -19,6 +19,7 @@ spec:
     spec:
       priorityClassName: scavenger
       nodeSelector:
+        atlas.bstein.dev/crypto-mining-enabled: "true"
         node-role.kubernetes.io/worker: "true"
       affinity:
         nodeAffinity:
