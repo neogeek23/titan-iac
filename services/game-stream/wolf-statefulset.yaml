@@ -51,6 +51,8 @@ spec:
               value: all
             - name: NVIDIA_VISIBLE_DEVICES
               value: all
+            - name: NVIDIA_DRIVER_VOLUME_NAME
+              value: nvidia-driver-vol
           securityContext:
             privileged: true
           resources:
@@ -75,6 +77,8 @@ spec:
               mountPath: /dev
             - name: udev
               mountPath: /run/udev
+            - name: nvidia-driver-volume
+              mountPath: /usr/nvidia
         - name: wolf-api-proxy
           image: ghcr.io/games-on-whales/wolf:stable
           imagePullPolicy: IfNotPresent
@@ -169,4 +173,8 @@ spec:
         - name: udev
           hostPath:
             path: /run/udev
+            type: Directory
+        - name: nvidia-driver-volume
+          hostPath:
+            path: /var/lib/docker/volumes/nvidia-driver-vol/_data
             type: Directory
