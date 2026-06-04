@@ -602,18 +602,28 @@ PLATFORM_TEST_SUITE_NAMES = [
     "metis",
     "ananke",
     "atlasbot",
-    "lesavka",
     "pegasus",
     "soteria",
     "titan_iac",
-    "typhon",
     "bstein_home",
     "data_prepper",
 ]
 PLATFORM_TEST_SUCCESS_STATUS = "ok|passed|success"
 PLATFORM_TEST_NON_FAILURE_STATUS = f"{PLATFORM_TEST_SUCCESS_STATUS}|not_applicable|skipped|na|n/a"
+PLATFORM_TEST_ALWAYS_REQUIRED_CHECK_REGEX = (
+    "tests|coverage|loc|style|docs_naming|gate_glue|sonarqube"
+)
 PLATFORM_TEST_STANDARD_CHECK_REGEX = (
     "tests|coverage|loc|style|docs_naming|gate_glue|sonarqube|supply_chain"
+)
+PLATFORM_TEST_SUPPLY_CHAIN_REQUIRED_SUITES = [
+    "ariadne",
+    "atlasbot",
+    "bstein_home",
+    "data_prepper",
+]
+PLATFORM_TEST_SUPPLY_CHAIN_REQUIRED_MATCHER = "|".join(
+    PLATFORM_TEST_SUPPLY_CHAIN_REQUIRED_SUITES
 )
 PLATFORM_TEST_CI_JOB = "platform-quality-ci"
 PLATFORM_TEST_EXPORT_FILTER = f'exported_job="{PLATFORM_TEST_CI_JOB}"'
@@ -622,11 +632,9 @@ PLATFORM_TEST_SUITE_VALUE_BY_NAME = {
     "metis": "metis",
     "ananke": "ananke",
     "atlasbot": "atlasbot",
-    "lesavka": "lesavka",
     "pegasus": "pegasus|pegasus-health|pegasus_health",
     "soteria": "soteria",
     "titan_iac": "titan_iac|titan-iac",
-    "typhon": "typhon",
     "bstein_home": "bstein_home|bstein-home",
     "data_prepper": "data_prepper|data-prepper",
 }
@@ -635,11 +643,9 @@ PLATFORM_TEST_JENKINS_JOB_BY_SUITE = {
     "metis": "metis",
     "ananke": "ananke",
     "atlasbot": "atlasbot",
-    "lesavka": "lesavka",
     "pegasus": "pegasus",
     "soteria": "Soteria",
     "titan_iac": "titan-iac",
-    "typhon": "typhon",
     "bstein_home": "bstein-dev-home",
     "data_prepper": "data-prepper",
 }
@@ -785,6 +791,28 @@ def platform_check_rollup_status_expr(
     )
 
 
+def platform_required_check_rollup_status_expr(
+    suite_matcher: str,
+    *,
+    branch_matcher: str = 'branch!=""',
+    status_matcher: str = 'status!=""',
+) -> str:
+    """Return check status rollups for checks that are enforced for the suite."""
+    always_required = platform_check_rollup_status_expr(
+        suite_matcher,
+        branch_matcher=branch_matcher,
+        check_matcher=f'check=~"{PLATFORM_TEST_ALWAYS_REQUIRED_CHECK_REGEX}"',
+        status_matcher=status_matcher,
+    )
+    required_supply_chain = platform_check_rollup_status_expr(
+        f'{suite_matcher},suite=~"{PLATFORM_TEST_SUPPLY_CHAIN_REQUIRED_MATCHER}"',
+        branch_matcher=branch_matcher,
+        check_matcher='check="supply_chain"',
+        status_matcher=status_matcher,
+    )
+    return f"(({always_required}) or ({required_supply_chain}))"
+
+
 PLATFORM_TEST_SUCCESS_RATE_SUITE_TARGETS = [
     {
         "refId": chr(ord("A") + index),
@@ -832,23 +860,25 @@ PLATFORM_TEST_CHECK_ROLLUP_SELECTOR = platform_check_rollup_status_expr(
     check_matcher=f'check=~"{PLATFORM_TEST_STANDARD_CHECK_REGEX}"',
 )
 PLATFORM_TEST_CHECK_ROLLUP_OK_SELECTOR = (
-    platform_check_rollup_status_expr(
+    platform_required_check_rollup_status_expr(
         PLATFORM_TEST_CHECK_ROLLUP_MATCHERS,
         branch_matcher=PLATFORM_TEST_PRIMARY_BRANCH_MATCHER,
-        check_matcher=f'check=~"{PLATFORM_TEST_STANDARD_CHECK_REGEX}"',
         status_matcher=f'status=~"{PLATFORM_TEST_NON_FAILURE_STATUS}"',
     )
 )
 PLATFORM_TEST_CHECK_ROLLUP_FAILED_SELECTOR = (
-    platform_check_rollup_status_expr(
+    platform_required_check_rollup_status_expr(
         PLATFORM_TEST_CHECK_ROLLUP_MATCHERS,
         branch_matcher=PLATFORM_TEST_PRIMARY_BRANCH_MATCHER,
-        check_matcher=f'check=~"{PLATFORM_TEST_STANDARD_CHECK_REGEX}"',
         status_matcher=f'status!~"{PLATFORM_TEST_NON_FAILURE_STATUS}"',
     )
 )
+PLATFORM_TEST_REQUIRED_CHECK_ROLLUP_SELECTOR = platform_required_check_rollup_status_expr(
+    PLATFORM_TEST_CHECK_ROLLUP_MATCHERS,
+    branch_matcher=PLATFORM_TEST_PRIMARY_BRANCH_MATCHER,
+)
 PLATFORM_TEST_CHECK_ROLLUP_SEEN_FLAGS = (
-    f'clamp_max(max by (suite, check) (({PLATFORM_TEST_CHECK_ROLLUP_SELECTOR}) > 0), 1)'
+    f'clamp_max(max by (suite, check) (({PLATFORM_TEST_REQUIRED_CHECK_ROLLUP_SELECTOR}) > 0), 1)'
 )
 PLATFORM_TEST_CHECK_ROLLUP_FAILED_FLAGS = (
     f'clamp_max(max by (suite, check) (({PLATFORM_TEST_CHECK_ROLLUP_FAILED_SELECTOR}) > 0), 1)'
@@ -1969,18 +1999,17 @@ def build_overview():
         )
 
     def overview_platform_test_success_targets():
+        display_names = {
+            "titan_iac": "titan-iac",
+            "bstein_home": "bstein-home",
+            "data_prepper": "data-prepper",
+        }
         suites = [
-            ("ariadne", "ariadne"),
-            ("metis", "metis"),
-            ("ananke", "ananke"),
-            ("atlasbot", "atlasbot"),
-            ("lesavka", "lesavka"),
-            ("pegasus", "pegasus|pegasus-health|pegasus_health"),
-            ("soteria", "soteria"),
-            ("titan-iac", "titan-iac|titan_iac"),
-            ("bstein-home", "bstein-home|bstein_home"),
-            ("arcanagon", "arcanagon"),
-            ("data-prepper", "data-prepper|data_prepper"),
+            (
+                display_names.get(suite, suite),
+                PLATFORM_TEST_SUITE_VALUE_BY_NAME.get(suite, suite),
+            )
+            for suite in PLATFORM_TEST_SUITE_NAMES
         ]
         targets = []
         for index, (legend, suite_regex) in enumerate(suites):
@@ -3974,28 +4003,25 @@ def build_jobs_dashboard():
     selected_suite_zero = f"(0 * ({selected_suite_universe}))"
     selected_suite_missing = f"(({selected_suite_zero}) - 1)"
 
-    def _latest_check_status_value(
-        check_matcher: str = 'check!=""',
+    def _latest_required_check_status_value(
         status_matcher: str = 'status!=""',
     ) -> str:
-        selector = platform_check_rollup_status_expr(
+        selector = platform_required_check_rollup_status_expr(
             f'suite=~"{suite_var}"',
             branch_matcher=f'branch!="",branch=~"{branch_var}"',
-            check_matcher=check_matcher,
             status_matcher=status_matcher,
         )
         return selector
 
-    def _latest_check_flags(
-        check_matcher: str = 'check!=""',
+    def _latest_required_check_flags(
         status_matcher: str = 'status!=""',
     ) -> str:
-        values = _latest_check_status_value(check_matcher, status_matcher)
+        values = _latest_required_check_status_value(status_matcher)
         return f"clamp_max(max by (suite, check) (({values}) > 0), 1)"
 
-    def _latest_healthy_check_flags(check_matcher: str = 'check!=""') -> str:
-        ok_flags = _latest_check_flags(check_matcher, f'status=~"{non_failure}"')
-        failed_flags = _latest_check_flags(check_matcher, f'status!~"{non_failure}"')
+    def _latest_healthy_required_check_flags() -> str:
+        ok_flags = _latest_required_check_flags(f'status=~"{non_failure}"')
+        failed_flags = _latest_required_check_flags(f'status!~"{non_failure}"')
         return f"(({ok_flags}) unless on(suite, check) ({failed_flags}))"
 
     suite_universe = " or ".join(
@@ -4031,9 +4057,8 @@ def build_jobs_dashboard():
         f'or on(suite) ({selected_suite_missing})'
     )
     non_failure = PLATFORM_TEST_NON_FAILURE_STATUS
-    standard_check_matcher = f'check=~"{PLATFORM_TEST_STANDARD_CHECK_REGEX}"'
-    current_gate_seen_vector = _latest_check_flags(standard_check_matcher)
-    current_gate_ok_vector = _latest_healthy_check_flags(standard_check_matcher)
+    current_gate_seen_vector = _latest_required_check_flags()
+    current_gate_ok_vector = _latest_healthy_required_check_flags()
     current_gate_ok_checks = (
         f"sum by (suite) ({current_gate_ok_vector})"
     )

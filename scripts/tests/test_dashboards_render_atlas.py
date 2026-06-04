@@ -161,18 +161,10 @@ def test_overview_uses_readable_quality_power_and_gitops_panels():
     assert 'namespace", "shared"' not in gpu_expr
     assert "kube_node_labels" not in gpu_expr
     assert "100 *" in gpu_expr
-    assert "100 -" in gpu_expr
-    assert 'namespace", "unused"' in gpu_expr
+    assert "100 -" not in gpu_expr
+    assert 'namespace", "unattributed"' in gpu_expr
     assert 'namespace", "idle"' in gpu_expr
     assert panels_by_title["Namespace GPU Utilization"]["targets"][0]["instant"] is True
-
-    gpu_pool_expr = panels_by_title["GPU Pool Used"]["targets"][0]["expr"]
-    assert "nvidia_namespace_gpu_sm_util_percent" in gpu_pool_expr
-    assert "nvidia_gpu_device_utilization_percent" in gpu_pool_expr
-    assert panels_by_title["GPU Pool Used"]["targets"][0]["instant"] is True
-    active_targets = panels_by_title["GPU Active Devices"]["targets"]
-    assert any("nvidia_gpu_device_utilization_percent[5m]" in target["expr"] and "> bool 0" in target["expr"] for target in active_targets)
-    assert any("count(nvidia_gpu_device_utilization_percent)" in target["expr"] for target in active_targets)
 
 
 def test_overview_and_testing_panels_all_have_concise_descriptions():
@@ -205,13 +197,17 @@ def test_testing_suite_variable_uses_canonical_values_only():
     variable = mod.testing_suite_variable()
     canonical_matcher = "|".join(mod.PLATFORM_TEST_SUITE_NAMES)
     legacy_names = {"bstein-home", "data-prepper", "titan-iac", "pegasus-health"}
+    out_of_scope_names = {"arcanagon", "lesavka", "typhon"}
 
     assert variable["allValue"] == canonical_matcher
     assert not any(alias in variable["query"] for alias in legacy_names)
     assert not any(alias in variable["allValue"] for alias in legacy_names)
+    assert not any(name in variable["query"] for name in out_of_scope_names)
+    assert not any(name in variable["allValue"] for name in out_of_scope_names)
     assert [option["value"] for option in variable["options"]] == mod.PLATFORM_TEST_SUITE_NAMES
-    assert "lesavka" in variable["allValue"]
-    assert "typhon" in variable["allValue"]
+    assert not any(
+        option["value"] in out_of_scope_names for option in variable["options"]
+    )
 
 
 def test_testing_dashboard_is_public_but_jobs_dashboard_remains_internal():
@@ -267,6 +263,10 @@ def test_jobs_dashboard_separates_current_gate_health_from_reliability():
     assert '.*_quality_gate_checks_total' not in current_gate_expr
     assert "last_over_time" not in current_gate_expr
     assert 'label_replace' not in current_gate_expr
+    assert f'check=~"{mod.PLATFORM_TEST_ALWAYS_REQUIRED_CHECK_REGEX}"' in current_gate_expr
+    assert f'suite=~"{mod.PLATFORM_TEST_SUPPLY_CHAIN_REQUIRED_MATCHER}"' in current_gate_expr
+    assert 'check="supply_chain"' in current_gate_expr
+    assert f'check=~"{mod.PLATFORM_TEST_STANDARD_CHECK_REGEX}"' not in current_gate_expr
     assert 'status=~"ok|passed|success|not_applicable|skipped|na|n/a"' in current_gate_expr
     assert 'status!~"ok|passed|success|not_applicable|skipped|na|n/a"' in current_gate_expr
     assert "unless on(suite, check)" in current_gate_expr
