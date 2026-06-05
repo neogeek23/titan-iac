@@ -1140,6 +1140,7 @@ data:
                   "sort": "none"
                 }
               },
+              "timeFrom": "7d",
               "links": [
                 {
                   "title": "Open Jenkins",
@@ -1300,6 +1301,7 @@ data:
                   "mode": "multi"
                 }
               },
+              "timeFrom": "7d",
               "description": "Twenty-four-hour rolling quality-gate run counts for the selected suite/branch scope. This is volume, not a pass-rate percentage."
             },
             {
@@ -1379,7 +1381,8 @@ data:
                   "mode": "single",
                   "sort": "none"
                 }
-              }
+              },
+              "timeFrom": "7d"
             },
             {
               "id": 14,
@@ -1458,7 +1461,8 @@ data:
                   "mode": "single",
                   "sort": "none"
                 }
-              }
+              },
+              "timeFrom": "7d"
             }
           ],
           "description": "Recent CI run, coverage, LOC, and raw test-result trends for selected suites."
@@ -1552,7 +1556,8 @@ data:
                   "mode": "single",
                   "sort": "none"
                 }
-              }
+              },
+              "timeFrom": "7d"
             },
             {
               "id": 131,
@@ -1631,7 +1636,8 @@ data:
                   "mode": "single",
                   "sort": "none"
                 }
-              }
+              },
+              "timeFrom": "7d"
             },
             {
               "id": 132,
@@ -1710,7 +1716,8 @@ data:
                   "mode": "single",
                   "sort": "none"
                 }
-              }
+              },
+              "timeFrom": "7d"
             },
             {
               "id": 133,
@@ -1789,7 +1796,8 @@ data:
                   "mode": "single",
                   "sort": "none"
                 }
-              }
+              },
+              "timeFrom": "7d"
             },
             {
               "id": 134,
@@ -1868,7 +1876,8 @@ data:
                   "mode": "single",
                   "sort": "none"
                 }
-              }
+              },
+              "timeFrom": "7d"
             },
             {
               "id": 135,
@@ -1947,7 +1956,8 @@ data:
                   "mode": "single",
                   "sort": "none"
                 }
-              }
+              },
+              "timeFrom": "7d"
             },
             {
               "id": 136,
@@ -2026,7 +2036,8 @@ data:
                   "mode": "single",
                   "sort": "none"
                 }
-              }
+              },
+              "timeFrom": "7d"
             }
           ],
           "description": "Failure percent by check family; blue is zero failures, warmer colors show blockers."
@@ -2120,7 +2131,8 @@ data:
                   "mode": "single",
                   "sort": "none"
                 }
-              }
+              },
+              "timeFrom": "7d"
             },
             {
               "id": 139,
@@ -2199,7 +2211,8 @@ data:
                   "mode": "single",
                   "sort": "none"
                 }
-              }
+              },
+              "timeFrom": "7d"
             },
             {
               "id": 140,
@@ -2278,7 +2291,8 @@ data:
                   "mode": "single",
                   "sort": "none"
                 }
-              }
+              },
+              "timeFrom": "7d"
             },
             {
               "id": 141,
@@ -2357,7 +2371,8 @@ data:
                   "mode": "single",
                   "sort": "none"
                 }
-              }
+              },
+              "timeFrom": "7d"
             },
             {
               "id": 142,
@@ -2436,7 +2451,8 @@ data:
                   "mode": "single",
                   "sort": "none"
                 }
-              }
+              },
+              "timeFrom": "7d"
             },
             {
               "id": 143,
@@ -2515,7 +2531,8 @@ data:
                   "mode": "single",
                   "sort": "none"
                 }
-              }
+              },
+              "timeFrom": "7d"
             },
             {
               "id": 144,
@@ -2594,7 +2611,8 @@ data:
                   "mode": "single",
                   "sort": "none"
                 }
-              }
+              },
+              "timeFrom": "7d"
             }
           ],
           "description": "Healthy percent by check family; blue means all selected checks are good."
@@ -4629,7 +4647,8 @@ data:
                   "mode": "single",
                   "sort": "none"
                 }
-              }
+              },
+              "timeFrom": "7d"
             }
           ],
           "description": "SonarQube availability, projects, fetch errors, and gate status."

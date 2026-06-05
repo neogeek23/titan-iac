@@ -4492,6 +4492,7 @@ def build_jobs_dashboard():
         legend_display="list",
         legend_placement="bottom",
         legend_calcs=[],
+        time_from=PLATFORM_TEST_HISTORY_WINDOW,
     )
     run_volume_panel["description"] = (
         "Twenty-four-hour rolling quality-gate run counts for the selected suite/branch scope. "
@@ -4507,32 +4508,32 @@ def build_jobs_dashboard():
     }
     panels.append(run_volume_panel)
 
-    panels.append(
-        state_timeline_panel(
-            13,
-            "Coverage History by Suite",
-            coverage_history_by_suite,
-            {"h": 8, "w": 8, "x": 8, "y": 21},
-            thresholds=coverage_thresholds,
-            description=(
-                "Latest reported line coverage per suite over time. Coverage is separate "
-                "from LOC compliance so one signal cannot hide the other."
-            ),
-        )
+    coverage_history_panel = state_timeline_panel(
+        13,
+        "Coverage History by Suite",
+        coverage_history_by_suite,
+        {"h": 8, "w": 8, "x": 8, "y": 21},
+        thresholds=coverage_thresholds,
+        description=(
+            "Latest reported line coverage per suite over time. Coverage is separate "
+            "from LOC compliance so one signal cannot hide the other."
+        ),
     )
-    panels.append(
-        state_timeline_panel(
-            14,
-            "Files <=500 LOC History by Suite",
-            loc_limit_compliance_history,
-            {"h": 8, "w": 8, "x": 16, "y": 21},
-            thresholds=success_thresholds,
-            description=(
-                "Percent of LOC-gated source files at or under the 500-line limit. "
-                "This uses the existing file-count telemetry; longest-file history needs a new publisher metric."
-            ),
-        )
+    coverage_history_panel["timeFrom"] = PLATFORM_TEST_HISTORY_WINDOW
+    panels.append(coverage_history_panel)
+    loc_history_panel = state_timeline_panel(
+        14,
+        "Files <=500 LOC History by Suite",
+        loc_limit_compliance_history,
+        {"h": 8, "w": 8, "x": 16, "y": 21},
+        thresholds=success_thresholds,
+        description=(
+            "Percent of LOC-gated source files at or under the 500-line limit. "
+            "This uses the existing file-count telemetry; longest-file history needs a new publisher metric."
+        ),
     )
+    loc_history_panel["timeFrom"] = PLATFORM_TEST_HISTORY_WINDOW
+    panels.append(loc_history_panel)
 
     check_dimensions = [
         ("Tests", check_regex_tests),
@@ -4562,6 +4563,7 @@ def build_jobs_dashboard():
                 thresholds=trend_thresholds,
                 description=trend_description,
             )
+            panel["timeFrom"] = PLATFORM_TEST_HISTORY_WINDOW
             panels.append(panel)
         for index, (label, regex) in enumerate(check_dimensions[4:]):
             panel = state_timeline_panel(
@@ -4572,6 +4574,7 @@ def build_jobs_dashboard():
                 thresholds=trend_thresholds,
                 description=trend_description,
             )
+            panel["timeFrom"] = PLATFORM_TEST_HISTORY_WINDOW
             panels.append(panel)
 
     _append_check_trends(130, "Failure Rate", True, 29)
@@ -4672,6 +4675,7 @@ def build_jobs_dashboard():
             "project; skipped tests are healthy, while failures and errors lower the lane."
         ),
     )
+    category_pass_rate_panel["timeFrom"] = PLATFORM_TEST_HISTORY_WINDOW
     category_pass_rate_panel["links"] = jenkins_suite_links()
     panels.append(category_pass_rate_panel)
 
@@ -4813,23 +4817,23 @@ def build_jobs_dashboard():
     )
     sonar_status_mix_panel["targets"][0]["legendFormat"] = "{{status}}"
     panels.append(sonar_status_mix_panel)
-    panels.append(
-        state_timeline_panel(
-            35,
-            "Sonar Gate Health by Project",
-            f'{PLATFORM_TEST_SONAR_HEALTH_ROLLUP}{{project_key=~"{suite_var}"}}',
-            {"h": 6, "w": 8, "x": 16, "y": 88},
-            thresholds=success_thresholds,
-            unit="percent",
-            min_value=0,
-            max_value=100,
-            legend="{{project_key}}",
-            description=(
-                "SonarQube gate status over time by project. OK projects render as full healthy lanes; "
-                "non-OK projects drop to red without disappearing."
-            ),
-        )
+    sonar_gate_project_panel = state_timeline_panel(
+        35,
+        "Sonar Gate Health by Project",
+        f'{PLATFORM_TEST_SONAR_HEALTH_ROLLUP}{{project_key=~"{suite_var}"}}',
+        {"h": 6, "w": 8, "x": 16, "y": 88},
+        thresholds=success_thresholds,
+        unit="percent",
+        min_value=0,
+        max_value=100,
+        legend="{{project_key}}",
+        description=(
+            "SonarQube gate status over time by project. OK projects render as full healthy lanes; "
+            "non-OK projects drop to red without disappearing."
+        ),
     )
+    sonar_gate_project_panel["timeFrom"] = PLATFORM_TEST_HISTORY_WINDOW
+    panels.append(sonar_gate_project_panel)
     panels.append(
         bargauge_panel(
             148,
