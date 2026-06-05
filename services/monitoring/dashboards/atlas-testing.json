@@ -157,7 +157,7 @@
     {
       "id": 3,
       "type": "stat",
-      "title": "CI Run Success Rate (30d)",
+      "title": "CI Run Success Rate (7d)",
       "datasource": {
         "type": "prometheus",
         "uid": "atlas-vm"
@@ -170,7 +170,7 @@
       },
       "targets": [
         {
-          "expr": "100 * ((sum(increase((max without(instance, job) (platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",status=~\"ok|passed|success\"}))[30d:15m])) or on() vector(0))) / clamp_min(((sum(increase((max without(instance, job) (platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}))[30d:15m])) or on() vector(0))), 1)",
+          "expr": "100 * ((sum(increase((max without(instance, job) (platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",status=~\"ok|passed|success\"}))[7d:1h])) or on() vector(0))) / clamp_min(((sum(increase((max without(instance, job) (platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}))[7d:1h])) or on() vector(0))), 1)",
           "refId": "A",
           "instant": true
         }
@@ -227,7 +227,7 @@
         },
         "textMode": "value"
       },
-      "description": "Percent of selected quality-gate CI runs that completed successfully in 30d; higher means more stable automation."
+      "description": "Percent of selected quality-gate CI runs that completed successfully in 7d; higher means more stable automation."
     },
     {
       "id": 4,
@@ -990,7 +990,7 @@
           },
           "targets": [
             {
-              "expr": "(100 * sum by (suite) (increase((max without(instance, job) (platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",status=~\"ok|passed|success\"}))[7d:1m])) / (sum by (suite) (increase((max without(instance, job) (platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}))[7d:1m])))) and on(suite) ((sum by (suite) (increase((max without(instance, job) (platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}))[7d:1m]))) > 0)",
+              "expr": "(100 * sum by (suite) (increase((max without(instance, job) (platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\",status=~\"ok|passed|success\"}))[7d:1h])) / (sum by (suite) (increase((max without(instance, job) (platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}))[7d:1h])))) and on(suite) ((sum by (suite) (increase((max without(instance, job) (platform_quality_gate_runs_total{suite=~\"${suite:regex}\",exported_job=\"platform-quality-ci\"}))[7d:1h]))) > 0)",
               "refId": "A",
               "legendFormat": "{{suite}}",
               "format": "time_series",
@@ -1050,7 +1050,8 @@
               "mode": "single",
               "sort": "none"
             }
-          }
+          },
+          "timeFrom": "7d"
         },
         {
           "id": 153,
@@ -2690,6 +2691,7 @@
               "sort": "none"
             }
           },
+          "timeFrom": "24h",
           "links": [
             {
               "title": "Open Jenkins",
@@ -2801,7 +2803,7 @@
         {
           "id": 147,
           "type": "bargauge",
-          "title": "Most Problematic Test by Suite (30d)",
+          "title": "Most Problematic Test by Suite (7d)",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -2814,7 +2816,7 @@
           },
           "targets": [
             {
-              "expr": "sort_desc(topk by (suite) (1, (sum by (suite, test) (sum_over_time(platform_quality:test_case_status:count_1h{suite=~\"${suite:regex}\",branch!=\"\",branch=~\"${branch:regex}\",test!=\"\",test!=\"__no_test_cases__\",status=\"failed\"}[30d:1h])))))",
+              "expr": "sort_desc(topk by (suite) (1, (sum by (suite, test) (sum_over_time(platform_quality:test_case_status:count_1h{suite=~\"${suite:regex}\",branch!=\"\",branch=~\"${branch:regex}\",test!=\"\",test!=\"__no_test_cases__\",status=\"failed\"}[7d:1h])))))",
               "refId": "A",
               "legendFormat": "{{suite}} \u00b7 {{test}}",
               "instant": true
@@ -3003,7 +3005,7 @@
               }
             }
           ],
-          "description": "Worst test per suite summed across 30d. This catches historical repeat offenders even when the current hourly top list is quiet."
+          "description": "Worst test per suite summed across 7d. This catches repeat offenders while keeping dashboard loads bounded; current hourly top list is quiet."
         },
         {
           "id": 146,
@@ -3181,7 +3183,8 @@
               "targetBlank": true
             }
           ],
-          "description": "Stacked hourly outcome volume for the selected suite/branch/test scope. This uses vmalert rollups only, avoiding expensive raw 30-day per-test scans."
+          "description": "Stacked hourly outcome volume for the selected suite/branch/test scope. This uses vmalert rollups only, avoiding expensive raw long-range per-test scans.",
+          "timeFrom": "24h"
         },
         {
           "id": 152,
@@ -3273,6 +3276,7 @@
               "sort": "none"
             }
           },
+          "timeFrom": "24h",
           "links": [
             {
               "title": "Open Jenkins",
@@ -3897,7 +3901,7 @@
         {
           "id": 150,
           "type": "bargauge",
-          "title": "Primary Branch Clean by Suite (30d)",
+          "title": "Primary Branch Clean by Suite (7d)",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -3910,7 +3914,7 @@
           },
           "targets": [
             {
-              "expr": "sort((100 * (((count by (suite) (max_over_time(platform_quality_gate_build_info{suite=~\"${suite:regex}\",branch!=\"\",branch=~\"${branch:regex}\",exported_job=\"platform-quality-ci\"}[30d:15m]))) > bool 0) unless on(suite) ((count by (suite) (max_over_time(platform_quality_gate_build_info{suite=~\"${suite:regex}\",branch!=\"\",branch=~\"${branch:regex}\",exported_job=\"platform-quality-ci\",branch!~\"main|master|origin/main|origin/master|unknown\"}[30d:15m]))) > bool 0))) or on(suite) (0 * ((count by (suite) (max_over_time(platform_quality_gate_build_info{suite=~\"${suite:regex}\",branch!=\"\",branch=~\"${branch:regex}\",exported_job=\"platform-quality-ci\"}[30d:15m]))) > bool 0)))",
+              "expr": "sort((100 * (((count by (suite) (max_over_time(platform_quality_gate_build_info{suite=~\"${suite:regex}\",branch!=\"\",branch=~\"${branch:regex}\",exported_job=\"platform-quality-ci\"}[7d:1h]))) > bool 0) unless on(suite) ((count by (suite) (max_over_time(platform_quality_gate_build_info{suite=~\"${suite:regex}\",branch!=\"\",branch=~\"${branch:regex}\",exported_job=\"platform-quality-ci\",branch!~\"main|master|origin/main|origin/master|unknown\"}[7d:1h]))) > bool 0))) or on(suite) (0 * ((count by (suite) (max_over_time(platform_quality_gate_build_info{suite=~\"${suite:regex}\",branch!=\"\",branch=~\"${branch:regex}\",exported_job=\"platform-quality-ci\"}[7d:1h]))) > bool 0)))",
               "refId": "A",
               "legendFormat": "{{suite}}",
               "instant": true
@@ -4087,7 +4091,7 @@
         {
           "id": 149,
           "type": "bargauge",
-          "title": "Recent Branch Evidence by Suite (30d)",
+          "title": "Recent Branch Evidence by Suite (7d)",
           "datasource": {
             "type": "prometheus",
             "uid": "atlas-vm"
@@ -4100,7 +4104,7 @@
           },
           "targets": [
             {
-              "expr": "sort_desc(count by (suite, branch) (max_over_time(platform_quality_gate_build_info{suite=~\"${suite:regex}\",branch!=\"\",branch=~\"${branch:regex}\",exported_job=\"platform-quality-ci\"}[30d:15m])))",
+              "expr": "sort_desc(count by (suite, branch) (max_over_time(platform_quality_gate_build_info{suite=~\"${suite:regex}\",branch!=\"\",branch=~\"${branch:regex}\",exported_job=\"platform-quality-ci\"}[7d:1h])))",
               "refId": "A",
               "legendFormat": "{{suite}} \u00b7 {{branch}}",
               "instant": true
@@ -4623,7 +4627,7 @@
     }
   ],
   "time": {
-    "from": "now-30d",
+    "from": "now-24h",
     "to": "now"
   },
   "annotations": {
@@ -4758,7 +4762,7 @@
         "name": "test",
         "label": "Test Case",
         "type": "query",
-        "query": "query_result(topk(250, count by (test) (max_over_time(platform_quality:test_case_health_rate:percent_1h{suite=~\"${suite:regex}\",branch!=\"\",branch=~\"${branch:regex}\",test!=\"\",test!=\"__no_test_cases__\",category!~\"fixtures|golden|helpers\"}[$__range]))))",
+        "query": "query_result(topk(75, count by (test) (max_over_time(platform_quality:test_case_health_rate:percent_1h{suite=~\"${suite:regex}\",branch!=\"\",branch=~\"${branch:regex}\",test!=\"\",test!=\"__no_test_cases__\",category!~\"fixtures|golden|helpers\"}[24h:1h]))))",
         "regex": "/test=\"([^\"]+)\"/",
         "current": {
           "text": "All",
