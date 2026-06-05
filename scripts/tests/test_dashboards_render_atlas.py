@@ -192,19 +192,21 @@ def test_render_configmap_writes(tmp_path):
     assert f"{uid}.json" in content
 
 
-def test_testing_suite_variable_uses_canonical_values_only():
+def test_testing_suite_variable_uses_configured_suite_values_only():
     mod = load_module()
     variable = mod.testing_suite_variable()
-    canonical_matcher = "|".join(mod.PLATFORM_TEST_SUITE_NAMES)
+    configured_matcher = "|".join(mod.PLATFORM_TEST_SUITE_NAMES)
     legacy_names = {"bstein-home", "data-prepper", "titan-iac", "pegasus-health"}
-    out_of_scope_names = {"arcanagon", "lesavka", "typhon"}
+    out_of_scope_names = {"arcanagon", "typhon"}
 
-    assert variable["allValue"] == canonical_matcher
+    assert variable["allValue"] == configured_matcher
     assert not any(alias in variable["query"] for alias in legacy_names)
     assert not any(alias in variable["allValue"] for alias in legacy_names)
     assert not any(name in variable["query"] for name in out_of_scope_names)
     assert not any(name in variable["allValue"] for name in out_of_scope_names)
     assert [option["value"] for option in variable["options"]] == mod.PLATFORM_TEST_SUITE_NAMES
+    assert "lesavka" in variable["allValue"]
+    assert any(option["value"] == "lesavka" for option in variable["options"])
     assert not any(
         option["value"] in out_of_scope_names for option in variable["options"]
     )
@@ -466,4 +468,3 @@ def test_jobs_dashboard_collapses_heavy_drilldowns_for_light_first_paint():
     assert "unless on(suite)" in branch_panel["targets"][0]["expr"]
     assert "> bool 0" in branch_panel["targets"][0]["expr"]
     assert branch_panel["targets"][0]["expr"].startswith("sort(")
-

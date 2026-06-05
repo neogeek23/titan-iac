@@ -607,6 +607,7 @@ PLATFORM_TEST_SUITE_NAMES = [
     "titan_iac",
     "bstein_home",
     "data_prepper",
+    "lesavka",
 ]
 PLATFORM_TEST_SUCCESS_STATUS = "ok|passed|success"
 PLATFORM_TEST_NON_FAILURE_STATUS = f"{PLATFORM_TEST_SUCCESS_STATUS}|not_applicable|skipped|na|n/a"
@@ -637,6 +638,7 @@ PLATFORM_TEST_SUITE_VALUE_BY_NAME = {
     "titan_iac": "titan_iac|titan-iac",
     "bstein_home": "bstein_home|bstein-home",
     "data_prepper": "data_prepper|data-prepper",
+    "lesavka": "lesavka",
 }
 PLATFORM_TEST_JENKINS_JOB_BY_SUITE = {
     "ariadne": "ariadne",
@@ -648,6 +650,7 @@ PLATFORM_TEST_JENKINS_JOB_BY_SUITE = {
     "titan_iac": "titan-iac",
     "bstein_home": "bstein-dev-home",
     "data_prepper": "data-prepper",
+    "lesavka": "lesavka",
 }
 JENKINS_UI_BASE_DEFAULT = "https://ci.bstein.dev"
 PLATFORM_TEST_SUITE_MATCHER = "|".join(
