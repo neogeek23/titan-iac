@@ -36,7 +36,7 @@ if [ -d /app/venv/bin ]; then
   export PATH
 fi
 
-if [ "${MAILU_POSTFIX_DISABLE_POSTLOG_UNIX_DGRAM:-}" = "true" ]; then
+if [ "${MAILU_POSTFIX_DISABLE_POSTLOG_UNIX_DGRAM:-}" = "true" ] || { [ -x /usr/sbin/postfix ] && [ -x /usr/sbin/postconf ]; }; then
   mkdir -p /tmp/mailu-wrapper-bin
   cat > /tmp/mailu-wrapper-bin/postfix <<'EOF'
 #!/bin/sh
