@@ -537,6 +537,8 @@ spec:
                             $patch: delete
                           - name: VAULT_ENV_FILE
                             value: /vault/secrets/mailu-env.sh
+                          - name: MAILU_POSTFIX_DISABLE_POSTLOG_UNIX_DGRAM
+                            value: "true"
                         volumeMounts:
                           - name: mailu-vault-entrypoint
                             mountPath: /entrypoint.sh
