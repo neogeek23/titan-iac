@@ -11,7 +11,7 @@ spec:
     - name: http
       port: 80
       protocol: TCP
-      targetPort: 8080
+      targetPort: http
   selector:
     app: veles-backend
 ---
@@ -27,6 +27,6 @@ spec:
     - name: http
       port: 80
       protocol: TCP
-      targetPort: 8080
+      targetPort: http
   selector:
     app: veles-frontend

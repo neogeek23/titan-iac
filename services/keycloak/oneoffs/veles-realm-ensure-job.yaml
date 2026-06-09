@@ -1,11 +1,11 @@
 # services/keycloak/oneoffs/veles-realm-ensure-job.yaml
-# One-off job for sso/veles-realm-ensure-3.
+# One-off job for sso/veles-realm-ensure-4.
 # Purpose: create the Veles realm, groups, OIDC client, SMTP settings, and Vault client secret.
 # Keep suspended until Veles Vault paths/policies have reconciled, then unsuspend once.
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: veles-realm-ensure-3
+  name: veles-realm-ensure-4
   namespace: sso
 spec:
   suspend: true
@@ -194,14 +194,65 @@ spec:
                   )
                   if status != 200:
                       raise SystemExit(f"Group search failed for {name}: status={status}")
-                  if any(group.get("name") == name for group in groups or []):
-                      return
+                  for group in groups or []:
+                      if group.get("name") == name:
+                          return group["id"]
                   status, body = request("POST", f"{base_url}/admin/realms/{realm}/groups", token, {"name": name})
                   if status not in (201, 204, 409):
                       raise SystemExit(f"Group create failed for {name}: status={status} body={body}")
+                  status, groups = request(
+                      "GET",
+                      f"{base_url}/admin/realms/{realm}/groups?search={urllib.parse.quote(name)}",
+                      token,
+                  )
+                  if status != 200:
+                      raise SystemExit(f"Group lookup failed after create for {name}: status={status}")
+                  for group in groups or []:
+                      if group.get("name") == name:
+                          return group["id"]
+                  raise SystemExit(f"Group {name} not found after create")
 
-              ensure_group("alpha")
-              ensure_group("admin")
+              def ensure_role(name):
+                  status, role = request("GET", f"{base_url}/admin/realms/{realm}/roles/{urllib.parse.quote(name)}", token)
+                  if status == 404:
+                      status, body = request("POST", f"{base_url}/admin/realms/{realm}/roles", token, {"name": name})
+                      if status not in (201, 204, 409):
+                          raise SystemExit(f"Role create failed for {name}: status={status} body={body}")
+                      status, role = request(
+                          "GET",
+                          f"{base_url}/admin/realms/{realm}/roles/{urllib.parse.quote(name)}",
+                          token,
+                      )
+                  if status != 200 or not isinstance(role, dict):
+                      raise SystemExit(f"Role lookup failed for {name}: status={status}")
+                  return role
+
+              def ensure_group_role(group_id, role):
+                  status, mappings = request(
+                      "GET",
+                      f"{base_url}/admin/realms/{realm}/groups/{group_id}/role-mappings/realm",
+                      token,
+                  )
+                  if status != 200:
+                      raise SystemExit(f"Group role mapping lookup failed: status={status}")
+                  if any(mapping.get("name") == role["name"] for mapping in mappings or []):
+                      return
+                  status, body = request(
+                      "POST",
+                      f"{base_url}/admin/realms/{realm}/groups/{group_id}/role-mappings/realm",
+                      token,
+                      [role],
+                  )
+                  if status not in (200, 204):
+                      raise SystemExit(f"Group role mapping failed for {role['name']}: status={status} body={body}")
+
+              alpha_group_id = ensure_group("alpha")
+              admin_group_id = ensure_group("admin")
+              alpha_role = ensure_role("alpha")
+              admin_role = ensure_role("admin")
+              ensure_group_role(alpha_group_id, alpha_role)
+              ensure_group_role(admin_group_id, alpha_role)
+              ensure_group_role(admin_group_id, admin_role)
 
               status, clients = request(
                   "GET",

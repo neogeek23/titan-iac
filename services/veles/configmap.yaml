@@ -10,10 +10,13 @@ data:
   VELES_OIDC_ISSUER: https://sso.bstein.dev/realms/veles
   VELES_OIDC_CLIENT_ID: veles-web
   VELES_OIDC_REQUIRED_GROUPS: alpha,admin
+  VELES_OIDC_GROUPS_CLAIM: groups
+  VELES_OIDC_ROLES_CLAIM: realm_access.roles
   VELES_DATABASE_HOST: veles-postgres.veles.svc.cluster.local
   VELES_DATABASE_PORT: "5432"
   VELES_DATABASE_NAME: veles
   VELES_ARTIFACTS_PATH: /data/veles-artifacts
+  VELES_ARTIFACTS_MODE: rwo-backend-owned
   VELES_SIM_NAMESPACE: veles
   VELES_SIM_SERVICE_ACCOUNT: veles-sim
   VELES_SIM_PRIORITY_CLASS: veles-sim

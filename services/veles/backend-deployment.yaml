@@ -16,24 +16,6 @@ spec:
     metadata:
       labels:
         app: veles-backend
-      annotations:
-        vault.hashicorp.com/agent-inject: "true"
-        vault.hashicorp.com/agent-pre-populate-only: "true"
-        vault.hashicorp.com/role: "veles"
-        vault.hashicorp.com/agent-inject-secret-veles-env.sh: "kv/data/atlas/veles/veles-db"
-        vault.hashicorp.com/agent-inject-template-veles-env.sh: |
-          {{- with secret "kv/data/atlas/veles/veles-db" }}
-          export DATABASE_URL="{{ .Data.data.DATABASE_URL }}"
-          export VELES_DATABASE_USER="{{ .Data.data.POSTGRES_USER }}"
-          export VELES_DATABASE_PASSWORD="{{ .Data.data.POSTGRES_PASSWORD }}"
-          {{- end }}
-          {{- with secret "kv/data/atlas/veles/veles-oidc" }}
-          export VELES_OIDC_CLIENT_SECRET="{{ .Data.data.client_secret }}"
-          {{- end }}
-          {{- with secret "kv/data/atlas/veles/app-secrets" }}
-          export VELES_SESSION_SECRET="{{ .Data.data.VELES_SESSION_SECRET }}"
-          export VELES_BYOK_ENCRYPTION_KEY="{{ .Data.data.VELES_BYOK_ENCRYPTION_KEY }}"
-          {{- end }}
     spec:
       serviceAccountName: veles-backend
       priorityClassName: veles-core
@@ -52,13 +34,6 @@ spec:
         - name: backend
           image: registry.bstein.dev/veles/veles-backend:0.1.0-0 # {"$imagepolicy": "veles:veles-backend"}
           imagePullPolicy: IfNotPresent
-          command: ["/bin/sh", "-c"]
-          args:
-            - |
-              if [ -f /vault/secrets/veles-env.sh ]; then
-                . /vault/secrets/veles-env.sh
-              fi
-              exec /app/veles-backend
           ports:
             - name: http
               containerPort: 8080
@@ -66,6 +41,8 @@ spec:
           envFrom:
             - configMapRef:
                 name: veles-app-config
+            - secretRef:
+                name: veles-runtime-secrets
           resources:
             requests:
               cpu: 500m
