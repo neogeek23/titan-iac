@@ -1,0 +1,22 @@
+# services/veles/kustomization.yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: veles
+resources:
+  - namespace.yaml
+  - serviceaccounts.yaml
+  - secretproviderclass.yaml
+  - vault-sync-deployment.yaml
+  - resourcequota.yaml
+  - limitrange.yaml
+  - configmap.yaml
+  - rbac.yaml
+  - artifacts-pvc.yaml
+  - postgres-service.yaml
+  - postgres-statefulset.yaml
+  - services.yaml
+  - backend-deployment.yaml
+  - frontend-deployment.yaml
+  - image.yaml
+  - ingress.yaml
+  - oneoffs/veles-secrets-ensure-job.yaml

@@ -1,0 +1,16 @@
+# services/veles/artifacts-pvc.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: veles-artifacts
+  namespace: veles
+  labels:
+    app.kubernetes.io/name: veles
+    app.kubernetes.io/component: artifacts
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: veles-oceanus-artifacts
+  resources:
+    requests:
+      storage: 200Gi

@@ -1,0 +1,8 @@
+# services/veles/namespace.yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: veles
+  labels:
+    app.kubernetes.io/name: veles
+    app.kubernetes.io/part-of: veles

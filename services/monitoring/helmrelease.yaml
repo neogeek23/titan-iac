@@ -50,6 +50,15 @@ spec:
   upgrade:
     disableWait: true
   values:
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+            - matchExpressions:
+                - key: veles.bstein.dev/node-pool
+                  operator: NotIn
+                  values:
+                    - oceanus
     rbac:
       pspEnabled: false
     service:
