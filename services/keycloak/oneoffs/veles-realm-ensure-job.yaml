@@ -1,11 +1,11 @@
 # services/keycloak/oneoffs/veles-realm-ensure-job.yaml
-# One-off job for sso/veles-realm-ensure-1.
+# One-off job for sso/veles-realm-ensure-2.
 # Purpose: create the Veles realm, groups, OIDC client, SMTP settings, and Vault client secret.
 # Keep suspended until Veles Vault paths/policies have reconciled, then unsuspend once.
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: veles-realm-ensure-1
+  name: veles-realm-ensure-2
   namespace: sso
 spec:
   suspend: true
@@ -261,6 +261,7 @@ spec:
                       "access.token.claim": "true",
                       "userinfo.token.claim": "true",
                       "claim.name": "groups",
+                      "jsonType.label": "String",
                   },
               }
               status, mappers = request(
