@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: longhorn-settings-ensure-9
+  name: longhorn-settings-ensure-10
   namespace: longhorn-system
 spec:
   backoffLimit: 0
@@ -12,6 +12,8 @@ spec:
     spec:
       serviceAccountName: longhorn-service-account
       restartPolicy: Never
+      nodeSelector:
+        kubernetes.io/hostname: titan-11
       volumes:
         - name: longhorn-settings-ensure-script
           configMap:

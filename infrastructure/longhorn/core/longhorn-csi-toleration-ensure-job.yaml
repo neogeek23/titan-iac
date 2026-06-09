@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: longhorn-csi-toleration-ensure-1
+  name: longhorn-csi-toleration-ensure-2
   namespace: longhorn-system
 spec:
   backoffLimit: 0
@@ -12,6 +12,8 @@ spec:
     spec:
       serviceAccountName: longhorn-service-account
       restartPolicy: Never
+      nodeSelector:
+        kubernetes.io/hostname: titan-11
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
