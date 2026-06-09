@@ -157,7 +157,7 @@ spec:
                   create_payload = {
                       "realm": realm,
                       "enabled": True,
-                      "registrationAllowed": False,
+                      "registrationAllowed": True,
                       "resetPasswordAllowed": True,
                       "verifyEmail": True,
                       "loginWithEmailAllowed": True,
@@ -174,7 +174,7 @@ spec:
               realm_rep.update(
                   {
                       "enabled": True,
-                      "registrationAllowed": False,
+                      "registrationAllowed": True,
                       "resetPasswordAllowed": True,
                       "verifyEmail": True,
                       "loginWithEmailAllowed": True,
@@ -246,6 +246,17 @@ spec:
                   if status not in (200, 204):
                       raise SystemExit(f"Group role mapping failed for {role['name']}: status={status} body={body}")
 
+              def ensure_default_group(group_id, name):
+                  status, groups = request("GET", f"{base_url}/admin/realms/{realm}/default-groups", token)
+                  if status != 200:
+                      raise SystemExit(f"Default group lookup failed: status={status}")
+                  for group in groups or []:
+                      if group.get("id") == group_id or group.get("name") == name:
+                          return
+                  status, body = request("PUT", f"{base_url}/admin/realms/{realm}/default-groups/{group_id}", token)
+                  if status not in (200, 204):
+                      raise SystemExit(f"Default group update failed for {name}: status={status} body={body}")
+
               alpha_group_id = ensure_group("alpha")
               admin_group_id = ensure_group("admin")
               alpha_role = ensure_role("alpha")
@@ -253,6 +264,7 @@ spec:
               ensure_group_role(alpha_group_id, alpha_role)
               ensure_group_role(admin_group_id, alpha_role)
               ensure_group_role(admin_group_id, admin_role)
+              ensure_default_group(alpha_group_id, "alpha")
 
               status, clients = request(
                   "GET",
