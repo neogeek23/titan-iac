@@ -8,7 +8,7 @@ metadata:
     app: veles-postgres
 spec:
   serviceName: veles-postgres
-  replicas: 0
+  replicas: 1
   selector:
     matchLabels:
       app: veles-postgres
