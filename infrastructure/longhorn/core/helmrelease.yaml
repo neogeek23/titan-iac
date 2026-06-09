@@ -91,6 +91,11 @@ spec:
       nodeSelector:
         longhorn-host: "true"
     longhornDriver:
+      tolerations:
+        - key: veles.bstein.dev/simulation
+          operator: Equal
+          value: "true"
+          effect: NoSchedule
       nodeSelector:
         longhorn-host: "true"
     longhornUI:
