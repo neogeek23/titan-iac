@@ -6,12 +6,19 @@ metadata:
   namespace: veles
 data:
   VELES_ENV: alpha
+  VELES_PROFILE: cluster
+  VELES_AUTH_MODE: oidc
+  VELES_SIM_RUNNER: kubernetes-job
+  VELES_PUBLIC_URL: https://veles.bstein.dev
   VELES_PUBLIC_BASE_URL: https://veles.bstein.dev
   VELES_BACKEND_HTTP_PORT: "8796"
   VELES_FRONTEND_HTTP_PORT: "8080"
+  VELES_OIDC_ISSUER_URL: https://sso.bstein.dev/realms/veles
   VELES_OIDC_ISSUER: https://sso.bstein.dev/realms/veles
   VELES_OIDC_CLIENT_ID: veles-web
+  VELES_OIDC_ALLOWED_GROUPS: alpha,admin
   VELES_OIDC_REQUIRED_GROUPS: alpha,admin
+  VELES_OIDC_ADMIN_GROUPS: admin
   VELES_OIDC_GROUPS_CLAIM: groups
   VELES_OIDC_ROLES_CLAIM: realm_access.roles
   VELES_DATABASE_HOST: veles-postgres.veles.svc.cluster.local
@@ -19,12 +26,30 @@ data:
   VELES_DATABASE_NAME: veles
   VELES_ARTIFACTS_PATH: /data/veles-artifacts
   VELES_ARTIFACTS_MODE: rwo-backend-owned
+  VELES_LOG_ROOT: /data/veles-artifacts/logs
+  VELES_REPORT_ROOT: /data/veles-artifacts/reports
+  VELES_ARTIFACT_ROOT: /data/veles-artifacts/artifacts
+  VELES_RETENTION_DAYS: "30"
   VELES_SIM_NAMESPACE: veles
+  VELES_NAMESPACE: veles
+  VELES_SIM_IMAGE: registry.bstein.dev/veles/veles-sim-worker:0.1.0-0 # {"$imagepolicy": "veles:veles-sim-worker"}
   VELES_SIM_SERVICE_ACCOUNT: veles-sim
   VELES_SIM_PRIORITY_CLASS: veles-sim
-  VELES_SIM_NODE_SELECTOR: veles.bstein.dev/simulation=true
+  VELES_SIM_NODE_SELECTOR: veles.bstein.dev/node-pool=oceanus,kubernetes.io/arch=amd64
+  VELES_SIM_TOLERATIONS: veles.bstein.dev/simulation=true:NoSchedule
   VELES_SIM_TOLERATION_KEY: veles.bstein.dev/simulation
   VELES_SIM_TOLERATION_VALUE: "true"
+  VELES_SIM_ACTIVE_DEADLINE_SECONDS: "7200"
+  VELES_SIM_TTL_SECONDS: "3600"
+  VELES_SIM_CPU_REQUEST: 500m
+  VELES_SIM_CPU_LIMIT: "2"
+  VELES_SIM_MEMORY_REQUEST: 1Gi
+  VELES_SIM_MEMORY_LIMIT: 4Gi
+  VELES_SIM_ARTIFACT_PVC: veles-artifacts
+  VELES_SIM_ARTIFACT_MOUNT_PATH: /data/veles-artifacts
+  VELES_SIM_FS_GROUP: "10001"
+  VELES_MAX_ACTIVE_SIMS_PER_USER: "1"
+  VELES_MAX_ACTIVE_SIMS_GLOBAL: "4"
   VELES_RETENTION_NODE_SELECTOR: veles.bstein.dev/simulation=true
   VELES_RETENTION_TOLERATION_KEY: veles.bstein.dev/simulation
   VELES_RETENTION_TOLERATION_VALUE: "true"
