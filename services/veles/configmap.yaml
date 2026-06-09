@@ -7,6 +7,8 @@ metadata:
 data:
   VELES_ENV: alpha
   VELES_PUBLIC_BASE_URL: https://veles.bstein.dev
+  VELES_BACKEND_HTTP_PORT: "8796"
+  VELES_FRONTEND_HTTP_PORT: "8080"
   VELES_OIDC_ISSUER: https://sso.bstein.dev/realms/veles
   VELES_OIDC_CLIENT_ID: veles-web
   VELES_OIDC_REQUIRED_GROUPS: alpha,admin
@@ -23,4 +25,7 @@ data:
   VELES_SIM_NODE_SELECTOR: veles.bstein.dev/simulation=true
   VELES_SIM_TOLERATION_KEY: veles.bstein.dev/simulation
   VELES_SIM_TOLERATION_VALUE: "true"
+  VELES_RETENTION_NODE_SELECTOR: veles.bstein.dev/simulation=true
+  VELES_RETENTION_TOLERATION_KEY: veles.bstein.dev/simulation
+  VELES_RETENTION_TOLERATION_VALUE: "true"
   VELES_LOG_RETENTION_DAYS: "30"
