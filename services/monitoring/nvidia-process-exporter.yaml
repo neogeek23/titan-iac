@@ -68,6 +68,12 @@ spec:
                     operator: NotIn
                     values:
                       - "true"
+                  - key: veles.bstein.dev/node-pool
+                    operator: NotIn
+                    values:
+                      - oceanus
+                  - key: node-role.kubernetes.io/accelerator
+                    operator: Exists
       tolerations:
         - operator: Exists
       containers:
