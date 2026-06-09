@@ -33,7 +33,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: backend
-          image: registry.bstein.dev/veles/veles-backend:0.1.0-1 # {"$imagepolicy": "veles:veles-backend"}
+          image: registry.bstein.dev/veles/veles-backend:0.1.0-2 # {"$imagepolicy": "veles:veles-backend"}
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
