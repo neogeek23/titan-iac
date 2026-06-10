@@ -37,7 +37,7 @@ spec:
           imagePullPolicy: IfNotPresent
           env:
             - name: VELES_SIM_IMAGE
-              value: registry.bstein.dev/veles/veles-sim-worker:0.1.0-20260610.050cb73 # {"$imagepolicy": "veles:veles-sim-worker"}
+              value: registry.bstein.dev/veles/veles-sim-worker:0.1.0-20260610.eb6999f # {"$imagepolicy": "veles:veles-sim-worker"}
           ports:
             - name: http
               containerPort: 8796
