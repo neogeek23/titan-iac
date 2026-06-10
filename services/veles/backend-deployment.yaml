@@ -35,6 +35,9 @@ spec:
         - name: backend
           image: registry.bstein.dev/veles/veles-backend:0.1.0-20260610.d89de29e9c6b # {"$imagepolicy": "veles:veles-backend"}
           imagePullPolicy: IfNotPresent
+          env:
+            - name: VELES_SIM_IMAGE
+              value: registry.bstein.dev/veles/veles-sim-worker:0.1.0-20260610.03995ae # {"$imagepolicy": "veles:veles-sim-worker"}
           ports:
             - name: http
               containerPort: 8796
