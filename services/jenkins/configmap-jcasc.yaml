@@ -430,7 +430,7 @@ data:
             }
           }
           pipelineJob('veles') {
-            disabled(true)
+            disabled(false)
             description('Staged Veles alpha image pipeline. Backend/frontend should build linux/amd64 and linux/arm64; sim-worker may begin amd64-only if Forge dependencies require it.')
             definition {
               cpsScm {
