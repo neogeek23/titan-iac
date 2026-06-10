@@ -541,6 +541,11 @@ data:
               slaveConnectTimeoutStr: "100"
               yaml: |
                 spec:
+                  securityContext:
+                    runAsUser: 1000
+                    runAsGroup: 1000
+                    fsGroup: 1000
+                    fsGroupChangePolicy: "OnRootMismatch"
                   nodeSelector:
                     kubernetes.io/arch: arm64
                     node-role.kubernetes.io/worker: "true"
